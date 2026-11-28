@@ -33,6 +33,7 @@ import { ScreenFx } from "../fx/ScreenFx.ts";
 import { CameraFx } from "../fx/CameraFx.ts";
 import { CombatAudio } from "../fx/CombatAudio.ts";
 import { PALETTES } from "../fx/palette.ts";
+import { ELEMENT_PALETTE, scaledTimes, type MonsterAttackFxDef } from "../core/monsterFx.ts";
 
 export interface CombatFxConfig {
   scene: Scene;
@@ -132,6 +133,15 @@ const FOLLOW_FX = new Set<FxKey>(["magicCircle", "whirlRing", "chargeAura", "gro
 const GROUND_FX = new Set<FxKey>(["shockwave", "dustRing", "groundCrack", "debris", "lightPillar", "chargeRings"]);
 const IMPACT_FX = new Set<FxKey>(["areaBlast", "shockwave", "dustRing", "starBurst"]);
 
+interface MonsterAttackRun {
+  def: MonsterAttackFxDef;
+  src: { position(): Vector3; yaw(): number };
+  target: (() => Vector3 | null) | null;
+  self: boolean;
+  owner: VfxOwner;
+  cancelled: boolean;
+}
+
 export class CombatFx {
   readonly scene: Scene;
   readonly camera: Camera;
@@ -158,6 +168,8 @@ export class CombatFx {
   private hasGround = false;
   /** 統計：重要戰鬥特效（不省略）的次數 */
   private essentialCount = 0;
+  /** 怪物攻擊特效排程（monsterAttack）：時間到了在 updateVisuals 產生 */
+  private readonly monsterEvents: { at: number; kind: "windup" | "telegraph" | "hit"; atk: MonsterAttackRun }[] = [];
 
   constructor(cfg: CombatFxConfig) {
     this.scene = cfg.scene;
@@ -442,6 +454,22 @@ export class CombatFx {
     }
   }
 
+  /**
+   * 星廢垃圾場怪物攻擊特效（M008～M014，配方見 core/monsterFx.ts）：在播放怪物 Attack 動作的同一格呼叫。
+   * 依動作檔時間自動產生：前搖特效 →（Boss）危險範圍提示 → 命中特效（屬性色）＋音效＋震動。
+   * 只有畫面：不判定命中、不扣血。target：被攻擊者目前位置（沒有就打在怪物前方 reach 公尺）；
+   * targetIsSelf：打的是本地玩家 → 命中特效一定顯示並震動鏡頭。rate：攻速倍率（與動作播放速度相同）。
+   */
+  monsterAttack(def: MonsterAttackFxDef, src: { position(): Vector3; yaw(): number },
+    o: { rate?: number; target?: () => Vector3 | null; targetIsSelf?: boolean; owner?: VfxOwner } = {}): { cancel(): void } {
+    const atk: MonsterAttackRun = { def, src, target: o.target ?? null, self: !!o.targetIsSelf, owner: o.owner ?? "other", cancelled: false };
+    const tm = scaledTimes(def, o.rate ?? 1);
+    if (tm.windupAt !== null) this.monsterEvents.push({ at: this.now + tm.windupAt, kind: "windup", atk });
+    if (tm.telegraph) this.monsterEvents.push({ at: this.now + tm.telegraph.from, kind: "telegraph", atk });
+    this.monsterEvents.push({ at: this.now + tm.hitTime, kind: "hit", atk });
+    return { cancel: () => { atk.cancelled = true; } };
+  }
+
   /** 怪物受傷（沒有傷害數字的輕微受擊，例如其他玩家打的） */
   monsterHurt(at: Vector3, owner: VfxOwner = "other", palette: Palette = "steel"): void {
     if (!this.cullRemote(owner, at)) this.vfx.spawn("hitFlash", at, { owner, palette, scale: 0.7, distance: Vector3.Distance(at, this.listener) });
@@ -525,6 +553,15 @@ export class CombatFx {
         for (const n of [st.actor.weaponFocus, st.actor.weaponTip, st.actor.weaponBase]) if (n) syncWorld(n);
         syncWorld(st.actor.root);
         this.runEvent(d.p, st, d.ev, d.t, d.end);
+      }
+    }
+    if (this.monsterEvents.length) {
+      for (let i = this.monsterEvents.length - 1; i >= 0; i--) {
+        const e = this.monsterEvents[i]!;
+        if (e.atk.cancelled) { this.monsterEvents.splice(i, 1); continue; }
+        if (this.now + 1e-6 < e.at) continue;
+        this.monsterEvents.splice(i, 1);
+        this.runMonsterEvent(e.kind, e.atk, this.now - e.at);
       }
     }
     for (const st of this.actors.values()) {
@@ -625,6 +662,7 @@ export class CombatFx {
     this.disposed = true;
     this.playing.length = 0;
     this.deferred.length = 0;
+    this.monsterEvents.length = 0;
     for (const st of this.actors.values()) st.trail?.dispose();
     this.actors.clear();
     this.vfx.dispose();
@@ -634,6 +672,30 @@ export class CombatFx {
   }
 
   // ------------------------------------------------------------------ 內部
+
+  private runMonsterEvent(kind: "windup" | "telegraph" | "hit", a: MonsterAttackRun, late: number): void {
+    const d = a.def; const pal = ELEMENT_PALETTE[d.element];
+    const pos = a.src.position(); const y = a.src.yaw();
+    const f = new Vector3(Math.sin(y), 0, Math.cos(y));
+    const front = (k: number) => this.groundPoint(pos.x + f.x * k, pos.z + f.z * k);
+    if (kind === "windup" && d.windup) {
+      const w = d.windup;
+      const at = w.attach === "ground" ? front(0) : w.attach === "front" ? front(d.reach * 0.6).addInPlaceFromFloats(0, 0.5 * d.scale, 0)
+        : pos.add(new Vector3(0, 0.55 * d.scale, 0));
+      this.spawnFor(a.owner, w.key, at, { palette: pal, yaw: y, scale: w.scale, duration: Math.max(0.05, w.duration - late), essential: a.self });
+    } else if (kind === "telegraph" && d.telegraph) {
+      const t = d.telegraph;
+      this.zone("bossWarning", front(t.centreForward), t.radius, { owner: a.owner, duration: Math.max(0.1, t.until - t.from - late) });
+    } else if (kind === "hit") {
+      const tgt = a.target?.() ?? null;
+      const at = tgt ?? front(d.reach).addInPlaceFromFloats(0, 0.5 * Math.min(d.scale, 1.2), 0);
+      this.hit(at, d.impact, { owner: a.self ? "self" : a.owner, palette: pal, essential: a.self, shake: a.self ? d.shake : 0, sfx: d.sfx });
+      if (d.ground?.length) {
+        const g = this.groundPoint(at.x, at.z);
+        for (const k of d.ground) this.spawnFor(a.owner, k, g, { palette: pal, yaw: y, scale: d.scale * 0.8, essential: a.self || !!d.telegraph });
+      }
+    }
+  }
 
   private spawnFor(owner: VfxOwner, key: FxKey, at: Vector3, opt: Omit<SpawnOptions, "owner" | "distance">): void {
     if (opt.essential) this.essentialCount++;
