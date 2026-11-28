@@ -177,11 +177,16 @@ async function scenario(n: number) {
           s.nextAct = tsec + 0.55 + Math.random() * 0.3;
         }
         if (tsec >= s.nextSkill) {
-          // Stage 8.6：技能一律指定目標；附近沒有怪物就先不放（不再送未指定目標的施放）
+          // Stage 8.6R（A 的 Target Lock）：需要敵人的技能一律指定附近的怪物；
+          // 附近沒有怪物時只放旋風斬（self_area，不需要目標）——跟真實玩家一樣，不送沒有目標的攻擊技能
           if (best && best.d < 6) {
             const sk = SKILLS[s.skillIdx++ % SKILLS.length]!;
             s.lastSkillAt = performance.now();
             s.c.command("sk", { s: sk, t: best.nid, y: Math.round(Math.atan2(best.x - me.x, best.z - me.z) * 1000) });
+            s.nextSkill = tsec + 2.6 + Math.random() * 1.5;
+          } else if (Math.random() < 0.35) {
+            s.lastSkillAt = performance.now();
+            s.c.command("sk", { s: "whirlwind", y: Math.round(Math.atan2(s.dir.x, s.dir.z) * 1000) });
             s.nextSkill = tsec + 2.6 + Math.random() * 1.5;
           } else s.nextSkill = tsec + 0.5;
         }
