@@ -1,7 +1,7 @@
 # Combat VFX 正式接入模組（給 Claude A、Claude D）
 
 作者：Claude C　分支：`feature/combat-vfx-stage3`　入口：`src/combat-vfx/integration/index.ts`
-穩定備份：Stage 3.1 `backup/combat-vfx-stage3.1-stable`（142fa71）、接入模組 `backup/combat-vfx-integration-ready`（556fee8）、n75 相容 `backup/combat-vfx-n75-compat`（69a0baa）、Stage 7.5 修正版 `backup/combat-vfx-stage75-fixes`（見交付文件）　部署：暫停中（`.github/cvfx-deploy-hold`）
+穩定備份：Stage 3.1 `backup/combat-vfx-stage3.1-stable`（142fa71）、接入模組 `backup/combat-vfx-integration-ready`（556fee8）、n75 相容 `backup/combat-vfx-n75-compat`（69a0baa）、Stage 7.5 修正版 `backup/combat-vfx-stage75-fixes`（7aa1f74，CI 340/340＋n75 369/369）　部署：暫停中（`.github/cvfx-deploy-hold`）
 
 > 只負責**畫面與音效**：不扣血、不判斷命中與暴擊、不送網路封包。這些由 A 的戰鬥規則或 D 的伺服器結果決定，再呼叫本模組畫出來。
 > 技能名稱、數值、正式技能配置**未定案**。`SKILLS` 是 6 個展示技能；`classKits.ts` 的樣板只是草稿。
@@ -167,7 +167,7 @@ Stage 7.5 修正：4 個星光／火花材質的貼圖失效（A 回報的 `fxm_
 - 特效全部經過 `CombatFx`，每格順序 `advance → goToFrame(同一個 t) → updateVisuals`。
 - 固定步長 1/60 秒，攻速 ×1.0／×1.3／×1.6。
 
-| 檢查 | 結果（Chromium lite／hq、WebKit lite；CI run 見交付文件） |
+| 檢查 | 結果（Chromium lite／hq、WebKit lite；CI run 46153052029，n75 369/369） |
 |---|---|
 | 骨骼／動作 | 82 根蒙皮骨骼（1 副骨架）、27 段動作、1 網格 1 材質 |
 | 掛點 | `Weapon_R`（父 `R_Hand`）、`Weapon_L`（父 `L_Hand`）的本地位置、旋轉與規格一致；世界縮放 1.2747；靜止姿勢刀身、手指世界方向與規格一致 |
