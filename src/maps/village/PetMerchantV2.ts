@@ -1,5 +1,5 @@
 import { type AbstractMesh, type AnimationGroup, type Camera, Color3, type Material, type Node, type Scene, type ShadowGenerator, StandardMaterial, type Texture, TransformNode, Vector3 } from "@babylonjs/core";
-import { PetMerchantPatrolClock, petMerchantPose, type PetMerchantPose } from "./petMerchant.ts";
+import { PET_MERCHANT, PetMerchantPatrolClock, petMerchantPose, type PetMerchantPose } from "./petMerchant.ts";
 import { copyNormalMap, type NpcLodOptions, skinnedBounds } from "./NpcP3.ts";
 import { applyTripoFill } from "./tripoFill.ts";
 import { lodLevel } from "./villagePerf.ts";
@@ -72,8 +72,11 @@ export function setupPetMerchantV2(
     walkSpeed?: number;
     /** 模型名稱（報告用） */
     model?: string;
+    /** 2026-11-28：false＝靜態站姿（不巡走、不播骨架動作；停在第一個停留點、面向外側）；預設 false */
+    animate?: boolean;
   },
 ): PetMerchantV2 {
+  const animate = opt.animate ?? false;
   const lodOpt: NpcLodOptions = opt.lod ?? { lod: false, near: 18, animThrottle: false, animFar: 32 };
   const root = new TransformNode("petMerchantV2", scene);
   root.scaling.setAll(opt.scale ?? SCALE);
@@ -161,7 +164,8 @@ export function setupPetMerchantV2(
   let lod: 0 | 1 = 0;
   let animPaused = false;
   const head = loaded.transformNodes.find((n) => n.name === "head") ?? null;
-  const clock = new PetMerchantPatrolClock({ shared: !!opt.shared });
+  // 靜態：巡走時間固定在第一個停留點中段（已轉向外側），位置與互動判定都用同一個時鐘，所以對話距離一致
+  const clock = new PetMerchantPatrolClock({ shared: !!opt.shared, fixedTime: animate ? undefined : PET_MERCHANT.dwellSec / 2 });
   let current = "";
   let facing: number | null = null;
   let lastNow: number | null = null;
@@ -169,6 +173,10 @@ export function setupPetMerchantV2(
   let smoothSpeed = opt.walkSpeed ?? 0;
   let lastWalkRate = 1;
   const play = (name: string, speed = 1): void => {
+    if (!animate) {
+      current = "Static";
+      return;
+    }
     for (const set of farAnims.size ? [anims, farAnims] : [anims]) {
       const g = set.get(name);
       if (!g) continue;
@@ -241,7 +249,7 @@ export function setupPetMerchantV2(
       facing += Math.abs(d) <= step ? d : Math.sign(d) * step;
       root.rotation.y = facing;
       const turning = Math.abs(d) > 0.35;
-      const anim = turning ? "Turn" : tgt ? "Talk" : p.walking ? "Walk" : "Idle";
+      const anim = !animate ? "Static" : turning ? "Turn" : tgt ? "Talk" : p.walking ? "Walk" : "Idle";
       // Stage 6.7：Walk 播放速度跟實際移動速度（起步、停下的加減速也不滑步）
       let walkRate = 0.95;
       if (opt.walkSpeed) {

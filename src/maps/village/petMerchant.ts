@@ -387,9 +387,10 @@ export class PetMerchantPatrolClock {
   private cooldownUntil = -Infinity;
   private readonly holds = new Map<string, { since: number; seen: number; x: number; z: number }>();
 
-  readonly opts: { shared: boolean; holdTimeoutSec?: number; maxPauseSec?: number; cooldownSec?: number };
+  readonly opts: { shared: boolean; holdTimeoutSec?: number; maxPauseSec?: number; cooldownSec?: number; fixedTime?: number };
 
-  constructor(opts: { shared: boolean; holdTimeoutSec?: number; maxPauseSec?: number; cooldownSec?: number } = { shared: false }) {
+  /** fixedTime：2026-11-28 靜態站姿模式（暫緩巡走）—巡走時間固定在這個值，商人停在原地 */
+  constructor(opts: { shared: boolean; holdTimeoutSec?: number; maxPauseSec?: number; cooldownSec?: number; fixedTime?: number } = { shared: false }) {
     this.opts = opts;
   }
 
@@ -445,6 +446,7 @@ export class PetMerchantPatrolClock {
   /** 巡走用時間（暫停期間不前進） */
   patrolTime(now: number): number {
     this.update(now);
+    if (this.opts.fixedTime !== undefined) return this.opts.fixedTime;
     const p = this.pauseStart !== null ? now - this.pauseStart : 0;
     return now - this.pausedTotal - p;
   }

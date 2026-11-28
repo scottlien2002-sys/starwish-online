@@ -5,6 +5,7 @@ import { ENV_SECTORS, setupEnvP3 } from "./EnvP3.ts";
 import { setupFountainP3 } from "./FountainP3.ts";
 import { setupKnightP3 } from "./KnightP3.ts";
 import { setupMageP3 } from "./MageP3.ts";
+import { npcAnimEnabled } from "./npcMode.ts";
 import { copyNormalMap, type Loaded as NpcLoaded, NPC67, NPC_PROFILES, type NpcLodOptions, setupVillageNpcs, type VillageNpcs } from "./NpcP3.ts";
 import { BOARD } from "./layout.ts";
 import { applyTripoFill } from "./tripoFill.ts";
@@ -188,19 +189,20 @@ export async function loadVillageArtFull(scene: Scene, lite: boolean, shadows: S
   await step("merchant", async () => {
     if (v67) {
       // Stage 6.7：N009 Tripo 正式洛恩（Idle／Walk／Talk／Turn；Walk 設計速度 0.6 m/s＝巡走速度）＋舊模型的小寵物零件
+      // 2026-11-29 使用者確認：洛恩維持繞噴泉巡走（靜態站姿只適用其他村莊 NPC）
       const [r, far, palSrc] = await Promise.all([
         load(`pet_merchant67_${lv67}.glb`, base67),
         lodOpt.lod ? load("pet_merchant67_far.glb", base67) : Promise.resolve(null),
         load("pet_merchant_v2_lite.glb").catch(() => null),
       ]);
-      merchant = setupPetMerchantV2(scene, r, { lite, shadows, far, lod: lodOpt, scale: 1, pal: palSrc, walkSpeed: 0.6, model: `pet_merchant67_${lv67}` });
+      merchant = setupPetMerchantV2(scene, r, { lite, shadows, far, lod: lodOpt, animate: true, scale: 1, pal: palSrc, walkSpeed: 0.6, model: `pet_merchant67_${lv67}` });
       stat("寵物商人洛恩", r.meshes);
       return;
     }
     const f = charFile("pet_merchant_v2");
     const r = await load(f.near);
     const far = f.far ? await load(f.far) : null;
-    merchant = setupPetMerchantV2(scene, r, { lite, shadows, far, lod: lodOpt });
+    merchant = setupPetMerchantV2(scene, r, { lite, shadows, far, lod: lodOpt, animate: true });
     stat("寵物商人洛恩", r.meshes);
   });
   let npcs: VillageNpcs | null = null;
@@ -226,7 +228,7 @@ export async function loadVillageArtFull(scene: Scene, lite: boolean, shadows: S
         }
       }),
     );
-    npcs = setupVillageNpcs(scene, got, { lite, shadows, lod: lodOpt });
+    npcs = setupVillageNpcs(scene, got, { lite, shadows, lod: lodOpt, animate: npcAnimEnabled() });
     const ms = [...got.values()].flatMap((r) => r.near.meshes);
     stat("正式NPC（8位）", ms);
     npcSetUsed = v67 ? "v67" : "v66";

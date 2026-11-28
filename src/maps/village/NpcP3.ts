@@ -96,9 +96,12 @@ export function copyNormalMap(m: Material, s: StandardMaterial): void {
 
 /**
  * Stage 6.7：使用者提供的 Tripo 正式 NPC（public/models/village-npc67/，已綁骨架、尺寸與腳底高度已統一）。
- * 檔名 <stem>_{hq,lite,far}.glb；尺寸已含在模型內（縮放 1）。沒有列在這裡的 NPC 沿用 Stage 6.6 模型（星願商會掌櫃：沒有提供 Tripo 模型）。
+ * 檔名 <stem>_{hq,lite,far}.glb；尺寸已含在模型內（縮放 1）。沒有列在這裡的 NPC 沿用 Stage 6.6 模型。
+ * 2026-11-28：星願商會掌櫃改用 NPC010 Tripo 正式模型（靜態，沒有骨架；對話時只轉整個角色）。
  */
 export const NPC67: Readonly<Record<string, string>> = {
+  // 2026-11-28：NPC010 星願商會掌櫃・葛蘭特正式模型（Tripo；靜態站姿、沒有骨架，art/village-npc67/tools/static010.mjs）
+  guild: "npc_guild67",
   swordmaster: "npc_swordmaster67",
   knight: "npc_knight67",
   smith: "npc_smith67",
@@ -130,8 +133,10 @@ interface Set_ {
 export function setupVillageNpcs(
   scene: Scene,
   loaded: Map<string, { near: Loaded; far: Loaded | null; scale?: number; model?: string }>,
-  opt: { lite: boolean; shadows?: ShadowGenerator | null; lod?: NpcLodOptions },
+  opt: { lite: boolean; shadows?: ShadowGenerator | null; lod?: NpcLodOptions; animate?: boolean },
 ): VillageNpcs {
+  // 2026-11-28：預設靜態站姿（不播骨架動作、不播職業小動作）；對話時只轉整個角色
+  const animate = opt.animate ?? false;
   const cache = new Map<Material, StandardMaterial>();
   const stats: VillageNpcs["stats"] = {};
   const lodOpt: NpcLodOptions = opt.lod ?? { lod: false, near: 18, animThrottle: false, animFar: 32 };
@@ -147,6 +152,8 @@ export function setupVillageNpcs(
     nextBlink: number;
     blinkAt: number;
     nextAct: number;
+    /** 這位 NPC 是否播骨架動作（2026-11-29：有 Idle 動作的才播；NPC010 靜態模型沒有骨架→維持靜態） */
+    anim: boolean;
     actUntil: number;
     morphs: { influence: number }[];
   }
@@ -205,17 +212,18 @@ export function setupVillageNpcs(
         }
       }
     }
-    const one: One = { spot, root, sets, current: "", facing: spot.yaw, lod: 0, paused: false, nextBlink: rnd(0.5, 4), blinkAt: -1, nextAct: rnd(22, 40), actUntil: 0, morphs };
+    const hasAnim = animate && near.set.anims.has("Idle");
+    const one: One = { anim: hasAnim, spot, root, sets, current: "", facing: spot.yaw, lod: 0, paused: false, nextBlink: rnd(0.5, 4), blinkAt: -1, nextAct: rnd(22, 40), actUntil: 0, morphs };
     if (far) for (const m of far.set.meshes) m.isVisible = false;
     // 待機錯開起點：八位不會同時呼吸（近／遠兩組同一個起點，切換 LOD 時姿勢一致）
-    for (const st of sets) {
+    for (const st of hasAnim ? sets : []) {
       const idle = st.anims.get("Idle");
       if (idle) {
         idle.start(true, 0.92 + 0.04 * (k % 4));
         idle.goToFrame(idle.from + ((idle.to - idle.from) * k) / 8);
       }
     }
-    one.current = "Idle";
+    one.current = hasAnim ? "Idle" : "Static";
     all.push(one);
     stats[prof.spot] = { triangles: Math.round(near.tris), farTriangles: Math.round(far?.tris ?? 0), meshes: near.set.meshes.length, animations: [...near.set.anims.keys()], model: r.model ?? `npc_${prof.key}` };
     k++;
@@ -223,6 +231,7 @@ export function setupVillageNpcs(
 
   let lodOn = true;
   const play = (o: One, name: string): void => {
+    if (!o.anim) return;
     if (o.current === name) return;
     for (const st of o.sets) {
       const g = st.anims.get(name);
@@ -269,7 +278,7 @@ export function setupVillageNpcs(
         o.root.rotation.y = o.facing;
         // Stage 6.6：待機時偶爾播放職業小動作（各 NPC 時間錯開；對話、轉身、暫停時不播）
         let idleName = "Idle";
-        if (!talking && Math.abs(d) <= 0.3 && !o.paused) {
+        if (o.anim && !talking && Math.abs(d) <= 0.3 && !o.paused) {
           if (o.actUntil > clock) idleName = "Act";
           else if (clock >= o.nextAct && actLen(o) > 0) {
             o.actUntil = clock + actLen(o);
@@ -306,7 +315,7 @@ export function setupVillageNpcs(
         if (lodOpt.animThrottle) {
           const shown = o.sets[o.lod]!.meshes[0];
           const inView = !camera || !shown || camera.isInFrustum(shown);
-          setPaused(o, !talking && (dist > lodOpt.animFar || !inView));
+          if (o.anim) setPaused(o, !talking && (dist > lodOpt.animFar || !inView));
         }
       }
     },

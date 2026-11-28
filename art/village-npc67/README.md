@@ -9,3 +9,9 @@
 4. `tools/build67.py`：骨架（18 根，靜止旋轉為單位）＋權重（`rig67.compute_weights`：軀幹分段、手臂鏈、武器剛體綁手、腿鏈＋腳底；鄰接平滑；每頂點 ≤4 骨）＋動作（`anim67.py`：Idle／Talk／Turn／Act；洛恩 Walk 為矢狀面兩骨 IK，支撐期腳底相對身體以 0.6 m/s 後移）→ GLB。HQ／Lite／遠距用同一套骨架、權重規則與動作。
 5. 檢查：`glbread.py` 獨立讀回 GLB 做蒙皮；`qa_mm.py`（每個動作的邊長變化、臉部變形、最低點）→ `qa67.json`；`qa_walk.py`（支撐期腳底滑動）；`sheet_npc.py`（綁定姿勢 vs 原始網格、各動作抽格圖）。
 各 NPC 的骨架位置與動作在 `tools/cfgs.py`、`tools/cfg_merchant.py`。工具腳本內的路徑以 /home/claude 開發環境為準。
+
+## 2026-11-28：NPC010 星願商會掌櫃・葛蘭特（靜態）
+
+- 原檔 `source/NPC010_Merchant.glb`（Claude C 轉交、使用者 Tripo 交付；未修改）。
+- `node art/village-npc67/tools/static010.mjs` → `npc_guild67_{hq,lite,far}.glb`：面向 +X → +Z；頭頂（頭髮）1.36 m；腳底＝身體中央最低點 y 0；HQ 9,673 面＋底色 1024＋法線 512、Lite 5,000 面＋512、遠距 2,000 面＋256；沒有骨架、沒有動作。
+- 使用者決定：所有村莊人物 NPC 暫時靜態站姿（`src/maps/village/npcMode.ts`；`&npcanim=1` 恢復 6.7 動作對照）。
