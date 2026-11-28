@@ -248,3 +248,38 @@ test("V3.1 吊車：抓斗在整個旋轉範圍內，最低點離地至少 2.4 m
     assert.ok(clear >= 2.4, `${c.id} 抓斗最低離地 ${clear.toFixed(2)} m`);
   }
 });
+
+test("V3.2 廠房 Tripo 預定擺放：不壓主路線、出生區、橋梯、四大地標，留在平台內", async () => {
+  const { BUILDING_PLACEMENTS, buildingFootprint } = await import("../../src/maps/junkyard/buildingSlots.ts");
+  const L = await import("../../src/maps/junkyard/layout.ts");
+  const { PLACEMENTS, CRANE_SPECS } = await import("../../src/maps/junkyard/landmarkSlots.ts");
+  const segD = (px: number, pz: number, ax: number, az: number, bx: number, bz: number): number => {
+    const vx = bx - ax;
+    const vz = bz - az;
+    const t = Math.max(0, Math.min(1, ((px - ax) * vx + (pz - az) * vz) / (vx * vx + vz * vz || 1e-9)));
+    return Math.hypot(px - ax - vx * t, pz - az - vz * t);
+  };
+  for (const p of BUILDING_PLACEMENTS) {
+    const c = buildingFootprint(p);
+    const pts: [number, number][] = [];
+    for (let i = 0; i < 4; i++) {
+      const a = c[i]!;
+      const b = c[(i + 1) % 4]!;
+      for (let k = 0; k <= 40; k++) pts.push([a[0] + ((b[0] - a[0]) * k) / 40, a[1] + ((b[1] - a[1]) * k) / 40]);
+    }
+    const minOver = (f: (x: number, z: number) => number): number => Math.min(...pts.map(([x, z]) => f(x, z)));
+    let route = Infinity;
+    for (let i = 0; i + 1 < L.MAIN_ROUTE.length; i++) {
+      const a = L.MAIN_ROUTE[i]!;
+      const b = L.MAIN_ROUTE[i + 1]!;
+      route = Math.min(route, minOver((x, z) => segD(x, z, a.x, a.z, b.x, b.z)));
+    }
+    const spawn = Math.min(...L.SPAWNS.map((s) => minOver((x, z) => Math.hypot(x - s.x, z - s.z)) - s.r));
+    const deck = Math.min(...L.DECKS.map((d) => minOver((x, z) => segD(x, z, d.a.x, d.a.z, d.b.x, d.b.z)) - d.w / 2));
+    const pl = L.PLATEAUS.find((q) => q.id === p.zone)!;
+    const edge = minOver((x, z) => Math.min(pl.hx - Math.abs(x - pl.x), pl.hz - Math.abs(z - pl.z)));
+    const lm = Math.min(...[...PLACEMENTS, ...CRANE_SPECS].map((q) => minOver((x, z) => Math.hypot(x - q.x, z - q.z))));
+    const msg = `${p.id}: route ${route.toFixed(1)} spawn ${spawn.toFixed(1)} deck ${deck.toFixed(1)} edge ${edge.toFixed(1)} landmark ${lm.toFixed(1)}`;
+    assert.ok(route >= 4.5 && spawn >= 1.2 && deck >= 4.5 && edge >= 1.5 && lm >= 10, msg);
+  }
+});

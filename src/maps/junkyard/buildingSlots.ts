@@ -1,0 +1,127 @@
+/**
+ * 星廢垃圾場 V3.2：周圍廠房 Tripo 建築的規格與預定擺放（純資料，尚未接到遊戲）。
+ *
+ * - 模型到貨前，遊戲完全不讀這個檔案；程序化廠房（layout.ts 的 FACTORIES）維持不變。
+ * - 擺放只取代既有的 4 棟程序化廠房，不新增建築；道路、怪物出生區、傳送門、碰撞以外的地形都不變。
+ * - 座標慣例與四大地標相同：glTF +Y 向上、模型正面（大門）朝 +Z；yaw 把模型正面轉到世界方向 (sin yaw, cos yaw)。
+ * - 尺寸是「遊戲中 scale＝1 時」的公尺數；模型等比縮放（依寬 W），不拉伸。
+ * - 單元測試（junkyard-map.test.ts）檢查：每個擺放的佔地不壓到主路線、出生區、橋與階梯、平台邊緣、四大地標。
+ */
+
+export type BuildingKey = "machining" | "sorting" | "power";
+
+export interface BuildingModelSpec {
+  /** 資產編號 */
+  code: string;
+  name: string;
+  /** 遊戲檔名主幹（public/models/junkyard/<stem>_hq.glb／_lite.glb） */
+  stem: string;
+  /** 交付原檔（art/junkyard-lm/raw/） */
+  raw: string;
+  /** 主體佔地寬（模型 X）× 深（模型 Z）、主體牆高、含煙囪／塔的總高（m，scale＝1） */
+  w: number;
+  d: number;
+  bodyH: number;
+  totalH: number;
+  hqTris: number;
+  liteTris: number;
+  /** 底色／法線貼圖邊長 */
+  hqTex: [number, number];
+  liteTex: [number, number];
+  /** 檔案大小上限（KB） */
+  hqKB: number;
+  liteKB: number;
+}
+
+export const BUILDING_MODELS: Readonly<Record<BuildingKey, BuildingModelSpec>> = {
+  machining: {
+    code: "BD01",
+    name: "廢棄機械加工廠",
+    stem: "jy_bd_machining",
+    raw: "Starwish_Junkyard_BD01_MachiningWorks_RAW.glb",
+    w: 22,
+    d: 17,
+    bodyH: 13,
+    totalH: 20,
+    hqTris: 14000,
+    liteTris: 5000,
+    hqTex: [1024, 512],
+    liteTex: [512, 256],
+    hqKB: 1300,
+    liteKB: 500,
+  },
+  sorting: {
+    code: "BD02",
+    name: "廢料分類回收站",
+    stem: "jy_bd_sorting",
+    raw: "Starwish_Junkyard_BD02_SortingStation_RAW.glb",
+    w: 12,
+    d: 14,
+    bodyH: 8,
+    totalH: 12.5,
+    hqTris: 10000,
+    liteTris: 3500,
+    hqTex: [1024, 512],
+    liteTex: [512, 256],
+    hqKB: 1100,
+    liteKB: 400,
+  },
+  power: {
+    code: "BD03",
+    name: "老舊魔導能源廠房",
+    stem: "jy_bd_power",
+    raw: "Starwish_Junkyard_BD03_ArcanePowerHouse_RAW.glb",
+    w: 16,
+    d: 14,
+    bodyH: 10,
+    totalH: 16,
+    hqTris: 12000,
+    liteTris: 4500,
+    hqTex: [1024, 512],
+    liteTex: [512, 256],
+    hqKB: 1200,
+    liteKB: 450,
+  },
+};
+
+export interface BuildingPlacement {
+  id: string;
+  model: BuildingKey;
+  /** 取代的程序化廠房（layout.ts FACTORIES 的 id） */
+  replaces: string;
+  x: number;
+  z: number;
+  /** 地面高度（平台面） */
+  y: number;
+  /** 大門朝向（π＝朝南 −Z） */
+  yaw: number;
+  /** 等比縮放 */
+  s: number;
+  zone: "factory" | "recycle";
+}
+
+export const BUILDING_PLACEMENTS: readonly BuildingPlacement[] = [
+  // 工廠高台北側主廠房：大門朝南，面向熔爐廣場與「鐮螂機庫」路線點
+  { id: "bd_fac1", model: "machining", replaces: "fac1", x: -84, z: 90, y: 14, yaw: Math.PI, s: 1, zone: "factory" },
+  // 工廠高台西南角附屬廠房：同一模型縮 0.62、轉向東（原本大門朝向懸崖），往平台內移 1.5 m，離平台邊緣 1.7 m
+  { id: "bd_fac3", model: "machining", replaces: "fac3", x: -91, z: 56.5, y: 14, yaw: Math.PI / 2, s: 0.62, zone: "factory" },
+  // 回收處理區：大門朝南，面向吊車與南側主路線
+  { id: "bd_rec1", model: "sorting", replaces: "rec1", x: -86, z: -30, y: 6, yaw: Math.PI, s: 1, zone: "recycle" },
+  // 工廠高台東側：大門朝南略偏東（沿用原本 0.2 rad），左後方接魔導能源管線 p2（起點 −40, 50, Y 15.5）
+  { id: "bd_fac2", model: "power", replaces: "fac2", x: -32, z: 60, y: 14, yaw: Math.PI + 0.2, s: 1, zone: "factory" },
+];
+
+/** 擺放佔地的四角（世界 x,z），scale 已套用 */
+export function buildingFootprint(p: BuildingPlacement): [number, number][] {
+  const m = BUILDING_MODELS[p.model];
+  const hx = (m.w * p.s) / 2;
+  const hz = (m.d * p.s) / 2;
+  const c = Math.cos(p.yaw);
+  const s = Math.sin(p.yaw);
+  return [
+    [-hx, -hz],
+    [hx, -hz],
+    [hx, hz],
+    [-hx, hz],
+  ].map(([u, v]) => [p.x + u! * c + v! * s, p.z - u! * s + v! * c]);
+}
