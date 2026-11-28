@@ -81,18 +81,18 @@ for (const name of browsers) {
       run.results.npcModels = npcInfo.stats;
       const npcIds = ["sword", "knight", "smith", "mage", "church", "circus", "warehouse", "guild"];
       const v67early = npcIds.filter((id) => id !== "guild");
-      // 2026-11-29 使用者決定：設施 NPC 恢復原地活動（Idle／Turn／Talk／Act，不走動）；商會掌櫃 NPC010 是靜態模型（沒有骨架）→ 靜態站姿
-      check("正式NPC：8 位都已載入，各 1 個網格；七位 Tripo NPC 有待機／轉身／對話／職業小動作並播放待機，商會掌櫃靜態站姿", npcIds.every((id) => npcInfo.stats[id] && npcInfo.stats[id].meshes === 1) && v67early.every((id) => ["Idle", "Turn", "Talk", "Act"].every((a) => npcInfo.stats[id].animations.includes(a)) && ["Idle", "Act", "Turn"].includes(npcInfo.state[id]?.anim)) && npcInfo.state.guild?.anim === "Static" && new Set(v67early.map((id) => npcInfo.state[id].nextAct)).size >= 5, npcInfo);
+      // 2026-11-29 使用者決定：設施 NPC 恢復原地活動（不走動）；商會掌櫃 NPC010 改用 Tripo 綁骨版（Idle／Talk／Act，沒有 Turn）
+      check("正式NPC：8 位都已載入，各 1 個網格；七位 Tripo NPC 有待機／轉身／對話／職業小動作，商會掌櫃有待機／對話／小動作；全部原地播放待機、小動作時間錯開", npcIds.every((id) => npcInfo.stats[id] && npcInfo.stats[id].meshes === 1) && v67early.every((id) => ["Idle", "Turn", "Talk", "Act"].every((a) => npcInfo.stats[id].animations.includes(a))) && ["Idle", "Talk", "Act"].every((a) => npcInfo.stats.guild?.animations.includes(a)) && npcIds.every((id) => ["Idle", "Act", "Act2", "Turn"].includes(npcInfo.state[id]?.anim)) && new Set(npcIds.map((id) => npcInfo.state[id].nextAct)).size >= 6, npcInfo);
       // Stage 6.6：全村美術升級（外觀開啟、草叢小花、NPC 眨眼形狀鍵與職業小動作）
       {
         const a66 = await V(() => window.__starwishVillage.art66());
         run.results.art66 = a66;
         const minT = q === "high" ? 1200 : q === "medium" ? 700 : 300;
         check(`Stage 6.6 美術升級開啟：草叢 ≥ ${minT}、小花 ≥ ${Math.round(minT / 3)}（各 1 次繪製）、曝光 1.0／對比 1.12`, a66.look === true && a66.foliage && a66.foliage.tufts >= minT && a66.foliage.flowers >= Math.round(minT / 3) && a66.foliage.drawCalls === 2 && Math.abs(a66.lighting.exposure - 1) < 1e-6 && Math.abs(a66.lighting.contrast - 1.12) < 1e-6, a66);
-        // Stage 6.7：七位 Tripo 正式 NPC（v67）；2026-11-28 星願商會掌櫃改用 NPC010 Tripo 正式模型（靜態、沒有骨架）
+        // Stage 6.7：七位 Tripo 正式 NPC（v67）；2026-11-29 星願商會掌櫃＝NPC010 Tripo 綁骨版
         //   Tripo 模型的眼睛畫在貼圖上、沒有眼皮幾何 → 不支援眨眼（blinkTargets 0），不宣稱有眨眼
         const v67ids = npcIds.filter((id) => id !== "guild");
-        check("正式 NPC：八位都使用 Tripo 模型（v67，依畫質 HQ／Lite）；商會掌櫃＝NPC010 靜態模型（沒有骨架動作）", v67ids.every((id) => npcInfo.stats[id].model === `npc_${({ sword: "swordmaster", church: "priest", circus: "clown" })[id] ?? id}67_${lod}`) && npcInfo.stats.guild?.model === `npc_guild67_${lod}` && npcInfo.stats.guild.animations.length === 0 && npcInfo.stats.guild.triangles <= 10000, Object.fromEntries(npcIds.map((id) => [id, { model: npcInfo.stats[id].model, tris: npcInfo.stats[id].triangles, far: npcInfo.stats[id].farTriangles, anims: npcInfo.stats[id].animations }])));
+        check("正式 NPC：八位都使用 Tripo 模型（v67，依畫質 HQ／Lite）；商會掌櫃＝NPC010 綁骨版（面數 ≤ 1 萬）", v67ids.every((id) => npcInfo.stats[id].model === `npc_${({ sword: "swordmaster", church: "priest", circus: "clown" })[id] ?? id}67_${lod}`) && npcInfo.stats.guild?.model === `npc_guild67_${lod}` && npcInfo.stats.guild.animations.includes("Idle") && npcInfo.stats.guild.triangles <= 10000, Object.fromEntries(npcIds.map((id) => [id, { model: npcInfo.stats[id].model, tris: npcInfo.stats[id].triangles, far: npcInfo.stats[id].farTriangles, anims: npcInfo.stats[id].animations }])));
         check("眨眼：Tripo 模型不支援（不假裝）", npcIds.every((id) => npcInfo.state[id].blinkTargets === 0), Object.fromEntries(npcIds.map((id) => [id, npcInfo.state[id].blinkTargets])));
         const n67 = await V(() => window.__starwishVillage.npc67());
         run.results.npc67 = n67;
@@ -216,7 +216,7 @@ for (const name of browsers) {
         run.results.boardTap = { near, far, dialog: dlg.slice(0, 60) };
         check("Stage 6.7 委託佈告欄：在佈告欄前點擊 → 開啟委託介面；離太遠 → 只提示靠近", near === "board" && /委託/.test(dlg) && far === "too-far", run.results.boardTap);
       }
-      check("正式NPC：對話時播放對話動作（Talk／面向玩家），結束後回到待機；商會掌櫃靜態模型只整體轉向", npcRes.filter((r) => r.id !== "board").every((r) => r.id === "guild" ? r.talkAnim === "Static" && r.afterAnim === "Static" : (r.talkAnim === "Talk" || r.talkAnim === "Turn") && r.afterAnim !== "Talk"), npcRes.map((r) => ({ id: r.id, talk: r.talkAnim, after: r.afterAnim })));
+      check("正式NPC：對話時播放對話動作（Talk／面向玩家），結束後回到待機", npcRes.filter((r) => r.id !== "board").every((r) => (r.talkAnim === "Talk" || r.talkAnim === "Turn") && r.afterAnim !== "Talk"), npcRes.map((r) => ({ id: r.id, talk: r.talkAnim, after: r.afterAnim })));
       check("鐵匠只有一位（轉職＋裝備鑑定）", npcs.filter((n) => n.id === "smith").length === 1 && /轉職/.test(npcs.find((n) => n.id === "smith").role) && /鑑定/.test(npcs.find((n) => n.id === "smith").role), npcs.find((n) => n.id === "smith"));
       // 星願商會：選單 → 交易所三分類（裝備／寵物詳細資料）→ 購買 → 掛賣（鎖定）→ 取消（解鎖）→ 再掛賣 → 他人買走（示範）→ 領取收益
       {

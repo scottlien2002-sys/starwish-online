@@ -100,7 +100,8 @@ export function copyNormalMap(m: Material, s: StandardMaterial): void {
  * 2026-11-28：星願商會掌櫃改用 NPC010 Tripo 正式模型（靜態，沒有骨架；對話時只轉整個角色）。
  */
 export const NPC67: Readonly<Record<string, string>> = {
-  // 2026-11-28：NPC010 星願商會掌櫃・葛蘭特正式模型（Tripo；靜態站姿、沒有骨架，art/village-npc67/tools/static010.mjs）
+  // 2026-11-29：NPC010 星願商會掌櫃・葛蘭特 Tripo 綁骨版（Idle＝抱臂、Talk＝點頭附和、Act＝打招呼 greet_02；沒有轉身動作）
+  //   art/village-npc67/tools/rig010.mjs
   guild: "npc_guild67",
   swordmaster: "npc_swordmaster67",
   knight: "npc_knight67",
@@ -152,9 +153,11 @@ export function setupVillageNpcs(
     nextBlink: number;
     blinkAt: number;
     nextAct: number;
-    /** 這位 NPC 是否播骨架動作（2026-11-29：有 Idle 動作的才播；NPC010 靜態模型沒有骨架→維持靜態） */
+    /** 這位 NPC 是否播骨架動作（2026-11-29：有 Idle 動作的才播；沒有骨架的模型維持靜態） */
     anim: boolean;
     actUntil: number;
+    /** 正在播的職業小動作（Act，或有第二套時的 Act2） */
+    actName: string;
     morphs: { influence: number }[];
   }
   const all: One[] = [];
@@ -213,7 +216,7 @@ export function setupVillageNpcs(
       }
     }
     const hasAnim = animate && near.set.anims.has("Idle");
-    const one: One = { anim: hasAnim, spot, root, sets, current: "", facing: spot.yaw, lod: 0, paused: false, nextBlink: rnd(0.5, 4), blinkAt: -1, nextAct: rnd(22, 40), actUntil: 0, morphs };
+    const one: One = { anim: hasAnim, spot, root, sets, current: "", facing: spot.yaw, lod: 0, paused: false, nextBlink: rnd(0.5, 4), blinkAt: -1, nextAct: rnd(22, 40), actUntil: 0, actName: "Act", morphs };
     if (far) for (const m of far.set.meshes) m.isVisible = false;
     // 待機錯開起點：八位不會同時呼吸（近／遠兩組同一個起點，切換 LOD 時姿勢一致）
     for (const st of hasAnim ? sets : []) {
@@ -237,14 +240,14 @@ export function setupVillageNpcs(
       const g = st.anims.get(name);
       if (!g) continue;
       for (const [n, a] of st.anims) if (n !== name && (a.isPlaying || a.isStarted)) a.stop();
-      g.start(name !== "Act", 1);
+      g.start(!name.startsWith("Act"), 1);
       if (o.paused) g.pause();
     }
     o.current = name;
   };
   /** Stage 6.6：職業小動作（Act，2～3 秒，播一次）長度 */
-  const actLen = (o: One): number => {
-    const g = o.sets[0]!.anims.get("Act");
+  const actLen = (o: One, name = o.actName): number => {
+    const g = o.sets[0]!.anims.get(name);
     // Stage 6.7：依動作實際的影格率換算（glTF 載入器預設 60 fps）
     const fps = g?.targetedAnimations[0]?.animation.framePerSecond ?? 60;
     return g ? (g.to - g.from) / fps : 0;
@@ -279,16 +282,20 @@ export function setupVillageNpcs(
         // Stage 6.6：待機時偶爾播放職業小動作（各 NPC 時間錯開；對話、轉身、暫停時不播）
         let idleName = "Idle";
         if (o.anim && !talking && Math.abs(d) <= 0.3 && !o.paused) {
-          if (o.actUntil > clock) idleName = "Act";
-          else if (clock >= o.nextAct && actLen(o) > 0) {
+          if (o.actUntil > clock) idleName = o.actName;
+          else if (clock >= o.nextAct && actLen(o, "Act") > 0) {
+            // 有第二套小動作（Act2）的模型隨機二選一
+            o.actName = o.sets[0]!.anims.has("Act2") && Math.random() < 0.5 ? "Act2" : "Act";
             o.actUntil = clock + actLen(o);
             o.nextAct = clock + actLen(o) + rnd(12, 26);
-            idleName = "Act";
+            idleName = o.actName;
           }
-        } else if (o.current === "Act") {
+        } else if (o.current.startsWith("Act")) {
           o.actUntil = 0;
         }
-        play(o, Math.abs(d) > 0.3 ? "Turn" : talking ? "Talk" : idleName);
+        // 沒有轉身動作的模型（商會掌櫃）：轉向時沿用對話／待機動作，只轉整個角色
+        const turnName = o.sets[0]!.anims.has("Turn") ? "Turn" : talking ? "Talk" : "Idle";
+        play(o, Math.abs(d) > 0.3 ? turnName : talking ? "Talk" : idleName);
         // 眨眼：每 2.2～5.5 秒一次（偶爾連眨兩下），0.16 秒；遠距或暫停時不眨
         if (o.morphs.length && o.lod === 0 && !o.paused) {
           if (o.blinkAt < 0 && clock >= o.nextBlink) {
