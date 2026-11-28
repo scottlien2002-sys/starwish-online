@@ -8,7 +8,7 @@ name: Multiplayer Stage 8 (Claude D)
 # concurrency 依分支分開，不會取消其他人的 CI；不碰 main。
 on:
   push:
-    branches: ["feature/multiplayer-**", "integration/multiplayer-**"]
+    branches: ["feature/multiplayer-**", "integration/multiplayer-**", "integration/stage87-**"]
   workflow_dispatch:
 
 permissions:
@@ -234,8 +234,13 @@ jobs:
           node tests/combatfx-compat/check.mjs $refs
       - name: Stage 8.6R Target Lock compatibility (D's server rules == A's src/game/targetLock.ts; A's branch read only)
         run: |
-          git fetch -q --depth=1 origin integration/stage76-target-lock:refs/remotes/origin/integration/stage76-target-lock
-          node tests/target-lock-compat/check.mjs origin/integration/stage76-target-lock
+          # Stage 8.7（A 的整合分支）：A 的 targetLock.ts 就在這個分支裡 → 比對同一個 commit
+          if [ "${GITHUB_REF_NAME#integration/stage87-}" != "${GITHUB_REF_NAME}" ]; then
+            node tests/target-lock-compat/check.mjs HEAD
+          else
+            git fetch -q --depth=1 origin integration/stage76-target-lock:refs/remotes/origin/integration/stage76-target-lock
+            node tests/target-lock-compat/check.mjs origin/integration/stage76-target-lock
+          fi
       - name: Build
         env:
           VITE_MP_SERVER: ${{ vars.MP_SERVER_URL }}
@@ -256,6 +261,16 @@ jobs:
         id: mpwebkit
         continue-on-error: true
         run: node tests/e2e/run-mp-e2e.mjs dist webkit
+      - name: Stage 8.7 (Claude A) — n75 male + Target Lock in multiplayer (Chromium + WebKit)
+        id: mpn75
+        if: always()
+        continue-on-error: true
+        env:
+          MP_E2E_N75: "1"
+          MP_E2E_TAG: n75_
+        run: |
+          node tests/e2e/run-mp-e2e.mjs dist chromium
+          MP_E2E_TAG=n75wk_ node tests/e2e/run-mp-e2e.mjs dist webkit
       - name: Shared asset plan + migration test (/shared-assets/v1 simulated, Chromium)
         id: migrate
         continue-on-error: true
@@ -280,11 +295,11 @@ jobs:
           cp test-results/shared-assets-plan.json /tmp/res/game/ 2>/dev/null || true
           cp -r test-results/mp-render /tmp/res/game/ 2>/dev/null || true
           (cd test-results 2>/dev/null && find . -maxdepth 3 -name '*.json' -not -path './mp-*' -exec cp --parents {} /tmp/res/game/ \;) || true
-          echo "{\"job\":\"game\",\"commit\":\"${GITHUB_SHA}\",\"run\":\"${GITHUB_RUN_ID}\",\"mpChromium\":\"${{ steps.mpchromium.outcome }}\",\"mpWebkit\":\"${{ steps.mpwebkit.outcome }}\",\"world\":\"${{ steps.world.outcome }}\",\"migrate\":\"${{ steps.migrate.outcome }}\",\"render\":\"${{ steps.render.outcome }}\"}" > /tmp/res/game/meta.json
+          echo "{\"job\":\"game\",\"commit\":\"${GITHUB_SHA}\",\"run\":\"${GITHUB_RUN_ID}\",\"mpChromium\":\"${{ steps.mpchromium.outcome }}\",\"mpWebkit\":\"${{ steps.mpwebkit.outcome }}\",\"mpN75\":\"${{ steps.mpn75.outcome }}\",\"world\":\"${{ steps.world.outcome }}\",\"migrate\":\"${{ steps.migrate.outcome }}\",\"render\":\"${{ steps.render.outcome }}\"}" > /tmp/res/game/meta.json
           cd /tmp/res
           git init -q -b r && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "mp85 game results ${GITHUB_SHA::7}"
           git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/results/mp85-game-${GITHUB_RUN_ID}"
       - name: Fail if tests failed
-        if: steps.mpchromium.outcome != 'success' || steps.mpwebkit.outcome != 'success' || steps.world.outcome != 'success' || steps.migrate.outcome != 'success'
+        if: steps.mpchromium.outcome != 'success' || steps.mpwebkit.outcome != 'success' || steps.mpn75.outcome != 'success' || steps.world.outcome != 'success' || steps.migrate.outcome != 'success'
         run: exit 1

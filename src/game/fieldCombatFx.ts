@@ -12,7 +12,7 @@ import { Vector3, type Camera, type Scene, type TransformNode, type Mesh } from 
 import { CombatFx, type FxActor, type PrewarmReport, type SkillDef, type SkillHooks, type SkillFxHandle, type ClipTiming, type FxKey, type Palette, type SfxKey, type VfxTier } from "../combat-vfx/integration/index.ts";
 import { VFX_QUALITY } from "../combat-vfx/core/quality.ts";
 
-/** 戰鬥文字種類（HUD 暫定）。block 在 C 的樣式表還沒有專用樣式，暫時用「未命中」樣式顯示「格擋」 */
+/** 戰鬥文字種類（HUD 暫定）。block 用 C 的專用格擋樣式（Stage 7.5 修正版起） */
 export type CombatTextKind = "damage" | "crit" | "heal" | "miss" | "block" | "hurt";
 
 export interface CombatHudSettings {
@@ -65,6 +65,11 @@ export class FieldCombatFx {
   /** 相容舊程式（D 的多人程式讀 fx.vfx.stats 等） */
   get vfx() {
     return this.fx.vfx;
+  }
+
+  /** C 的傷害數字（D 的多人程式共用，不另建第二套） */
+  get numbers() {
+    return this.fx.damage;
   }
 
   get audio() {
@@ -138,7 +143,7 @@ export class FieldCombatFx {
         this.fx.damage.show(p, typeof value === "string" ? value : "未命中", "miss");
         break;
       case "block":
-        this.fx.damage.show(p, typeof value === "string" ? value : "格擋", "miss");
+        this.fx.damage.show(p, typeof value === "string" ? value : "格擋", "block");
         break;
       case "hurt":
         this.fx.damage.show(p, value, "player");
@@ -195,11 +200,26 @@ export class FieldCombatFx {
     this.stats.respawnFx++;
   }
 
-  /** 每格：本地玩家位置（距離預算、音效左右聲道）；回傳鏡頭震動位移 */
+  /** 每格（簡單用法）：advance＋updateVisuals；回傳鏡頭震動位移 */
   update(dt: number, listener?: Vector3): Vector3 {
-    if (this.disposed) return Vector3.ZeroReadOnly as Vector3;
+    this.advance(dt, listener);
+    return this.updateVisuals(dt);
+  }
+
+  /**
+   * 每格第一步（C 的建議順序）：推進技能時間軸、呼叫命中 hook（遊戲判定）。
+   * 之後由遊戲依 handle.timeline.t 設定角色動作，再呼叫 updateVisuals（拖尾、特效取這一格的姿勢）。
+   */
+  advance(dt: number, listener?: Vector3): void {
+    if (this.disposed) return;
     if (listener) this.fx.listener.copyFrom(listener);
-    return this.fx.update(dt);
+    this.fx.advance(dt);
+  }
+
+  /** 每格第二步：特效、投射物、拖尾、音效、畫面效果；回傳鏡頭震動位移 */
+  updateVisuals(dt: number): Vector3 {
+    if (this.disposed) return Vector3.ZeroReadOnly as Vector3;
+    return this.fx.updateVisuals(dt);
   }
 
   diag() {

@@ -20,16 +20,22 @@ import {
   Mesh,
   MeshBuilder,
   ParticleSystem,
+  type AbstractMesh,
   type Scene,
   StandardMaterial,
   TrailMesh,
   TransformNode,
+  Quaternion,
   Vector3,
 } from "@babylonjs/core";
 import type { FxKey, Palette } from "../core/skills.ts";
 import { VFX_QUALITY, type VfxQualityConfig, type VfxTier, particleCount } from "../core/quality.ts";
 import { VfxBudget, type VfxOwner, type VfxPriority } from "../core/budget.ts";
 import { fxTexture, type TexKey } from "./textures.ts";
+import { groundHeight, type GroundFn } from "../core/ground.ts";
+
+/** 會貼著坡面傾斜的平面地面特效（takeMesh 的 key） */
+const TILT_KEYS = new Set(["shock", "crack", "circle", "circleBig", "gglow", "heal", "whirl", "cring"]);
 import { PALETTES, type PaletteColors } from "./palette.ts";
 
 export type VfxEnvironment = "dark" | "bright";
@@ -47,6 +53,8 @@ export interface SpawnOptions {
   emitterMesh?: Mesh;
   /** 與鏡頭的距離（預算用） */
   distance?: number;
+  /** 重要戰鬥特效（影響本地玩家）：主層不受距離／份額／上限限制（見 VfxRequest.essential） */
+  essential?: boolean;
 }
 
 interface MeshFx {
@@ -63,6 +71,9 @@ interface MeshFx {
   spin: number;
   n: number;
   tick: (f: MeshFx, u: number, dt: number) => void;
+  /** 地形傾斜（斜坡上的平面地面特效貼著坡面）：mesh 與各層的父節點；位置仍以世界座標計算 */
+  tilt?: TransformNode;
+  tiltOn?: boolean;
 }
 
 interface PsFx {
@@ -164,7 +175,11 @@ export class VfxSystem {
   private mat(tex: TexKey | null, color: Color3): StandardMaterial {
     const id = `${tex ?? "none"}|${color.toHexString()}`;
     const hit = this.mats.get(id);
-    if (hit) return hit.mat;
+    if (hit) {
+      // 保險：共用貼圖若被外部釋放，換回快取中有效的貼圖
+      if (tex && !hit.mat.diffuseTexture?.getInternalTexture()) hit.mat.diffuseTexture = fxTexture(this.scene, tex, this.q.textureSize);
+      return hit.mat;
+    }
     const m = new StandardMaterial(`fxm_${id}`, this.scene);
     if (tex) {
       m.diffuseTexture = fxTexture(this.scene, tex, this.q.textureSize);
@@ -211,6 +226,7 @@ export class VfxSystem {
     }
     f.mesh.setEnabled(true);
     for (const l of f.layers) l.setEnabled(true);
+    this.untilt(f);
     f.t = 0;
     f.follow = undefined;
     f.spin = 0;
@@ -225,8 +241,75 @@ export class VfxSystem {
     f.tick = tick;
     if (f.follow) f.mesh.position.copyFrom(f.follow.getAbsolutePosition()).addInPlace(f.offset);
     tick(f, 0, 0);
+    f.tiltOn = !!this.ground && TILT_KEYS.has(f.key);
+    this.applyTilt(f);
     this.floor(f);
     this.active.push(f);
+  }
+
+  // ------------------------------------------------------------------ 地形高度、坡面
+
+  /** 地面高度函式（CombatFx.setGround 設定）；null＝平地 y＝0 */
+  ground: GroundFn | null = null;
+
+  /** 地面高度（沒有設定時 0） */
+  groundY(x: number, z: number): number {
+    return this.ground ? groundHeight(this.ground, x, z) : 0;
+  }
+
+  /** 地面法線（有限差分，最多傾斜 35°）；平地回傳 null */
+  private groundNormal(x: number, z: number): Vector3 | null {
+    if (!this.ground) return null;
+    const d = 0.5;
+    const hx = (groundHeight(this.ground, x + d, z) - groundHeight(this.ground, x - d, z)) / (2 * d);
+    const hz = (groundHeight(this.ground, x, z + d) - groundHeight(this.ground, x, z - d)) / (2 * d);
+    if (Math.abs(hx) < 1e-3 && Math.abs(hz) < 1e-3) return null;
+    const n = new Vector3(-hx, 1, -hz).normalize();
+    const maxTilt = Math.cos((35 * Math.PI) / 180);
+    if (n.y < maxTilt) {
+      const hor = new Vector3(n.x, 0, n.z).normalize().scale(Math.sqrt(1 - maxTilt * maxTilt));
+      return new Vector3(hor.x, maxTilt, hor.z);
+    }
+    return n;
+  }
+
+  /**
+   * 平面地面特效貼著坡面：父節點以特效中心為支點旋轉（世界 = P + R·(本地 − P)）。
+   * 特效程式照舊用世界座標設定 position／rotation.y，所以旋轉、縮放、跟隨都不用改。
+   */
+  private applyTilt(f: MeshFx): void {
+    if (!f.tiltOn) return;
+    const P = f.mesh.position;
+    const n = this.groundNormal(P.x, P.z);
+    if (!n) {
+      if (f.tilt) {
+        f.tilt.rotationQuaternion = Quaternion.Identity();
+        f.tilt.position.setAll(0);
+      }
+      return;
+    }
+    if (!f.tilt) f.tilt = new TransformNode(`fxTilt_${f.key}`, this.scene);
+    if (f.mesh.parent !== f.tilt) {
+      f.mesh.parent = f.tilt;
+      for (const l of f.layers) if (!l.parent) l.parent = f.tilt;
+    }
+    const up = Vector3.Up();
+    const axis = Vector3.Cross(up, n);
+    const ang = Math.acos(Math.max(-1, Math.min(1, Vector3.Dot(up, n))));
+    const q = Quaternion.RotationAxis(axis.normalize(), ang);
+    f.tilt.rotationQuaternion = q;
+    const rp = new Vector3();
+    P.rotateByQuaternionToRef(q, rp);
+    f.tilt.position.copyFrom(P).subtractInPlace(rp);
+  }
+
+  private untilt(f: MeshFx): void {
+    f.tiltOn = false;
+    if (!f.tilt) return;
+    if (f.mesh.parent === f.tilt) f.mesh.parent = null;
+    for (const l of f.layers) if (l.parent === f.tilt) l.parent = null;
+    f.tilt.rotationQuaternion = Quaternion.Identity();
+    f.tilt.position.setAll(0);
   }
 
   /** visibility 不讓它剛好是 0（0 會被當成看不見而略過） */
@@ -240,6 +323,13 @@ export class VfxSystem {
   private takePs(key: string, cap: number): PsFx {
     const pool = this.psPool.get(key) ?? [];
     this.psPool.set(key, pool);
+    // 已被外部釋放的粒子系統（例如發射源網格被 dispose 時 Babylon 會連帶釋放）不再使用
+    for (let i = pool.length - 1; i >= 0; i--) {
+      if (!pool[i]!.busy && this.scene.particleSystems.indexOf(pool[i]!.ps) < 0) {
+        pool.splice(i, 1);
+        this.stats.pooledSystems--;
+      }
+    }
     let f = pool.find((p) => !p.busy && p.ps.getActiveCount() === 0 && p.ps.getCapacity() >= cap);
     if (!f) {
       const ps = new ParticleSystem(`ps_${key}_${pool.length}`, Math.max(cap, 8), this.scene);
@@ -260,10 +350,10 @@ export class VfxSystem {
       count: number; tex: TexKey; pal: PaletteColors; life: [number, number]; size: [number, number]; power: [number, number];
       emitter: (ps: ParticleSystem) => void; gravity?: number; blend?: number; rate?: number; duration?: number; stretched?: boolean;
       sizeEnd?: number; spin?: number; owner?: VfxOwner; priority?: VfxPriority; distance?: number; colors?: [Color4, Color4, Color4];
-      keepAdd?: boolean; drag?: number;
+      keepAdd?: boolean; drag?: number; essential?: boolean;
     },
   ): void {
-    const g = this.budget.request({ owner: o.owner ?? "self", priority: o.priority ?? "primary", particles: o.count, distance: o.distance });
+    const g = this.budget.request({ owner: o.owner ?? "self", priority: o.priority ?? "primary", particles: o.count, distance: o.distance, essential: o.essential });
     if (!g.allowed) return;
     const remoteScale = (o.owner ?? "self") === "self" || !this.remoteSimplify ? 1 : 0.6;
     const n = Math.max(2, particleCount(o.count, this.q, g.scale * remoteScale));
@@ -321,14 +411,18 @@ export class VfxSystem {
 
   // ------------------------------------------------------------------ 公開：生成特效
 
+  /** 測試／除錯用觀察者：每次要求生成特效時呼叫（是否核准由預算決定） */
+  onSpawn: ((key: FxKey, at: Vector3, owner: VfxOwner) => void) | null = null;
+
   spawn(key: FxKey, at: Vector3, opt: SpawnOptions = {}): void {
+    this.onSpawn?.(key, at, opt.owner ?? "self");
     const pal = PALETTES[opt.palette ?? "steel"];
     const owner = opt.owner ?? "self";
     const lite = (owner !== "self" && this.remoteSimplify) || !this.q.secondary;   // 其他玩家／低畫質：只畫主層
     const yaw = opt.yaw ?? 0;
     const sc = opt.scale ?? 1;
-    const req = (priority: VfxPriority, particles: number) => this.budget.request({ owner, priority, particles, distance: opt.distance });
-    const common = { owner, distance: opt.distance };
+    const req = (priority: VfxPriority, particles: number) => this.budget.request({ owner, priority, particles, distance: opt.distance, essential: opt.essential });
+    const common = { owner, distance: opt.distance, essential: opt.essential };
     switch (key) {
       // ---------------------------------------------------------------- 劍氣：主色弧＋白色核心＋外層柔光（三層）＋火花
       case "slashArc":
@@ -511,7 +605,7 @@ export class VfxSystem {
       case "chargeFlash": {
         this.spawn("hitFlash", at, { ...opt, scale: 1.3 * sc });
         this.spawn("hitRing", at, { ...opt, scale: 2.0 * sc });
-        this.spawn("shockwave", new Vector3(at.x, 0, at.z), { ...opt, scale: 0.7 * sc });
+        this.spawn("shockwave", new Vector3(at.x, this.groundY(at.x, at.z), at.z), { ...opt, scale: 0.7 * sc });
         break;
       }
       // ---------------------------------------------------------------- 光柱（施法釋放、星隕落點、祭司聖光、怪物重生）
@@ -689,7 +783,7 @@ export class VfxSystem {
           this.burst("critStars", at, { ...common, count: 40, tex: "star", pal: PALETTES.gold, life: [0.4, 0.8], size: [0.1, 0.24], power: [3, 7],
             emitter: (ps) => ps.createSphereEmitter(0.2, 1), gravity: -2, spin: 6, priority: "critical", drag: 0.3 });
           if (!lite) this.spawn("starShards", at, { ...opt, palette: "gold", scale: 1.2 });
-          this.spawn("shockwave", at.subtract(new Vector3(0, at.y, 0)), { ...opt, palette: "gold", scale: 0.45 });
+          this.spawn("shockwave", new Vector3(at.x, this.groundY(at.x, at.z), at.z), { ...opt, palette: "gold", scale: 0.45 });
           if (owner === "self") this.onCrit?.(at);
         }
         if (key === "boltImpact") this.spawn("starBurst", at, { ...opt, scale: 0.8 });
@@ -725,7 +819,7 @@ export class VfxSystem {
         const p = at.add(fwd.scale(0.6)).addInPlaceFromFloats(0, 0.6, 0);
         this.spawn("hitFlash", p, { ...opt, scale: 0.9 * sc });
         this.spawn("hitRing", p, { ...opt, scale: 1.4 * sc });
-        this.spawn("shockwave", new Vector3(p.x, 0, p.z), { ...opt, scale: 0.6 * sc });
+        this.spawn("shockwave", new Vector3(p.x, this.groundY(p.x, p.z), p.z), { ...opt, scale: 0.6 * sc });
         this.burst("bashSpark", p, { ...common, count: 30, tex: "spark", pal, life: [0.12, 0.25], size: [0.06, 0.14], power: [4, 8],
           emitter: (ps) => ps.createDirectedSphereEmitter(0.2, fwd.add(new Vector3(-0.5, -0.2, -0.5)), fwd.add(new Vector3(0.5, 0.5, 0.5))), stretched: true, priority: "primary" });
         break;
@@ -837,7 +931,7 @@ export class VfxSystem {
 
   launch(kind: "magicBolt" | "swordWave" | "meteor", from: Vector3, dir: Vector3, speed: number, opt: SpawnOptions = {}): Projectile | null {
     const owner = opt.owner ?? "self";
-    const g = this.budget.request({ owner, priority: "primary", particles: 40, distance: opt.distance });
+    const g = this.budget.request({ owner, priority: "primary", particles: 40, distance: opt.distance, essential: opt.essential });
     if (!g.allowed) return null;
     const lite = (owner !== "self" && this.remoteSimplify) || !this.q.secondary;
     const pal = PALETTES[opt.palette ?? (kind === "magicBolt" ? "azure" : kind === "meteor" ? "star" : "azure")];
@@ -955,6 +1049,9 @@ export class VfxSystem {
           trail.ps.stop();
           trail.stopAt = self.time;
           trail.freeAt = self.time + 0.6;
+          // 粒子尾巴的發射源是 core：先改成固定位置。否則 core.dispose() 會讓 Babylon 連帶釋放這個粒子系統
+          // ＋共用的星光／火花貼圖（ParticleSystem.dispose 預設會釋放貼圖），之後所有用到這張貼圖的材質都失效
+          detachEmitter(trail.ps);
         }
         self.budget.release(g.handle);
         // 材質是共用的，只釋放網格
@@ -982,10 +1079,12 @@ export class VfxSystem {
       const u = Math.min(1, f.t / f.dur);
       if (f.follow) f.mesh.position.copyFrom(f.follow.getAbsolutePosition()).addInPlace(f.offset);
       f.tick(f, u, dt);
+      if (f.tiltOn && f.follow) this.applyTilt(f);
       this.floor(f);
       if (u >= 1) {
         f.mesh.setEnabled(false);
         for (const l of f.layers) l.setEnabled(false);
+        this.untilt(f);
         this.budget.release(f.handle);
         this.active.splice(i, 1);
         this.meshPool.get(f.key)!.push(f);
@@ -997,6 +1096,7 @@ export class VfxSystem {
       if (this.time >= f.stopAt && f.ps.isStarted()) f.ps.stop();
       parts += f.ps.getActiveCount();
       if (this.time >= f.freeAt && f.ps.getActiveCount() === 0) {
+        detachEmitter(f.ps);
         f.busy = false;
         this.budget.release(f.handle);
         this.psActive.splice(i, 1);
@@ -1073,12 +1173,29 @@ export class VfxSystem {
     this.prewarmCancelled = true;
   }
 
+  /** 診斷：引用到已失效貼圖（沒有 GPU 貼圖）的特效材質與粒子系統名稱；正常應為空陣列 */
+  brokenTextures(): string[] {
+    const out: string[] = [];
+    for (const [id, { mat }] of this.mats) {
+      const t = mat.diffuseTexture;
+      if (t && !t.getInternalTexture()) out.push(`fxm_${id}`);
+    }
+    for (const l of this.psPool.values())
+      for (const f of l) {
+        const t = f.ps.particleTexture;
+        if (this.scene.particleSystems.indexOf(f.ps) < 0) out.push(`${f.ps.name}(disposed)`);
+        else if (t && !t.getInternalTexture() && f.busy) out.push(f.ps.name);
+      }
+    return out;
+  }
+
   /** 全部清除（換場景、測試用） */
   clear(): void {
     for (const p of [...this.projectiles]) p.dispose(false);
     for (const f of this.active) {
       f.mesh.setEnabled(false);
       for (const l of f.layers) l.setEnabled(false);
+      this.untilt(f);
       this.budget.release(f.handle);
       this.meshPool.get(f.key)!.push(f);
     }
@@ -1086,6 +1203,7 @@ export class VfxSystem {
     for (const f of this.psActive) {
       f.ps.stop();
       f.ps.reset();
+      detachEmitter(f.ps);
       f.busy = false;
       this.budget.release(f.handle);
     }
@@ -1097,6 +1215,7 @@ export class VfxSystem {
     for (const l of this.meshPool.values()) for (const f of l) {
       f.mesh.dispose(false, false);
       for (const m of f.layers) m.dispose(false, false);
+      f.tilt?.dispose();
     }
     // 粒子貼圖是共用快取（textures.ts），不能跟著粒子系統一起刪（第二次進地圖會拿到已刪除的貼圖）
     for (const l of this.psPool.values()) for (const f of l) f.ps.dispose(false);
@@ -1106,5 +1225,13 @@ export class VfxSystem {
     this.psPool.clear();
     this.glow?.dispose();
     this.glow = null;
+  }
+}
+
+/** 粒子系統的發射源改成固定世界座標（不再引用網格），避免網格釋放時連帶釋放粒子系統與共用貼圖 */
+function detachEmitter(ps: ParticleSystem): void {
+  const e = ps.emitter as unknown;
+  if (e && !(e instanceof Vector3) && typeof (e as AbstractMesh).getAbsolutePosition === "function") {
+    ps.emitter = (e as AbstractMesh).getAbsolutePosition().clone();
   }
 }

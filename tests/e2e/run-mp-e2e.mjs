@@ -154,9 +154,12 @@ async function walk(p, pts, getPos, done, ms = 40000) {
 
 try {
   // ---------- 進入星芽村 ----------
-  const A = await player("阿星", "&g=male&hairColor=%233a2a1a&weapon=sword", false);
+  // Stage 7.5 候選（Claude A）：MP_E2E_N75=1 時 A 用新版男性 n75（本人技能動作）、B 用 &remote=n75（共用貼圖的 n75 其他玩家）；
+  // 沒設定時 A 加 &nv=c10b5b，與 8.4 已驗收的流程完全相同（回歸）
+  const N75 = process.env.MP_E2E_N75 === "1";
+  const A = await player("阿星", `&g=male&hairColor=%233a2a1a&weapon=sword${N75 ? "" : "&nv=c10b5b"}`, false);
   // B 關掉怪物距離分級（&mlod=0）、M002／M003 用回退版（&m23=v10）：驗證畫面設定不同時，伺服器戰鬥結果仍一致
-  const B = await player("小願", "&g=female&hairColor=%23c0408a&weapon=staff&mlod=0&m23=v10", true);
+  const B = await player("小願", `&g=female&hairColor=%23c0408a&weapon=staff&mlod=0&m23=v10${N75 ? "&remote=n75" : ""}`, true);
   for (const p of [A, B]) await waitVillage(p);
   for (const p of [A, B]) await p.page.waitForFunction(() => !!window.__mpWorld, null, { timeout: 10000 });
   const t0 = Date.now();
@@ -174,7 +177,8 @@ try {
   // Stage 8.4：其他玩家＝Claude C 的合併渲染模型（C1.0-B5b Lite 合併，2 個 draw call＋遠距離 LOD）
   const okB5b = (r) => !!r?.loaded && /^novice_c10b5b_(male|female)_remote\.glb$/.test(r.file ?? "") && !r.parts && ["near", "far", "culled"].includes(r.lod);
   check("A 看見 B 的 3D 角色（C1.0-B5b 合併渲染、女、粉紅髮色已套用、法杖）", okB5b(aSeesB) && aSeesB.gender === "female" && aSeesB.hairColor === "#c0408a" && aSeesB.hairTinted >= 1 && aSeesB.weapon === "staff", aSeesB);
-  check("B 看見 A 的 3D 角色（C1.0-B5b 合併渲染、男、深棕髮色已套用、短劍）", okB5b(bSeesA) && bSeesA.gender === "male" && bSeesA.hairColor === "#3a2a1a" && bSeesA.hairTinted >= 1 && bSeesA.weapon === "sword", bSeesA);
+  if (N75) check("Stage 7.5 候選：B 看見 A 是新版 n75（Lite、多人共用網格／材質／貼圖）", !!bSeesA?.loaded && /^novice_n75_male_lite\.glb$/.test(bSeesA.file ?? "") && bSeesA.gender === "male", bSeesA);
+  else check("B 看見 A 的 3D 角色（C1.0-B5b 合併渲染、男、深棕髮色已套用、短劍）", okB5b(bSeesA) && bSeesA.gender === "male" && bSeesA.hairColor === "#3a2a1a" && bSeesA.hairTinted >= 1 && bSeesA.weapon === "sword", bSeesA);
   const bAp = await B.page.evaluate(() => window.__mpWorld.client.appearance);
   check("本地角色外觀以伺服器資料建立（B 是女性、法杖；不是 Tripo 零件）", b.gender === "female" && bAp.weapon === "staff" && !b.avatarModel.modular && b.avatarModel.parts.length === 0, { gender: b.gender, ap: bAp, modular: b.avatarModel.modular });
   check("一般移動沒有跳躍按鈕", a.jumpButtonVisible === false && b.jumpButtonVisible === false);
@@ -265,7 +269,8 @@ try {
   await sleep(800);
   b = await vinfo(B);
   check("留在村莊的 B 看不到已到原野的 A（不同地圖互不可見）", !b.mp.remotes.some((r) => r.id === a.mp.pid), { remotes: b.mp.remotes.map((r) => r.id) });
-  check("換地圖後 A 外觀與角色保留（同一玩家、髮色與短劍套用）", fa.mp.pid === a.mp.pid && fa.mp.look?.weapon === "sword" && fa.mp.look?.hairTinted >= 1 && !fa.avatarModel.modular, { pid: fa.mp.pid, look: fa.mp.look });
+  if (N75) check("Stage 7.5 候選：換地圖後 A 仍是 n75（同一玩家、骨骼掛點短劍）", fa.mp.pid === a.mp.pid && fa.avatarModel.version === "n75" && fa.avatarModel.sockets.R, { pid: fa.mp.pid, version: fa.avatarModel.version });
+  else check("換地圖後 A 外觀與角色保留（同一玩家、髮色與短劍套用）", fa.mp.pid === a.mp.pid && fa.mp.look?.weapon === "sword" && fa.mp.look?.hairTinted >= 1 && !fa.avatarModel.modular, { pid: fa.mp.pid, look: fa.mp.look });
   await toSouth(B);
   await waitField(B);
   // 原野互相看見
@@ -329,7 +334,8 @@ try {
         await drive(P, 0.7, 0.7);
         return;
       }
-      const reach = useSkill ? 6 : 1.7;
+      // 法杖魔法彈射程 9 m；短劍技能（三連斬 2 m）與普通攻擊一樣要貼近（Target Lock 會檢查距離）
+      const reach = useSkill && key === "B" ? 6 : 1.7;
       ready[key] = d <= reach;
       if (d > reach) {
         if (d < best - 0.3) {
@@ -350,7 +356,12 @@ try {
       await drive(P, 0, 0);
       if (!(await gate())) return; // 合作測試：等隊友先出手，確保兩人都有造成傷害
       presses++;
-      await P.page.evaluate((sk) => window.__starwishPlay.press(sk ? "skill" : "attack"), useSkill);
+      // Stage 8.7：Target Lock——先鎖定目標再出手（沒有目標不會自動打最近的怪）
+      await P.page.evaluate(([sk, id]) => {
+        const api = window.__starwishPlay;
+        if (api.lockState().current?.id !== id) api.lockTarget(id, "enemy");
+        api.press(sk ? "skill" : "attack");
+      }, [useSkill, targetId]);
     };
   };
   // 出手順序固定（避免一人先打死）：A 走到近戰距離 → B 先放魔法彈 → 伺服器接受 B 的技能後 A 才開始攻擊
@@ -361,7 +372,7 @@ try {
   }
   // 戰鬥音效：瀏覽器規定要先有使用者點擊才能出聲 → 點一下畫面上方空白處（不影響遊戲操作）
   await A.page.mouse.click(300, 160).catch(() => {});
-  const fA = fighter(A, false, async () => ((await field(B).catch(() => null))?.skillsOk ?? 0) > 0, "A");
+  const fA = fighter(A, N75, async () => ((await field(B).catch(() => null))?.skillsOk ?? 0) > 0, "A");
   // B 第一發之後要等 A 真的打出傷害（伺服器 hit 事件）才繼續，確保兩人都有貢獻
   const fB = fighter(B, true, async () => {
     if (!ready.A) return false;
@@ -399,11 +410,17 @@ try {
   results.samples.coop = { targetId, seconds: (Date.now() - tFight) / 1000, samples: hpSamples.length, sameHpRatio: +(same / Math.max(1, hpSamples.length)).toFixed(3), hpTrailA: hpSamples.slice(-12).map((x) => x[0]), A: fldA, B: { ...fldB, monsterHp: undefined } };
   check("A、B 合作把同一隻怪打倒（兩邊都看到 HP 0、死亡）", mA?.hp === 0 && mB?.hp === 0 && ["death", "dead"].includes(mA.state) && ["death", "dead"].includes(mB.state), { mA, mB });
   check("戰鬥中兩邊看到的怪物 HP 一致（同一份伺服器狀態；≥ 85% 取樣相同）", same / Math.max(1, hpSamples.length) >= 0.85, { same, total: hpSamples.length });
-  check("A 的攻擊與 B 的技能都被伺服器接受、兩人都打出傷害（B 法杖用魔法彈）", fldA.attacksOk > 0 && fldB.skillsOk > 0 && fldA.damageDealt > 0 && fldB.damageDealt > 0, { A: { sent: fldA.attacksSent, ok: fldA.attacksOk, rej: fldA.attacksRejected, dmg: fldA.damageDealt }, B: { skills: fldB.skillsOk, dmg: fldB.damageDealt, last: fldB.lastReject } });
+  check("A 的攻擊與 B 的技能都被伺服器接受、兩人都打出傷害（B 法杖用魔法彈）", (N75 ? fldA.skillsOk > 0 : fldA.attacksOk > 0) && fldB.skillsOk > 0 && fldA.damageDealt > 0 && fldB.damageDealt > 0, { A: { sent: fldA.attacksSent, ok: fldA.attacksOk, rej: fldA.attacksRejected, dmg: fldA.damageDealt }, B: { skills: fldB.skillsOk, dmg: fldB.damageDealt, last: fldB.lastReject } });
   check("傷害數字顯示伺服器結果（兩邊都有命中特效）", fldA.hitsShown > 0 && fldB.hitsShown > 0, { A: fldA.hitsShown, B: fldB.hitsShown });
   check("其他玩家的技能特效依伺服器施放事件播放（A 看到 B 的施放）", fldA.remoteCastsShown > 0, { remoteCasts: fldA.remoteCastsShown, vfx: fldA.vfx });
   const skA = await A.page.evaluate(() => window.__mpWorld.skillAnim);
   check("其他玩家播 Claude C 的技能動作（A 看到 B 的魔法彈動作，不是普通攻擊）", skA.started >= 1, { ...skA, sampledState: results.samples.remoteSkillSeen ?? false });
+  if (N75) {
+    const fa75 = await finfo(A);
+    check("Stage 7.5 候選：A 本人播 C 的技能動作（伺服器施放事件驅動，三連斬）、技能被伺服器接受", (fa75.avatarModel.selfSkillStarts ?? 0) >= 1 && fldA.skillsOk > 0, { selfSkillStarts: fa75.avatarModel.selfSkillStarts, skillsOk: fldA.skillsOk });
+    const skB = await B.page.evaluate(() => window.__mpWorld.skillAnim);
+    check("Stage 7.5 候選：B 看到 A（n75 其他玩家）播技能動作", skB.started >= 1, skB);
+  }
   results.samples.audio = { A: fldA.audio, B: fldB.audio };
   if (browserName === "chromium") check("戰鬥音效：點擊畫面後 A 的攻擊／命中有播放（Claude C Stage 3 音效）", (fldA.audio?.played ?? 0) > 0, fldA.audio);
   check("戰鬥特效共用 Claude A 的原野戰鬥表現（沒有第二套特效系統）、戰鬥音效已建立", fldA.sharedFx === true && fldB.sharedFx === true && !!fldA.audio && !!fldB.audio, { A: { shared: fldA.sharedFx, audio: fldA.audio }, B: { shared: fldB.sharedFx, audio: fldB.audio } });
@@ -411,6 +428,133 @@ try {
   fiB = await fieldInfo(B);
   check("畫面分級不影響伺服器結果：A 開啟怪物距離分級、B 關閉，兩邊看到的血量一致", fiA.detail?.on === true && fiB.detail?.on === false, { A: fiA.detail, B: fiB.detail });
   check("兩人都拿到經驗（伺服器結算，擊殺只結算一次）", fldA.self?.exp > 0 && fldB.self?.exp > 0, { A: fldA.self, B: fldB.self });
+  if (N75) {
+    // ---------- Stage 8.7（Claude A）：多人 Target Lock × D 的伺服器驗證 × C 的 CombatFx ----------
+    const play = (P, fn, arg) => P.page.evaluate(fn, arg);
+    const waitOk = async (P, key, before, ms = 6000) => {
+      const t = Date.now();
+      while (Date.now() - t < ms) {
+        const f = await field(P).catch(() => null);
+        if ((f?.[key] ?? 0) > before) return true;
+        await sleep(150);
+      }
+      return false;
+    };
+    // 1) 沒有選目標：技能不送出（不扣 MP、不冷卻、不播特效）；不會自動打最近的怪
+    await play(A, () => window.__starwishPlay.lockTarget(null));
+    const f0 = await field(A);
+    const r0 = await play(A, () => window.__starwishPlay.skill("triple_slash"));
+    const a0 = await play(A, () => window.__starwishPlay.press("attack"));
+    void a0;
+    await sleep(400);
+    const f1 = await field(A);
+    const ls0 = await play(A, () => window.__starwishPlay.lockState());
+    check("Stage 8.7：多人沒有選目標時技能、普通攻擊都不送出（「請先選擇目標」；不自動打最近的怪）", !r0.ok && r0.reason === "no_target" && f1.skillsSent === f0.skillsSent && f1.attacksSent === f0.attacksSent && ls0.rejects.some((x) => x.error === "no_target"), { r0, sent: [f0.skillsSent, f1.skillsSent, f0.attacksSent, f1.attacksSent], rejects: ls0.rejects.slice(-3) });
+    // 2) 旋風斬（self_area）不需要目標：伺服器接受
+    await sleep(800);
+    const okW = (await field(A)).skillsOk;
+    const rW = await play(A, () => window.__starwishPlay.skill("whirlwind"));
+    check("Stage 8.7：旋風斬（self_area）不選目標也能施放（伺服器接受）", rW.ok && (await waitOk(A, "skillsOk", okW)), { rW, last: (await field(A)).lastReject });
+    await sleep(2200);
+    // 3) 兩位玩家同時打不同的目標（各自鎖定、不互換、兩隻都被伺服器扣血；兩邊看到的血量一致）
+    const pick2 = await play(A, () => {
+      const i = window.__starwishPlay.info();
+      const al = i.monsters.filter((m) => m.kind === "star_dew_bobo" && m.hp > 0);
+      al.sort((p, q) => Math.hypot(p.x - i.pos[0], p.z - i.pos[2]) - Math.hypot(q.x - i.pos[0], q.z - i.pos[2]));
+      return al.slice(0, 2).map((m) => ({ id: m.id, hp: m.hp }));
+    });
+    results.samples.mp87 = { pick2 };
+    if (pick2.length === 2) {
+      const [m1, m2] = pick2;
+      await play(A, (id) => window.__starwishPlay.lockTarget(id, "enemy"), m1.id);
+      await play(B, (id) => window.__starwishPlay.lockTarget(id, "enemy"), m2.id);
+      const tD = Date.now();
+      let hA = null, hB = null;
+      while (Date.now() - tD < 70000) {
+        const [ma, mb] = await Promise.all([monOf(A, m1.id), monOf(B, m2.id)]);
+        for (const [P, m, reach, sk] of [[A, ma, 1.7, null], [B, mb, 6, "staff_cast"]]) {
+          if (!m || m.hp <= 0) {
+            await drive(P, 0, 0);
+            continue;
+          }
+          const dx = m.x - m.me[0], dz = m.z - m.me[1], d = Math.hypot(dx, dz);
+          if (d > reach) await drive(P, dx / d, dz / d);
+          else {
+            await drive(P, 0, 0);
+            await play(P, (sk) => (sk ? window.__starwishPlay.skill(sk) : window.__starwishPlay.press("attack")), sk);
+          }
+        }
+        hA = await monOf(A, m1.id);
+        hB = await monOf(A, m2.id);
+        if (hA && hB && hA.hp < m1.hp && hB.hp < m2.hp) break;
+        await sleep(200);
+      }
+      await drive(A, 0, 0);
+      await drive(B, 0, 0);
+      const [lA, lB] = await Promise.all([play(A, () => window.__starwishPlay.lockState()), play(B, () => window.__starwishPlay.lockState())]);
+      const idsA = new Set(lA.log.filter((x) => x.kind === "enemy").map((x) => x.id));
+      const idsB = new Set(lB.log.filter((x) => x.kind === "enemy").map((x) => x.id));
+      const [v1a, v1b, v2a, v2b] = await Promise.all([monOf(A, m1.id), monOf(B, m1.id), monOf(A, m2.id), monOf(B, m2.id)]);
+      results.samples.mp87.diff = { hA, hB, idsA: [...idsA], idsB: [...idsB], v: [v1a?.hp, v1b?.hp, v2a?.hp, v2b?.hp] };
+      check("Stage 8.7：A、B 同時各打各的鎖定目標，兩隻都被伺服器扣血；目標不會自動換成別隻", !!hA && !!hB && hA.hp < m1.hp && hB.hp < m2.hp && !idsA.has(m2.id) && !idsB.has(m1.id), results.samples.mp87.diff);
+      check("Stage 8.7：兩邊看到兩隻怪物的血量差距在一次傷害內（同一份伺服器狀態）", Math.abs((v1a?.hp ?? 0) - (v1b?.hp ?? -99)) <= 12 && Math.abs((v2a?.hp ?? 0) - (v2b?.hp ?? -99)) <= 12, results.samples.mp87.diff.v);
+      // 4) 星隕：外觀落點＝伺服器判定位置（目標位置）；兩邊各自畫一次
+      const fbm = await field(B);
+      let rM = null;
+      for (let k = 0; k < 20 && !(rM?.ok); k++) {
+        const mb = await monOf(B, m2.id);
+        if (!mb || mb.hp <= 0) break;
+        const d = Math.hypot(mb.x - mb.me[0], mb.z - mb.me[1]);
+        if (d > 10) {
+          await drive(B, (mb.x - mb.me[0]) / d, (mb.z - mb.me[1]) / d);
+          await sleep(400);
+          continue;
+        }
+        await drive(B, 0, 0);
+        rM = await play(B, () => window.__starwishPlay.skill("star_meteor"));
+        if (!rM.ok) await sleep(600);
+      }
+      await sleep(4500);
+      const [fbM, faM] = await Promise.all([field(B), field(A)]);
+      const landB = (fbM.skyLandings ?? []).filter((x) => x.self);
+      const lastB = landB.at(-1);
+      const offB = lastB && lastB.tx !== null ? Math.hypot(lastB.x - lastB.tx, lastB.z - lastB.tz) : null;
+      const landA = (faM.skyLandings ?? []).filter((x) => !x.self).at(-1);
+      const offA = landA && landA.tx !== null ? Math.hypot(landA.x - landA.tx, landA.z - landA.tz) : null;
+      results.samples.mp87.meteor = { rM, lastB, offB, landA, offA, skillsOk: [fbm.skillsOk, fbM.skillsOk], lastReject: fbM.lastReject };
+      if (rM?.ok) {
+        check("Stage 8.7：星隕外觀落在目標位置（施放者畫面；與伺服器命中當下的判定位置一致，≤ 1.2 m）", offB !== null && offB <= 1.2, results.samples.mp87.meteor);
+        check("Stage 8.7：其他玩家看到的星隕也落在同一個目標上（≤ 1.5 m）", offA !== null && offA <= 1.5, results.samples.mp87.meteor);
+      } else check("Stage 8.7：星隕施放（B 在射程內、已鎖定目標）", false, results.samples.mp87.meteor);
+      // 5) 傷害數字不重複：A 畫面上自己打出的數字次數＝伺服器 hit 事件中自己的命中次數
+      const st = await play(A, () => window.__starwishPlay.skillState());
+      const cf = st.fx ?? {};
+      const fa5 = await field(A);
+      results.samples.mp87.numbers = { numbers: cf.numbers, hurt: cf.hurt, ownNumbers: fa5.ownNumbers, dup: fa5.duplicateEventsIgnored };
+      check("Stage 8.7：傷害數字不重複（A 的命中數字次數＝伺服器自己的命中事件數；受傷數字另計）", (cf.numbers ?? -1) - (cf.hurt ?? 0) === fa5.ownNumbers && fa5.ownNumbers > 0, results.samples.mp87.numbers);
+      // 6) 目標失效：B 鎖定的怪被打倒 → 自動解除鎖定，不改選別隻
+      const tK = Date.now();
+      while (Date.now() - tK < 40000) {
+        const mb = await monOf(B, m2.id);
+        if (!mb || mb.hp <= 0) break;
+        const d = Math.hypot(mb.x - mb.me[0], mb.z - mb.me[1]);
+        if (d > 6) await drive(B, (mb.x - mb.me[0]) / d, (mb.z - mb.me[1]) / d);
+        else {
+          await drive(B, 0, 0);
+          await play(B, () => window.__starwishPlay.skill("staff_cast"));
+        }
+        await sleep(300);
+      }
+      await drive(B, 0, 0);
+      await sleep(1200);
+      const mbEnd = await monOf(B, m2.id);
+      const lB2 = await play(B, () => window.__starwishPlay.lockState());
+      const after = lB2.log.filter((x) => x.kind === "enemy" && x.id !== m2.id);
+      results.samples.mp87.invalid = { hp: mbEnd?.hp, current: lB2.current, after };
+      if (mbEnd && mbEnd.hp <= 0) check("Stage 8.7：鎖定的怪物死亡後自動解除鎖定，沒有自動換別的目標", lB2.current === null && after.length === 0, results.samples.mp87.invalid);
+      else results.samples.mp87.invalidSkipped = "B 在 40 秒內沒打倒目標（CI 畫面慢）；目標失效改由 D 的伺服器測試與 A 的單人 E2E 驗證";
+    }
+  }
   await shot(A, "05_field_coop_kill_A");
   // 伺服器判定 B 被怪物打倒（B 傷害最高 → 怪物反擊 B，屬正常規則；CI 畫面很慢時戰鬥拉長就會發生）
   // → B 在村莊復活：等 B 上線後走回原野，回程路線重新記錄

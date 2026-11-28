@@ -47,6 +47,13 @@ export interface FieldHost {
   remoteSkillEnd?(pid: number): void;
   /** 畫面右方向（音效左右聲道） */
   rightDir?(): { x: number; z: number };
+  /**
+   * Stage 8.7（A）：自己的施放由 A 用 C 的 CombatFx 播放（完整特效、拖尾、投射物外觀、n75 技能動作）。
+   * 回傳 true＝A 已接手，這裡就不再畫自己的施放畫面（避免同一次施放畫兩次）；命中與數字仍由這裡依伺服器 hit 事件畫。
+   */
+  selfCast?(def: SkillDef, clip: ClipTiming, rate: number, c: number, targetNid: number): boolean;
+  /** 自己的施放結束（end）或被伺服器中斷（cancel，cancelled＝true） */
+  selfCastEnd?(c: number, cancelled: boolean): void;
 }
 
 const ITEM_LABEL: Record<string, string> = { seed: "種子", egg: "孵化蛋", birdEgg: "鳥蛋", monsterMaterial: "怪物材料", shopFeed: "商店飼料", gold: "金幣" };
@@ -66,6 +73,8 @@ interface ActiveCast {
   trailEnd: number;
   age: number;
   dur: number;
+  /** 自己的施放由 A 的 CombatFx 播放（selfCast） */
+  viaHost: boolean;
 }
 
 interface LootView {
@@ -93,7 +102,7 @@ export class MpFieldCombat {
   private readonly byNid = new Map<number, MonsterController>();
   private readonly seen = new Map<number, { attackId: number; state: string }>();
   private readonly casts = new Map<number, ActiveCast>();
-  private readonly projectiles: { p: Projectile; targetNid: number; life: number }[] = [];
+  private readonly projectiles: { p: Projectile; targetNid: number; origNid: number; life: number; sky: boolean; self: boolean }[] = [];
   private readonly lootViews = new Map<string, LootView>();
   private clips: Record<string, ClipTiming> = {};
   private time = 0;
@@ -103,7 +112,9 @@ export class MpFieldCombat {
   readonly audio: CombatAudio | null;
   private readonly ownsFx: boolean;
   /** 統計（測試介面） */
-  readonly stats = { attacksSent: 0, attacksOk: 0, attacksRejected: 0, skillsSent: 0, skillsOk: 0, hitsShown: 0, castsShown: 0, remoteCastsShown: 0, picksSent: 0, picksOk: 0, picksRejected: 0, monsterHitsTaken: 0, damageDealt: 0, lastReject: "", displacementsShown: 0, duplicateEventsIgnored: 0, castsCancelled: 0 };
+  readonly stats = { attacksSent: 0, attacksOk: 0, attacksRejected: 0, skillsSent: 0, skillsOk: 0, hitsShown: 0, castsShown: 0, remoteCastsShown: 0, picksSent: 0, picksOk: 0, picksRejected: 0, monsterHitsTaken: 0, damageDealt: 0, lastReject: "", displacementsShown: 0, duplicateEventsIgnored: 0, castsCancelled: 0, ownNumbers: 0 };
+  /** Stage 8.7：星隕外觀落點（x,z）與當時目標位置（tx,tz）；測試用來確認外觀落點＝伺服器判定位置 */
+  readonly skyLandings: { x: number; z: number; tx: number | null; tz: number | null; self: boolean; via: "a" | "d"; t: number }[] = [];
   private readonly dedupe = new CombatEventDedupe();
   private dedupeWelcome = 0;
   private readonly pendingCmd = new Map<string, "atk" | "sk" | "pick">();
@@ -119,8 +130,9 @@ export class MpFieldCombat {
     this.vfx = host.fx?.vfx ?? new VfxSystem(host.scene, this.tier);
     this.dmg = host.fx?.numbers ?? new DamageNumbers(host.scene, host.hudRoot, VFX_QUALITY[this.tier].damageNumbers);
     // 戰鬥音效（Claude C Stage 3）：第一次觸控後才能播放（瀏覽器規定）；&sfx=0 關閉
-    this.audio = new URLSearchParams(location.search).get("sfx") === "0" ? null : new CombatAudio();
-    if (this.audio) {
+    // Stage 8.7：有 A 的 CombatFx 時共用它的音效（不建立第二套 CombatAudio）
+    this.audio = new URLSearchParams(location.search).get("sfx") === "0" ? null : (host.fx?.audio ?? new CombatAudio());
+    if (this.audio && !host.fx) {
       this.audio.setEnvironment("bright");
       const unlock = (): void => this.audio?.unlock();
       window.addEventListener("pointerdown", unlock, { passive: true });
@@ -203,7 +215,7 @@ export class MpFieldCombat {
 
   /** A 驗證通過後呼叫：普通攻擊（enemy_single） */
   attackLocked(locked: { kind: "enemy" | "ally" | "self"; id: string }): string | null {
-    if (this.client.state !== "online" || this.client.self?.down) return null;
+    if (this.time < this.nextLocalAttack || this.client.state !== "online" || this.client.self?.down) return null;
     const ref = this.refOf(locked);
     if (!ref?.t) {
       this.host.toast(TARGET_ERROR_TEXT[locked.kind === "enemy" ? "target_dead" : "invalid_target"]!, 1000);
@@ -211,6 +223,8 @@ export class MpFieldCombat {
     }
     const id = this.client.command("atk", { t: ref.t });
     this.pendingCmd.set(id, "atk");
+    this.stats.attacksSent++;
+    this.nextLocalAttack = this.time + 0.3;
     return id;
   }
 
@@ -282,20 +296,19 @@ export class MpFieldCombat {
   }
 
   // ---------------- 輸入 ----------------
-  /** 普通攻擊：選最近的存活怪物（伺服器會再驗證距離與冷卻） */
-  attack(range = 2.5): boolean {
-    if (this.time < this.nextLocalAttack || this.client.state !== "online" || this.client.self?.down) return false;
-    const t = this.pickTarget(range + 0.4);
-    if (!t) {
-      this.host.toast("攻擊範圍內沒有怪物，請再靠近一點", 1000);
+  /**
+   * 普通攻擊（舊介面）：Stage 8.7 起只打 setTarget 指定的怪物；沒有指定就提示「請先選擇目標」。
+   * 不再自動選最近的怪物（A 的 Target Lock 規則）。遊戲畫面改用 attackLocked。
+   */
+  attack(_range = 2.5): boolean {
+    if (this.selected?.kind !== "monster") {
+      this.host.toast(TARGET_ERROR_TEXT.no_target!, 1000);
       return false;
     }
-    const id = this.client.command("atk", { t: t.nid });
-    this.pendingCmd.set(id, "atk");
-    this.stats.attacksSent++;
-    this.nextLocalAttack = this.time + 0.3;
-    this.host.playAttack(t.mc.instance.instanceId);
-    return true;
+    const mc = this.byNid.get(this.selected.nid);
+    const id = this.attackLocked({ kind: "enemy", id: String(this.selected.nid) });
+    if (id) this.host.playAttack(mc?.instance.instanceId ?? null);
+    return id !== null;
   }
 
   /** 展示技能（非正式職業技能）：短劍 → 三段連擊；法杖 → 魔法彈 */
@@ -334,30 +347,10 @@ export class MpFieldCombat {
       }
       return this.castAt(def.id, this.selected) !== null;
     }
-    const t = this.pickTarget(def.range + 0.4);
-    if (!t) {
-      this.host.toast(`「${def.label}」範圍內沒有怪物`, 1000);
-      return false;
-    }
-    const me = this.host.me();
-    const id = this.client.command("sk", { s: def.id, t: t?.nid ?? 0, y: Math.round(Math.atan2(Math.sin(me.yaw), Math.cos(me.yaw)) * 1000) });
-    this.pendingCmd.set(id, "sk");
-    this.stats.skillsSent++;
-    this.host.playAttack(t?.mc.instance.instanceId ?? null);
-    return true;
-  }
-
-  private pickTarget(range: number): { nid: number; mc: MonsterController } | null {
-    const me = this.host.me();
-    let best: { nid: number; mc: MonsterController } | null = null;
-    let bd = Infinity;
-    for (const [nid, mc] of this.byNid) {
-      if (!mc.instance.isAlive) continue;
-      const q = mc.instance.currentPosition;
-      const d = Math.hypot(q.x - me.x, q.z - me.z) - (mc.instance.definition.bodyRadius ?? 0);
-      if (d <= range && d < bd) [bd, best] = [d, { nid, mc }];
-    }
-    return best;
+    // Stage 8.7：已移除 8.4／8.6 的暫用退路「沒有選取目標時打最近的怪」（A 的 Target Lock：一定要先選目標）
+    if (def.id === "whirlwind") return this.castLocked(def.id, null) !== null;
+    this.host.toast(TARGET_ERROR_TEXT.no_target!, 1000);
+    return false;
   }
 
   /** 指令結果（MpWorld 轉來） */
@@ -394,10 +387,12 @@ export class MpFieldCombat {
         const clip = def ? this.clips[def.clip] : undefined;
         const self = e.p === me;
         const tl = def && clip ? new SkillTimeline(def, clip, e.r / 1000) : null;
+        // Stage 8.7：自己的施放交給 A（C 的 CombatFx＋n75 技能動作）；A 接手時這裡只保留施放資料（命中時找特效用）
+        const viaHost = !!(self && def && clip && this.host.selfCast?.(def, clip, e.r / 1000, e.c, e.t));
         let trail: WeaponTrail | null = null;
-        const w = self ? this.host.weapon() : null;
+        const w = self && !viaHost ? this.host.weapon() : null;
         if (self && w && def?.weapon === "sword") trail = new WeaponTrail(this.host.scene, w.base, w.tip, VFX_QUALITY[this.tier].trailSegments, VFX_QUALITY[this.tier].trailLife, null);
-        this.casts.set(e.c, { c: e.c, pid: e.p, self, def, tl, yaw: e.y / 1000, targetNid: e.t, x: e.x / 100, z: e.z / 100, trail, trailEnd: -1, age: 0, dur: e.dur / 1000 });
+        this.casts.set(e.c, { c: e.c, pid: e.p, self, def, tl: viaHost ? null : tl, yaw: e.y / 1000, targetNid: e.t, x: e.x / 100, z: e.z / 100, trail, trailEnd: -1, age: 0, dur: e.dur / 1000, viaHost });
         // Stage 8.5 技能位移：伺服器已驗證終點（ex/ez）；自己在位移期間不送移動輸入，位置由快照平滑追上
         if (self && e.md) this.client.holdInput(e.md + 60);
         if (e.md) this.stats.displacementsShown++;
@@ -409,6 +404,7 @@ export class MpFieldCombat {
       case "end": {
         const c = this.casts.get(e.c);
         if (c && !c.self) this.host.remoteSkillEnd?.(c.pid);
+        if (c?.viaHost) this.host.selfCastEnd?.(e.c, false);
         c?.trail?.dispose();
         this.casts.delete(e.c);
         return;
@@ -424,15 +420,28 @@ export class MpFieldCombat {
         const dist = this.distToMe(q.x, q.z);
         if (e.ms) {
           // mr：1＝命中擲骰未中（顯示 MISS）；2＝目標失效、投射物落空；3＝近戰揮空（A §7：落空不顯示數字）
-          if (self && (e.mr ?? 1) === 1) this.dmg.show(at.add(new Vector3(0, 0.35, 0)), "MISS", "miss");
+          if (self && (e.mr ?? 1) === 1) {
+            if (this.host.fx) this.host.fx.text("miss", at, "MISS");
+            else this.dmg.show(at.add(new Vector3(0, 0.35, 0)), "MISS", "miss");
+          }
           return;
         }
         const spec = cast?.def ? findHit(cast.def, e.h) : null;
         const keys: FxKey[] = spec?.fx ?? ["hitFlash", "hitSpark"];
-        this.vfx.hitFx(at, keys, self && e.cr === 1, { owner, palette: cast?.def?.palette ?? "steel", distance: dist });
-        this.sfx(e.cr ? "crit" : spec?.sfx ?? (mc.instance.definition.level >= 9 ? "hitHeavy" : "hit"), self, q.x, q.z);
-        // 傷害數字只顯示自己造成的（Stage 8.6；其他玩家造成的只畫命中特效）
-        if (self) this.dmg.show(at.add(new Vector3(0, 0.35, 0)), e.d, e.cr ? "crit" : "normal");
+        const sfx: SfxKey = e.cr ? "crit" : spec?.sfx ?? (mc.instance.definition.level >= 9 ? "hitHeavy" : "hit");
+        if (self && this.host.fx) {
+          // Stage 8.7：自己的命中走 A 的 CombatFx（與單人同一套：命中特效、音效、震動、傷害數字＝伺服器的值；HUD 設定照樣生效）
+          this.host.fx.hit(at, keys, { damage: e.d, crit: e.cr === 1, palette: cast?.def?.palette ?? "steel", sfx, shake: spec?.shake });
+          this.stats.ownNumbers++;
+        } else {
+          this.vfx.hitFx(at, keys, self && e.cr === 1, { owner, palette: cast?.def?.palette ?? "steel", distance: dist });
+          this.sfx(sfx, self, q.x, q.z);
+          // 傷害數字只顯示自己造成的（Stage 8.6；其他玩家造成的只畫命中特效）
+          if (self) {
+            this.dmg.show(at.add(new Vector3(0, 0.35, 0)), e.d, e.cr ? "crit" : "normal");
+            this.stats.ownNumbers++;
+          }
+        }
         this.stats.hitsShown++;
         if (self) this.stats.damageDealt += e.d;
         // 受擊回饋（0 傷害：只播受擊閃光，血量用伺服器的值）
@@ -448,6 +457,7 @@ export class MpFieldCombat {
         this.stats.monsterHitsTaken++;
         const p = this.host.me();
         if (this.host.fx && !e.b) this.host.fx.playerHurt(p.x, this.host.surface(p.x, p.z), p.z, e.d);
+        else if (this.host.fx) this.host.fx.text("block", new Vector3(p.x, this.host.surface(p.x, p.z) + 1.55, p.z), "格擋");
         else this.dmg.show(new Vector3(p.x, this.host.surface(p.x, p.z) + 1.9, p.z), e.b ? "格擋" : e.d, "player");
         if (e.d > 0 && e.hp > 0) this.host.playHurt();
         const mc = this.byNid.get(e.m);
@@ -457,6 +467,11 @@ export class MpFieldCombat {
       case "die": {
         const mc = this.byNid.get(e.m);
         if (mc && e.by === me) this.host.toast(`擊敗${mc.instance.definition.name}！`, 1200);
+        // Stage 8.7：怪物死亡特效（C 的塵環＋星光碎片；與單人相同）。伺服器 die 事件只會到一次（去重）
+        if (mc && this.host.fx) {
+          const q = mc.instance.currentPosition;
+          this.host.fx.death(q.x, q.z, Math.max(0.8, Math.min(1.8, (mc.instance.definition.height ?? 1) / 0.9)));
+        }
         return;
       }
       case "exp":
@@ -479,6 +494,8 @@ export class MpFieldCombat {
         // Stage 8.6：伺服器取消施放（目標在放出前失效等）→ 停止這次施放的畫面，不播命中
         const c = this.casts.get(e.c);
         if (c && !c.self) this.host.remoteSkillEnd?.(c.pid);
+        // 自己的施放：A 停止 C 的特效（SkillFxHandle.cancel）與技能動作
+        if (e.p === me) this.host.selfCastEnd?.(e.c, true);
         c?.trail?.dispose();
         this.casts.delete(e.c);
         this.stats.castsCancelled++;
@@ -490,7 +507,8 @@ export class MpFieldCombat {
         if (e.p !== me && e.t !== me) return;
         if (e.ms) return; // 生效時目標失效：效果落空（不顯示 +0）
         const pos = e.t === me ? this.host.me() : this.host.remotePose(e.t);
-        if (pos) this.dmg.show(new Vector3(pos.x, this.host.surface(pos.x, pos.z) + 1.9, pos.z), `+${e.n}`, "heal");
+        if (pos && this.host.fx) this.host.fx.text("heal", new Vector3(pos.x, this.host.surface(pos.x, pos.z) + 1.55, pos.z), e.n);
+        else if (pos) this.dmg.show(new Vector3(pos.x, this.host.surface(pos.x, pos.z) + 1.9, pos.z), `+${e.n}`, "heal");
         return;
       }
       case "buff":
@@ -568,12 +586,20 @@ export class MpFieldCombat {
           dir = ev.fx === "swordWave" || !tpos ? fwd.clone() : tpos.subtract(from);
         }
         const p = this.vfx.launch(ev.fx, from, dir, ev.speed, { owner, palette: ev.palette ?? def.palette, distance: dist });
-        if (p) this.projectiles.push({ p, targetNid: ev.homing ? c.targetNid : 0, life: ev.maxRange / ev.speed + 0.3 });
+        // 星隕（從天而降）也追同一個目標：伺服器以命中當下的目標位置判定（D 8.6R §4），外觀落點要一致
+        if (p) this.projectiles.push({ p, targetNid: ev.homing || ev.from === "sky" ? c.targetNid : 0, origNid: c.targetNid, life: ev.maxRange / ev.speed + (ev.from === "sky" ? 0.8 : 0.3), sky: ev.from === "sky", self: c.self });
         return;
       }
       default:
         return;
     }
+  }
+
+  /** 星隕落地紀錄（A 的 CombatFx 外觀也呼叫這裡） */
+  recordLanding(x: number, z: number, nid: number, self: boolean, via: "a" | "d"): void {
+    const t = nid ? this.byNid.get(nid)?.instance.currentPosition : undefined;
+    this.skyLandings.push({ x: +x.toFixed(2), z: +z.toFixed(2), tx: t ? +t.x.toFixed(2) : null, tz: t ? +t.z.toFixed(2) : null, self, via, t: +this.time.toFixed(2) });
+    if (this.skyLandings.length > 40) this.skyLandings.shift();
   }
 
   private updateProjectiles(dt: number): void {
@@ -585,13 +611,17 @@ export class MpFieldCombat {
         continue;
       }
       const t = P.targetNid ? this.byNid.get(P.targetNid) : undefined;
-      if (t) {
+      // 目標死亡：不再追（魔法彈落空、星隕落在最後位置）；之後重生的怪物不算原本的目標
+      if (P.targetNid && (!t || !t.instance.isAlive)) P.targetNid = 0;
+      if (t && P.targetNid) {
         const q = t.instance.currentPosition;
-        const dest = new Vector3(q.x, this.host.surface(q.x, q.z) + 0.6, q.z);
-        P.p.steer(dest, 0.2);
-        if (Vector3.Distance(P.p.pos, dest) < 0.45) P.life = 0;
+        const dest = new Vector3(q.x, this.host.surface(q.x, q.z) + (P.sky ? 0 : 0.6), q.z);
+        P.p.steer(dest, P.sky ? 0.35 : 0.2);
+        if (!P.sky && Vector3.Distance(P.p.pos, dest) < 0.45) P.life = 0;
       }
+      if (P.sky && P.p.pos.y <= this.host.surface(P.p.pos.x, P.p.pos.z) + 0.15) P.life = 0;
       if (P.life <= 0) {
+        if (P.sky) this.recordLanding(P.p.pos.x, P.p.pos.z, P.origNid, P.self, "d");
         P.p.dispose(true);
         this.projectiles.splice(i, 1);
       }
@@ -663,6 +693,7 @@ export class MpFieldCombat {
       loot: this.lootViews.size,
       vfx: { ...this.vfx.stats },
       sharedFx: !this.ownsFx,
+      skyLandings: this.skyLandings.slice(-10),
       audio: this.audio ? { ready: this.audio.ready, played: this.audio.played } : null,
       self: this.client.self,
       monsterHp: [...this.byNid.entries()].map(([nid, m]) => [nid, m.instance.instanceId, m.instance.currentHp, m.instance.currentState]),

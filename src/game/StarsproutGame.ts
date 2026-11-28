@@ -59,6 +59,8 @@ import { WorldPanel } from "../ui/WorldPanel.ts";
 import { MODEL_LOD_LABEL, pickModelLod } from "./modelLod.ts";
 import { expToNext, gainExp } from "../core/progression.ts";
 import { FieldCombatFx } from "./fieldCombatFx.ts";
+import { skillById, type SkillDef } from "../combat-vfx/core/skills.ts";
+import type { ClipTiming as CfxClipTiming, SkillFxHandle } from "../combat-vfx/integration/index.ts";
 import { contactShadowQuality, renderExperimentsFromSearch } from "../render/renderExperiments.ts";
 import { type DetailTier, detailFor, pickTier, sphereInFrustum } from "./monsterDetail.ts";
 import { FieldKnockback } from "./fieldKnockback.ts";
@@ -108,7 +110,7 @@ export interface PlayApi {
     lod: NoviceLod;
     file: string;
     /** Stage 7.2：角色模型（新版 Tripo 模組化／上一版） */
-    avatarModel: { modular: boolean; weapon: string | null; bones: number; triangles: number; parts: { kind: string; file: string; meshes: number; remapped: boolean }[]; clips: string[]; attackClips: string[]; allClips: string[]; version: string; sockets: { R: boolean; L: boolean }; secondary: string[]; loco: string };
+    avatarModel: { modular: boolean; weapon: string | null; bones: number; triangles: number; parts: { kind: string; file: string; meshes: number; remapped: boolean }[]; clips: string[]; attackClips: string[]; allClips: string[]; version: string; sockets: { R: boolean; L: boolean }; secondary: string[]; loco: string; selfSkillStarts?: number };
     state: string;
     pos: number[];
     hp: number;
@@ -445,7 +447,7 @@ class StarsproutGame {
     }
     this.hud.events.on("skillPressed", ({ slot }) => {
       if (slot === "attack") this.tryAttack(true);
-      else if (ws?.mp && slot === "skill3") this.mpField?.skill(ws.save.character.appearance.weapon);
+      else if (ws?.mp && slot === "skill3") this.castSkill(this.mpWeaponSkill());
       else if (ws) {
         if (slot === "skill1") this.wpanel?.open("bag");
         else if (slot === "skill2") this.wpanel?.open("pet");
@@ -632,6 +634,8 @@ class StarsproutGame {
       mp.onMap((map, me) => {
         if (map === "starsprout" || !this.ws) return;
         this.leaving = true;
+        this.mpCastEnd(-1, true);
+        this.fx?.dispose();
         this.ws.travelTo({ map, x: me.x, z: me.z, yaw: me.yaw }, this.isDownNow ? null : this.combat.hp);
       });
       this.mpField = new MpFieldCombat(
@@ -656,6 +660,9 @@ class StarsproutGame {
           fx: this.fx,
           remoteSkill: (pid, clip, t) => mp.remoteSkill(pid, clip, t),
           remoteSkillEnd: (pid) => mp.remoteSkillEnd(pid),
+          // Stage 8.7：自己的施放由伺服器 cast 事件開始 → A 用 C 的 CombatFx 播完整特效與 n75 技能動作（命中、傷害仍等伺服器 hit 事件）
+          selfCast: (def, clip, rate, c, targetNid) => this.mpCastStart(def, clip, rate, c, targetNid),
+          selfCastEnd: (c, cancelled) => this.mpCastEnd(c, cancelled),
           rightDir: () => {
             const d = this.camera.camera.getDirection(Vector3.Right());
             return { x: d.x, z: d.z };
@@ -718,7 +725,7 @@ class StarsproutGame {
       this.skills.cancel();
       this.avatar.stopClip();
     }
-    const casting = !!this.skills?.busy;
+    const casting = !!this.skills?.busy || !!this.mpCast;
     const attacking = this.avatar.state === "Attack" || casting;
     this.curSpeed = 0;
     const mp = this.ws?.mp;
@@ -748,11 +755,13 @@ class StarsproutGame {
     }
     // 技能：時間軸（動作、命中、特效、音效同一個時鐘）＋技能位移（經地形碰撞）
     // C 的 CombatFx 先推進（技能時間軸、命中事件、特效），FieldSkills 再讀同一個時間軸（動作時間、技能位移）
-    if (this.fx) this.camera.shakeOffset = this.fx.update(dt, this.pos);
+    // Stage 8.7（C 的 7.5 修正版）：fx.advance → 依技能時間軸設定動作 → fx.updateVisuals（拖尾與特效取這一格的姿勢）
+    this.fx?.advance(dt, this.pos);
     if (this.skills) {
       this.skills.update(dt);
       this.updateSkillBar();
     }
+    this.updateMpCast(dt);
     const groundY = this.terrain.surface(this.pos.x, this.pos.z);
     this.pos.y = groundY;
     const deathClip = this.avatar.hasDeathClip;
@@ -765,6 +774,7 @@ class StarsproutGame {
     this.downT = down && !deathClip ? Math.min(1, this.downT + dt / 0.4) : 0;
     root.rotation.x = this.downT > 0 ? -(Math.PI / 2) * 0.92 * (1 - Math.pow(1 - this.downT, 3)) : 0;
     if (this.downT > 0) root.position.y += 0.18 * this.downT;
+    if (this.fx) this.camera.shakeOffset = this.fx.updateVisuals(dt);
 
     this.camera.update(dt, this.pos, this.input.consumeCamera());
     this.sun.position.copyFrom(this.pos).subtractInPlace(this.sun.direction.scale(45));
@@ -962,21 +972,7 @@ class StarsproutGame {
     this.sepPlayer.z = this.pos.z;
     separate(alive, 1.0, this.sepPlayer);
     for (const p of alive) p.y = this.terrain.surface(p.x, p.z);
-    // Stage 7.6 指定目標：目標死亡、消失、離開地圖 → 自動解除；腳底鎖定圈（敵方紅、友方綠）
-    this.targetLock.update(this.targetResolver);
-    const lk = this.targetLock.current;
-    const lockedMc = lk?.kind === "enemy" ? this.monsters.find((x) => x.instance.instanceId === lk.id) : undefined;
-    if (lockedMc) {
-      const p = lockedMc.instance.currentPosition;
-      this.lockRing.position.set(p.x, this.terrain.surface(p.x, p.z) + 0.03, p.z);
-      const sc = Math.max(0.8, (lockedMc.instance.definition.bodyRadius ?? 0.5) * 1.9);
-      this.lockRing.scaling.set(sc, 1, sc);
-      this.lockRing.rotation.y += dt * 1.5;
-    } else if (lk?.kind === "self") {
-      this.lockRing.position.set(this.pos.x, this.pos.y + 0.03, this.pos.z);
-      this.lockRing.scaling.setAll(0.8);
-    }
-    this.lockRing.setEnabled(!!lockedMc || lk?.kind === "self");
+    this.updateLockRing(dt);
     const pg = this.ws ? this.ws.progress : { ...this.localProgress, expToNext: expToNext(this.localProgress.level) };
     this.hud.setBars({ hp: this.combat.hp, maxHp: this.combat.tuning.maxHp, mp: 40, maxMp: 40, exp: pg.exp, expToNext: pg.expToNext });
     this.hud.setLevel(pg.level);
@@ -989,27 +985,15 @@ class StarsproutGame {
     const self = f.client.self;
     if (self) {
       this.combat.hp = self.hp;
-      this.hud.setBars({ hp: self.hp, maxHp: self.maxHp, mp: 40, maxMp: 40, exp: self.exp, expToNext: self.expNext });
+      this.hud.setBars({ hp: self.hp, maxHp: self.maxHp, mp: self.maxMp ? self.mp : 40, maxMp: self.maxMp || 40, exp: self.exp, expToNext: self.expNext });
       this.hud.setLevel(self.level);
     }
     const down = this.isDownNow;
     if (down && this.downAt === null) this.downAt = this.now;
     if (!down) this.downAt = null;
     if (this.downAt !== null && this.now - this.downAt >= 3 && !this.leaving) this.respawnInVillage();
-    let locked: MonsterController | null = null;
-    let bd = 2.5 + 0.4;
-    for (const m of this.monsters) {
-      if (!m.instance.isAlive) continue;
-      const q = m.instance.currentPosition;
-      const d = Math.hypot(q.x - this.pos.x, q.z - this.pos.z) - (m.instance.definition.bodyRadius ?? 0);
-      if (d < bd) [bd, locked] = [d, m];
-    }
-    if (locked) {
-      const p = locked.instance.currentPosition;
-      this.lockRing.position.set(p.x, this.terrain.surface(p.x, p.z) + 0.03, p.z);
-      this.lockRing.rotation.y += dt * 1.5;
-    }
-    this.lockRing.setEnabled(locked !== null);
+    // Stage 8.7：多人也用 Target Lock（不再自動圈最近的怪）；目標死亡、離開、離線 → 自動解除，不改選別的
+    this.updateLockRing(dt);
   }
 
   // ---------------- 掉落物 ----------------
@@ -1367,6 +1351,8 @@ class StarsproutGame {
 
   private readonly targetResolver: TargetResolver = {
     state: (t) => {
+      // Stage 8.7 多人：怪物用伺服器快照（D 的 targetState；nid 對應不到＝已不存在），隊友用遠端玩家快照
+      if (this.mpField && t.kind !== "self") return this.mpField.targetState(t);
       if (t.kind === "self") return { x: this.pos.x, z: this.pos.z, r: 0, alive: !this.combat.isDown, present: true };
       if (t.kind === "enemy") {
         const m = this.monsters.find((x) => x.instance.instanceId === t.id);
@@ -1441,7 +1427,24 @@ class StarsproutGame {
         const top = Vector3.Project(new Vector3(p.x, gy + h * 0.5 + Math.max(0.45, (m.instance.definition.bodyRadius ?? 0.5) + 0.2), p.z), id, tm, vp);
         return { id: m.instance.instanceId, sx: c.x / sx, sy: c.y / sy, visible: c.z > 0 && c.z < 1, screenRadius: Math.hypot(top.x - c.x, top.y - c.y) / sy };
       });
+    // Stage 8.7 多人：其他玩家也可以點選（友方，綠色圈；給輔助技能用）。id＝玩家 pid
+    const mp = this.ws?.mp;
+    if (this.mpField && mp) {
+      for (const r of this.mpField.client.remotes()) {
+        const pose = mp.remotePose(r.id);
+        if (!pose) continue;
+        const gy = this.terrain.surface(pose.x, pose.z);
+        const c = Vector3.Project(new Vector3(pose.x, gy + 0.8, pose.z), id, tm, vp);
+        const top = Vector3.Project(new Vector3(pose.x, gy + 1.55, pose.z), id, tm, vp);
+        cands.push({ id: `ally:${r.id}`, sx: c.x / sx, sy: c.y / sy, visible: c.z > 0 && c.z < 1, screenRadius: Math.hypot(top.x - c.x, top.y - c.y) / sy });
+      }
+    }
     const hit = pickNearestOnScreen(cands, cssX, cssY, 30);
+    if (hit?.id.startsWith("ally:")) {
+      const pid = hit.id.slice(5);
+      this.targetLock.lock({ kind: "ally", id: pid });
+      return pid;
+    }
     if (hit) this.targetLock.lock({ kind: "enemy", id: hit.id });
     return hit?.id ?? null;
   }
@@ -1490,8 +1493,151 @@ class StarsproutGame {
     this.lockBtn = b;
   }
 
+  // ---------------- Stage 8.7：多人技能（Target Lock → D 的伺服器驗證 → 伺服器 cast 事件 → C 的 CombatFx） ----------------
+  /** 自己正在播的多人施放（伺服器 cast 事件開始；命中、傷害、MP、冷卻都由伺服器決定） */
+  private mpCast: { c: number; def: SkillDef; handle: SkillFxHandle | null; t: number; dur: number; targetNid: number } | null = null;
+  /** 自己的投射物外觀：星隕在飛行中追同一個目標（伺服器以命中當下的目標位置判定）；目標死亡後不再追（落在最後位置），重生的怪物不算原目標 */
+  private readonly mpShots: { vis: { alive: boolean; pos: Vector3; steer(to: Vector3, k: number): void; dispose(burst?: boolean): void }; targetNid: number; origNid: number; sky: boolean; life: number }[] = [];
+  readonly mpCastLog: { c: number; skill: string; target: number; t: number; end?: string }[] = [];
+
+  /** 多人：武器的展示技能（&mpskill= 可換成同武器的其他展示技能；正式職業技能未定案） */
+  mpWeaponSkill(): string {
+    const w = this.ws?.save.character.appearance.weapon === "staff" ? "staff" : "sword";
+    const pick = this.params.get("mpskill");
+    const d = pick ? skillById(pick) : undefined;
+    return d && d.weapon === w ? d.id : w === "staff" ? "staff_cast" : "triple_slash";
+  }
+
+  /** 多人施放：先做跟單人相同的 Target Lock 驗證（失敗：不送出、不扣 MP、不冷卻、不播特效），通過才送 D 的 castLocked */
+  private castSkillMp(id: string): ReturnType<FieldSkills["cast"]> | { ok: false; reason: "offline" } {
+    const log = (ok: boolean, reason?: string): void => {
+      this.skillLog.push({ skill: id, ok, reason, t: this.now });
+      if (this.skillLog.length > 50) this.skillLog.shift();
+    };
+    const def = skillById(id);
+    if (!def) {
+      log(false, "unknown");
+      return { ok: false, reason: "unknown" };
+    }
+    if (this.avatar.state === "Attack" || this.mpCast) {
+      log(false, "busy");
+      return { ok: false, reason: "busy" };
+    }
+    const v = this.targetLock.validate(this.skillTargeting(id, def.range), this.targetResolver);
+    if (!v.ok) {
+      this.rejectCast(id, v.error, true);
+      log(false, v.error);
+      return { ok: false, reason: v.error };
+    }
+    const cmd = this.mpField!.castLocked(id, v.target ?? null);
+    if (!cmd) {
+      log(false, "offline");
+      return { ok: false, reason: "offline" };
+    }
+    if (v.target?.kind === "enemy") this.attackTargetId = v.target.id;
+    log(true);
+    return { ok: true, skill: id, targetId: v.target?.kind === "enemy" ? v.target.id : null, rate: 1 };
+  }
+
+  /** 伺服器確認施放（自己的 cast 事件）→ C 的 CombatFx 播特效、拖尾、投射物外觀、施放音效；n75 播技能動作。回傳 false＝改由 D 的簡化畫面處理 */
+  private mpCastStart(def: SkillDef, clip: CfxClipTiming, rate: number, c: number, targetNid: number): boolean {
+    if (!this.fx || !this.avatar.clips.has(def.clip)) return false;
+    this.mpCastEnd(-1, true);
+    const mc = targetNid ? this.mpField?.monsterOf(targetNid) : undefined;
+    if (mc) this.attackTargetId = mc.instance.instanceId;
+    const handle = this.fx.playSkill(def, clip, rate, {
+      // 多人：命中、傷害、暴擊由伺服器 hit 事件決定（MpFieldCombat 收到後才畫命中與數字）
+      onHit: () => undefined,
+      onProjectile: (ev, vis) => {
+        if (!vis) return;
+        this.mpShots.push({ vis, targetNid, origNid: targetNid, sky: ev.from === "sky", life: ev.maxRange / Math.max(0.1, ev.speed) + 0.8 });
+      },
+    });
+    this.avatar.playSkill(def.clip, clip.duration);
+    this.mpCast = { c, def, handle, t: 0, dur: clip.duration / Math.max(0.1, rate), targetNid };
+    this.mpCastLog.push({ c, skill: def.id, target: targetNid, t: this.now });
+    if (this.mpCastLog.length > 50) this.mpCastLog.shift();
+    return true;
+  }
+
+  /** 伺服器結束（end）或中斷（cancel：施放者倒地／離開地圖）。正常結束讓動作自然播完；中斷才立即停止特效與動作 */
+  private mpCastEnd(c: number, cancelled: boolean): void {
+    const m = this.mpCast;
+    if (!m || (c >= 0 && m.c !== c)) return;
+    const rec = this.mpCastLog.find((x) => x.c === m.c);
+    if (!cancelled) {
+      if (rec) rec.end = "end";
+      return;
+    }
+    if (rec) rec.end = "cancel";
+    m.handle?.cancel();
+    this.avatar.stopClip();
+    this.mpCast = null;
+  }
+
+  private updateMpCast(dt: number): void {
+    const m = this.mpCast;
+    if (m) {
+      m.t += dt;
+      const tl = m.handle?.timeline;
+      if (tl) this.avatar.setSkillTime(tl.t);
+      if (!m.handle || m.handle.done || m.t > m.dur + 1) {
+        this.avatar.stopClip();
+        this.mpCast = null;
+      }
+    }
+    for (let i = this.mpShots.length - 1; i >= 0; i--) {
+      const s = this.mpShots[i]!;
+      s.life -= dt;
+      if (!s.vis.alive) {
+        this.mpShots.splice(i, 1);
+        continue;
+      }
+      const mc = s.targetNid ? this.mpField?.monsterOf(s.targetNid) : undefined;
+      if (s.targetNid && (!mc || !mc.instance.isAlive)) s.targetNid = 0;
+      if (mc && s.targetNid) {
+        const q = mc.instance.currentPosition;
+        const gy = this.terrain.surface(q.x, q.z);
+        const dest = new Vector3(q.x, s.sky ? gy : gy + 0.6, q.z);
+        s.vis.steer(dest, s.sky ? 0.35 : 0.2);
+        if (!s.sky && Vector3.Distance(s.vis.pos, dest) < 0.45) s.life = 0;
+      }
+      if (s.sky && s.vis.pos.y <= this.terrain.surface(s.vis.pos.x, s.vis.pos.z) + 0.15) s.life = 0;
+      if (s.life <= 0) {
+        if (s.sky) this.mpField?.recordLanding(s.vis.pos.x, s.vis.pos.z, s.origNid, true, "a");
+        s.vis.dispose(true);
+        this.mpShots.splice(i, 1);
+      }
+    }
+  }
+
+  /** 腳底鎖定圈（敵方紅、友方綠、自己）。目標死亡、消失、離開地圖、離線 → Target Lock 自動解除 */
+  private updateLockRing(dt: number): void {
+    this.targetLock.update(this.targetResolver);
+    const lk = this.targetLock.current;
+    let at: { x: number; z: number; r: number } | null = null;
+    if (lk?.kind === "enemy") {
+      const m = this.monsters.find((x) => x.instance.instanceId === lk.id);
+      if (m) at = { x: m.instance.currentPosition.x, z: m.instance.currentPosition.z, r: m.instance.definition.bodyRadius ?? 0.5 };
+    } else if (lk?.kind === "ally") {
+      const pose = this.ws?.mp?.remotePose(Number(lk.id)) ?? this.targetResolver.state(lk);
+      if (pose) at = { x: pose.x, z: pose.z, r: 0.42 };
+    }
+    if (at) {
+      this.lockRing.position.set(at.x, this.terrain.surface(at.x, at.z) + 0.03, at.z);
+      const sc = Math.max(0.8, at.r * 1.9);
+      this.lockRing.scaling.set(sc, 1, sc);
+      this.lockRing.rotation.y += dt * 1.5;
+    } else if (lk?.kind === "self") {
+      this.lockRing.position.set(this.pos.x, this.pos.y + 0.03, this.pos.z);
+      this.lockRing.scaling.setAll(0.8);
+    }
+    this.lockRing.setEnabled(!!at || lk?.kind === "self");
+  }
+
   /** 施放技能（技能列、鍵盤 1–6、測試 API 共用） */
-  castSkill(id: string): ReturnType<FieldSkills["cast"]> | { ok: false; reason: "attack" | "disabled" } {
+  castSkill(id: string): ReturnType<FieldSkills["cast"]> | { ok: false; reason: "attack" | "disabled" | "offline" } {
+    if (this.mpField) return this.castSkillMp(id);
     if (!this.skills) return { ok: false, reason: "disabled" };
     if (this.avatar.state === "Attack") return { ok: false, reason: "attack" };
     const r = this.skills.cast(id);
@@ -1886,7 +2032,7 @@ class StarsproutGame {
           gender: self.gender,
           lod: self.lod,
           file: self.avatar.file,
-          avatarModel: { modular: self.avatar.parts.length > 0, weapon: self.avatar.weapon, bones: self.avatar.bones, triangles: self.avatar.triangles, parts: self.avatar.parts.map((x) => ({ kind: x.kind, file: x.file, meshes: x.meshes.length, remapped: x.remapped })), clips: [...self.avatar.groups.keys()], attackClips: [...self.avatar.attackClips.keys()], allClips: [...self.avatar.clips.keys()], version: self.avatar.version, sockets: { R: !!self.avatar.sockets.R, L: !!self.avatar.sockets.L }, secondary: self.avatar.secondaryBones, loco: self.avatar.loco },
+          avatarModel: { modular: self.avatar.parts.length > 0, weapon: self.avatar.weapon, bones: self.avatar.bones, triangles: self.avatar.triangles, parts: self.avatar.parts.map((x) => ({ kind: x.kind, file: x.file, meshes: x.meshes.length, remapped: x.remapped })), clips: [...self.avatar.groups.keys()], attackClips: [...self.avatar.attackClips.keys()], allClips: [...self.avatar.clips.keys()], version: self.avatar.version, sockets: { R: !!self.avatar.sockets.R, L: !!self.avatar.sockets.L }, secondary: self.avatar.secondaryBones, loco: self.avatar.loco, selfSkillStarts: self.mpCastLog.length },
           state: self.avatar.state,
           pos: [self.pos.x, self.pos.y, self.pos.z],
           hp: self.combat.hp,

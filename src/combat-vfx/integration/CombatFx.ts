@@ -19,6 +19,7 @@
  *   每格：const camOffset = fx.update(dt);       // 回傳鏡頭震動位移（自己決定要不要加到鏡頭目標）
  *   離開地圖：fx.dispose();
  */
+import { groundHeight, GROUND_LIFT } from "../core/ground.ts";
 import { Frustum, Vector3, Viewport, type Camera, type Mesh, type Plane, type Scene, type TransformNode } from "@babylonjs/core";
 import type { FxKey, HitSpec, Palette, SfxKey, SkillDef, SkillEvent } from "../core/skills.ts";
 import { SkillTimeline, type ClipTiming } from "../core/timeline.ts";
@@ -46,8 +47,9 @@ export interface CombatFxConfig {
   /** 其他玩家特效簡化（預設 true；false＝Stage 1 做法，只用於效能比較） */
   remoteSimplify?: boolean;
   /**
-   * 地面高度（A 整合時加入，預設 0＝原本行為）：地面特效（衝擊波、塵環、地裂、光柱…）、怪物死亡／重生、流星落點放在地形表面。
-   * 星芽原野地形高度約 −0.8～28 m，固定 y＝0 會埋在地底或浮在空中。
+   * 地面高度（A 在 Stage 7.5 整合時提出；預設 0＝原本行為）。
+   * 地面特效（衝擊波、塵環、地裂、碎石、光柱、蓄力環）、範圍提示、怪物死亡／重生、流星落點都放在地形表面。
+   * 斜坡：平面地面特效（衝擊波、地裂、魔法陣、光環、範圍提示…）依地面法線傾斜，貼著坡面（最多 35°）。
    */
   ground?: (x: number, z: number) => number;
 }
@@ -94,6 +96,7 @@ interface ActorState {
 }
 
 interface Playing {
+  essential: boolean;
   actorId: string;
   skill: SkillDef;
   tl: SkillTimeline;
@@ -118,6 +121,13 @@ export interface PrewarmReport {
   particleSystems: number;
 }
 
+/** 由根到這個節點依序強制更新世界矩陣（動作剛被設定時，拖尾才拿得到這一格的位置） */
+function syncWorld(n: TransformNode): void {
+  const chain: TransformNode[] = [];
+  for (let p: TransformNode | null = n; p; p = (p.parent as TransformNode | null) ?? null) chain.push(p);
+  for (let i = chain.length - 1; i >= 0; i--) chain[i]!.computeWorldMatrix(true);
+}
+
 const FOLLOW_FX = new Set<FxKey>(["magicCircle", "whirlRing", "chargeAura", "groundGlow", "lightShield", "healAura", "buffOrbit"]);
 const GROUND_FX = new Set<FxKey>(["shockwave", "dustRing", "groundCrack", "debris", "lightPillar", "chargeRings"]);
 const IMPACT_FX = new Set<FxKey>(["areaBlast", "shockwave", "dustRing", "starBurst"]);
@@ -138,12 +148,16 @@ export class CombatFx {
   remoteFrustumMargin = 2.5;
   private readonly actors = new Map<string, ActorState>();
   private readonly playing: Playing[] = [];
+  private readonly deferred: { p: Playing; actorId: string; ev: SkillEvent; t: number; end?: number }[] = [];
   private readonly frustum: Plane[] = [];
   private frustumFrame = -1;
   private disposed = false;
   /** 統計：因距離或不在畫面內而略過的其他玩家特效 */
   readonly culled = { distance: 0, offscreen: 0 };
-  private readonly groundY: (x: number, z: number) => number;
+  private groundFn: (x: number, z: number) => number = () => 0;
+  private hasGround = false;
+  /** 統計：重要戰鬥特效（不省略）的次數 */
+  private essentialCount = 0;
 
   constructor(cfg: CombatFxConfig) {
     this.scene = cfg.scene;
@@ -159,10 +173,27 @@ export class CombatFx {
     this.audio = cfg.audio === false ? null : new CombatAudio();
     this.audio?.setEnvironment(cfg.env ?? "dark");
     this.vfx.onCrit = () => this.screen.flashCrit();
-    this.groundY = cfg.ground ?? (() => 0);
+    if (cfg.ground) this.setGround(cfg.ground);
   }
 
   // ------------------------------------------------------------------ 設定
+
+  /** 換地圖或地形時更新地面高度函式（不給＝平地 y＝0） */
+  setGround(fn: ((x: number, z: number) => number) | null): void {
+    this.groundFn = fn ?? (() => 0);
+    this.hasGround = !!fn;
+    this.vfx.ground = fn;
+  }
+
+  /**
+   * 地面點：地面高度＋2 cm（避免與地面閃爍）。r＞0 時取中心與半徑 r×0.7 四個方向的最高處（給不會傾斜的特效用）。
+   * 斜坡上的平面地面特效由 VfxSystem 依地面法線傾斜貼合。
+   * 沒有設定地面時一律 y＝0（與原本行為相同）。函式回傳非數字時當作 0。
+   */
+  groundPoint(x: number, z: number, r = 0): Vector3 {
+    return new Vector3(x, this.hasGround ? groundHeight(this.groundFn, x, z, r) + GROUND_LIFT : 0, z);
+  }
+
 
   setQuality(tier: VfxTier): void {
     this.tier = tier;
@@ -217,12 +248,16 @@ export class CombatFx {
    * clip：動作檔片段（novice_combat_<g>.json 的 clips[skill.clip]：duration、marks）。
    * rate：攻速播放倍率（core/attackSpeed.ts，上限 1.6）。命中、投射物交給 hooks，由遊戲判定。
    */
-  playSkill(actorId: string, skill: SkillDef, clip: ClipTiming, rate = 1, hooks: SkillHooks = {}): SkillFxHandle | null {
+  /**
+   * essential：整個技能都是重要戰鬥特效（例如敵方 Boss 技能），不因距離或畫面外省略。
+   * 另外：投射物或「目標處」特效如果落在本地玩家附近（1.5 m 內），自動視為重要特效。
+   */
+  playSkill(actorId: string, skill: SkillDef, clip: ClipTiming, rate = 1, hooks: SkillHooks = {}, o: { essential?: boolean } = {}): SkillFxHandle | null {
     const st = this.actors.get(actorId);
     if (!st) return null;
     for (const p of this.playing) if (p.actorId === actorId) p.cancelled = true;
     const tl = new SkillTimeline(skill, clip, rate);
-    const p: Playing = { actorId, skill, tl, hooks, cancelled: false };
+    const p: Playing = { actorId, skill, tl, hooks, cancelled: false, essential: !!o.essential };
     this.playing.push(p);
     return {
       timeline: tl,
@@ -279,9 +314,10 @@ export class CombatFx {
         break;
       case "fx": {
         const at = this.anchor(a, ev);
-        if (GROUND_FX.has(ev.fx)) at.y = this.groundY(at.x, at.z);
+        if (GROUND_FX.has(ev.fx)) at.y = this.groundPoint(at.x, at.z).y;
         const follow = ev.anchor === "self" && FOLLOW_FX.has(ev.fx) ? a.root : undefined;
-        this.spawnFor(a.owner, ev.fx, at, { palette: pal, yaw: a.yaw(), scale: ev.scale, duration: ev.duration, follow, emitterMesh: ev.anchor === "weapon" ? a.weaponFocus : undefined });
+        const nearMe = ev.anchor === "target" && Math.hypot(at.x - this.listener.x, at.z - this.listener.z) < 1.5;
+        this.spawnFor(a.owner, ev.fx, at, { palette: pal, yaw: a.yaw(), scale: ev.scale, duration: ev.duration, follow, emitterMesh: ev.anchor === "weapon" ? a.weaponFocus : undefined, essential: a.owner !== "self" && (p.essential || nearMe) });
         break;
       }
       case "sfx":
@@ -300,15 +336,18 @@ export class CombatFx {
         let from: Vector3;
         let dir: Vector3;
         if (ev.from === "sky") {
-          const d0 = tgt ? new Vector3(tgt.x, 0, tgt.z) : a.position().add(f.scale(6));
-          const dest = new Vector3(d0.x, this.groundY(d0.x, d0.z), d0.z);
+          const d0 = tgt ?? a.position().add(f.scale(6));
+          const dest = this.groundPoint(d0.x, d0.z);
           from = dest.add(new Vector3(-2.2, 9, -1.5));
           dir = dest.subtract(from);
         } else {
           from = ev.from === "weapon" && a.weaponFocus ? a.weaponFocus.getAbsolutePosition().clone() : a.position().add(f.scale(0.6)).addInPlaceFromFloats(0, 0.55, 0);
           dir = ev.fx === "swordWave" || !tgt ? f.clone() : tgt.subtract(from);
         }
-        const vis = this.cullRemote(a.owner, from) ? null : this.vfx.launch(ev.fx, from, dir, ev.speed, { owner: a.owner, palette: pal, distance: Vector3.Distance(from, this.listener) });
+        // 飛向本地玩家的投射物一定要看得到
+        const towardMe = a.owner !== "self" && (p.essential || (!!tgt && Vector3.Distance(new Vector3(tgt.x, 0, tgt.z), new Vector3(this.listener.x, 0, this.listener.z)) < 1.5));
+        if (towardMe) this.essentialCount++;
+        const vis = !towardMe && this.cullRemote(a.owner, from) ? null : this.vfx.launch(ev.fx, from, dir, ev.speed, { owner: a.owner, palette: pal, distance: Vector3.Distance(from, this.listener), essential: towardMe });
         p.hooks.onProjectile?.(ev, vis, t);
         break;
       }
@@ -322,9 +361,53 @@ export class CombatFx {
     this.spawnFor(owner, key, at, opt);
   }
 
-  launch(owner: VfxOwner, kind: "magicBolt" | "swordWave" | "meteor", from: Vector3, dir: Vector3, speed: number, palette: Palette = "azure"): Projectile | null {
-    if (this.cullRemote(owner, from)) return null;
-    return this.vfx.launch(kind, from, dir, speed, { owner, palette, distance: Vector3.Distance(from, this.listener) });
+  /** essential：會影響本地玩家（例如飛向自己的投射物）→ 不因距離或畫面外而省略 */
+  launch(owner: VfxOwner, kind: "magicBolt" | "swordWave" | "meteor", from: Vector3, dir: Vector3, speed: number, palette: Palette = "azure", essential = false): Projectile | null {
+    if (!essential && this.cullRemote(owner, from)) return null;
+    if (essential) this.essentialCount++;
+    return this.vfx.launch(kind, from, dir, speed, { owner, palette, distance: Vector3.Distance(from, this.listener), essential });
+  }
+
+  /**
+   * 範圍提示（重要戰鬥特效）：Boss 範圍攻擊預警、敵方危險技能範圍、治療範圍。
+   * 本地玩家在範圍內（或範圍邊緣 margin 內）時一定顯示，不因施放者距離過遠、不在畫面內、其他玩家份額而省略。
+   * 本地玩家不在範圍內時，依一般規則（遠、畫面外會略過）。只用現有特效美術：預警／危險＝大魔法陣（玫瑰色）、治療＝治療光環（金色）。
+   */
+  zone(kind: "bossWarning" | "danger" | "heal", center: Vector3, radius: number, o: { owner?: VfxOwner; duration?: number; margin?: number } = {}): boolean {
+    const owner = o.owner ?? "other";
+    const g = this.groundPoint(center.x, center.z);
+    const flat = Math.hypot(this.listener.x - g.x, this.listener.z - g.z);
+    const affects = flat <= radius + (o.margin ?? 3);
+    const essential = affects || kind === "bossWarning";
+    if (!essential && this.cullRemote(owner, g)) return false;
+    if (essential) this.essentialCount++;
+    const scale = radius / 3;
+    const dur = o.duration ?? 1.2;
+    if (kind === "heal") this.vfx.spawn("healAura", g, { owner, palette: "gold", scale, duration: dur, essential, distance: flat });
+    else {
+      this.vfx.spawn("magicCircleBig", g, { owner, palette: "rose", scale, duration: dur, essential, distance: flat });
+      if (kind === "bossWarning") this.vfx.spawn("groundGlow", g, { owner, palette: "rose", scale, duration: dur, essential, distance: flat });
+    }
+    return true;
+  }
+
+  /** 必要的戰鬥狀態提示（例：自己被標記、護盾）：跟隨角色，一律顯示 */
+  statusCue(kind: "shield" | "buff" | "heal", follow: TransformNode, o: { owner?: VfxOwner; duration?: number; palette?: Palette } = {}): void {
+    const fx: FxKey = kind === "shield" ? "lightShield" : kind === "heal" ? "healAura" : "buffOrbit";
+    this.essentialCount++;
+    this.vfx.spawn(fx, follow.getAbsolutePosition(), { owner: o.owner ?? "self", palette: o.palette ?? "gold", duration: o.duration ?? 2, follow, essential: true });
+  }
+
+  /** 畫面閃光（暴擊、受傷）：可調整強度或關閉 */
+  setScreenFlash(enabled: boolean, intensity = 1): void {
+    this.screen.enabled = enabled;
+    this.screen.intensity = Math.max(0, Math.min(1, intensity));
+  }
+
+  /** 鏡頭震動：可調整倍率或關閉（暈眩敏感的玩家） */
+  setCameraShake(enabled: boolean, scale = VFX_QUALITY[this.tier].shake): void {
+    this.shake.enabled = enabled;
+    this.shake.scale = Math.max(0, scale);
   }
 
   /**
@@ -334,15 +417,17 @@ export class CombatFx {
   hit(
     at: Vector3,
     keys: readonly FxKey[],
-    o: { owner: VfxOwner; damage?: number | string; crit?: boolean; palette?: Palette; shake?: number; sfx?: SfxKey; ground?: Vector3; style?: DamageStyle; actorId?: string } = { owner: "self" },
+    o: { owner: VfxOwner; damage?: number | string; crit?: boolean; palette?: Palette; shake?: number; sfx?: SfxKey; ground?: Vector3; style?: DamageStyle; actorId?: string; essential?: boolean } = { owner: "self" },
   ): void {
-    const opt = { owner: o.owner, palette: o.palette ?? "steel", distance: Vector3.Distance(at, this.listener) };
+    const ess = !!o.essential;
+    const opt = { owner: o.owner, palette: o.palette ?? "steel", distance: Vector3.Distance(at, this.listener), essential: ess };
+    if (ess) this.essentialCount++;
     if (o.ground) {
       const g = keys.filter((k) => IMPACT_FX.has(k));
-      if (g.length && !this.cullRemote(o.owner, o.ground)) this.vfx.hitFx(o.ground, g, false, opt);
+      if (g.length && (ess || !this.cullRemote(o.owner, o.ground))) this.vfx.hitFx(o.ground, g, false, opt);
       keys = keys.filter((k) => !IMPACT_FX.has(k));
     }
-    if (!this.cullRemote(o.owner, at)) this.vfx.hitFx(at, keys, o.owner === "self" && !!o.crit, opt);
+    if (ess || !this.cullRemote(o.owner, at)) this.vfx.hitFx(at, keys, o.owner === "self" && !!o.crit, opt);
     // 傷害數字：自己打出的、或打在自己身上的才顯示（其他玩家的數字不顯示，避免畫面被數字淹沒）
     if (o.damage !== undefined && (o.owner === "self" || o.style === "player")) this.damage.show(at.add(new Vector3(0, 0.35, 0)), o.damage, o.style ?? (o.crit ? "crit" : "normal"));
     if (o.owner === "self") {
@@ -364,7 +449,7 @@ export class CombatFx {
 
   /** 怪物死亡：地面塵環＋星光碎片（死亡動作、淡出由怪物模組自己播） */
   monsterDeath(groundAt: Vector3, scale = 1): void {
-    const at = new Vector3(groundAt.x, this.groundY(groundAt.x, groundAt.z), groundAt.z);
+    const at = this.groundPoint(groundAt.x, groundAt.z);
     const d = Vector3.Distance(at, this.listener);
     if (d > this.remoteCullDistance || this.offscreen(at)) return;
     this.vfx.spawn("dustRing", at, { owner: "self", palette: "steel", scale: 0.8 * scale, distance: d });
@@ -373,7 +458,7 @@ export class CombatFx {
 
   /** 怪物重生：魔法陣＋光柱（與展示頁相同） */
   monsterRespawn(groundAt: Vector3, scale = 1, boss = false): void {
-    const at = new Vector3(groundAt.x, this.groundY(groundAt.x, groundAt.z), groundAt.z);
+    const at = this.groundPoint(groundAt.x, groundAt.z);
     const d = Vector3.Distance(at, this.listener);
     if (d > this.remoteCullDistance || this.offscreen(at)) return;
     this.vfx.spawn("magicCircle", at, { palette: "star", scale: (boss ? 1.8 : 1) * scale, duration: 0.9, distance: d });
@@ -390,9 +475,20 @@ export class CombatFx {
 
   // ------------------------------------------------------------------ 每格
 
-  /** 回傳鏡頭震動位移（加到鏡頭目標上；不影響判定） */
+  /**
+   * 每格（簡單用法）：advance＋updateVisuals。
+   * 角色動作由技能時間軸驅動時（handle.timeline.t → 動作時間），請改用分兩段：
+   *   fx.advance(dt) → 依 handle.timeline.t 設定動作 → fx.updateVisuals(dt)
+   * 這樣武器拖尾取樣的是「這一格的」武器位置，不會落後一格。
+   */
   update(dt: number): Vector3 {
-    if (this.disposed) return Vector3.ZeroReadOnly as Vector3;
+    this.advance(dt);
+    return this.updateVisuals(dt);
+  }
+
+  /** 第一段：推進技能時間軸、觸發事件（特效、音效、命中 hook） */
+  advance(dt: number): void {
+    if (this.disposed) return;
     this.now += dt;
     const cam = this.camera as Camera & { target?: Vector3 };
     if (cam.target && this.listener.lengthSquared() === 0) this.listener.copyFrom(cam.target);
@@ -404,11 +500,31 @@ export class CombatFx {
         if (st?.trail) st.trail.stop();
         continue;
       }
-      for (const e of p.tl.advance(dt)) this.runEvent(p, st, e.event, e.t, e.end);
+      // 命中 hook 立即呼叫（遊戲邏輯）；特效／投射物／拖尾／音效延到 updateVisuals：那時角色已套上這一格的姿勢，
+      // 掛在武器、角色前方的特效才會在這一格的正確位置產生（不是上一格）
+      for (const e of p.tl.advance(dt)) {
+        if (e.event.kind === "hit") this.runEvent(p, st, e.event, e.t, e.end);
+        else this.deferred.push({ p, actorId: p.actorId, ev: e.event, t: e.t, end: e.end });
+      }
       if (p.tl.done) {
         this.playing.splice(i, 1);
         st.trail?.stop();
         p.hooks.onEnd?.();
+      }
+    }
+  }
+
+  /** 第二段：武器拖尾（強制更新武器節點的世界座標）、特效、傷害數字、畫面閃光；回傳鏡頭震動位移 */
+  updateVisuals(dt: number): Vector3 {
+    if (this.disposed) return Vector3.ZeroReadOnly as Vector3;
+    if (this.deferred.length) {
+      const list = this.deferred.splice(0);
+      for (const d of list) {
+        const st = this.actors.get(d.actorId);
+        if (!st || d.p.cancelled) continue;
+        for (const n of [st.actor.weaponFocus, st.actor.weaponTip, st.actor.weaponBase]) if (n) syncWorld(n);
+        syncWorld(st.actor.root);
+        this.runEvent(d.p, st, d.ev, d.t, d.end);
       }
     }
     for (const st of this.actors.values()) {
@@ -416,12 +532,21 @@ export class CombatFx {
         st.trail.stop();
         st.trailEnd = -1;
       }
+      if (st.trail && st.actor.weaponTip && st.actor.weaponBase) {
+        syncWorld(st.actor.weaponTip);
+        syncWorld(st.actor.weaponBase);
+      }
       st.trail?.update(dt);
     }
     this.vfx.update(dt);
     this.damage.update(dt);
     this.screen.update(dt);
     return this.shake.update(dt, this.camera as never);
+  }
+
+  /** 測試：某個角色拖尾的最新取樣 */
+  trailHead(actorId: string): { base: Vector3; tip: Vector3; emitting: boolean; samples: number; maxChord: number } | null {
+    return this.actors.get(actorId)?.trail?.head() ?? null;
   }
 
   // ------------------------------------------------------------------ 預熱與診斷
@@ -488,6 +613,7 @@ export class CombatFx {
       vfx: { ...this.vfx.stats },
       budget: { ...this.vfx.budget.stats },
       culled: { ...this.culled },
+      essential: this.essentialCount,
       damageShown: this.damage.shown,
       audioPlayed: this.audio?.played ?? 0,
     };
@@ -498,6 +624,7 @@ export class CombatFx {
     if (this.disposed) return;
     this.disposed = true;
     this.playing.length = 0;
+    this.deferred.length = 0;
     for (const st of this.actors.values()) st.trail?.dispose();
     this.actors.clear();
     this.vfx.dispose();
@@ -509,7 +636,8 @@ export class CombatFx {
   // ------------------------------------------------------------------ 內部
 
   private spawnFor(owner: VfxOwner, key: FxKey, at: Vector3, opt: Omit<SpawnOptions, "owner" | "distance">): void {
-    if (this.cullRemote(owner, at)) return;
+    if (opt.essential) this.essentialCount++;
+    else if (this.cullRemote(owner, at)) return;
     this.vfx.spawn(key, at, { ...opt, owner, distance: Vector3.Distance(at, this.listener) });
   }
 
