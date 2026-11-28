@@ -1,5 +1,5 @@
 // 星廢垃圾場 V3：正式地標 GLB（遊戲最佳化版）資產檢查
-// - HQ 貼圖 ≤ 2048、Lite 貼圖 ≤ 1024（不得部署 4K／8K）
+// - HQ 貼圖 ≤ 2048、Lite 貼圖 ≤ 1024（不得部署 4K／8K）；V3.2 建築 HQ ≤ 1024、Lite ≤ 512
 // - 每個檔案 1 個網格、1 個材質（共用、繪製次數最少）
 // - 原始 Tripo GLB 只放在 art/junkyard-lm/raw/（不進 public/、不會被部署）
 import { test } from "node:test";
@@ -43,22 +43,24 @@ function glbInfo(file: string): { images: [number, number][]; meshes: number; ma
 }
 
 test("地標 GLB：貼圖尺寸（HQ ≤ 2K、Lite ≤ 1K）、單一網格與材質、總容量", () => {
-  const files = readdirSync(DIR).filter((f) => /^jy_lm_.*\.glb$/.test(f));
-  assert.equal(files.length, 12, "六件模型 × HQ／Lite");
+  const files = readdirSync(DIR).filter((f) => /^jy_(lm|bd)_.*\.glb$/.test(f));
+  assert.equal(files.length, 18, "地標六件＋建築三棟，各 HQ／Lite");
   const manifest = JSON.parse(readFileSync(DIR + "landmarks.json", "utf8")) as { files: string[] };
   assert.deepEqual([...manifest.files].sort(), [...files].sort(), "清單與檔案一致");
   let total = 0;
   for (const f of files) {
     const info = glbInfo(DIR + f);
-    const cap = f.endsWith("_hq.glb") ? 2048 : 1024;
+    // 建築（jy_bd_）：底色 HQ 1K／Lite 512，法線 HQ 512／Lite 256
+    const bd = f.startsWith("jy_bd_");
+    const cap = bd ? (f.endsWith("_hq.glb") ? 1024 : 512) : f.endsWith("_hq.glb") ? 2048 : 1024;
     for (const [w, h] of info.images) assert.ok(w <= cap && h <= cap, `${f} 貼圖 ${w}x${h} 超過 ${cap}`);
     assert.equal(info.meshes, 1, `${f} 網格數`);
     assert.equal(info.materials, 1, `${f} 材質數`);
     total += statSync(DIR + f).size;
   }
-  assert.ok(total < 12 * 1024 * 1024, `地標 GLB 總容量 ${(total / 1048576).toFixed(1)} MB`);
+  assert.ok(total < 16 * 1024 * 1024, `地標＋建築 GLB 總容量 ${(total / 1048576).toFixed(1)} MB`);
 });
 
 test("原始 Tripo GLB 不在 public/（不會被部署）", () => {
-  assert.ok(readdirSync(DIR).every((f) => !f.startsWith("Starwish_Junkyard_LM")));
+  assert.ok(readdirSync(DIR).every((f) => !f.startsWith("Starwish_Junkyard_")));
 });

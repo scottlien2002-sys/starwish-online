@@ -32,6 +32,7 @@ import { lerp, polyDist, segDist, smoothstep } from "./geom.ts";
 import { pileColliders, propColliders } from "./scatter.ts";
 import { ColliderGrid } from "../../world/colliderGrid.ts";
 import { LANDMARK_FOOTPRINTS } from "./landmarkColliders.gen.ts";
+import { BUILDING_PLACEMENTS } from "./buildingSlots.ts";
 export { segDist, smoothstep };
 
 /** 高台內部的「到邊緣距離」（正＝在內部） */
@@ -193,7 +194,8 @@ export function insideColliders(list: readonly Collider[], x: number, z: number,
 export const SCATTER_COLLIDERS: readonly Collider[] = buildColliders();
 
 /** V3：四大地標依 GLB 實際外形產生的碰撞（取代 6.9 的程序化碰撞圓） */
-const LANDMARK_IDS = new Set(["colossus", "colossus-arm", "reactor", ...FURNACES.map((f) => f.id), ...CRANES.map((c) => c.id)]);
+// V3.2：被建築 GLB 取代的程序化廠房（fac1、fac2、fac3、rec1）改用 GLB 外形碰撞
+const LANDMARK_IDS = new Set(["colossus", "colossus-arm", "reactor", ...FURNACES.map((f) => f.id), ...CRANES.map((c) => c.id), ...BUILDING_PLACEMENTS.map((b) => b.replaces)]);
 export const LANDMARK_COLLIDERS: readonly Collider[] = Object.entries(LANDMARK_FOOTPRINTS).flatMap(([id, boxes]) =>
   boxes.map((b, i): Collider => ({ kind: "box", id: `lm-${id}-${i}`, x: b[0], z: b[1], hx: b[2], hz: b[3], rot: 0 })),
 );

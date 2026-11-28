@@ -7,6 +7,7 @@
  * 數值都在地標實驗場景（?map=jylab）用頂點分層統計、點選表面座標與截圖量測，見專案文件 Junkyard_V3_Landmarks_Report。
  */
 import { CRANES, FURNACES } from "./layout.ts";
+import { BUILDING_MODELS, BUILDING_PLACEMENTS, type BuildingKey } from "./buildingSlots.ts";
 import { type CraneRigSpec } from "./craneSpec.ts";
 
 export interface LandmarkModel {
@@ -30,7 +31,14 @@ export const MODELS = {
   boom: { stem: "jy_lm_crane_jib", raw: "Starwish_Junkyard_LM03_B_Boom.glb", hqTris: 7000, liteTris: 2700, hqTex: 1024, liteTex: 512, yawFix: 0, lod: false },
   grab: { stem: "jy_lm_crane_claw", raw: "Starwish_Junkyard_LM03_C_Grab.glb", hqTris: 3000, liteTris: 1700, hqTex: 1024, liteTex: 512, yawFix: 0, lod: false },
   reactor: { stem: "jy_lm_reactor", raw: "Starwish_Junkyard_LM04.glb", hqTris: 24000, liteTris: 11000, hqTex: 2048, liteTex: 1024, yawFix: Math.PI / 2, lod: true },
+  // V3.2 周圍廠房（預算與擺放見 buildingSlots.ts）；三棟的大門都在模型 −X（Babylon），yawFix＝π/2
+  machining: { stem: "jy_bd_machining", raw: "Starwish_Junkyard_BD01_MachiningWorks_RAW.glb", hqTris: 14000, liteTris: 5000, hqTex: 1024, liteTex: 512, yawFix: Math.PI / 2, lod: true },
+  sorting: { stem: "jy_bd_sorting", raw: "Starwish_Junkyard_BD02_SortingStation_RAW.glb", hqTris: 11500, liteTris: 11500, hqTex: 1024, liteTex: 512, yawFix: Math.PI / 2, lod: false },
+  power: { stem: "jy_bd_power", raw: "Starwish_Junkyard_BD03_ArcanePowerHouse_RAW.glb", hqTris: 12000, liteTris: 4500, hqTex: 1024, liteTex: 512, yawFix: Math.PI / 2, lod: true },
 } as const satisfies Record<string, LandmarkModel>;
+
+/** V3.2 建築模型鍵 */
+export const BUILDING_KEYS: readonly ModelKey[] = ["machining", "sorting", "power"];
 
 export type ModelKey = keyof typeof MODELS;
 
@@ -42,6 +50,9 @@ export const MODEL_BOUNDS: Record<ModelKey, { min: [number, number, number]; max
   boom: { min: [-0.181, -0.172, -0.49], max: [0.181, 0.172, 0.49] },
   grab: { min: [-0.433, -0.49, -0.456], max: [0.433, 0.49, 0.457] },
   reactor: { min: [-0.474, -0.43, -0.491], max: [0.473, 0.426, 0.491] },
+  machining: { min: [-0.402, -0.418, -0.489], max: [0.405, 0.433, 0.489] },
+  sorting: { min: [-0.282, -0.317, -0.489], max: [0.279, 0.316, 0.488] },
+  power: { min: [-0.489, -0.392, -0.448], max: [0.49, 0.391, 0.45] },
 };
 
 export interface LandmarkPlacement {
@@ -75,6 +86,12 @@ export const PLACEMENTS: readonly LandmarkPlacement[] = [
   { id: FURNACES[1]!.id, model: "furnace", x: FURNACES[1]!.x, z: FURNACES[1]!.z, y: FURNACES[1]!.y, yaw: Math.PI, unit: 8.4, sink: 0.05 },
   // Boss 廣場北緣：中心北移 5.5 m（20.6 m 寬的基座才不會壓進戰鬥廣場），正面朝南
   { id: "reactor", model: "reactor", x: 22, z: 133.5, y: 20, yaw: Math.PI, unit: 21, sink: 0.3 },
+  // V3.2 周圍廠房：依 buildingSlots.ts 的擺放；unit＝大門那一面的寬（模型 z 邊長）對到規格寬 × 縮放
+  ...BUILDING_PLACEMENTS.map((b): LandmarkPlacement => {
+    const key = b.model as BuildingKey & ModelKey;
+    const bb = MODEL_BOUNDS[key];
+    return { id: b.id, model: key, x: b.x, z: b.z, y: b.y, yaw: b.yaw, unit: (BUILDING_MODELS[b.model].w / (bb.max[2] - bb.min[2])) * b.s, sink: 0.12 * b.s };
+  }),
 ];
 
 /** 吊車：塔身 unit 決定整座比例；吊臂、抓斗依塔頂旋轉盤與吊臂底座的實測尺寸配對（見 craneRig.ts） */
@@ -165,5 +182,65 @@ export const ANCHORS = {
     coreR: 0.05,
     ringR: [0.095, 0.12, 0.145],
     chamber: { x: 0.2, z: 0.19, y0: -0.23, y1: 0.19 },
+  },
+  // ---- V3.2 建築（正交視圖格線與頂點分層量測；大門在 −X）----
+  machining: {
+    /** 磚造煙囪開口 */
+    chimney: { x: 0.3, y: 0.433, z: -0.39, r: 0.045 },
+    /** 屋頂圓頂排氣籠（間歇蒸氣） */
+    vent: [-0.035, 0.41, 0.34] as [number, number, number],
+    /** 暖橘窗：正面 4 扇（x −0.405）、側面（−Z）3 扇 */
+    windows: [
+      [-0.41, -0.03, 0.19],
+      [-0.41, -0.03, 0.06],
+      [-0.41, -0.03, -0.08],
+      [-0.41, -0.03, -0.24],
+      [-0.17, -0.03, -0.495],
+      [0, -0.03, -0.495],
+      [0.17, -0.03, -0.495],
+    ] as [number, number, number][],
+    /** 牆面固定齒輪（模型本身的；−Z 側牆，BD00 之後不能放這裡） */
+    fixedGear: [0.05, -0.22, -0.49] as [number, number, number],
+  },
+  sorting: {
+    /** 分類塔頂琥珀警示燈 */
+    beacon: [0, 0.3, 0.01] as [number, number, number],
+    /** 回收標誌（正面左上） */
+    emblem: [-0.29, -0.05, 0.27] as [number, number, number],
+    /** 屋頂短排氣管（間歇蒸氣） */
+    stack: [-0.027, 0.11, 0.305] as [number, number, number],
+    /** 三條溜槽出口（偶爾冒灰塵） */
+    chutes: [
+      [-0.2, -0.12, -0.05],
+      [-0.2, -0.12, -0.2],
+      [-0.2, -0.12, -0.33],
+    ] as [number, number, number][],
+  },
+  power: {
+    /** 線圈塔頂黃銅球（之間偶發電弧） */
+    orbs: [
+      [0.171, 0.37, -0.193],
+      [-0.255, 0.325, 0.29],
+    ] as [number, number, number][],
+    /** 青色能源槽（−Z 側牆外） */
+    tanks: [
+      [-0.155, -0.25, -0.47],
+      [-0.05, -0.25, -0.47],
+    ] as [number, number, number][],
+    /** 正面大門魔法陣、上方齒輪符文 */
+    runes: [
+      [-0.45, -0.21, 0.04],
+      [-0.45, 0, 0.05],
+    ] as [number, number, number][],
+    /** 拱頂青色天窗 */
+    skylight: [
+      [-0.25, 0.13, -0.2],
+      [-0.05, 0.13, -0.2],
+      [-0.15, 0.13, 0.05],
+    ] as [number, number, number][],
+    /** 屋頂中央排氣塔（間歇蒸氣） */
+    vent: [-0.01, 0.34, 0.01] as [number, number, number],
+    /** 左前角黃銅立管：頂部彎頭、與遊戲管線 p2 的接點 */
+    riser: { x: -0.42, z: 0.36, top: -0.1, bottom: -0.392 },
   },
 } as const;

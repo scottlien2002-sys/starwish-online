@@ -1,5 +1,5 @@
 // 星廢垃圾場 V3：Tripo 原始 GLB → 遊戲用 HQ／Lite GLB（Node＋glTF-Transform；本機與 CI 都可執行）
-// 用法：node tools/junkyard-lm/process.mjs <raw 資料夾> <輸出資料夾> <budgets.json>
+// 用法：node tools/junkyard-lm/process.mjs <raw 資料夾> <輸出資料夾> <budgets.json> [只處理的主幹正規式，例如 ^jy_bd_]
 // - 原始檔不修改（只讀）；座標保持原始模型座標（遊戲端依 landmarkSlots.ts 的比例與接合點擺放）
 // - 解 meshopt 壓縮與量化 → 移除懸空碎片 → 依預算減面（meshoptimizer）→ 貼圖：底色 HQ 2048／Lite 1024、法線 HQ 1024／Lite 512（JPEG）
 // - 移除金屬度／粗糙度貼圖（遊戲端用與場景一致的光照材質，見 JunkyardLandmarks.ts）
@@ -11,7 +11,7 @@ import sharp from "sharp";
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const [rawDir, outDir, budgetsPath] = process.argv.slice(2);
+const [rawDir, outDir, budgetsPath, onlyRe] = process.argv.slice(2);
 mkdirSync(outDir, { recursive: true });
 const budgets = JSON.parse(readFileSync(budgetsPath, "utf8"));
 // 使用者交付的原始檔名 → 遊戲零件主幹
@@ -22,6 +22,11 @@ export const RAW_MAP = {
   "Starwish_Junkyard_LM03_B_Boom.glb": "jy_lm_crane_jib",
   "Starwish_Junkyard_LM03_C_Grab.glb": "jy_lm_crane_claw",
   "Starwish_Junkyard_LM04.glb": "jy_lm_reactor",
+  // V3.2 周圍廠房（buildingSlots.ts）
+  "Starwish_Junkyard_BD01_MachiningWorks_RAW.glb": "jy_bd_machining",
+  "Starwish_Junkyard_BD02_SortingStation_RAW.glb": "jy_bd_sorting",
+  "Starwish_Junkyard_BD03_ArcanePowerHouse_RAW.glb": "jy_bd_power",
+  "Starwish_Junkyard_BD00_MechGear_RAW.glb": "jy_bd_gear",
 };
 await MeshoptDecoder.ready;
 await MeshoptSimplifier.ready;
@@ -132,7 +137,7 @@ async function resizeTex(doc, slot, size, quality) {
 }
 
 const report = { files: [], removedFloaters: {} };
-const raws = readdirSync(rawDir).filter((f) => RAW_MAP[f]);
+const raws = readdirSync(rawDir).filter((f) => RAW_MAP[f] && budgets[RAW_MAP[f]] && (!onlyRe || new RegExp(onlyRe).test(RAW_MAP[f])));
 for (const f of raws) {
   const stem = RAW_MAP[f];
   const b = budgets[stem];
@@ -141,16 +146,19 @@ for (const f of raws) {
     await doc.transform(dequantize());
     for (const e of doc.getRoot().listExtensionsUsed()) if (/meshopt|quantization/.test(e.extensionName)) e.dispose();
     const tris0 = triCount(doc);
-    const fl = removeFloaters(doc, 0.006);
+    // 懸空碎片移除：建築（BD）的線圈圓盤等獨立零件是設計的一部分，不移除
+    const fl = process.env.NOFLOAT || b.keepFloaters ? 0 : removeFloaters(doc, 0.006);
     if (q === "hq") report.removedFloaters[stem] = fl;
     await doc.transform(weld());
     const target = q === "hq" ? b.hqTris : b.liteTris;
     // 誤差上限 1.2%（相對模型大小）：寧可面數略高於預算，也不讓煙囪口、接合處、核心艙被減面破壞
     let err = 0.002;
-    for (let k = 0; k < 4 && triCount(doc) > target; k++) {
+    // 預算可指定較高的誤差上限（例如 Lite 細碎零件多的模型）；預設 1.2%
+    const maxErr = (q === "hq" ? b.hqMaxErr : b.liteMaxErr) ?? 0.012;
+    for (let k = 0; k < 6 && triCount(doc) > target; k++) {
       const ratio = target / triCount(doc);
       await doc.transform(simplify({ simplifier: MeshoptSimplifier, ratio: Math.min(1, ratio * 0.98), error: err, lockBorder: false }));
-      err = Math.min(0.012, err * 2);
+      err = Math.min(maxErr, err * 2);
     }
     // 材質：保留底色與法線，移除金屬度／粗糙度、遮蔽、自發光貼圖
     for (const mat of doc.getRoot().listMaterials()) {
@@ -160,7 +168,10 @@ for (const f of raws) {
       mat.setRoughnessFactor(0.75);
     }
     await resizeTex(doc, "base", q === "hq" ? b.hqTex : b.liteTex, 88);
-    await resizeTex(doc, "normal", q === "hq" ? Math.min(1024, b.hqTex) : Math.min(512, b.liteTex), 92);
+    // 法線貼圖：預算有指定（hqNormal／liteNormal）就用指定值，0＝移除；沒指定沿用地標規則
+    const nSize = q === "hq" ? (b.hqNormal ?? Math.min(1024, b.hqTex)) : (b.liteNormal ?? Math.min(512, b.liteTex));
+    if (nSize > 0) await resizeTex(doc, "normal", nSize, 92);
+    else for (const mat of doc.getRoot().listMaterials()) mat.setNormalTexture(null);
     await doc.transform(prune());
     const out = join(outDir, `${stem}_${q}.glb`);
     await io.write(out, doc);
@@ -169,4 +180,4 @@ for (const f of raws) {
     console.log(JSON.stringify(rec));
   }
 }
-writeFileSync(join(outDir, "process-report.json"), JSON.stringify(report, null, 2));
+writeFileSync(join(outDir, onlyRe ? "process-report-buildings.json" : "process-report.json"), JSON.stringify(report, null, 2));

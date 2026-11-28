@@ -124,6 +124,7 @@ export async function loadLandmarks(world: JunkyardWorld, opts: { baseUrl: strin
 
   // ---------------- 巨像、熔爐、反應爐 ----------------
   let furnaceSeed = 1;
+  let buildingSeed = 3;
   for (const pl of PLACEMENTS) {
     const c = containers.get(pl.model);
     if (!c) continue;
@@ -157,7 +158,7 @@ export async function loadLandmarks(world: JunkyardWorld, opts: { baseUrl: strin
         if (r) r.lod = true;
       } else for (const m of fm) m.dispose();
     }
-    const zone = pl.model === "colossus" ? "hills" : pl.model === "reactor" ? "core" : "factory";
+    const zone = pl.model === "colossus" ? "hills" : pl.model === "reactor" ? "core" : pl.model === "sorting" ? "recycle" : "factory";
     place.computeWorldMatrix(true);
     for (const m of meshes) {
       world.registerLandmarkMesh(m, zone, true);
@@ -170,6 +171,7 @@ export async function loadLandmarks(world: JunkyardWorld, opts: { baseUrl: strin
     if (pl.model === "furnace") fx.furnace(pl.id, model, pl.unit, furnaceSeed++ * 17, haloFn(`fx:${pl.id}`));
     else if (pl.model === "colossus") fx.colossus(model, pl.unit, haloFn("fx:colossus"));
     else if (pl.model === "reactor") fx.reactor(model, pl.unit, haloFn("fx:reactor"));
+    else if (pl.model === "machining" || pl.model === "sorting" || pl.model === "power") fx.building(pl.id, pl.model, model, pl.unit, buildingSeed++, haloFn(`fx:${pl.id}`));
   }
 
   // ---------------- 吊車（三件式） ----------------

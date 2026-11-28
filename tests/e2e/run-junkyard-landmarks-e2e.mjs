@@ -31,6 +31,10 @@ const VIEWS = [
   { id: "crane1", label: "廢料回收吊車（回收區）", from: [-42, 8, -47], to: [-72, 9, -47] },
   { id: "crane3", label: "廢料回收吊車（中央窪地）", from: [34, 9, -30], to: [6, 9, -60] },
   { id: "reactor", label: "魔導核心反應爐", from: [22, 8, 103.5], to: [22, 6, 133.5] },
+  { id: "bd_fac1", label: "BD01 廢棄機械加工廠", from: [-62, 26, 64], to: [-84, 22, 90], abs: true },
+  { id: "bd_fac3", label: "BD01 縮小版（朝東）", from: [-66, 24, 48], to: [-91, 18, 56], abs: true },
+  { id: "bd_rec1", label: "BD02 廢料分類回收站", from: [-70, 16, -56], to: [-86, 11, -30], abs: true },
+  { id: "bd_fac2", label: "BD03 老舊魔導能源廠房", from: [-22, 24, 36], to: [-32, 19, 60], abs: true },
 ]
 
 async function open(base, q, extra = "") {
@@ -110,20 +114,23 @@ async function shots(page, prefix) {
   check("V3 光暈只多 1 次繪製（每個停靠點 Draw Calls 增加 ≤ 1）", dd.every((d) => d <= 1) && res.v3look_halos > 40, { dd, halos: res.v3look_halos });
 }
 
-// ---------- 2：正式地標 GLB（四大地標、六件模型） ----------
+// ---------- 2：正式地標 GLB（四大地標、六件模型）＋V3.2 周圍廠房（三棟、四個擺放） ----------
 // 底部高度：以擺放高度（y：平台面／巨像坐落的土堆腳）為準
-const BASE = { colossus: { y: 2.9, tol: 0.6 }, furnace1: { y: 17.5, tol: 0.4 }, furnace2: { y: 14, tol: 0.4 }, reactor: { y: 20, tol: 0.5 } };
+const BASE = { colossus: { y: 2.9, tol: 0.6 }, furnace1: { y: 17.5, tol: 0.4 }, furnace2: { y: 14, tol: 0.4 }, reactor: { y: 20, tol: 0.5 }, bd_fac1: { y: 14, tol: 0.4 }, bd_fac3: { y: 14, tol: 0.4 }, bd_rec1: { y: 6, tol: 0.4 }, bd_fac2: { y: 14, tol: 0.4 } };
 for (const q of ["high", "medium", "low"]) {
   const run = { quality: q };
   const { ctx, page, errors, glbReq, bad } = await open(real.url, q);
   const lm = await page.evaluate(() => window.__starwishJunkyard.landmarks());
   run.report = lm.report;
   const models = new Set(lm.report.loaded.map((l) => l.model));
-  check(`${q}：六件模型全部載入、沒有失敗`, ["colossus", "furnace", "tower", "boom", "grab", "reactor"].every((m) => models.has(m)) && lm.report.failed.length === 0, lm.report.loaded.map((l) => [l.model, l.file, l.tris, l.lod]));
+  check(`${q}：地標六件＋建築三棟全部載入、沒有失敗`, ["colossus", "furnace", "tower", "boom", "grab", "reactor", "machining", "sorting", "power"].every((m) => models.has(m)) && lm.report.failed.length === 0, lm.report.loaded.map((l) => [l.model, l.file, l.tris, l.lod]));
   const wantSuffix = q === "high" ? "_hq.glb" : "_lite.glb";
-  check(`${q}：載入對應畫質的檔案（高畫質＝HQ，巨像與反應爐另帶 Lite 遠距離 LOD）`, lm.report.loaded.every((l) => (l.file.endsWith(wantSuffix) && l.lod === (q === "high" && (l.model === "colossus" || l.model === "reactor"))) || (q === "high" && l.file.endsWith("_lite.glb") && (l.model === "colossus" || l.model === "reactor"))), lm.report.loaded.map((l) => [l.file, l.lod]));
-  check(`${q}：七個擺放（巨像 1、熔爐 2、吊車 3、反應爐 1）`, lm.report.placed.length === 7, lm.report.placed.map((p) => p.id));
+  // 高畫質另帶 Lite 做 70 m 外切換：巨像、反應爐、加工廠、能源廠房（分類回收站 Lite 面數與 HQ 相同，不需要）
+  const LOD = ["colossus", "reactor", "machining", "power"];
+  check(`${q}：載入對應畫質的檔案（高畫質＝HQ，大型模型另帶 Lite 遠距離 LOD）`, lm.report.loaded.every((l) => (l.file.endsWith(wantSuffix) && l.lod === (q === "high" && LOD.includes(l.model))) || (q === "high" && l.file.endsWith("_lite.glb") && LOD.includes(l.model))), lm.report.loaded.map((l) => [l.file, l.lod]));
+  check(`${q}：十一個擺放（巨像 1、熔爐 2、吊車 3、反應爐 1、廠房 4）`, lm.report.placed.length === 11, lm.report.placed.map((p) => p.id));
   check(`${q}：被取代的程序化地標已隱藏`, lm.procHidden.every(([, on]) => on === 0) && lm.report.hidden > 0, lm.procHidden);
+  check(`${q}：V3.2 被取代的程序化廠房（fac1、fac2、fac3、rec1）都已隱藏`, ["machining:bd_fac1", "machining:bd_fac3", "sorting:bd_rec1", "power:bd_fac2"].every((k) => lm.procHidden.some(([key, on, all]) => key === k && on === 0 && all > 0)), lm.procHidden.filter(([k]) => k.includes("bd_")));
   const sizes = [];
   for (const [id, e] of Object.entries(BASE)) {
     const b = lm.boxes[id];
@@ -158,7 +165,7 @@ for (const q of ["high", "medium", "low"]) {
   await page.waitForFunction(() => (window.__starwishJunkyard.landmarks().fx?.running ?? 0) > 0, null, { timeout: 20000 }).catch(() => {});
   const fxNear = (await page.evaluate(() => window.__starwishJunkyard.landmarks())).fx;
   run.fx = fxNear;
-  check(`${q}：地標特效 4 組、熔爐附近粒子運作中`, fxNear && fxNear.groups === 4 && fxNear.running > 0 && fxNear.particles > 0, fxNear);
+  check(`${q}：地標＋建築特效 8 組、熔爐附近粒子運作中`, fxNear && fxNear.groups === 8 && fxNear.running > 0 && fxNear.particles > 0, fxNear);
   if (q === "high") {
     await shots(page, "v3");
     await page.setViewportSize({ width: 1100, height: 1100 });

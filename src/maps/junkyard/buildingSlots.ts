@@ -21,7 +21,10 @@ export interface BuildingModelSpec {
   stem: string;
   /** 交付原檔（art/junkyard-lm/raw/） */
   raw: string;
-  /** 主體佔地寬（模型 X）× 深（模型 Z）、主體牆高、含煙囪／塔的總高（m，scale＝1） */
+  /**
+   * 主體佔地寬（大門那一面）× 深、主體牆高、含煙囪／塔的總高（m，scale＝1）。
+   * V3.2 模型到貨後改為實際模型比例（Tripo 輸出，不拉伸）：寬為縮放基準，深與總高由模型比例算出。
+   */
   w: number;
   d: number;
   bodyH: number;
@@ -34,6 +37,9 @@ export interface BuildingModelSpec {
   /** 檔案大小上限（KB） */
   hqKB: number;
   liteKB: number;
+  /** 減面誤差上限（模型大小的比例；預設 0.012）：細碎零件多的模型可放寬，需截圖確認外形 */
+  hqMaxErr?: number;
+  liteMaxErr?: number;
 }
 
 export const BUILDING_MODELS: Readonly<Record<BuildingKey, BuildingModelSpec>> = {
@@ -43,9 +49,9 @@ export const BUILDING_MODELS: Readonly<Record<BuildingKey, BuildingModelSpec>> =
     stem: "jy_bd_machining",
     raw: "Starwish_Junkyard_BD01_MachiningWorks_RAW.glb",
     w: 22,
-    d: 17,
+    d: 18.15,
     bodyH: 13,
-    totalH: 20,
+    totalH: 19.14,
     hqTris: 14000,
     liteTris: 5000,
     hqTex: [1024, 512],
@@ -58,26 +64,28 @@ export const BUILDING_MODELS: Readonly<Record<BuildingKey, BuildingModelSpec>> =
     name: "廢料分類回收站",
     stem: "jy_bd_sorting",
     raw: "Starwish_Junkyard_BD02_SortingStation_RAW.glb",
-    w: 12,
-    d: 14,
+    w: 16,
+    d: 9.19,
     bodyH: 8,
-    totalH: 12.5,
-    hqTris: 10000,
-    liteTris: 3500,
+    totalH: 10.37,
+    hqTris: 11500,
+    // 分類塔、溜槽、分類箱等細碎零件多：誤差 1.2% 內只能減到約 1.15 萬面（放寬到 2.5% 也只到 1.04 萬，外形風險不值得）；
+    // Lite 與 HQ 面數相同，只差貼圖解析度（與熔爐 Lite 同樣的處理）
+    liteTris: 11500,
     hqTex: [1024, 512],
     liteTex: [512, 256],
-    hqKB: 1100,
-    liteKB: 400,
+    hqKB: 1000,
+    liteKB: 700,
   },
   power: {
     code: "BD03",
     name: "老舊魔導能源廠房",
     stem: "jy_bd_power",
     raw: "Starwish_Junkyard_BD03_ArcanePowerHouse_RAW.glb",
-    w: 16,
-    d: 14,
-    bodyH: 10,
-    totalH: 16,
+    w: 14.5,
+    d: 15.81,
+    bodyH: 9,
+    totalH: 12.64,
     hqTris: 12000,
     liteTris: 4500,
     hqTex: [1024, 512],
@@ -137,10 +145,10 @@ export interface BuildingPlacement {
 }
 
 export const BUILDING_PLACEMENTS: readonly BuildingPlacement[] = [
-  // 工廠高台北側主廠房：大門朝南，面向熔爐廣場與「鐮螂機庫」路線點
-  { id: "bd_fac1", model: "machining", replaces: "fac1", x: -84, z: 90, y: 14, yaw: Math.PI, s: 1, zone: "factory" },
+  // 工廠高台北側主廠房：大門朝南，面向熔爐廣場與「鐮螂機庫」路線點；模型實際深 18.15 m，北移 0.6 m 讓出出生區 S13a
+  { id: "bd_fac1", model: "machining", replaces: "fac1", x: -84, z: 90.6, y: 14, yaw: Math.PI, s: 1, zone: "factory" },
   // 工廠高台西南角附屬廠房：同一模型縮 0.62、轉向東（原本大門朝向懸崖），往平台內移 1.5 m，離平台邊緣 1.7 m
-  { id: "bd_fac3", model: "machining", replaces: "fac3", x: -91, z: 56.5, y: 14, yaw: Math.PI / 2, s: 0.62, zone: "factory" },
+  { id: "bd_fac3", model: "machining", replaces: "fac3", x: -90.85, z: 56.5, y: 14, yaw: Math.PI / 2, s: 0.62, zone: "factory" },
   // 回收處理區：大門朝南，面向吊車與南側主路線
   { id: "bd_rec1", model: "sorting", replaces: "rec1", x: -86, z: -30, y: 6, yaw: Math.PI, s: 1, zone: "recycle" },
   // 工廠高台東側：大門朝南略偏東（沿用原本 0.2 rad），左後方接魔導能源管線 p2（起點 −40, 50, Y 15.5）

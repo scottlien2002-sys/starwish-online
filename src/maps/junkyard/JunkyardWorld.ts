@@ -47,6 +47,7 @@ import {
   STEAM_VENTS,
   type Vec2,
 } from "./layout.ts";
+import { BUILDING_PLACEMENTS } from "./buildingSlots.ts";
 import { COLLIDERS, groundHeight, insideColliders, insideLandmark, pipeSupports, plateauInside, SCATTER_COLLIDERS } from "./terrain.ts";
 import { makeContactAO } from "../../world/contactAO.ts";
 import { GlowHalos } from "../../world/glowHalos.ts";
@@ -215,6 +216,10 @@ export class JunkyardWorld {
   readonly halos: GlowHalos | null;
   /** V3：各地標的程序化網格（GLB 載入後隱藏） */
   readonly procParts = new Map<string, Mesh[]>();
+  /** V3.2：被建築 GLB 取代的程序化廠房，其屋頂蒸氣口（STEAM_VENTS id）；取代後不再產生 */
+  private readonly procVents = new Map<string, string[]>();
+  private readonly suppressedVents = new Set<string>();
+  private readonly ventPs = new Map<string, ParticleSystem>();
   /** V3：活動零件節點（GLB 吊臂、抓斗掛在這裡） */
   readonly craneNodes = new Map<string, { swing: TransformNode; claw: TransformNode; gy: number }>();
   /** 分區載入／釋放紀錄（報告用） */
@@ -471,6 +476,11 @@ export class JunkyardWorld {
   /** V3：隱藏某地標的程序化網格（GLB 已取代）；回傳隱藏的網格數 */
   hideProcedural(key: string): number {
     this.halos?.disableTag(key);
+    for (const v of this.procVents.get(key) ?? []) {
+      this.suppressedVents.add(v);
+      this.ventPs.get(v)?.dispose(false);
+      this.ventPs.delete(v);
+    }
     const list = this.procParts.get(key) ?? [];
     for (const m of list) {
       m.setEnabled(false);
@@ -811,6 +821,10 @@ export class JunkyardWorld {
 
   /** 廢棄廠房：鐵皮牆、鋸齒屋頂（部分破損）、橘光窗、牆上大齒輪、煙囪 */
   private buildFactory(f: FactoryDef): void {
+    // V3.2：會被建築 GLB 取代的廠房，登記網格與屋頂蒸氣口（GLB 載入成功後才隱藏；失敗時維持程序化）
+    const bp = BUILDING_PLACEMENTS.find((b) => b.replaces === f.id);
+    const procKey = bp ? `${bp.model}:${bp.id}` : null;
+    if (procKey) this.procVents.set(procKey, STEAM_VENTS.filter((v) => Math.hypot(v.x - f.x, v.z - f.z) < Math.max(f.hx, f.hz) + 1).map((v) => v.id));
     const k = new Kit(this.scene, this.mats, `jy_${f.id}`);
     const node = new TransformNode(`jy_${f.id}_n`, this.scene);
     node.parent = this.root;
@@ -863,8 +877,7 @@ export class JunkyardWorld {
     flag.position.set(-f.hx * 0.5, f.h * 0.6, -f.hz - 0.4);
     flag.parent = null;
     kb.add(flag, [1, 1, 1], "cloth", node);
-    this.addKit(k, this.zoneAt(f.x, f.z));
-    this.addKit(kb, this.zoneAt(f.x, f.z), false);
+    const procMeshes = [...this.addKit(k, this.zoneAt(f.x, f.z)), ...this.addKit(kb, this.zoneAt(f.x, f.z), false)];
     // 牆上旋轉大齒輪
     const g = new TransformNode(`jy_${f.id}_gear`, this.scene);
     g.parent = node;
@@ -881,8 +894,10 @@ export class JunkyardWorld {
     for (const m of kg.bake()) {
       m.receiveShadows = true;
       this.landmarks.push({ mesh: m, zone: this.zoneAt(f.x, f.z), caster: true });
+      procMeshes.push(m);
     }
     this.anim.gears.push({ node: g, speed: (f.id.length % 2 ? 1 : -1) * 0.35 });
+    if (procKey) this.regProc(procKey, procMeshes);
   }
 
   private buildFurnaces(): void {
@@ -1492,7 +1507,10 @@ export class JunkyardWorld {
       for (const v of STEAM_VENTS) {
         if (cellOf(v.x, v.z) !== id && v.zone !== id) continue;
         if (this.tier === "medium" && v.id.endsWith("2")) continue;
-        view.particles.push(this.steam(new Vector3(v.x, v.y, v.z), this.tier === "high" ? 26 : 14));
+        if (this.suppressedVents.has(v.id)) continue;
+        const ps = this.steam(new Vector3(v.x, v.y, v.z), this.tier === "high" ? 26 : 14);
+        this.ventPs.set(v.id, ps);
+        view.particles.push(ps);
       }
     }
     this.cells.set(id, view);

@@ -429,6 +429,186 @@ export class LandmarkFx {
     this.groups.push(g);
   }
 
+  // ------------------------------------------------------------------ V3.2 周圍廠房
+  /** 共用：上升擴散的煙（opacity 低、慢、帶風） */
+  private plume(name: string, at: Vector3, r: number, capacity: number, gray: number, alpha: number, life: [number, number], power: number): ParticleSystem {
+    const sm = this.ps(name, capacity, "smoke");
+    sm.emitter = at;
+    sm.minEmitBox = new Vector3(-r, 0, -r);
+    sm.maxEmitBox = new Vector3(r, 0.1, r);
+    const c = (v: number, a: number): Color4 => new Color4(v * 1.03, v, v * 0.95, a);
+    sm.color1 = c(gray, alpha);
+    sm.color2 = c(gray + 0.06, alpha * 0.85);
+    sm.colorDead = c(0.62, 0);
+    sm.addColorGradient(0, c(gray, 0));
+    sm.addColorGradient(0.06, c(gray, alpha));
+    sm.addColorGradient(0.5, c(gray + 0.14, alpha * 0.55));
+    sm.addColorGradient(1, c(0.64, 0));
+    sm.minSize = r * 2.2;
+    sm.maxSize = r * 3.2;
+    sm.addSizeGradient(0, 0.5);
+    sm.addSizeGradient(0.4, 1.4);
+    sm.addSizeGradient(1, 3);
+    sm.minLifeTime = life[0];
+    sm.maxLifeTime = life[1];
+    sm.direction1 = new Vector3(-0.1, 1, -0.1);
+    sm.direction2 = new Vector3(0.1, 1, 0.1);
+    sm.minEmitPower = power * 0.7;
+    sm.maxEmitPower = power * 1.2;
+    sm.gravity = new Vector3(0.3, 0.05, 0.16);
+    sm.minAngularSpeed = -0.3;
+    sm.maxAngularSpeed = 0.3;
+    sm.minInitialRotation = 0;
+    sm.maxInitialRotation = Math.PI * 2;
+    return sm;
+  }
+
+  /** 共用：間歇噴發的白色蒸氣（回傳每幀要呼叫的更新函式） */
+  private puff(g: FxGroup, name: string, at: Vector3, size: number, period: number, phase: number, peak: number): (t: number) => void {
+    const st = this.ps(name, 26, "smoke");
+    st.emitter = at;
+    st.minEmitBox = new Vector3(-size * 0.2, 0, -size * 0.2);
+    st.maxEmitBox = new Vector3(size * 0.2, 0.05, size * 0.2);
+    st.color1 = new Color4(0.97, 0.98, 1, 0.8);
+    st.color2 = new Color4(0.9, 0.92, 0.97, 0.7);
+    st.colorDead = new Color4(1, 1, 1, 0);
+    st.minSize = size * 0.8;
+    st.maxSize = size * 1.3;
+    st.addSizeGradient(0, 0.45);
+    st.addSizeGradient(1, 2.6);
+    st.minLifeTime = 1.1;
+    st.maxLifeTime = 1.9;
+    st.direction1 = new Vector3(-0.2, 1, -0.2);
+    st.direction2 = new Vector3(0.2, 1, 0.2);
+    st.minEmitPower = size * 2.4;
+    st.maxEmitPower = size * 3.6;
+    st.gravity = new Vector3(0.3, 0, 0.15);
+    const sys = { ps: st, base: 0 };
+    g.systems.push(sys);
+    return (t: number): void => {
+      const u = (t + phase) % period;
+      sys.base = u < 0.3 ? peak : u < 1.3 ? peak * 0.45 : 0;
+      if (g.running) st.emitRate = sys.base * this.cap;
+    };
+  }
+
+  /**
+   * V3.2 建築的動態效果（依用途）：
+   * - machining 廢棄機械加工廠：窗戶暖光、煙囪淡煙、屋頂排氣籠間歇蒸氣
+   * - sorting 廢料分類回收站：塔頂琥珀警示燈閃爍、回收標誌微光、排氣管間歇蒸氣、溜槽偶爾冒灰塵（高／中）
+   * - power 老舊魔導能源廠房：能源槽／魔法陣／天窗青光脈動、線圈球間偶發電弧（高／中）、排氣塔蒸氣、立管接頭青光
+   */
+  building(id: string, kind: "machining" | "sorting" | "power", model: TransformNode, unit: number, seed: number, halo: (p: Vector3, size: number, color: [number, number, number], o: object) => void): void {
+    model.computeWorldMatrix(true);
+    const W = (v: readonly number[]): Vector3 => Vector3.TransformCoordinates(new Vector3(v[0]!, v[1]!, v[2]!), model.getWorldMatrix());
+    let s0 = seed * 7919 + 104729;
+    const rnd = (): number => ((s0 = (s0 * 9301 + 49297) % 233280) / 233280);
+    const g: FxGroup = { center: W([0, 0, 0]), radius: 0.6 * unit, systems: [], meshes: [], running: false };
+    const ticks: ((t: number) => void)[] = [];
+    if (kind === "machining") {
+      const A = ANCHORS.machining;
+      for (const w of A.windows) halo(W(w), 0.06 * unit, [1, 0.6, 0.25], { alpha: 0.4, pulse: { speed: 0.6 + rnd() * 0.4, amp: 0.2, phase: rnd() * 6 } });
+      const c = A.chimney;
+      const sm = this.plume(`${id}_smoke`, W([c.x, c.y + 0.005, c.z]), c.r * unit * 0.6, 34, 0.36, 0.6, [4.5, 7], 0.05 * unit);
+      sm.preWarmCycles = 60;
+      sm.preWarmStepOffset = 6;
+      g.systems.push({ ps: sm, base: 3.2 });
+      ticks.push(this.puff(g, `${id}_vent`, W(A.vent), 0.03 * unit, 7 + rnd() * 4, rnd() * 10, 16));
+    } else if (kind === "sorting") {
+      const A = ANCHORS.sorting;
+      // 警示燈：快速閃爍（模擬旋轉燈），兩層光暈
+      halo(W(A.beacon), 0.05 * unit, [1, 0.62, 0.15], { alpha: 0.85, pulse: { speed: 6.3, amp: 0.95, phase: rnd() * 6 } });
+      halo(W(A.beacon), 0.11 * unit, [1, 0.55, 0.12], { alpha: 0.25, pulse: { speed: 6.3, amp: 0.95 } });
+      halo(W(A.emblem), 0.09 * unit, [0.55, 1, 0.5], { alpha: 0.22, pulse: { speed: 0.8, amp: 0.3 } });
+      ticks.push(this.puff(g, `${id}_stack`, W(A.stack), 0.035 * unit, 6 + rnd() * 3, rnd() * 10, 14));
+      if (this.tier !== "low") {
+        const dust = this.ps(`${id}_dust`, 24, "smoke");
+        const ch = A.chutes.map((p) => W(p));
+        dust.emitter = ch[0]!.clone();
+        dust.minEmitBox = new Vector3(-0.2, -0.1, -0.2);
+        dust.maxEmitBox = new Vector3(0.2, 0.1, 0.2);
+        dust.color1 = new Color4(0.62, 0.55, 0.46, 0.55);
+        dust.color2 = new Color4(0.55, 0.5, 0.44, 0.45);
+        dust.colorDead = new Color4(0.6, 0.56, 0.5, 0);
+        dust.minSize = 0.5;
+        dust.maxSize = 1;
+        dust.addSizeGradient(0, 0.5);
+        dust.addSizeGradient(1, 2);
+        dust.minLifeTime = 0.8;
+        dust.maxLifeTime = 1.5;
+        dust.direction1 = new Vector3(-0.6, 0.3, -0.6);
+        dust.direction2 = new Vector3(0.6, 0.8, 0.6);
+        dust.minEmitPower = 0.5;
+        dust.maxEmitPower = 1.2;
+        dust.gravity = new Vector3(0, -0.4, 0);
+        const sys = { ps: dust, base: 0 };
+        g.systems.push(sys);
+        const period = 4 + rnd() * 2;
+        ticks.push((t) => {
+          const u = (t % period) / period;
+          const i = Math.floor(t / period) % ch.length;
+          (dust.emitter as Vector3).copyFrom(ch[i]!);
+          sys.base = u < 0.12 ? 18 : 0;
+          if (g.running) dust.emitRate = sys.base * this.cap;
+        });
+      }
+    } else {
+      const A = ANCHORS.power;
+      const cy: [number, number, number] = [0.4, 0.95, 1];
+      for (const t of A.tanks) halo(W(t), 0.07 * unit, cy, { alpha: 0.5, pulse: { speed: 1.1, amp: 0.35, phase: rnd() * 6 } });
+      for (const r of A.runes) halo(W(r), 0.06 * unit, cy, { alpha: 0.45, pulse: { speed: 0.9, amp: 0.4, phase: rnd() * 6 } });
+      for (const k of A.skylight) halo(W(k), 0.09 * unit, cy, { alpha: 0.22, pulse: { speed: 0.7, amp: 0.3, phase: rnd() * 6 } });
+      for (const o of A.orbs) halo(W(o), 0.04 * unit, [0.6, 1, 1], { alpha: 0.6, pulse: { speed: 2.2, amp: 0.5, phase: rnd() * 6 } });
+      const rs = A.riser;
+      halo(W([rs.x - 0.02, rs.top, rs.z]), 0.03 * unit, cy, { alpha: 0.4, pulse: { speed: 1.1, amp: 0.4 } });
+      ticks.push(this.puff(g, `${id}_vent`, W(A.vent), 0.035 * unit, 8 + rnd() * 3, rnd() * 10, 14));
+      if (this.tier !== "low") {
+        // 電弧：兩顆線圈球之間偶發的青白火花（沿連線散開）
+        const a = W(A.orbs[0]!);
+        const b = W(A.orbs[1]!);
+        const arc = this.ps(`${id}_arc`, 40, "spark");
+        arc.emitter = a.clone();
+        arc.minEmitBox = new Vector3(-0.15, -0.15, -0.15);
+        arc.maxEmitBox = new Vector3(0.15, 0.15, 0.15);
+        arc.color1 = new Color4(0.7, 1, 1, 1);
+        arc.color2 = new Color4(0.4, 0.85, 1, 1);
+        arc.colorDead = new Color4(0.2, 0.5, 1, 0);
+        arc.minSize = 0.12;
+        arc.maxSize = 0.3;
+        arc.minLifeTime = 0.15;
+        arc.maxLifeTime = 0.35;
+        arc.minEmitPower = 1.5;
+        arc.maxEmitPower = 4;
+        arc.gravity = new Vector3(0, 0, 0);
+        const sys = { ps: arc, base: 0 };
+        g.systems.push(sys);
+        const ab = b.subtract(a);
+        let next = 2 + rnd() * 3;
+        let burstEnd = 0;
+        ticks.push((t) => {
+          if (t > next) {
+            burstEnd = t + 0.35;
+            next = t + 2.5 + rnd() * 4;
+          }
+          const on = t < burstEnd;
+          if (on) {
+            const f = rnd();
+            (arc.emitter as Vector3).copyFrom(a.add(ab.scale(f)));
+            const d = ab.normalize();
+            arc.direction1 = new Vector3(-0.6, -0.6, -0.6).add(d);
+            arc.direction2 = new Vector3(0.6, 0.6, 0.6).add(d);
+          }
+          sys.base = on ? 90 : 0;
+          if (g.running) arc.emitRate = sys.base * this.cap;
+        });
+      }
+    }
+    g.tick = (t) => {
+      for (const f of ticks) f(t);
+    };
+    this.groups.push(g);
+  }
+
   /** 釋放：粒子系統、特效網格與它們的材質、共用粒子貼圖 */
   dispose(): void {
     for (const g of this.groups) {

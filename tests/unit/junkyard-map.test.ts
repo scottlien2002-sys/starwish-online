@@ -210,8 +210,9 @@ test("V3 四大地標：等比縮放的最終尺寸合理、不擋主路線／�
   const { LANDMARK_COLLIDERS, insideLandmark } = await import("../../src/maps/junkyard/terrain.ts");
   const { SPAWNS, ARENA, JUNKYARD_ENTRY_PORTAL } = await import("../../src/maps/junkyard/layout.ts");
   for (const m of Object.values(MODELS)) {
-    assert.ok(m.liteTris < m.hqTris && m.liteTex <= m.hqTex && m.hqTex <= 2048, m.stem);
-    assert.match(landmarkFile(m, false), /^jy_lm_[a-z_]+_hq\.glb$/);
+    // 分類回收站 Lite 與 HQ 面數相同（細碎零件無法再減），只差貼圖
+    assert.ok(m.liteTris <= m.hqTris && m.liteTex <= m.hqTex && m.hqTex <= 2048, m.stem);
+    assert.match(landmarkFile(m, false), /^jy_(lm|bd)_[a-z_]+_hq\.glb$/);
   }
   const size = Object.fromEntries(PLACEMENTS.map((p) => [p.id, landmarkSize(p)]));
   // 尺寸範圍（公尺）：大型地標壯觀但不遮蔽畫面
@@ -220,7 +221,12 @@ test("V3 四大地標：等比縮放的最終尺寸合理、不擋主路線／�
   assert.ok(size.reactor!.h > 16 && size.reactor!.h < 27 && size.reactor!.w < 23);
   for (const c of CRANE_SPECS) assert.ok(c.towerUnit > 12 && c.boomUnit / c.towerUnit > 0.85 && c.boomUnit / c.towerUnit < 1.1);
   // 每座地標都有碰撞
-  for (const id of ["colossus", "furnace1", "furnace2", "reactor", "crane1", "crane2", "crane3"]) assert.ok(LANDMARK_COLLIDERS.some((c) => c.id.startsWith(`lm-${id}-`)), id);
+  for (const id of ["colossus", "furnace1", "furnace2", "reactor", "crane1", "crane2", "crane3", "bd_fac1", "bd_fac2", "bd_fac3", "bd_rec1"]) assert.ok(LANDMARK_COLLIDERS.some((c) => c.id.startsWith(`lm-${id}-`)), id);
+  // V3.2 建築：模型比例算出的尺寸（寬為基準）
+  assert.ok(Math.abs(size.bd_fac1!.w - 22) < 0.05 && size.bd_fac1!.h > 17 && size.bd_fac1!.h < 21);
+  assert.ok(Math.abs(size.bd_fac3!.w - 13.64) < 0.05);
+  assert.ok(Math.abs(size.bd_rec1!.w - 16) < 0.05 && size.bd_rec1!.h > 9 && size.bd_rec1!.h < 12);
+  assert.ok(Math.abs(size.bd_fac2!.w - 14.5) < 0.05 && size.bd_fac2!.h > 11 && size.bd_fac2!.h < 14);
   // 不壓到怪物出生區、Boss 廣場中央（半徑 18 m 內）、傳送陣
   for (const s of SPAWNS) {
     if (s.id.startsWith("S14")) continue;
@@ -278,7 +284,7 @@ test("V3.2 廠房 Tripo 預定擺放：不壓主路線、出生區、橋梯、�
     const deck = Math.min(...L.DECKS.map((d) => minOver((x, z) => segD(x, z, d.a.x, d.a.z, d.b.x, d.b.z)) - d.w / 2));
     const pl = L.PLATEAUS.find((q) => q.id === p.zone)!;
     const edge = minOver((x, z) => Math.min(pl.hx - Math.abs(x - pl.x), pl.hz - Math.abs(z - pl.z)));
-    const lm = Math.min(...[...PLACEMENTS, ...CRANE_SPECS].map((q) => minOver((x, z) => Math.hypot(x - q.x, z - q.z))));
+    const lm = Math.min(...[...PLACEMENTS.filter((q) => !q.id.startsWith("bd_")), ...CRANE_SPECS].map((q) => minOver((x, z) => Math.hypot(x - q.x, z - q.z))));
     const msg = `${p.id}: route ${route.toFixed(1)} spawn ${spawn.toFixed(1)} deck ${deck.toFixed(1)} edge ${edge.toFixed(1)} landmark ${lm.toFixed(1)}`;
     assert.ok(route >= 4.5 && spawn >= 1.2 && deck >= 4.5 && edge >= 1.5 && lm >= 10, msg);
   }
