@@ -16,6 +16,7 @@
 import { SKILLS, skillById, type FxKey, type HitSpec, type SfxKey, type SkillDef, type SkillEvent } from "../combat-vfx/core/skills.ts";
 import { SkillTimeline, type ClipTiming } from "../combat-vfx/core/timeline.ts";
 import { DEMO_STATS, skillRate } from "../combat-vfx/core/damage.ts";
+import type { TargetError } from "./targetLock.ts";
 
 /** 地面衝擊類特效（與 C 的 CombatFx 相同分類）：放在地面衝擊點，打到多隻時只出現一次 */
 const IMPACT_FX = new Set<FxKey>(["areaBlast", "shockwave", "dustRing", "starBurst"]);
@@ -73,6 +74,13 @@ export interface SkillHost {
   startFx(def: SkillDef, clip: ClipTiming, rate: number, hooks: SkillFxHooks): SkillFxDriver | null;
   /** 投射物判定的起點（法杖頭等；沒有就用身前 0.6 m、高 0.55 m，與 C 相同） */
   focus?(): { x: number; y: number; z: number } | null;
+  /**
+   * Stage 7.6 指定目標：施放前驗證（TargetLock）。通過時回傳作用目標（怪物 id，可為 null＝不需要目標的技能）。
+   * 沒有提供＝舊行為（測試用）：不檢查目標。
+   */
+  /** 地面高度（流星落點；沒有就用 0） */
+  groundY?(x: number, z: number): number;
+  validate?(def: SkillDef): { ok: true; targetId: string | null } | { ok: false; error: TargetError };
 }
 
 interface Proj {
@@ -94,7 +102,7 @@ interface Proj {
   castId: number;
 }
 
-export type CastResult = { ok: true; skill: string; targetId: string | null; rate: number } | { ok: false; reason: "busy" | "cooldown" | "down" | "unknown" };
+export type CastResult = { ok: true; skill: string; targetId: string | null; rate: number } | { ok: false; reason: "busy" | "cooldown" | "down" | "unknown" | TargetError };
 
 interface Active {
   def: SkillDef;
@@ -117,7 +125,7 @@ export class FieldSkills {
   private castSeq = 0;
   private rngState = 0x9e3779b9;
   /** 測試、報告用 */
-  readonly stats = { hitstopMs: 0, casts: 0, hits: 0, projectiles: 0, projectileVisuals: 0, moved: 0, hitEvents: 0, bySkill: {} as Record<string, number>, viaCombatFx: 0 };
+  readonly stats = { rejected: {} as Record<string, number>, hitstopMs: 0, casts: 0, hits: 0, projectiles: 0, projectileVisuals: 0, moved: 0, hitEvents: 0, bySkill: {} as Record<string, number>, viaCombatFx: 0 };
   private readonly hitDone = new Set<string>();
 
   constructor(host: SkillHost, clips: Record<string, ClipTiming>) {
@@ -145,19 +153,20 @@ export class FieldSkills {
     if (this.host.player().down) return { ok: false, reason: "down" };
     if (this.cooldownLeft(id) > 0) return { ok: false, reason: "cooldown" };
     const p = this.host.player();
-    // 目標：施放距離內最近的存活怪物（沒有目標也可以施放，命中範圍內有怪物就會打到）
-    let best: SkillTarget | null = null;
-    let bd = Infinity;
-    for (const t of this.host.targets()) {
-      if (!t.alive) continue;
-      const d = Math.hypot(t.x - p.x, t.z - p.z) - t.r;
-      if (d <= def.range && d < bd) {
-        bd = d;
-        best = t;
+    // Stage 7.6 指定目標：一律使用玩家鎖定的目標（不再自動找最近的怪物、不再無目標自由施放）。
+    // 驗證失敗 → 不施放：不進入冷卻、不播放動作與特效（目前沒有魔力系統；之後的魔力消耗也在這之後才扣）
+    let targetId: string | null = null;
+    if (this.host.validate) {
+      const v = this.host.validate(def);
+      if (!v.ok) {
+        this.stats.rejected[v.error] = (this.stats.rejected[v.error] ?? 0) + 1;
+        return { ok: false, reason: v.error };
       }
+      targetId = v.targetId;
     }
+    const best = targetId ? (this.host.targets().find((t) => t.id === targetId) ?? null) : null;
     let yaw = p.yaw;
-    if (best && def.faceTarget) {
+    if (best && (def.faceTarget || this.host.validate)) {
       yaw = Math.atan2(best.x - p.x, best.z - p.z);
       this.host.setYaw(yaw);
     }
@@ -330,7 +339,15 @@ export class FieldSkills {
     for (let i = this.projectiles.length - 1; i >= 0; i--) {
       const pr = this.projectiles[i]!;
       const targets = this.host.targets();
-      if (pr.homing && pr.targetId) {
+      if (pr.dy < -0.5) {
+        // 流星：落點＝指定敵人「目前」的位置（目標移動時跟著修正落點；目標中途死亡就落在最後位置）
+        const t = pr.targetId ? targets.find((m) => m.id === pr.targetId && m.alive) : undefined;
+        if (t) {
+          pr.x = t.x;
+          pr.z = t.z;
+          if (pr.visual?.alive) pr.visual.steer({ x: t.x, y: this.host.groundY?.(t.x, t.z) ?? pr.y - 9, z: t.z }, 0.35);
+        }
+      } else if (pr.homing && pr.targetId) {
         const t = targets.find((m) => m.id === pr.targetId && m.alive);
         if (t) {
           const l = Math.hypot(t.x - pr.x, t.z - pr.z) || 1;
@@ -364,8 +381,11 @@ export class FieldSkills {
           ended = true;
         }
       } else {
+        // 單體／追蹤投射物：只作用於指定敵人（途中經過的其他怪物不會被打到）
+        const only = pr.targetId && (pr.hit.single || pr.homing) ? pr.targetId : null;
         for (const t of targets) {
           if (!t.alive || pr.done.has(t.id)) continue;
+          if (only && t.id !== only) continue;
           if (Math.hypot(t.x - pr.x, t.z - pr.z) - t.r > Math.min(rad, 1.1)) continue;
           pr.done.add(t.id);
           this.apply(pr.hit, pr.castId, t);

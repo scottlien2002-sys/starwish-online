@@ -54,7 +54,10 @@ async function firstCast(page, id) {
     api.heal();
     const i = api.info();
     const alive = i.monsters.filter((m) => m.state !== "death" && m.hp > 0).sort((a, b) => Math.hypot(a.x - i.pos[0], a.z - i.pos[2]) - Math.hypot(b.x - i.pos[0], b.z - i.pos[2]));
-    if (alive[0]) api.teleport(alive[0].x, alive[0].z - 1.6, 0);
+    if (alive[0]) {
+      api.teleport(alive[0].x, alive[0].z - 1.6, 0);
+      api.lockTarget(alive[0].id);
+    }
     await new Promise((r) => setTimeout(r, 600));
     const frames = [];
     let last = performance.now();

@@ -39,7 +39,8 @@ import { createMonsterRegistry, MonsterFactory, type MonsterController, type Mon
 import type { MonsterTarget } from "../monsters/framework/types.ts";
 import { registerBabylonVisuals } from "../monsters/babylon/registerVisuals.ts";
 import { BOBO_MODEL_IDS, BOBO_PROFILE_IDS } from "./boboVariant.ts";
-import { PreviewCombat, separate, type PlayerAttackResult } from "./previewCombat.ts";
+import { PreviewCombat, PREVIEW_COMBAT, separate, type PlayerAttackResult } from "./previewCombat.ts";
+import { TargetLock, TARGET_ERROR_TEXT, DEMO_SKILL_TARGET_TYPE, BASIC_ATTACK_TARGET_TYPE, pickNearestOnScreen, isTap, type TargetResolver, type TargetError, type SkillTargeting } from "./targetLock.ts";
 import { combatTuningFromStats, FIELD_TEST, zoneSpawnPoints } from "./fieldRules.ts";
 import { FieldLoot, type LootDrop } from "./fieldLoot.ts";
 import { modularAvailable, NoviceAvatar, type CharShadowMode, type NoviceGender, type NoviceLod } from "../characters/NoviceAvatar.ts";
@@ -77,7 +78,7 @@ import { nextLootUid } from "../core/gameSave.ts";
 import { rollGold } from "../economy/economyConfig.ts";
 import { FieldSkills, type SkillHost, type SkillTarget } from "./fieldSkills.ts";
 import type { ClipTiming } from "../combat-vfx/core/timeline.ts";
-import { FileTools } from "@babylonjs/core";
+import { FileTools, Matrix } from "@babylonjs/core";
 
 /**
  * Stage 5.6 正式遊戲整合（?play=starsprout）：男女初心者在星芽原野實際遊玩。
@@ -136,6 +137,13 @@ export interface PlayApi {
   };
   setMove(x: number, y: number): void;
   press(a: "attack" | "jump"): void;
+  /** Stage 7.6 指定目標（測試用；遊戲內是點選怪物） */
+  lockTarget(id: string | null, kind?: "enemy" | "ally" | "self"): boolean;
+  lockNearest(): string | null;
+  lockState(): { current: { kind: string; id: string } | null; ring: boolean; ringColor: number[]; cancelButton: boolean; stats: unknown; rejects: unknown[]; log: unknown[] };
+  /** 在畫布座標（CSS 像素）點一下＝選目標；screenOf：怪物在畫布上的位置（CSS 像素） */
+  tapScreen(x: number, y: number): string | null;
+  screenOf(id: string): { x: number; y: number; visible: boolean } | null;
   teleport(x: number, z: number): void;
   toZone01(): void;
   /** 測試用：玩家生命回滿（解除倒地以外的狀態不變） */
@@ -146,7 +154,7 @@ export interface PlayApi {
   sharedAvatarTest(n: number): Promise<{ n: number; texBefore: number; texAfterFirst: number; texAfterAll: number; materials: number; usedTextures: number; meshes: number; containers: number }>;
   /** Stage 7.5 第二階段：本地玩家技能（測試用） */
   skill(id: string): { ok: boolean; reason?: string; targetId?: string | null; rate?: number };
-  skillState(): { enabled: boolean; busy: boolean; active: string | null; t: number; stats: unknown; cooldowns: Record<string, number>; log: unknown[]; audio: boolean; trail: boolean; fx: unknown; combatFx: unknown; prewarmMs: number | null; loop: { started: boolean; frames: number; now: number } };
+  skillState(): { enabled: boolean; busy: boolean; active: string | null; t: number; stats: unknown; cooldowns: Record<string, number>; log: unknown[]; audio: boolean; trail: boolean; fx: unknown; combatFx: unknown; prewarmMs: number | null; loop: { started: boolean; frames: number; now: number }; hitLog: { id: string; dmg: number; hpBefore: number; hpAfter: number; t: number }[] };
   /** 戰鬥 HUD 設定（暫定）：畫面閃光、鏡頭震動倍率、傷害數字；以及預留的戰鬥文字樣式測試 */
   combatHud(p?: { flash?: boolean; shake?: number; numbers?: boolean }): unknown;
   combatText(kind: "damage" | "crit" | "heal" | "miss" | "block" | "hurt", value: number | string): boolean;
@@ -427,6 +435,8 @@ class StarsproutGame {
     });
     this.joystick = new VirtualJoystick(this.hud.joystickZone, this.input, TUNING.joystick.radius, TUNING.joystick.deadZone);
     new CameraTouchControl(canvas, this.input, TUNING.camera.rotateSensitivity, TUNING.camera.pitchSensitivity, TUNING.camera.pinchSensitivity);
+    // Stage 7.6：點選怪物鎖定目標（點擊才算；拖曳轉鏡頭、雙指縮放不會選目標）
+    this.setupTargetPicking(canvas);
     const block = (e: Event): void => e.preventDefault();
     for (const ev of ["gesturestart", "gesturechange", "gestureend"]) document.addEventListener(ev, block, { passive: false });
     canvas.addEventListener("contextmenu", block);
@@ -563,11 +573,13 @@ class StarsproutGame {
     this.lockRing = MeshBuilder.CreateTorus("PH_lockRing", { diameter: 1.1, thickness: 0.05, tessellation: 40 }, scene);
     const ringMat = new StandardMaterial("PH_lockRingMat", scene);
     ringMat.disableLighting = true;
-    ringMat.emissiveColor = new Color3(1, 0.55, 0.35);
+    // 敵方紅色；友方／自己時改成綠色（applyLockColor）
+    ringMat.emissiveColor = new Color3(1, 0.22, 0.18);
     ringMat.alpha = 0.85;
     this.lockRing.material = ringMat;
     this.lockRing.isPickable = false;
     this.lockRing.setEnabled(false);
+    this.buildLockCancelButton();
     for (const k of ITEM_IDS) {
       const m = new StandardMaterial(`lootMat_${k}`, scene);
       m.diffuseColor = Color3.FromHexString(ITEM_COLOR[k]);
@@ -708,8 +720,15 @@ class StarsproutGame {
   // ---------------- 戰鬥 ----------------
   private tryAttack(fromPlayer: boolean): boolean {
     if (this.avatar.state === "Attack" || this.skills?.busy) return false;
+    // Stage 7.6 指定目標：普通攻擊只打玩家鎖定的敵人（距離沿用現有普通攻擊距離）
+    const v = this.targetLock.validate(this.basicTargeting, this.targetResolver);
+    if (!v.ok) {
+      this.rejectCast("attack", v.error, fromPlayer);
+      return false;
+    }
+    const lockedInst = this.monsterInstances.filter((m) => m.instanceId === v.target!.id);
     const t = this.avatar.getAttackTiming();
-    const r = this.combat.startAttack(this.now, this.pos.x, this.pos.z, this.monsterInstances, t.hitAt - 1e-6);
+    const r = this.combat.startAttack(this.now, this.pos.x, this.pos.z, lockedInst, t.hitAt - 1e-6);
     if (r.ok) {
       this.attackTargetId = r.targetId;
       this.pending.attack = true;
@@ -717,7 +736,7 @@ class StarsproutGame {
       this.fx?.basicSwing(this.testWeapon?.kind === "staff", t.hitAt + 0.08);
       return true;
     }
-    if (fromPlayer && r.reason === "no-target") this.hud.toast("攻擊範圍內沒有怪物，請再靠近一點", 1000);
+    if (fromPlayer && r.reason === "no-target") this.rejectCast("attack", "out_of_range", true);
     return false;
   }
 
@@ -854,13 +873,21 @@ class StarsproutGame {
     this.sepPlayer.z = this.pos.z;
     separate(alive, 1.0, this.sepPlayer);
     for (const p of alive) p.y = this.terrain.surface(p.x, p.z);
-    const locked = this.combat.lockTarget(this.pos.x, this.pos.z, this.monsterInstances);
-    if (locked) {
-      const p = locked.currentPosition;
+    // Stage 7.6 指定目標：目標死亡、消失、離開地圖 → 自動解除；腳底鎖定圈（敵方紅、友方綠）
+    this.targetLock.update(this.targetResolver);
+    const lk = this.targetLock.current;
+    const lockedMc = lk?.kind === "enemy" ? this.monsters.find((x) => x.instance.instanceId === lk.id) : undefined;
+    if (lockedMc) {
+      const p = lockedMc.instance.currentPosition;
       this.lockRing.position.set(p.x, this.terrain.surface(p.x, p.z) + 0.03, p.z);
+      const sc = Math.max(0.8, (lockedMc.instance.definition.bodyRadius ?? 0.5) * 1.9);
+      this.lockRing.scaling.set(sc, 1, sc);
       this.lockRing.rotation.y += dt * 1.5;
+    } else if (lk?.kind === "self") {
+      this.lockRing.position.set(this.pos.x, this.pos.y + 0.03, this.pos.z);
+      this.lockRing.scaling.setAll(0.8);
     }
-    this.lockRing.setEnabled(locked !== null);
+    this.lockRing.setEnabled(!!lockedMc || lk?.kind === "self");
     const pg = this.ws ? this.ws.progress : { ...this.localProgress, expToNext: expToNext(this.localProgress.level) };
     this.hud.setBars({ hp: this.combat.hp, maxHp: this.combat.tuning.maxHp, mp: 40, maxMp: 40, exp: pg.exp, expToNext: pg.expToNext });
     this.hud.setLevel(pg.level);
@@ -1116,8 +1143,11 @@ class StarsproutGame {
         if (!mc || !mc.instance.isAlive) return false;
         // 單人模式：傷害由遊戲戰鬥規則決定＝目前普通攻擊傷害 × C 的展示倍率（測試值，不是正式技能數值）
         const dmg = Math.max(1, Math.round(this.combat.tuning.attackDamage * mult));
+        const hp0 = mc.instance.currentHp;
         const r = mc.instance.receiveDamage(dmg, this.now, "normal");
         if (!r.applied) return false;
+        this.skillHitLog.push({ id, dmg, hpBefore: hp0, hpAfter: mc.instance.currentHp, t: this.now });
+        if (this.skillHitLog.length > 80) this.skillHitLog.shift();
         const ip = mc.instance.currentPosition;
         const h = mc.instance.definition.height ?? 1;
         const gy = this.terrain.surface(ip.x, ip.z);
@@ -1159,6 +1189,11 @@ class StarsproutGame {
             ),
           onEnd: hooks.onEnd,
         }),
+      validate: (def) => {
+        const v = this.targetLock.validate(this.skillTargeting(def.id, def.range), this.targetResolver);
+        return v.ok ? { ok: true, targetId: v.target?.kind === "enemy" ? v.target.id : null } : v;
+      },
+      groundY: (x, z) => this.terrain.surface(x, z),
       focus: () => {
         const f = this.testWeapon?.focus;
         if (!f) return null;
@@ -1189,12 +1224,152 @@ class StarsproutGame {
     );
   }
 
+  // ---------------- Stage 7.6：指定目標戰鬥系統（Target Lock） ----------------
+  readonly targetLock = new TargetLock();
+  /** 普通攻擊：單體、指定敵人；距離＝現有普通攻擊距離 */
+  private readonly basicTargeting: SkillTargeting = { type: BASIC_ATTACK_TARGET_TYPE, range: PREVIEW_COMBAT.playerAttackRange };
+  readonly castRejects: { what: string; error: TargetError; t: number }[] = [];
+  private lockBtn: HTMLButtonElement | null = null;
+  private rejectToastAt = 0;
+
+  /** 技能的目標設定：類型依現有展示技能分類，距離沿用 C 的 SkillDef.range（不新增數值） */
+  private skillTargeting(id: string, range: number): SkillTargeting {
+    const type = DEMO_SKILL_TARGET_TYPE[id] ?? "enemy_single";
+    return { type, range: type === "self_area" || type === "self" ? null : range };
+  }
+
+  private readonly targetResolver: TargetResolver = {
+    state: (t) => {
+      if (t.kind === "self") return { x: this.pos.x, z: this.pos.z, r: 0, alive: !this.combat.isDown, present: true };
+      if (t.kind === "enemy") {
+        const m = this.monsters.find((x) => x.instance.instanceId === t.id);
+        if (!m) return null;
+        const p = m.instance.currentPosition;
+        return { x: p.x, z: p.z, r: m.instance.definition.bodyRadius ?? 0.5, alive: m.instance.isAlive, present: true };
+      }
+      // 友方玩家：單人模式沒有其他玩家（多人模式由 D 提供）
+      return null;
+    },
+    self: () => ({ x: this.pos.x, z: this.pos.z }),
+  };
+
+  /** 驗證失敗：提示訊息（不消耗、不冷卻、不播放施法特效） */
+  private rejectCast(what: string, error: TargetError, show: boolean): void {
+    this.castRejects.push({ what, error, t: this.now });
+    if (this.castRejects.length > 50) this.castRejects.shift();
+    if (show && this.now - this.rejectToastAt > 0.6) {
+      this.rejectToastAt = this.now;
+      this.hud.toast(TARGET_ERROR_TEXT[error], 1100);
+    }
+  }
+
+  /** 點選目標：點擊（不是拖曳）位置附近最近的怪物；點空地不改變鎖定 */
+  private setupTargetPicking(canvas: HTMLCanvasElement): void {
+    let down: { x: number; y: number; t: number; id: number } | null = null;
+    let pointers = 0;
+    canvas.addEventListener("pointerdown", (e) => {
+      pointers++;
+      down = pointers === 1 ? { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId } : null;
+    });
+    const up = (e: PointerEvent): void => {
+      pointers = Math.max(0, pointers - 1);
+      const d = down;
+      if (!d || d.id !== e.pointerId) return;
+      down = null;
+      if (e.type !== "pointerup") return;
+      if (!isTap(d, { x: e.clientX, y: e.clientY, t: performance.now() })) return;
+      const r = canvas.getBoundingClientRect();
+      this.pickAt(e.clientX - r.left, e.clientY - r.top);
+    };
+    canvas.addEventListener("pointerup", up);
+    canvas.addEventListener("pointercancel", up);
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Escape") this.targetLock.clear("cancel");
+      // Tab：鎖定最近的敵人（鍵盤操作用）
+      if (e.code === "Tab") {
+        e.preventDefault();
+        this.lockNearestEnemy();
+      }
+    });
+    this.targetLock.onChange((t) => this.onLockChanged(t));
+  }
+
+  /** 螢幕座標（CSS 像素，相對畫布左上角）→ 選目標。回傳選到的怪物 id */
+  pickAt(cssX: number, cssY: number): string | null {
+    const eng = this.engine;
+    const canvas = eng.getRenderingCanvas()!;
+    const sx = eng.getRenderWidth() / Math.max(1, canvas.clientWidth);
+    const sy = eng.getRenderHeight() / Math.max(1, canvas.clientHeight);
+    const cam = this.camera.camera;
+    const vp = cam.viewport.toGlobal(eng.getRenderWidth(), eng.getRenderHeight());
+    const tm = this.scene.getTransformMatrix();
+    const id = Matrix.IdentityReadOnly;
+    const cands = this.monsters
+      .filter((m) => m.instance.isAlive)
+      .map((m) => {
+        const p = m.instance.currentPosition;
+        const h = m.instance.definition.height ?? 1;
+        const gy = this.terrain.surface(p.x, p.z);
+        const c = Vector3.Project(new Vector3(p.x, gy + h * 0.5, p.z), id, tm, vp);
+        const top = Vector3.Project(new Vector3(p.x, gy + h * 0.5 + Math.max(0.45, (m.instance.definition.bodyRadius ?? 0.5) + 0.2), p.z), id, tm, vp);
+        return { id: m.instance.instanceId, sx: c.x / sx, sy: c.y / sy, visible: c.z > 0 && c.z < 1, screenRadius: Math.hypot(top.x - c.x, top.y - c.y) / sy };
+      });
+    const hit = pickNearestOnScreen(cands, cssX, cssY, 30);
+    if (hit) this.targetLock.lock({ kind: "enemy", id: hit.id });
+    return hit?.id ?? null;
+  }
+
+  lockNearestEnemy(): string | null {
+    let best: string | null = null;
+    let bd = Infinity;
+    for (const m of this.monsters) {
+      if (!m.instance.isAlive) continue;
+      const p = m.instance.currentPosition;
+      const d = Math.hypot(p.x - this.pos.x, p.z - this.pos.z);
+      if (d < bd) {
+        bd = d;
+        best = m.instance.instanceId;
+      }
+    }
+    if (best) this.targetLock.lock({ kind: "enemy", id: best });
+    return best;
+  }
+
+  private onLockChanged(t: { kind: string; id: string } | null): void {
+    const mat = this.lockRing.material as StandardMaterial;
+    mat.emissiveColor = t?.kind === "enemy" ? new Color3(1, 0.22, 0.18) : new Color3(0.3, 1, 0.45);
+    // CombatFx 的目標（投射物方向、星隕落點）＝鎖定的敵人
+    this.attackTargetId = t?.kind === "enemy" ? t.id : null;
+    if (this.lockBtn) this.lockBtn.style.display = t ? "block" : "none";
+    this.lockLog.push({ t: this.now, kind: t?.kind ?? null, id: t?.id ?? null });
+    if (this.lockLog.length > 50) this.lockLog.shift();
+  }
+
+  readonly lockLog: { t: number; kind: string | null; id: string | null }[] = [];
+  /** 技能命中紀錄（測試用：每一下的傷害與扣血前後） */
+  readonly skillHitLog: { id: string; dmg: number; hpBefore: number; hpAfter: number; t: number }[] = [];
+
+  private buildLockCancelButton(): void {
+    const b = document.createElement("button");
+    b.className = "sw-lock-cancel";
+    b.textContent = "✕ 取消鎖定";
+    b.style.cssText = "position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(296px + env(safe-area-inset-bottom));z-index:31;display:none;padding:5px 10px;border-radius:14px;border:1.5px solid rgba(255,230,220,.9);background:rgba(120,20,20,.72);color:#fff;font:700 12px -apple-system,'PingFang TC',sans-serif;pointer-events:auto;touch-action:manipulation";
+    b.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      this.targetLock.clear("cancel");
+    });
+    this.hudRoot.appendChild(b);
+    this.lockBtn = b;
+  }
+
   /** 施放技能（技能列、鍵盤 1–6、測試 API 共用） */
   castSkill(id: string): ReturnType<FieldSkills["cast"]> | { ok: false; reason: "attack" | "disabled" } {
     if (!this.skills) return { ok: false, reason: "disabled" };
     if (this.avatar.state === "Attack") return { ok: false, reason: "attack" };
     const r = this.skills.cast(id);
     if (r.ok) this.attackTargetId = r.targetId;
+    else if (r.reason in TARGET_ERROR_TEXT) this.rejectCast(id, r.reason as TargetError, true);
     this.skillLog.push({ skill: id, ok: r.ok, reason: r.ok ? undefined : r.reason, t: this.now });
     if (this.skillLog.length > 50) this.skillLog.shift();
     return r;
@@ -1509,6 +1684,8 @@ class StarsproutGame {
       const rx = fz, rz = -fx;
       this.input.moveOverride = { x: (dx * rx + dz * rz) / Math.max(d, 1e-6), y: (dx * fx + dz * fz) / Math.max(d, 1e-6) };
     }
+    // 自動打怪（效能測試）：與玩家相同規則 → 先鎖定最近的怪物再攻擊
+    if (best && this.targetLock.current?.id !== best.instance.instanceId) this.targetLock.lock({ kind: "enemy", id: best.instance.instanceId });
     if (best && d <= 2.3) this.tryAttack(false);
   }
 
@@ -1639,7 +1816,44 @@ class StarsproutGame {
         };
       },
       setMove: (x, y) => (self.input.moveOverride = x === 0 && y === 0 ? null : { x, y }),
-      press: (a) => (a === "attack" ? void self.tryAttack(false) : (self.pending.jump = true)),
+      press: (a) => (a === "attack" ? void self.tryAttack(true) : (self.pending.jump = true)),
+      lockTarget: (id, kind = "enemy") => {
+        if (id === null) {
+          self.targetLock.clear("cancel");
+          return true;
+        }
+        if (kind === "self") self.targetLock.lockSelf();
+        else {
+          if (kind === "enemy" && !self.monsters.some((m) => m.instance.instanceId === id)) return false;
+          self.targetLock.lock({ kind, id });
+        }
+        return true;
+      },
+      lockNearest: () => self.lockNearestEnemy(),
+      lockState: () => {
+        const c = (self.lockRing.material as StandardMaterial).emissiveColor;
+        return {
+          current: self.targetLock.current ? { ...self.targetLock.current } : null,
+          ring: self.lockRing.isEnabled(),
+          ringColor: [c.r, c.g, c.b],
+          cancelButton: self.lockBtn?.style.display === "block",
+          stats: { ...self.targetLock.stats },
+          rejects: self.castRejects.slice(-20),
+          log: self.lockLog.slice(-20),
+        };
+      },
+      tapScreen: (x, y) => self.pickAt(x, y),
+      screenOf: (id) => {
+        const m = self.monsters.find((x) => x.instance.instanceId === id);
+        if (!m) return null;
+        const eng = self.engine;
+        const canvas = eng.getRenderingCanvas()!;
+        const p = m.instance.currentPosition;
+        const h = m.instance.definition.height ?? 1;
+        const vp = self.camera.camera.viewport.toGlobal(eng.getRenderWidth(), eng.getRenderHeight());
+        const c = Vector3.Project(new Vector3(p.x, self.terrain.surface(p.x, p.z) + h * 0.5, p.z), Matrix.IdentityReadOnly, self.scene.getTransformMatrix(), vp);
+        return { x: (c.x * canvas.clientWidth) / eng.getRenderWidth(), y: (c.y * canvas.clientHeight) / eng.getRenderHeight(), visible: c.z > 0 && c.z < 1 };
+      },
       teleport: (x, z) => self.teleport(x, z),
       toZone01: () => self.toZone01(),
       // Stage 7.5 驗收／測試：武器掛載、攻擊動作類型、動作預覽
@@ -1683,6 +1897,7 @@ class StarsproutGame {
           combatFx: self.fx ? self.fx.diag() : null,
           prewarmMs: self.prewarmMs,
           loop: { started: self.loopStarted, frames: self.frames, now: self.now },
+          hitLog: self.skillHitLog.slice(-30),
           fx: self.fx ? { ...self.fx.stats, texts: { ...self.fx.stats.texts } } : null,
         };
       },

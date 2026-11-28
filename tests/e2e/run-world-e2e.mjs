@@ -288,7 +288,10 @@ for (const name of browsers) {
             api.heal();
             const i = api.info();
             const alive = i.monsters.filter((m) => m.state !== "death" && m.hp > 0).sort((a, b) => Math.hypot(a.x - i.pos[0], a.z - i.pos[2]) - Math.hypot(b.x - i.pos[0], b.z - i.pos[2]));
-            if (alive[0]) api.teleport(alive[0].x, alive[0].z - 1.4, 0);
+            if (alive[0]) {
+              api.teleport(alive[0].x, alive[0].z - 1.4, 0);
+              api.lockTarget(alive[0].id);
+            }
           });
           await wait(400);
           const pos0 = await V(() => window.__starwishPlay.info().pos);
@@ -315,6 +318,130 @@ for (const name of browsers) {
         if (name === "chromium") check("Stage 7.5 技能（CombatFx）：戰鬥音效有播放（點擊後解鎖）", cf1.audioPlayed > 0, { audioPlayed: cf1.audioPlayed });
         check("Stage 7.5 技能：跳斬、蓄力衝刺有技能位移（經地形碰撞），原地技能不移動", castRes.leap_slam.moved > 0.3 && castRes.charge_burst.moved > 0.3 && castRes.staff_cast.moved < 0.2 && castRes.star_meteor.moved < 0.2, Object.fromEntries(Object.entries(castRes).map(([k, v]) => [k, v.moved])));
         check("Stage 7.5 技能：施放結束後回到一般狀態（沒有卡在技能中）", !sk1.busy, sk1.active);
+        // ---------- Stage 7.6 指定目標戰鬥系統（Target Lock）＋星隕傷害 ----------
+        const waitIdle = async () => {
+          for (let k = 0; k < 120; k++) {
+            if (!(await V(() => window.__starwishPlay.skillState().busy))) break;
+            await wait(250);
+          }
+          await wait(300);
+        };
+        // 冷卻結束
+        await wait(4500);
+        const tl0 = await V(() => {
+          const api = window.__starwishPlay;
+          api.heal();
+          api.lockTarget(null);
+          const st0 = api.skillState();
+          const r1 = api.skill("star_meteor");
+          const r2 = api.skill("staff_cast");
+          const st1 = api.skillState();
+          return { r1, r2, castsBefore: st0.stats.casts, castsAfter: st1.stats.casts, cdMeteor: st1.cooldowns.star_meteor, busy: st1.busy, rejects: api.lockState().rejects.slice(-4) };
+        });
+        run.results.targetLockNoTarget = tl0;
+        check("Target Lock：沒有選目標時指定型技能不施放（請先選擇目標）、不進入冷卻、不播放施法", !tl0.r1.ok && tl0.r1.reason === "no_target" && !tl0.r2.ok && tl0.castsAfter === tl0.castsBefore && tl0.cdMeteor === 0 && !tl0.busy, tl0);
+        const tlAtk = await V(() => {
+          const api = window.__starwishPlay;
+          const before = api.lockState().rejects.length;
+          api.press("attack");
+          const ls = api.lockState();
+          return { rejected: ls.rejects.slice(before).map((r) => r.error), state: api.info().state };
+        });
+        check("Target Lock：沒有選目標時普通攻擊不出手", tlAtk.rejected.includes("no_target") && tlAtk.state !== "Attack", tlAtk);
+        // 自己 → 攻擊技能＝無效目標
+        const tlSelf = await V(() => {
+          const api = window.__starwishPlay;
+          api.lockTarget("self", "self");
+          const r = api.skill("staff_cast");
+          const ls = api.lockState();
+          api.lockTarget(null);
+          return { r, current: ls.current, ringColor: ls.ringColor };
+        });
+        check("Target Lock：選到自己時攻擊技能回報「無效的技能目標」；自身選取為綠色圈（預留）", !tlSelf.r.ok && tlSelf.r.reason === "invalid_target" && tlSelf.current?.kind === "self" && tlSelf.ringColor[1] > tlSelf.ringColor[0], tlSelf);
+        // 超出距離：鎖定很遠的怪物
+        const tlFar = await V(() => {
+          const api = window.__starwishPlay;
+          const i = api.info();
+          const far = i.monsters.filter((m) => m.state !== "death" && m.hp > 0).sort((a, b) => Math.hypot(b.x - i.pos[0], b.z - i.pos[2]) - Math.hypot(a.x - i.pos[0], a.z - i.pos[2]))[0];
+          api.lockTarget(far.id);
+          const r = api.skill("star_meteor");
+          return { r, dist: Math.hypot(far.x - i.pos[0], far.z - i.pos[2]), cd: api.skillState().cooldowns.star_meteor };
+        });
+        check("Target Lock：目標距離過遠時不施放、不進入冷卻", tlFar.dist > 13 ? !tlFar.r.ok && tlFar.r.reason === "out_of_range" && tlFar.cd === 0 : true, tlFar);
+        // 點選：用畫面座標點怪物（真的點畫布，經過點擊／拖曳判斷）
+        const pickTarget = await V(() => {
+          const api = window.__starwishPlay;
+          api.lockTarget(null);
+          const i = api.info();
+          const alive = i.monsters.filter((m) => m.state !== "death" && m.hp > 0).sort((a, b) => Math.hypot(a.x - i.pos[0], a.z - i.pos[2]) - Math.hypot(b.x - i.pos[0], b.z - i.pos[2]));
+          const m = alive[0];
+          api.teleport(m.x, m.z - 5, 0);
+          return m.id;
+        });
+        await wait(800);
+        const sp = await V((id) => window.__starwishPlay.screenOf(id), pickTarget);
+        const box = await page.locator("canvas").first().boundingBox();
+        if (sp?.visible && box) await page.mouse.click(box.x + sp.x, box.y + sp.y);
+        await wait(300);
+        const ls1 = await V(() => window.__starwishPlay.lockState());
+        run.results.targetLockPick = { pickTarget, sp, ls1 };
+        check("Target Lock：點選怪物鎖定（畫布點擊）、腳底紅色鎖定圈、顯示取消鎖定", ls1.current?.kind === "enemy" && ls1.current.id === pickTarget && ls1.ring && ls1.ringColor[0] > ls1.ringColor[1] && ls1.cancelButton, { sp, ls1 });
+        // 拖曳（轉鏡頭）不會選目標
+        await V(() => window.__starwishPlay.lockTarget(null));
+        if (sp?.visible && box) {
+          await page.mouse.move(box.x + sp.x, box.y + sp.y);
+          await page.mouse.down();
+          await page.mouse.move(box.x + sp.x + 80, box.y + sp.y + 10, { steps: 6 });
+          await page.mouse.up();
+        }
+        await wait(300);
+        const ls2 = await V(() => window.__starwishPlay.lockState());
+        check("Target Lock：拖曳轉鏡頭不會選到目標", ls2.current === null, ls2.current);
+        // 星隕：以指定敵人為落點，怪物 HP 實際扣除、只扣一次
+        await V((id) => window.__starwishPlay.lockTarget(id), pickTarget);
+        const mt0 = await V((id) => {
+          const api = window.__starwishPlay;
+          api.heal();
+          const i = api.info();
+          const m = i.monsters.find((x) => x.id === id);
+          api.teleport(m.x, m.z - 6, 0);
+          api.setMonsterHp?.(id, m.maxHp);
+          return { hp: api.info().monsters.find((x) => x.id === id).hp, hits: api.skillState().stats.hits, numbers: api.skillState().combatFx.damageShown, logLen: api.skillState().hitLog.length, t: api.info().gameTime };
+        }, pickTarget);
+        await wait(500);
+        const mr = await V(() => window.__starwishPlay.skill("star_meteor"));
+        await waitIdle();
+        await wait(1500);
+        const mt1 = await V((id) => {
+          const api = window.__starwishPlay;
+          const m = api.info().monsters.find((x) => x.id === id);
+          const st = api.skillState();
+          return { hp: m.hp, state: m.state, hits: st.stats.hits, numbers: st.combatFx.damageShown, lock: api.lockState().current, hitLog: st.hitLog };
+        }, pickTarget);
+        run.results.meteorDamage = { mr, mt0, mt1 };
+        const meteorHits = (mt1.hitLog ?? []).filter((h) => h.id === pickTarget && h.t >= (mt0.t ?? 0));
+        const dmgSum = meteorHits.reduce((a, h) => a + h.dmg, 0);
+        const chain = meteorHits.every((h, k) => k === 0 || h.hpBefore === meteorHits[k - 1].hpAfter);
+        check("星隕：以指定敵人為落點、怪物 HP 實際扣除、只扣一次（每一下扣血前後連續）、有傷害數字", mr.ok && mr.targetId === pickTarget && meteorHits.length === 1 && mt0.hp - (mt1.state === "death" ? 0 : mt1.hp) >= Math.min(dmgSum, mt0.hp) && chain && mt1.numbers > mt0.numbers, { mr, mt0, mt1: { ...mt1, hitLog: undefined }, meteorHits });
+        // 目標死亡 → 解除鎖定
+        await V((id) => {
+          const api = window.__starwishPlay;
+          api.lockTarget(id);
+          api.setMonsterHp?.(id, 1);
+        }, pickTarget);
+        await V((id) => {
+          const api = window.__starwishPlay;
+          const m = api.info().monsters.find((x) => x.id === id);
+          api.teleport(m.x, m.z - 1.2, 0);
+          api.press("attack");
+        }, pickTarget);
+        for (let k = 0; k < 40; k++) {
+          const c = await V(() => window.__starwishPlay.lockState().current);
+          if (!c) break;
+          await wait(250);
+        }
+        const ls3 = await V(() => window.__starwishPlay.lockState());
+        check("Target Lock：目標死亡時自動解除鎖定、鎖定圈消失", ls3.current === null && !ls3.ring, ls3);
         // ---------- HUD（暫定）：預留樣式、閃光與震動可關閉 ----------
         const txt = await V(() => {
           const api = window.__starwishPlay;
@@ -375,6 +502,7 @@ for (const name of browsers) {
                 if (alive.length) {
                   const m = alive[0];
                   if (Math.hypot(m.x - i.pos[0], m.z - i.pos[2]) > 1.6) api.teleport(m.x + 1.0, m.z);
+                  api.lockTarget(m.id);
                   api.press("attack");
                 } else if (loot.length) api.teleport(loot[0].x, loot[0].z);
               }
@@ -417,6 +545,7 @@ for (const name of browsers) {
               const m = i.monsters.find((x) => x.id === tgt.id);
               if (i.hp < i.maxHp * 0.5) api.world.setHp(i.maxHp);
               if (m && Math.hypot(m.x - i.pos[0], m.z - i.pos[2]) > 2.0) api.teleport(m.x + 1.0, m.z);
+              if (m) api.lockTarget(m.id);
               api.press("attack");
               presses++;
               const h = i.combatFx?.hurt ?? 0;
@@ -485,7 +614,10 @@ for (const name of browsers) {
                 const m = i.monsters.find((x) => x.state !== "death" && x.hp > 0);
                 if (m && Math.hypot(m.x - i.pos[0], m.z - i.pos[2]) > 1.2) api.teleport(m.x + 0.9, m.z);
                 // Stage 7.2：星露啵啵（Lv.1）是被動怪物，要先打一下才會反擊
-                else if (m && !m.provoked) api.press("attack");
+                else if (m && !m.provoked) {
+                  api.lockTarget(m.id);
+                  api.press("attack");
+                }
               }
               if ((seen && (seen.states.length >= 6 || !w.down)) || performance.now() - t0 > 120000) {
                 if (seen) seen.state = seen.states.includes("Death") ? "Death" : seen.states[seen.states.length - 1];
