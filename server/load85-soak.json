@@ -1,0 +1,85 @@
+{
+  "note": "CI／本機伺服器數據，不是 iPhone 實機結果（iPhone 畫面效能由實機測試填寫）",
+  "limits": {
+    "tickAvgMs": 10,
+    "tickMaxMs": 50,
+    "maxCorrectionCm": 200,
+    "positionMaxCm": 5
+  },
+  "env": {
+    "node": "v22.23.5",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "cores": 4,
+    "memGB": 15.3,
+    "ci": true
+  },
+  "crashed": false,
+  "scenarios": [
+    {
+      "players": 24,
+      "durationS": 300,
+      "joinMs": 1195,
+      "onlineAtStart": 24,
+      "onlineAtEnd": 24,
+      "notOnline": [],
+      "laggedBots": 5,
+      "server": {
+        "cpuPctAvg": 4.2,
+        "cpuPctMax": 12.9,
+        "rssMBMax": 156,
+        "rssGrowthMB": -5.1,
+        "heapGrowthMB": -6.6,
+        "heapMBMax": 41,
+        "tickAvgMs": 0.945,
+        "tickMaxMs": 3.536,
+        "bytesOutPerSecAvg": 539306,
+        "bytesInPerSecAvg": 24272,
+        "msgsOutPerSecAvg": 526,
+        "bytesOutPerPlayerPerSec": 22471
+      },
+      "clients": {
+        "cmdsOk": 1880,
+        "cmdErrors": {
+          "target_dead": 137,
+          "out_of_range": 466,
+          "busy": 321,
+          "no_combat_here": 127
+        },
+        "castsSeen": 1878,
+        "displacements": 1203,
+        "reconnects": 148,
+        "drops": 148,
+        "maxCorrectionCm": 67,
+        "snapCorrections": 0,
+        "duplicateEvents": 0,
+        "positionPairs": 443,
+        "positionMaxCm": 0,
+        "positionMovingAtStop": [
+          {
+            "lastDisp": {
+              "s": "whirlwind",
+              "md": 1517
+            },
+            "dispEndsInMs": -36,
+            "lastSkillMsAgo": 1604
+          }
+        ],
+        "positionPairsSettled": 21,
+        "positionMaxCmSettled": 0,
+        "positionSettleMs": 727,
+        "positionUnsettled": 0,
+        "positionDiag": []
+      },
+      "junk": {
+        "sent": 2934,
+        "reopened": 58
+      },
+      "finalStats": {
+        "badMessages": 2934,
+        "kicked": 57
+      },
+      "samples": 299,
+      "pass": true
+    }
+  ]
+}
