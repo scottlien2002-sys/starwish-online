@@ -59,12 +59,17 @@ jobs:
         if: ${{ inputs.only_prewarm || steps.quick.outcome == 'success' }}
         continue-on-error: true
         run: node tests/e2e/run-prewarm-compare.mjs dist chromium 20 2
+      - name: Village full E2E (B's NPC010 static guild master + NPC idle + Rowan patrol; Chromium + WebKit)
+        id: village
+        if: ${{ !inputs.only_prewarm && github.ref_name == 'integration/stage87-mp-combat' }}
+        continue-on-error: true
+        run: node tests/e2e/run-village-full-e2e.mjs dist chromium,webkit "$PWD/test-results/village-full"
       - name: Push results to results branch
         if: always()
         run: |
           mkdir -p /tmp/res
           cp -r test-results/. /tmp/res/ 2>/dev/null || true
-          echo "{\"typecheck\":\"${{ steps.typecheck.outcome }}\",\"unit\":\"${{ steps.unit.outcome }}\",\"quick\":\"${{ steps.quick.outcome }}\",\"world\":\"${{ steps.world.outcome }}\",\"prewarm\":\"${{ steps.prewarm.outcome }}\",\"sha\":\"${GITHUB_SHA}\"}" > /tmp/res/outcomes.json
+          echo "{\"typecheck\":\"${{ steps.typecheck.outcome }}\",\"unit\":\"${{ steps.unit.outcome }}\",\"quick\":\"${{ steps.quick.outcome }}\",\"world\":\"${{ steps.world.outcome }}\",\"prewarm\":\"${{ steps.prewarm.outcome }}\",\"village\":\"${{ steps.village.outcome }}\",\"sha\":\"${GITHUB_SHA}\"}" > /tmp/res/outcomes.json
           cd /tmp/res
           git init -q && git checkout -q -b "results/stage75-combatfx-${GITHUB_RUN_ID}"
           git config user.name "github-actions[bot]"
@@ -72,5 +77,5 @@ jobs:
           git add -A && git commit -qm "Stage 7.5 CombatFx ${GITHUB_SHA::7}" || exit 0
           git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "results/stage75-combatfx-${GITHUB_RUN_ID}"
       - name: Fail if tests failed
-        if: steps.typecheck.outcome != 'success' || steps.unit.outcome != 'success' || steps.prewarm.outcome != 'success' || (!inputs.only_prewarm && (steps.quick.outcome != 'success' || steps.world.outcome != 'success'))
+        if: steps.typecheck.outcome != 'success' || steps.unit.outcome != 'success' || steps.prewarm.outcome != 'success' || (!inputs.only_prewarm && (steps.quick.outcome != 'success' || steps.world.outcome != 'success')) || steps.village.outcome == 'failure'
         run: exit 1
