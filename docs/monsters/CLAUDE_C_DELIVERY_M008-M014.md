@@ -13,7 +13,7 @@
 
 | 項目 | 版本 | 分支 | commit | 說明 |
 |---|---|---|---|---|
-| M008～M014 模型＋7 動作 | **V1**（使用者已接受，小瑕疵不重做） | `assets/monster-rigs-m008-m014` | `5f3b44b`（本文件更新另有一筆 doc commit） | **A 整合請用這個** |
+| M008～M014 模型＋7 動作 | **V1**（使用者已接受，小瑕疵不重做） | `assets/monster-rigs-m008-m014` | `5f3b44b`（資產）＋`9913d5b`（本文件） | **A 整合請用這個** |
 | V1 備份 | V1 | `backup/monster-rigs-m008-m014-v1` | `5f3b44b` | 不再變動 |
 | 原始高精度模型 | 使用者 Tripo 原檔 | `backup/monster-originals-m008-m014`、`art/monsters-jy/source/` | `7bd256a` | 94k～149k 面、4096 貼圖，未修改，附 SHA-256 |
 | 屬性特效＋Boss 重拳預警 | V1 | `feature/combat-vfx-stage3` | `f966b64`＋`dda9de6`（型別修正）＋`6adab4e`（CI 加跑測試） | A 整合 V1 用這個 |
