@@ -82,6 +82,8 @@ jobs:
         # 除錯用：.github/cvfx-cases 存在時只跑檔案內列出的案例（逗號分隔）
         run: |
           if [ -f .github/cvfx-cases ]; then export CVFX_CASES=$(cat .github/cvfx-cases); fi
+          # 除錯用：commit 訊息含 [mshow-only] 時只跑怪物展示頁（開發中快速迭代；正式結果一定跑完整 E2E）
+          if [ "${{ contains(github.event.head_commit.message, '[mshow-only]') }}" = "true" ]; then echo "skip (mshow-only)"; exit 0; fi
           node tests/e2e/run-combat-vfx-e2e.mjs dist ${{ contains(github.event.head_commit.message, '[perf-only]') && 'chromium' || 'chromium,webkit' }} 2>&1 | tee test-results/combat-vfx/e2e.txt; exit ${PIPESTATUS[0]}
 
       - name: n75 compatibility E2E (A's new novice × Combat VFX)
@@ -90,7 +92,16 @@ jobs:
         continue-on-error: true
         run: |
           if [ -f .github/cvfx-cases ] && ! grep -q n75 .github/cvfx-cases; then echo "skip (cvfx-cases)"; exit 0; fi
+          if [ "${{ contains(github.event.head_commit.message, '[mshow-only]') }}" = "true" ]; then echo "skip (mshow-only)"; exit 0; fi
           node tests/e2e/run-n75-compat-e2e.mjs dist chromium,webkit 2>&1 | tee test-results/combat-vfx/e2e-n75.txt; exit ${PIPESTATUS[0]}
+
+      - name: Monster showcase E2E (M008-M014 + M014 V1.1, cast cancel)
+        id: e2e_mshow
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        run: |
+          mkdir -p test-results/monster-showcase
+          node tests/e2e/run-monster-showcase-e2e.mjs dist chromium,webkit 2>&1 | tee test-results/monster-showcase/e2e.txt; exit ${PIPESTATUS[0]}
 
       - name: Deploy preview (own folder only)
         id: deploy
@@ -163,7 +174,7 @@ jobs:
         run: |
           mkdir -p /tmp/res && cp -r test-results/. /tmp/res/ 2>/dev/null || true
           cat > /tmp/res/outcome.json <<EOF
-          {"commit":"${GITHUB_SHA}","run":"${GITHUB_RUN_ID}","typecheck":"${{ steps.typecheck.outcome }}","unit":"${{ steps.unit.outcome }}","build":"${{ steps.build.outcome }}","e2e":"${{ steps.e2e.outcome }}","n75":"${{ steps.n75.outcome }}","e2eN75":"${{ steps.e2e_n75.outcome }}","deploy":"${{ steps.deploy.outcome }}","verify":"${{ steps.verify.outcome }}","pagesBeforeMb":"${{ steps.deploy.outputs.pages_before_mb }}","pagesTotalMb":"${{ steps.deploy.outputs.pages_total_mb }}"}
+          {"commit":"${GITHUB_SHA}","run":"${GITHUB_RUN_ID}","typecheck":"${{ steps.typecheck.outcome }}","unit":"${{ steps.unit.outcome }}","build":"${{ steps.build.outcome }}","e2e":"${{ steps.e2e.outcome }}","n75":"${{ steps.n75.outcome }}","e2eN75":"${{ steps.e2e_n75.outcome }}","e2eMonsters":"${{ steps.e2e_mshow.outcome }}","deploy":"${{ steps.deploy.outcome }}","verify":"${{ steps.verify.outcome }}","pagesBeforeMb":"${{ steps.deploy.outputs.pages_before_mb }}","pagesTotalMb":"${{ steps.deploy.outputs.pages_total_mb }}"}
           EOF
           cd /tmp/res
           git init -q -b "results/combat-vfx-${GITHUB_RUN_ID}"
@@ -173,5 +184,5 @@ jobs:
           git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/results/combat-vfx-${GITHUB_RUN_ID}"
 
       - name: Fail if checks failed
-        if: steps.typecheck.outcome != 'success' || steps.unit.outcome != 'success' || steps.build.outcome != 'success' || steps.e2e.outcome != 'success' || steps.e2e_n75.outcome == 'failure'
+        if: steps.typecheck.outcome != 'success' || steps.unit.outcome != 'success' || steps.build.outcome != 'success' || steps.e2e.outcome != 'success' || steps.e2e_n75.outcome == 'failure' || steps.e2e_mshow.outcome == 'failure'
         run: exit 1

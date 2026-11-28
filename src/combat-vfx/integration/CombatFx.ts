@@ -86,7 +86,14 @@ export interface SkillFxHandle {
   readonly timeline: SkillTimeline;
   /** 打擊頓幀（毫秒）：時鐘停住，動作與後續事件一起延後 */
   hitstop(ms: number): void;
-  cancel(): void;
+  /**
+   * 取消施放（倒地、被打斷、伺服器 cancel）：
+   * - 尚未觸發的事件全部停止（命中特效、投射物、音效、拖尾都不會再出現）；
+   * - 這次施放已經出現的施法圈、蓄力光、地面圈在 0.15～0.2 秒內淡出（預設 0.18 秒）；
+   * - 已發射的投射物不收掉（落點／追蹤由遊戲管理）；武器拖尾立即停止。
+   * fade：淡出秒數（限制在 0.15～0.2）；clear:false 只停止事件、不淡出（舊行為）。
+   */
+  cancel(o?: { fade?: number; clear?: boolean }): void;
   readonly done: boolean;
 }
 
@@ -97,6 +104,8 @@ interface ActorState {
 }
 
 interface Playing {
+  /** 特效群組編號（VfxSystem.currentGroup）：取消時整組淡出 */
+  group: number;
   essential: boolean;
   actorId: string;
   skill: SkillDef;
@@ -138,6 +147,7 @@ interface BossSkillRun {
   src: { position(): Vector3; yaw(): number };
   o: { rate?: number; startedAgo?: number; radius?: number; angleDeg?: number; core?: () => Vector3; selfInside?: () => boolean; onEvent?: (e: BossSkillEvent) => void };
   cancelled: boolean;
+  group: number;
 }
 
 interface MonsterAttackRun {
@@ -147,6 +157,7 @@ interface MonsterAttackRun {
   self: boolean;
   owner: VfxOwner;
   cancelled: boolean;
+  group: number;
 }
 
 export class CombatFx {
@@ -249,8 +260,9 @@ export class CombatFx {
     const st = this.actors.get(id);
     if (!st) return;
     st.trail?.dispose();
+    st.trail = null;
+    for (const p of this.playing) if (p.actorId === id) this.cancelPlaying(p);   // 施放者離開：施法圈一樣淡出
     this.actors.delete(id);
-    for (const p of this.playing) if (p.actorId === id) p.cancelled = true;
   }
 
   private rebuildTrail(st: ActorState): void {
@@ -276,16 +288,14 @@ export class CombatFx {
   playSkill(actorId: string, skill: SkillDef, clip: ClipTiming, rate = 1, hooks: SkillHooks = {}, o: { essential?: boolean } = {}): SkillFxHandle | null {
     const st = this.actors.get(actorId);
     if (!st) return null;
-    for (const p of this.playing) if (p.actorId === actorId) p.cancelled = true;
+    for (const p of this.playing) if (p.actorId === actorId) this.cancelPlaying(p);
     const tl = new SkillTimeline(skill, clip, rate);
-    const p: Playing = { actorId, skill, tl, hooks, cancelled: false, essential: !!o.essential };
+    const p: Playing = { actorId, skill, tl, hooks, cancelled: false, essential: !!o.essential, group: ++this.groupSeq };
     this.playing.push(p);
     return {
       timeline: tl,
       hitstop: (ms) => tl.hitstop(ms),
-      cancel: () => {
-        p.cancelled = true;
-      },
+      cancel: (co) => this.cancelPlaying(p, co),
       get done() {
         return tl.done || p.cancelled;
       },
@@ -305,6 +315,21 @@ export class CombatFx {
   }
 
   private now = 0;
+  private groupSeq = 0;
+  /** 統計：取消施放次數、淡出的特效數（E2E／單元測試用） */
+  readonly cancelStats = { cancels: 0, faded: 0, droppedEvents: 0 };
+
+  private cancelPlaying(p: Playing, o: { fade?: number; clear?: boolean } = {}): void {
+    if (p.cancelled) return;
+    p.cancelled = true;
+    this.cancelStats.cancels++;
+    // 已排入本格、還沒畫出的事件也一起丟掉
+    for (let i = this.deferred.length - 1; i >= 0; i--) if (this.deferred[i]!.p === p) { this.deferred.splice(i, 1); this.cancelStats.droppedEvents++; }
+    const st = this.actors.get(p.actorId);
+    st?.trail?.stop();
+    if (st) st.trailEnd = -1;
+    if (o.clear !== false) this.cancelStats.faded += this.vfx.fadeGroup(p.group, o.fade ?? 0.18);
+  }
 
   private anchor(a: FxActor, ev: { anchor: string; forward?: number }): Vector3 {
     const y = a.yaw();
@@ -470,13 +495,13 @@ export class CombatFx {
    * targetIsSelf：打的是本地玩家 → 命中特效一定顯示並震動鏡頭。rate：攻速倍率（與動作播放速度相同）。
    */
   monsterAttack(def: MonsterAttackFxDef, src: { position(): Vector3; yaw(): number },
-    o: { rate?: number; target?: () => Vector3 | null; targetIsSelf?: boolean; owner?: VfxOwner } = {}): { cancel(): void } {
-    const atk: MonsterAttackRun = { def, src, target: o.target ?? null, self: !!o.targetIsSelf, owner: o.owner ?? "other", cancelled: false };
+    o: { rate?: number; target?: () => Vector3 | null; targetIsSelf?: boolean; owner?: VfxOwner } = {}): { cancel(o?: { fade?: number }): void } {
+    const atk: MonsterAttackRun = { def, src, target: o.target ?? null, self: !!o.targetIsSelf, owner: o.owner ?? "other", cancelled: false, group: ++this.groupSeq };
     const tm = scaledTimes(def, o.rate ?? 1);
     if (tm.windupAt !== null) this.monsterEvents.push({ at: this.now + tm.windupAt, kind: "windup", atk });
     if (tm.telegraph) this.monsterEvents.push({ at: this.now + tm.telegraph.from, kind: "telegraph", atk });
     this.monsterEvents.push({ at: this.now + tm.hitTime, kind: "hit", atk });
-    return { cancel: () => { atk.cancelled = true; } };
+    return { cancel: (co?: { fade?: number }) => { if (atk.cancelled) return; atk.cancelled = true; this.cancelStats.cancels++; this.cancelStats.faded += this.vfx.fadeGroup(atk.group, co?.fade ?? 0.18); } };
   }
 
   /**
@@ -505,12 +530,12 @@ export class CombatFx {
    */
   bossSkill(def: BossConeSkillDef, src: { position(): Vector3; yaw(): number },
     o: { rate?: number; startedAgo?: number; radius?: number; angleDeg?: number; core?: () => Vector3; selfInside?: () => boolean;
-      onEvent?: (e: BossSkillEvent) => void } = {}): { cancel(): void; events: BossSkillEvent[] } {
-    const run: BossSkillRun = { def, src, o, cancelled: false };
+      onEvent?: (e: BossSkillEvent) => void } = {}): { cancel(o?: { fade?: number }): void; events: BossSkillEvent[] } {
+    const run: BossSkillRun = { def, src, o, cancelled: false, group: ++this.groupSeq };
     const events = skillTimeline(def, o.rate ?? 1);
     const t0 = this.now - (o.startedAgo ?? 0);
     for (const e of events) this.bossEvents.push({ at: t0 + e.t, e, run });
-    return { cancel: () => { run.cancelled = true; }, events };
+    return { cancel: (co?: { fade?: number }) => { if (run.cancelled) return; run.cancelled = true; this.cancelStats.cancels++; this.cancelStats.faded += this.vfx.fadeGroup(run.group, co?.fade ?? 0.18); }, events };
   }
 
   /** 怪物受傷（沒有傷害數字的輕微受擊，例如其他玩家打的） */
@@ -574,7 +599,7 @@ export class CombatFx {
       // 命中 hook 立即呼叫（遊戲邏輯）；特效／投射物／拖尾／音效延到 updateVisuals：那時角色已套上這一格的姿勢，
       // 掛在武器、角色前方的特效才會在這一格的正確位置產生（不是上一格）
       for (const e of p.tl.advance(dt)) {
-        if (e.event.kind === "hit") this.runEvent(p, st, e.event, e.t, e.end);
+        if (e.event.kind === "hit") { this.vfx.currentGroup = p.group; this.runEvent(p, st, e.event, e.t, e.end); this.vfx.currentGroup = 0; }
         else this.deferred.push({ p, actorId: p.actorId, ev: e.event, t: e.t, end: e.end });
       }
       if (p.tl.done) {
@@ -595,7 +620,9 @@ export class CombatFx {
         if (!st || d.p.cancelled) continue;
         for (const n of [st.actor.weaponFocus, st.actor.weaponTip, st.actor.weaponBase]) if (n) syncWorld(n);
         syncWorld(st.actor.root);
+        this.vfx.currentGroup = d.p.group;
         this.runEvent(d.p, st, d.ev, d.t, d.end);
+        this.vfx.currentGroup = 0;
       }
     }
     if (this.monsterEvents.length) {
@@ -604,7 +631,9 @@ export class CombatFx {
         if (e.atk.cancelled) { this.monsterEvents.splice(i, 1); continue; }
         if (this.now + 1e-6 < e.at) continue;
         this.monsterEvents.splice(i, 1);
+        this.vfx.currentGroup = e.atk.group;
         this.runMonsterEvent(e.kind, e.atk, this.now - e.at);
+        this.vfx.currentGroup = 0;
       }
     }
     if (this.bossEvents.length) {
@@ -612,7 +641,7 @@ export class CombatFx {
       if (due.length) {
         for (const b of due) this.bossEvents.splice(this.bossEvents.indexOf(b), 1);
         due.sort((a, b) => a.at - b.at);
-        for (const b of due) if (!b.run.cancelled) this.runBossEvent(b.e, b.run, this.now - b.at);
+        for (const b of due) if (!b.run.cancelled) { this.vfx.currentGroup = b.run.group; this.runBossEvent(b.e, b.run, this.now - b.at); this.vfx.currentGroup = 0; }
       }
     }
     for (const st of this.actors.values()) {

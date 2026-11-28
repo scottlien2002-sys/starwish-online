@@ -75,6 +75,11 @@ interface MeshFx {
   /** 地形傾斜（斜坡上的平面地面特效貼著坡面）：mesh 與各層的父節點；位置仍以世界座標計算 */
   tilt?: TransformNode;
   tiltOn?: boolean;
+  /** 所屬群組（一次施放）：取消施放時整組淡出（fadeGroup） */
+  group: number;
+  /** 淡出開始時間（f.t）與長度；undefined＝沒有在淡出 */
+  fadeAt?: number;
+  fadeDur?: number;
 }
 
 interface PsFx {
@@ -84,6 +89,7 @@ interface PsFx {
   freeAt: number;
   handle: number;
   busy: boolean;
+  group: number;
 }
 
 export interface Projectile {
@@ -221,7 +227,7 @@ export class VfxSystem {
       const b = build();
       b.mesh.isPickable = false;
       for (const l of b.layers ?? []) l.isPickable = false;
-      f = { key, mesh: b.mesh, layers: b.layers ?? [], t: 0, dur: 1, handle: 0, offset: Vector3.Zero(), baseScale: 1, spin: 0, n: 0, tick: () => {} };
+      f = { key, mesh: b.mesh, layers: b.layers ?? [], t: 0, dur: 1, handle: 0, offset: Vector3.Zero(), baseScale: 1, spin: 0, n: 0, tick: () => {}, group: 0 };
       this.glowAll(f);
       this.stats.pooledMeshes++;
     }
@@ -236,7 +242,34 @@ export class VfxSystem {
     return f;
   }
 
+  /**
+   * 目前產生特效所屬的群組（CombatFx 在處理某一次施放的事件時設定，處理完設回 0）。
+   * 取消施放時用 fadeGroup(group) 讓這次施放已經出現的施法圈、蓄力光、地面圈淡出。0＝不屬於任何施放。
+   */
+  currentGroup = 0;
+
+  /**
+   * 取消施放（Stage 8.7 規格）：群組內作用中的網格特效在 seconds 秒內淡出（預設 0.18 秒，0.15～0.2），
+   * 持續發射中的粒子停止發射（已噴出的粒子照原本壽命自然消失，最多約 0.5 秒）。回傳受影響的特效數。
+   */
+  fadeGroup(group: number, seconds = 0.18): number {
+    if (!group) return 0;
+    const sec = Math.min(0.2, Math.max(0.15, seconds));
+    let n = 0;
+    for (const f of this.active) {
+      if (f.group !== group || f.fadeAt !== undefined) continue;
+      f.fadeAt = f.t; f.fadeDur = sec; n++;
+    }
+    for (const f of this.psActive) {
+      if (f.group !== group) continue;
+      if (f.ps.isStarted()) f.ps.stop();
+      f.stopAt = Math.min(f.stopAt, this.time); n++;
+    }
+    return n;
+  }
+
   private startMesh(f: MeshFx, dur: number, handle: number, tick: MeshFx["tick"]): void {
+    f.group = this.currentGroup; f.fadeAt = undefined; f.fadeDur = undefined;
     f.dur = dur;
     f.handle = handle;
     f.tick = tick;
@@ -336,7 +369,7 @@ export class VfxSystem {
       const ps = new ParticleSystem(`ps_${key}_${pool.length}`, Math.max(cap, 8), this.scene);
       ps.updateSpeed = 1 / 60;
       ps.preventAutoStart = true;
-      f = { key, ps, stopAt: 0, freeAt: 0, handle: 0, busy: false };
+      f = { key, ps, stopAt: 0, freeAt: 0, handle: 0, busy: false, group: 0 };
       pool.push(f);
       this.stats.pooledSystems++;
     }
@@ -406,6 +439,7 @@ export class VfxSystem {
     f.stopAt = this.time + (o.duration ?? 0.05);
     f.freeAt = this.time + (o.duration ?? 0.05) + o.life[1] + 0.05;
     f.handle = g.handle;
+    f.group = this.currentGroup;
     this.psActive.push(f);
     this.stats.spawned++;
   }
@@ -1087,6 +1121,7 @@ export class VfxSystem {
       trail.handle = tg.handle;
       trail.stopAt = Infinity;
       trail.freeAt = Infinity;
+      trail.group = 0;               // 投射物歸遊戲管理（落點、追蹤），取消施放不收掉已發射的投射物
       this.psActive.push(trail);
     }
     const self = this;
@@ -1163,9 +1198,16 @@ export class VfxSystem {
       const u = Math.min(1, f.t / f.dur);
       if (f.follow) f.mesh.position.copyFrom(f.follow.getAbsolutePosition()).addInPlace(f.offset);
       f.tick(f, u, dt);
+      let faded = false;
+      if (f.fadeAt !== undefined) {
+        const k = Math.max(0, 1 - (f.t - f.fadeAt) / (f.fadeDur ?? 0.18));
+        f.mesh.visibility *= k;
+        for (const l of f.layers) l.visibility *= k;
+        faded = k <= 0;
+      }
       if (f.tiltOn && f.follow) this.applyTilt(f);
       this.floor(f);
-      if (u >= 1) {
+      if (u >= 1 || faded) {
         f.mesh.setEnabled(false);
         for (const l of f.layers) l.setEnabled(false);
         this.untilt(f);
@@ -1200,9 +1242,16 @@ export class VfxSystem {
   }
 
   /** 除錯：目前作用中的網格特效狀態（E2E 用） */
-  debugActive(): { key: string; enabled: boolean; pos: number[]; scale: number; vis: number; layers: number }[] {
+  /** 除錯：作用中的粒子特效（E2E 用：噴射、粒子何時開始／停止） */
+  debugParticles(): { key: string; started: boolean; count: number; group: number }[] {
+    return this.psActive.map((f) => ({ key: f.key, started: f.ps.isStarted(), count: f.ps.getActiveCount(), group: f.group }));
+  }
+
+  debugActive(): { key: string; enabled: boolean; pos: number[]; scale: number; vis: number; layers: number; group: number; fading: boolean }[] {
     return this.active.map((f) => ({
       key: f.key,
+      group: f.group,
+      fading: f.fadeAt !== undefined,
       enabled: f.mesh.isEnabled(),
       pos: [f.mesh.position.x, f.mesh.position.y, f.mesh.position.z].map((v) => Math.round(v * 100) / 100),
       scale: Math.round(f.mesh.scaling.x * 100) / 100,

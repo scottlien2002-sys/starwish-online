@@ -178,6 +178,18 @@ function main(): void {
         });
       return;
     }
+    // ?lab=monsters：怪物展示測試頁（Claude C；星廢垃圾場 M008～M014、M014 V1.1 集中驗收）&m=M008&q=hq|lite&clip=Idle&fx=0&manual=1
+    if (lab === "monsters") {
+      document.body.classList.add("lab-mode");
+      void import("./combat-vfx/lab/MonsterShowcaseLab.ts")
+        .then((m) => m.startMonsterShowcaseLab(canvas, hudRoot))
+        .then(() => hideBoot())
+        .catch((err: unknown) => {
+          console.error(err);
+          fail(`怪物展示測試頁載入失敗：${err instanceof Error ? err.message : String(err)}`);
+        });
+      return;
+    }
     // ?lab=n75compat：A 的新版男性初心者 × Combat VFX 相容性測試（Claude C；只讀 A 的資產，CI 才取得）
     if (lab === "n75compat") {
       document.body.classList.add("lab-mode");
