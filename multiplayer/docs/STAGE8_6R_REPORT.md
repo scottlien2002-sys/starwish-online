@@ -39,6 +39,7 @@
 - 沒有合併 main、沒有部署 gh-pages／Render、沒有修改其他部門的分支、沒有取消別人的 CI、沒有 force push。
 - 技能數值、角色模型、動畫、地圖都沒有修改。
 - **iPhone 實機：尚未測試。**
+- 8.6R 備份（新名稱）：`backup/multiplayer-stage8-6r-e83af27`
 - 給 A 的增量交接：`claude/Starwish_Stage8_6R_A_Handoff_ClaudeD_to_ClaudeA.md`
 
 ## 1. 結論
