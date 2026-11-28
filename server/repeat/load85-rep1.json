@@ -1,0 +1,101 @@
+{
+  "note": "CI／本機伺服器數據，不是 iPhone 實機結果（iPhone 畫面效能由實機測試填寫）",
+  "limits": {
+    "tickAvgMs": 10,
+    "tickMaxMs": 50,
+    "maxCorrectionCm": 200,
+    "positionMaxCm": 5
+  },
+  "env": {
+    "node": "v22.23.5",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 4,
+    "memGB": 15.6,
+    "ci": true
+  },
+  "crashed": false,
+  "scenarios": [
+    {
+      "players": 20,
+      "durationS": 20,
+      "joinMs": 1107,
+      "onlineAtStart": 20,
+      "onlineAtEnd": 20,
+      "notOnline": [],
+      "laggedBots": 4,
+      "server": {
+        "cpuPctAvg": 6.9,
+        "cpuPctMax": 9.9,
+        "rssMBMax": 148,
+        "rssGrowthMB": 5,
+        "heapGrowthMB": 4.5,
+        "heapMBMax": 35,
+        "tickAvgMs": 1.196,
+        "tickMaxMs": 3.89,
+        "bytesOutPerSecAvg": 403230,
+        "bytesInPerSecAvg": 21736,
+        "msgsOutPerSecAvg": 434,
+        "bytesOutPerPlayerPerSec": 20162
+      },
+      "clients": {
+        "cmdsOk": 94,
+        "cmdErrors": {
+          "no_combat_here": 9,
+          "busy": 13,
+          "out_of_range": 8,
+          "target_dead": 3
+        },
+        "castsSeen": 94,
+        "displacements": 49,
+        "reconnects": 8,
+        "drops": 8,
+        "maxCorrectionCm": 50,
+        "snapCorrections": 0,
+        "duplicateEvents": 0,
+        "positionPairs": 207,
+        "positionMaxCm": 0,
+        "positionMovingAtStop": [
+          {
+            "lastDisp": {
+              "s": "whirlwind",
+              "md": 1517
+            },
+            "dispEndsInMs": -23,
+            "lastSkillMsAgo": 1826
+          },
+          {
+            "lastDisp": {
+              "s": "whirlwind",
+              "md": 1517
+            },
+            "dispEndsInMs": -157,
+            "lastSkillMsAgo": 1712
+          },
+          {
+            "lastDisp": {
+              "s": "whirlwind",
+              "md": 1517
+            },
+            "dispEndsInMs": -206,
+            "lastSkillMsAgo": 1760
+          }
+        ],
+        "positionPairsSettled": 45,
+        "positionMaxCmSettled": 0,
+        "positionSettleMs": 860,
+        "positionUnsettled": 0,
+        "positionDiag": []
+      },
+      "junk": {
+        "sent": 195,
+        "reopened": 4
+      },
+      "finalStats": {
+        "badMessages": 195,
+        "kicked": 3
+      },
+      "samples": 19,
+      "pass": true
+    }
+  ]
+}
