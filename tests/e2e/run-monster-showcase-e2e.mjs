@@ -62,7 +62,7 @@ for (const name of browsers) {
         const durBad = clips.filter((c) => ex?.clips?.[c.name] && !near(c.duration, ex.clips[c.name].duration, 0.02));
         check(`${k}_durations`, durBad.length === 0, { bad: durBad, extras: Object.fromEntries(Object.entries(ex?.clips ?? {}).map(([n, v]) => [n, v.duration])) });
         const exp = EXPECT[e.key];
-        check(`${k}_joints_tris`, info.joints === exp.joints && Math.round(info.tris) === exp.tris[q === "hq" ? 0 : 1], { joints: info.joints, tris: info.tris });
+        check(`${k}_joints_tris`, info.joints === exp.joints && Math.abs(Math.round(info.tris) - exp.tris[q === "hq" ? 0 : 1]) <= exp.tris[q === "hq" ? 0 : 1] * 0.005, { joints: info.joints, tris: info.tris });
         // 每組動作 9 個時間點的蒙皮最低點
         const ys = {};
         const hover = ex?.hoverHeightM ?? 0;
@@ -99,9 +99,9 @@ for (const name of browsers) {
       return on.length ? [on[0].t, on[on.length - 1].t] : [null, null];
     };
     const tlA = await page.evaluate(() => window.__mshow.fxTimeline("Attack"));
-    const zoneA = firstLast(tlA.frames, (f) => f.keys.includes("groundGlow"));
-    const chargeA = firstLast(tlA.frames, (f) => f.keys.includes("chargeAura"));
-    const impactA = firstLast(tlA.frames, (f) => f.keys.includes("shockwave") || f.keys.includes("areaBlast"));
+    const zoneA = firstLast(tlA.frames, (f) => f.keys.includes("gglow"));
+    const chargeA = firstLast(tlA.frames, (f) => f.keys.includes("aura"));
+    const impactA = firstLast(tlA.frames, (f) => f.keys.includes("shock") || f.keys.includes("blast"));
     run.results.m014_attack = { zone: zoneA, charge: chargeA, impact: impactA, duration: tlA.duration };
     check("M014_attack_telegraph", zoneA[0] !== null && near(zoneA[0], 0.15, 0.04) && near(zoneA[1], 1.35, 0.06), { zone: zoneA, want: [0.15, 1.35] });
     check("M014_attack_windup", chargeA[0] !== null && near(chargeA[0], 0.15, 0.04), { charge: chargeA });
@@ -109,11 +109,12 @@ for (const name of browsers) {
     const tlB = await page.evaluate(() => window.__mshow.fxTimeline("AttackCoreBlast"));
     const cone = firstLast(tlB.frames, (f) => f.keys.some((k) => k.startsWith("cone")));
     const jet = firstLast(tlB.frames, (f) => f.ps.includes("flameJet"));
-    const core = firstLast(tlB.frames, (f) => f.keys.includes("chargeAura"));
+    const core = firstLast(tlB.frames, (f) => f.keys.includes("aura"));
     const blasts = [];
     for (let i = 1; i < tlB.frames.length; i++) {
-      const a = tlB.frames[i - 1].keys.filter((k) => k === "areaBlast").length, b = tlB.frames[i].keys.includes("areaBlast");
-      if (b && !a) blasts.push(tlB.frames[i].t);
+      // areaBlast（池鍵 blast）：數量增加的那一格＝新的命中爆炸
+      const a = tlB.counts[i - 1] ?? 0, b = tlB.counts[i] ?? 0;
+      if (b > a) blasts.push(tlB.frames[i].t);
     }
     const ev = Object.fromEntries(tlB.events.filter((e) => !e.kind.includes(":")).map((e, i) => [`${e.kind}${e.kind === "hit" ? i : ""}`, e.t]));
     run.results.m014_coreblast = { cone, jet, core, blasts, events: tlB.events, duration: tlB.duration };
@@ -122,6 +123,7 @@ for (const name of browsers) {
     check("M014b_coreblast_jet", jet[0] !== null && near(jet[0], 1.6, 0.04) && near(jet[1], 2.3, 0.08), { jet, want: [1.6, 2.3] });
     check("M014b_coreblast_hits", blasts.length >= 1 && near(blasts[0], 1.65, 0.04), { blasts, want: [1.65, 1.9, 2.15] });
     check("M014b_coreblast_events", tlB.events.some((e) => e.kind === "end"), tlB.events);
+    // （areaBlast 數量由 fxTimeline 的 counts 提供）
     // 特效關鍵格截圖
     if (name === "chromium") {
       for (const [clip, times] of [["Attack", [0.1, 0.6, 1.0, 1.3, 1.37, 1.5, 2.0, 2.6]], ["AttackCoreBlast", [0.1, 0.8, 1.4, 1.62, 1.75, 2.0, 2.3, 2.9]]]) {

@@ -1243,8 +1243,8 @@ export class VfxSystem {
 
   /** 除錯：目前作用中的網格特效狀態（E2E 用） */
   /** 除錯：作用中的粒子特效（E2E 用：噴射、粒子何時開始／停止） */
-  debugParticles(): { key: string; started: boolean; count: number; group: number }[] {
-    return this.psActive.map((f) => ({ key: f.key, started: f.ps.isStarted(), count: f.ps.getActiveCount(), group: f.group }));
+  debugParticles(): { key: string; started: boolean; emitting: boolean; count: number; group: number }[] {
+    return this.psActive.map((f) => ({ key: f.key, started: f.ps.isStarted(), emitting: f.ps.isStarted() && this.time < f.stopAt, count: f.ps.getActiveCount(), group: f.group }));
   }
 
   debugActive(): { key: string; enabled: boolean; pos: number[]; scale: number; vis: number; layers: number; group: number; fading: boolean }[] {

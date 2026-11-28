@@ -12,12 +12,12 @@ import {
   type AbstractMesh,
   type AnimationGroup,
   type AssetContainer,
+  type LinesMesh,
   Color3,
   Color4,
   DirectionalLight,
   Engine,
   HemisphericLight,
-  Mesh,
   MeshBuilder,
   Scene,
   SceneLoader,
@@ -119,7 +119,7 @@ export async function startMonsterShowcaseLab(canvas: HTMLCanvasElement, hudRoot
   grid.isPickable = false;
   const axis = MeshBuilder.CreateLineSystem("showAxis", { lines: [[new Vector3(0, 0.004, 0), new Vector3(0, 0.004, 1.5)], [new Vector3(-0.3, 0.004, 0), new Vector3(0.3, 0.004, 0)]] }, scene);
   axis.color = new Color3(1, 0.85, 0.3);
-  let ring: Mesh | null = null;
+  let ring: LinesMesh | null = null;
 
   const fx = new CombatFx({ scene, camera: cam, hudRoot, tier, env: "dark", audio: qs.get("mute") !== "1" });
   fx.setGround(() => 0);
@@ -243,7 +243,7 @@ export async function startMonsterShowcaseLab(canvas: HTMLCanvasElement, hudRoot
     if (!cur) return 0;
     let y = Infinity;
     for (const m of cur.meshes) {
-      m.refreshBoundingInfo(true);
+      m.refreshBoundingInfo({ applySkeleton: true });
       y = Math.min(y, m.getBoundingInfo().boundingBox.minimumWorld.y);
     }
     return y;
@@ -320,7 +320,7 @@ export async function startMonsterShowcaseLab(canvas: HTMLCanvasElement, hudRoot
     const dt = 1 / 60;
     let tt = 0;
     while (tt < cancelAt) { fx.advance(dt); fx.updateVisuals(dt); tt += dt; }
-    const circleKeys = new Set(["magicCircle", "magicCircleBig"]);
+    const circleKeys = new Set(["circle", "circleBig"]);   // VfxSystem 物件池的鍵（magicCircle／magicCircleBig）
     const before = fx.vfx.debugActive().filter((a) => circleKeys.has(a.key));
     h?.cancel();
     const trace: { t: number; n: number; maxVis: number }[] = [];
@@ -353,23 +353,27 @@ export async function startMonsterShowcaseLab(canvas: HTMLCanvasElement, hudRoot
       if (goneAt < 0 && fx.vfx.debugActive().filter((a) => a.key.startsWith("cone")).length === 0) goneAt = i * dt;
     }
     for (const e of fxLog.slice(n0)) kinds.push(e.kind);
-    const jet = fx.vfx.debugParticles().filter((p) => p.key.startsWith("flame")).length;
+    const jet = fx.vfx.debugParticles().filter((p) => p.key.startsWith("flame") && p.emitting).length;
     setClip("Idle");
     return { cancelAt: at, conesBefore: before, goneAfterS: Math.round(goneAt * 1000) / 1000, eventsAfterCancel: kinds, jetSystemsAfter: jet };
   }
 
   /** FX 時間軸記錄（E2E）：從頭逐格播放 clip，記錄每格作用中的預警／噴射／命中特效 */
-  function fxTimeline(name: string, dt = 1 / 60): { clip: string; duration: number; frames: { t: number; keys: string[]; ps: string[] }[]; events: { t: number; kind: string }[] } {
+  function fxTimeline(name: string, dt = 1 / 60): { clip: string; duration: number; frames: { t: number; keys: string[]; ps: string[] }[]; counts: number[]; events: { t: number; kind: string }[] } {
     setClip(name);
     loop = false;
     const frames: { t: number; keys: string[]; ps: string[] }[] = [];
+    const counts: number[] = [];   // 作用中的 areaBlast（池鍵 blast）數量：增加的那一格＝新的命中爆炸
+    const nBlast = () => fx.vfx.debugActive().filter((a) => a.key === "blast").length;
     const d = dur(name);
-    frames.push({ t: 0, keys: fx.vfx.debugActive().map((a) => a.key), ps: fx.vfx.debugParticles().filter((p) => p.started).map((p) => p.key) });
+    counts.push(nBlast());
+    frames.push({ t: 0, keys: fx.vfx.debugActive().map((a) => a.key), ps: fx.vfx.debugParticles().filter((p) => p.emitting).map((p) => p.key) });
     while (t < d - 1e-6) {
       step(dt);
-      frames.push({ t: Math.round(t * 1000) / 1000, keys: [...new Set(fx.vfx.debugActive().map((a) => a.key))], ps: [...new Set(fx.vfx.debugParticles().filter((p) => p.started).map((p) => p.key))] });
+      frames.push({ t: Math.round(t * 1000) / 1000, keys: [...new Set(fx.vfx.debugActive().map((a) => a.key))], ps: [...new Set(fx.vfx.debugParticles().filter((p) => p.emitting).map((p) => p.key))] });
+      counts.push(nBlast());
     }
-    return { clip: name, duration: d, frames, events: [...fxLog] };
+    return { clip: name, duration: d, frames, counts, events: [...fxLog] };
   }
 
   (window as unknown as Record<string, unknown>).__mshow = {
