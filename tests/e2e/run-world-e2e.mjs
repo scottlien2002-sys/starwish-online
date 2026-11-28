@@ -30,6 +30,8 @@ for (const name of browsers) {
     const ctx = await browser.newContext({ viewport: { width: 852, height: 393 }, deviceScaleFactor: 2, hasTouch: true });
     const page = await ctx.newPage();
     page.on("pageerror", (e) => run.errors.push(`pageerror: ${e.message}`));
+    run.console = [];
+    page.on("console", (m) => (m.type() === "error" || m.type() === "warning") && run.console.length < 60 && run.console.push(`${m.type()}: ${m.text().slice(0, 300)}`));
     page.on("console", (m) => m.type() === "error" && run.errors.push(`console: ${m.text()}`));
     const shot = async (label) => {
       const f = `${name}_${g}_${label}.png`;
@@ -60,7 +62,8 @@ for (const name of browsers) {
       // Stage 6.7（Claude B）NPC：等 NPC 全部載入（美術在背景載入）
       const vn = await V(() => window.__starwishWorld.info().npcs);
       check("村莊 NPC（Claude B Stage 6.7）：七位 NPC＋洛恩＋N008 委託佈告欄已載入", !!vn && vn.ids.length >= 7 && vn.merchant && vn.board, vn);
-      check("角色模型：使用已驗收的初心者 C1.0-B5b（不是封存的 Tripo 新版）", !!am && am.modular === false && /^novice_c10b5b_(male|female)_(hq|lite)\.glb$/.test(vi.file), { file: vi.file, modular: am?.modular });
+      // Stage 7.5：男性改用新版 n75（Tripo 單一模型＋蒙皮修正），女性維持已驗收的 C1.0-B5b；都不是封存的 Stage 7.2 模組化版本
+      check("角色模型：男性 Stage 7.5 新版 n75、女性 C1.0-B5b（不是封存的 Stage 7.2 Tripo 模組化版）", !!am && am.modular === false && (g === "male" ? /^novice_n75_male_(hq|lite)\.glb$/ : /^novice_c10b5b_female_(hq|lite)\.glb$/).test(vi.file), { file: vi.file, modular: am?.modular });
       check("角色動作：Idle／Run／Attack／Hurt／Death 齊全；Jump 只給技能（一般移動沒有跳躍鍵）", !!am && ["Idle", "Run", "Attack", "Hurt", "Death", "Jump"].every((c) => am.clips.includes(c)) && vi.jumpButtonVisible === false, am && { clips: am.clips });
       check("Stage 7.2：存檔有等級、經驗、外觀（髮型、髮色、武器）", vi.level === 1 && vi.exp === 0 && vi.appearance?.hair === "hair01" && vi.appearance?.weapon === "sword", { level: vi.level, exp: vi.exp, appearance: vi.appearance });
       await shot("village_start");
@@ -244,6 +247,222 @@ for (const name of browsers) {
       check("原野與村莊用同一個角色模型（C1.0-B5b，沒有變回其他版本）", fp.avatarModel?.modular === false && fp.file === vi.file, { village: vi.file, field: fp.file });
       check("切換地圖後寵物仍裝備、在頭部側邊 15～25 cm", fi.pets.length >= 1 && fi.petGap >= 0.15 && fi.petGap <= 0.25, { gap: fi.petGap, pets: fi.pets });
       await shot("field_arrive");
+      // ---------- Stage 7.5：新版男性初心者 ----------
+      if (g === "male") {
+        const am75 = fp.avatarModel;
+        check("Stage 7.5：男性使用新版初心者（n75）、HQ／Lite 對應檔案，27 段動作、雙手武器掛點、頭髮／兜帽次級動態", am75?.version === "n75" && /novice_n75_male_(hq|lite)\.glb/.test(fp.file) && am75.allClips.length >= 27 && ["Walk", "Wait", "Attack_Unarmed", "Attack_2H_Smash", "Cast_Heal", "Block", "Jump_Land"].every((c) => am75.allClips.includes(c)) && am75.sockets.R && am75.sockets.L && am75.secondary.includes("Hair_Back") && am75.secondary.includes("Hood"), { file: fp.file, am75 });
+        const wt = await V(() => window.__starwishPlay.weaponTest("sword", "R"));
+        check("Stage 7.5：右手掛上展示短劍（掛點在右手骨附近 8 cm 內）", wt.attached && wt.dist !== null && wt.dist < 0.08, wt);
+        const wl = await V(() => window.__starwishPlay.weaponTest("staff", "L"));
+        check("Stage 7.5：左手掛點可用（法杖）", wl.attached && wl.dist !== null && wl.dist < 0.08, wl);
+        await V(() => window.__starwishPlay.weaponTest("sword", "R"));
+        const styles = await V(() => ["twoHandSmash", "polearm", "staff", "oneHand"].map((s) => window.__starwishPlay.setAttackStyle(s)));
+        check("Stage 7.5：依武器類型切換普通攻擊動作（雙手重擊、長柄突刺、法杖、單手）", styles.every(Boolean), styles);
+        // 動作預覽：重擊（截圖）
+        await V(() => window.__starwishPlay.previewClip("Attack_2H_Smash"));
+        await wait(300);
+        await shot("n75_preview_smash");
+        await wait(800);
+        await V(() => window.__starwishPlay.previewClip("Attack_1H_Chop"));
+        await wait(250);
+        await shot("n75_sword_chop");
+        await wait(800);
+        const sec = await V(() => window.__starwishPlay.secondary());
+        check("Stage 7.5：次級動態數值有限且在上限內", Object.values(sec).every((v) => Number.isFinite(v.pitch) && Math.abs(v.pitch) <= 0.23 && Math.abs(v.roll) <= 0.23), sec);
+        // ---------- Stage 7.5 第二階段：C 的六段展示技能接到本地玩家 ----------
+        const sk0 = await V(() => window.__starwishPlay.skillState());
+        check("Stage 7.5 技能：本地玩家技能已啟用（技能列、音效、六段技能）", sk0.enabled && Object.keys(sk0.cooldowns).length === 6 && sk0.audio, sk0);
+        // ---------- C 正式接入模組 CombatFx：一張地圖一個實例、預熱、沒有第二套特效系統 ----------
+        const cf0 = sk0.combatFx;
+        const layers = await V(() => ({ dmg: document.querySelectorAll(".cvfx-dmg-layer").length }));
+        check("CombatFx：一張地圖一個實例（傷害數字層只有 1 個，沒有舊版特效系統同時執行）", !!cf0 && layers.dmg === 1 && cf0.actors >= 1, { layers, actors: cf0?.actors });
+        check("CombatFx：地圖載入期間已預熱（不扣血、不播音效、不顯示數字、沒有殘留特效）", !!cf0?.prewarm && cf0.prewarm.audioPlayed === 0 && cf0.prewarm.damageShown === 0 && cf0.prewarm.leftoverActive === 0 && cf0.prewarm.leftoverProjectiles === 0 && sk0.prewarmMs !== null, { prewarm: cf0?.prewarm, ms: sk0.prewarmMs });
+        // 音效需要使用者手勢（iPhone 規定）：點一下畫面
+        await page.mouse.click(426, 70).catch(() => {});
+        const skillShots = { whirlwind: "n75_skill_whirlwind", star_meteor: "n75_skill_meteor", triple_slash: "n75_skill_triple" };
+        const castRes = {};
+        for (const id of ["triple_slash", "staff_cast", "leap_slam", "whirlwind", "star_meteor", "charge_burst"]) {
+          // 每次施放前站到最近一隻活著的怪物旁邊 1.4 m、補滿 HP
+          await V(() => {
+            const api = window.__starwishPlay;
+            api.heal();
+            const i = api.info();
+            const alive = i.monsters.filter((m) => m.state !== "death" && m.hp > 0).sort((a, b) => Math.hypot(a.x - i.pos[0], a.z - i.pos[2]) - Math.hypot(b.x - i.pos[0], b.z - i.pos[2]));
+            if (alive[0]) {
+              api.teleport(alive[0].x, alive[0].z - 1.4, 0);
+              api.lockTarget(alive[0].id);
+            }
+          });
+          await wait(400);
+          const pos0 = await V(() => window.__starwishPlay.info().pos);
+          castRes[id] = await V((id) => window.__starwishPlay.skill(id), id);
+          if (skillShots[id]) {
+            await wait(id === "star_meteor" ? 1100 : 600);
+            await shot(skillShots[id]);
+          }
+          // CI 軟體繪製很慢（每幀最多算 0.1 秒遊戲時間）→ 等技能真的結束，不用固定秒數
+          for (let k = 0; k < 120; k++) {
+            if (!(await V(() => window.__starwishPlay.skillState().busy))) break;
+            await wait(250);
+          }
+          await wait(300);
+          const pos1 = await V(() => window.__starwishPlay.info().pos);
+          castRes[id].moved = Math.hypot(pos1[0] - pos0[0], pos1[2] - pos0[2]);
+        }
+        const sk1 = await V(() => window.__starwishPlay.skillState());
+        run.results.stage75Skills = { castRes, state: sk1 };
+        check("Stage 7.5 技能：六段技能都能施放，播放 C 的 Skill_* 動作", Object.values(castRes).every((r) => r.ok) && sk1.stats.casts >= 6 && Object.keys(sk1.stats.bySkill).length === 6, castRes);
+        const cf1 = sk1.combatFx;
+        check("Stage 7.5 技能（CombatFx）：命中時有傷害、命中特效、傷害數字；投射物有判定", sk1.stats.hits >= 3 && sk1.stats.viaCombatFx >= 6 && sk1.fx.hitFx >= 3 && cf1.damageShown > cf0.damageShown && sk1.stats.projectiles >= 2, { stats: sk1.stats, fx: sk1.fx, damageShown: cf1.damageShown });
+        check("Stage 7.5 技能（CombatFx）：技能特效、武器拖尾、投射物外觀都由 CombatFx 播放", cf1.vfx.spawned > (cf0.vfx.spawned ?? 0) && sk1.stats.projectileVisuals >= 1, { vfx: cf1.vfx, budget: cf1.budget });
+        if (name === "chromium") check("Stage 7.5 技能（CombatFx）：戰鬥音效有播放（點擊後解鎖）", cf1.audioPlayed > 0, { audioPlayed: cf1.audioPlayed });
+        check("Stage 7.5 技能：跳斬、蓄力衝刺有技能位移（經地形碰撞），原地技能不移動", castRes.leap_slam.moved > 0.3 && castRes.charge_burst.moved > 0.3 && castRes.staff_cast.moved < 0.2 && castRes.star_meteor.moved < 0.2, Object.fromEntries(Object.entries(castRes).map(([k, v]) => [k, v.moved])));
+        check("Stage 7.5 技能：施放結束後回到一般狀態（沒有卡在技能中）", !sk1.busy, sk1.active);
+        // ---------- Stage 7.6 指定目標戰鬥系統（Target Lock）＋星隕傷害 ----------
+        const waitIdle = async () => {
+          for (let k = 0; k < 120; k++) {
+            if (!(await V(() => window.__starwishPlay.skillState().busy))) break;
+            await wait(250);
+          }
+          await wait(300);
+        };
+        // 冷卻結束
+        await wait(4500);
+        const tl0 = await V(() => {
+          const api = window.__starwishPlay;
+          api.heal();
+          api.lockTarget(null);
+          const st0 = api.skillState();
+          const r1 = api.skill("star_meteor");
+          const r2 = api.skill("staff_cast");
+          const st1 = api.skillState();
+          return { r1, r2, castsBefore: st0.stats.casts, castsAfter: st1.stats.casts, cdMeteor: st1.cooldowns.star_meteor, busy: st1.busy, rejects: api.lockState().rejects.slice(-4) };
+        });
+        run.results.targetLockNoTarget = tl0;
+        check("Target Lock：沒有選目標時指定型技能不施放（請先選擇目標）、不進入冷卻、不播放施法", !tl0.r1.ok && tl0.r1.reason === "no_target" && !tl0.r2.ok && tl0.castsAfter === tl0.castsBefore && tl0.cdMeteor === 0 && !tl0.busy, tl0);
+        const tlAtk = await V(() => {
+          const api = window.__starwishPlay;
+          const before = api.lockState().rejects.length;
+          api.press("attack");
+          const ls = api.lockState();
+          return { rejected: ls.rejects.slice(before).map((r) => r.error), state: api.info().state };
+        });
+        check("Target Lock：沒有選目標時普通攻擊不出手", tlAtk.rejected.includes("no_target") && tlAtk.state !== "Attack", tlAtk);
+        // 自己 → 攻擊技能＝無效目標
+        const tlSelf = await V(() => {
+          const api = window.__starwishPlay;
+          api.lockTarget("self", "self");
+          const r = api.skill("staff_cast");
+          const ls = api.lockState();
+          api.lockTarget(null);
+          return { r, current: ls.current, ringColor: ls.ringColor };
+        });
+        check("Target Lock：選到自己時攻擊技能回報「無效的技能目標」；自身選取為綠色圈（預留）", !tlSelf.r.ok && tlSelf.r.reason === "invalid_target" && tlSelf.current?.kind === "self" && tlSelf.ringColor[1] > tlSelf.ringColor[0], tlSelf);
+        // 超出距離：鎖定很遠的怪物
+        const tlFar = await V(() => {
+          const api = window.__starwishPlay;
+          const i = api.info();
+          const far = i.monsters.filter((m) => m.state !== "death" && m.hp > 0).sort((a, b) => Math.hypot(b.x - i.pos[0], b.z - i.pos[2]) - Math.hypot(a.x - i.pos[0], a.z - i.pos[2]))[0];
+          api.lockTarget(far.id);
+          const r = api.skill("star_meteor");
+          return { r, dist: Math.hypot(far.x - i.pos[0], far.z - i.pos[2]), cd: api.skillState().cooldowns.star_meteor };
+        });
+        check("Target Lock：目標距離過遠時不施放、不進入冷卻", tlFar.dist > 13 ? !tlFar.r.ok && tlFar.r.reason === "out_of_range" && tlFar.cd === 0 : true, tlFar);
+        // 點選：用畫面座標點怪物（真的點畫布，經過點擊／拖曳判斷）
+        const pickTarget = await V(() => {
+          const api = window.__starwishPlay;
+          api.lockTarget(null);
+          const i = api.info();
+          const alive = i.monsters.filter((m) => m.state !== "death" && m.hp > 0).sort((a, b) => Math.hypot(a.x - i.pos[0], a.z - i.pos[2]) - Math.hypot(b.x - i.pos[0], b.z - i.pos[2]));
+          const m = alive[0];
+          api.teleport(m.x, m.z - 5, 0);
+          return m.id;
+        });
+        await wait(800);
+        const sp = await V((id) => window.__starwishPlay.screenOf(id), pickTarget);
+        const box = await page.locator("canvas").first().boundingBox();
+        if (sp?.visible && box) await page.mouse.click(box.x + sp.x, box.y + sp.y);
+        await wait(300);
+        const ls1 = await V(() => window.__starwishPlay.lockState());
+        run.results.targetLockPick = { pickTarget, sp, ls1 };
+        check("Target Lock：點選怪物鎖定（畫布點擊）、腳底紅色鎖定圈、顯示取消鎖定", ls1.current?.kind === "enemy" && ls1.current.id === pickTarget && ls1.ring && ls1.ringColor[0] > ls1.ringColor[1] && ls1.cancelButton, { sp, ls1 });
+        // 拖曳（轉鏡頭）不會選目標
+        await V(() => window.__starwishPlay.lockTarget(null));
+        if (sp?.visible && box) {
+          await page.mouse.move(box.x + sp.x, box.y + sp.y);
+          await page.mouse.down();
+          await page.mouse.move(box.x + sp.x + 80, box.y + sp.y + 10, { steps: 6 });
+          await page.mouse.up();
+        }
+        await wait(300);
+        const ls2 = await V(() => window.__starwishPlay.lockState());
+        check("Target Lock：拖曳轉鏡頭不會選到目標", ls2.current === null, ls2.current);
+        // 星隕：以指定敵人為落點，怪物 HP 實際扣除、只扣一次
+        await V((id) => window.__starwishPlay.lockTarget(id), pickTarget);
+        const mt0 = await V((id) => {
+          const api = window.__starwishPlay;
+          api.heal();
+          const i = api.info();
+          const m = i.monsters.find((x) => x.id === id);
+          api.teleport(m.x, m.z - 6, 0);
+          api.setMonsterHp?.(id, m.maxHp);
+          return { hp: api.info().monsters.find((x) => x.id === id).hp, hits: api.skillState().stats.hits, numbers: api.skillState().combatFx.damageShown, logLen: api.skillState().hitLog.length, t: api.info().gameTime };
+        }, pickTarget);
+        await wait(500);
+        const mr = await V(() => window.__starwishPlay.skill("star_meteor"));
+        await waitIdle();
+        await wait(1500);
+        const mt1 = await V((id) => {
+          const api = window.__starwishPlay;
+          const m = api.info().monsters.find((x) => x.id === id);
+          const st = api.skillState();
+          return { hp: m.hp, state: m.state, hits: st.stats.hits, numbers: st.combatFx.damageShown, lock: api.lockState().current, hitLog: st.hitLog };
+        }, pickTarget);
+        run.results.meteorDamage = { mr, mt0, mt1 };
+        const meteorHits = (mt1.hitLog ?? []).filter((h) => h.id === pickTarget && h.t >= (mt0.t ?? 0));
+        const dmgSum = meteorHits.reduce((a, h) => a + h.dmg, 0);
+        const chain = meteorHits.every((h, k) => k === 0 || h.hpBefore === meteorHits[k - 1].hpAfter);
+        check("星隕：以指定敵人為落點、怪物 HP 實際扣除、只扣一次（每一下扣血前後連續）、有傷害數字", mr.ok && mr.targetId === pickTarget && meteorHits.length === 1 && mt0.hp - (mt1.state === "death" ? 0 : mt1.hp) >= Math.min(dmgSum, mt0.hp) && chain && mt1.numbers > mt0.numbers, { mr, mt0, mt1: { ...mt1, hitLog: undefined }, meteorHits });
+        // 目標死亡 → 解除鎖定
+        await V((id) => {
+          const api = window.__starwishPlay;
+          api.lockTarget(id);
+          api.setMonsterHp?.(id, 1);
+        }, pickTarget);
+        await V((id) => {
+          const api = window.__starwishPlay;
+          const m = api.info().monsters.find((x) => x.id === id);
+          api.teleport(m.x, m.z - 1.2, 0);
+          api.press("attack");
+        }, pickTarget);
+        for (let k = 0; k < 40; k++) {
+          const c = await V(() => window.__starwishPlay.lockState().current);
+          if (!c) break;
+          await wait(250);
+        }
+        const ls3 = await V(() => window.__starwishPlay.lockState());
+        check("Target Lock：目標死亡時自動解除鎖定、鎖定圈消失", ls3.current === null && !ls3.ring, ls3);
+        // ---------- HUD（暫定）：預留樣式、閃光與震動可關閉 ----------
+        const txt = await V(() => {
+          const api = window.__starwishPlay;
+          const r = ["heal", "crit", "miss", "block"].map((k) => api.combatText(k, k === "heal" ? 25 : 99));
+          return { r, state: api.skillState().fx.texts };
+        });
+        check("HUD 暫定：預留治療、暴擊、未命中、格擋樣式", txt.r.every(Boolean) && ["heal", "crit", "miss", "block"].every((k) => (txt.state[k] ?? 0) >= 1), txt);
+        const hudOff = await V(() => window.__starwishPlay.combatHud({ flash: false, shake: 0 }));
+        const hudHalf = await V(() => window.__starwishPlay.combatHud({ flash: true, shake: 0.5 }));
+        const hudOn = await V(() => window.__starwishPlay.combatHud({ flash: true, shake: 1 }));
+        await V(() => window.__starwishPlay.weaponTest("sword", "R"));
+        const qc = await V(() => window.__starwishPlay.combatFxQualityCycle());
+        run.results.combatFxQualityCycle = qc;
+        check("CombatFx：切換畫質後沒有材質引用到已刪除的貼圖、貼圖／材質數沒有累積", !!qc && qc.brokenAfter <= qc.brokenBefore && qc.after.textures <= qc.before.textures + 2 && qc.after.materials <= qc.before.materials + 2, qc);
+        check("HUD 暫定：畫面閃光、鏡頭震動可以關閉／減弱／恢復", !hudOff.screenEnabled && !hudOff.shakeEnabled && hudHalf.shakeEnabled && hudHalf.shakeScale < hudOn.shakeScale && hudOn.screenEnabled, { hudOff, hudHalf, hudOn });
+        const shr = await V(() => window.__starwishPlay.sharedAvatarTest(3));
+        run.results.stage75Shared = shr;
+        // 3 位共用同一個材質、同一組圖片貼圖（usedTextures）；每多一人只多 1 張骨架的骨骼矩陣小貼圖（82 根骨骼，約 5 KB）
+        check("Stage 7.5 多人共用貼圖：3 位 n75 共用同一份材質與貼圖（每多一人只多骨骼矩陣小貼圖）", shr.materials === 1 && shr.usedTextures <= 4 && shr.texAfterAll - shr.texAfterFirst <= shr.n - 1 && shr.meshes === 3, shr);
+        await V(() => window.__starwishPlay.weaponTest(null, "R"));
+      }
       // ---------- Stage 7.3：七種怪物 ----------
       const fm = fp.fieldMonsters ?? [];
       const mk = {};
@@ -283,6 +502,7 @@ for (const name of browsers) {
                 if (alive.length) {
                   const m = alive[0];
                   if (Math.hypot(m.x - i.pos[0], m.z - i.pos[2]) > 1.6) api.teleport(m.x + 1.0, m.z);
+                  api.lockTarget(m.id);
                   api.press("attack");
                 } else if (loot.length) api.teleport(loot[0].x, loot[0].z);
               }
@@ -325,6 +545,7 @@ for (const name of browsers) {
               const m = i.monsters.find((x) => x.id === tgt.id);
               if (i.hp < i.maxHp * 0.5) api.world.setHp(i.maxHp);
               if (m && Math.hypot(m.x - i.pos[0], m.z - i.pos[2]) > 2.0) api.teleport(m.x + 1.0, m.z);
+              if (m) api.lockTarget(m.id);
               api.press("attack");
               presses++;
               const h = i.combatFx?.hurt ?? 0;
@@ -393,7 +614,10 @@ for (const name of browsers) {
                 const m = i.monsters.find((x) => x.state !== "death" && x.hp > 0);
                 if (m && Math.hypot(m.x - i.pos[0], m.z - i.pos[2]) > 1.2) api.teleport(m.x + 0.9, m.z);
                 // Stage 7.2：星露啵啵（Lv.1）是被動怪物，要先打一下才會反擊
-                else if (m && !m.provoked) api.press("attack");
+                else if (m && !m.provoked) {
+                  api.lockTarget(m.id);
+                  api.press("attack");
+                }
               }
               if ((seen && (seen.states.length >= 6 || !w.down)) || performance.now() - t0 > 120000) {
                 if (seen) seen.state = seen.states.includes("Death") ? "Death" : seen.states[seen.states.length - 1];

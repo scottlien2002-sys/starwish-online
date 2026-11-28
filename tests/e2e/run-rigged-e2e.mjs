@@ -84,6 +84,7 @@ for (const name of browsers) {
                 if (f && f.hp < f.maxHp && f.state !== "death" && barSeen === null) barSeen = { hpBar: f.rig.hpBar, y: f.rig.hpBarY };
                 if (f && (f.state === "death" || f.state === "dead")) return res({ id: target, state: f.state, barSeen, clip: f.rig.clip });
                 if (f && Math.hypot(f.x - info.pos[0], f.z - info.pos[2]) > 1.6) api.teleport(f.x + 1.2, f.z);
+                if (f) api.lockTarget?.(f.id);
                 api.press("attack");
                 if (performance.now() - t0 > 120000) return res({ id: target, state: f?.state, timeout: true, barSeen });
                 setTimeout(step, 150);

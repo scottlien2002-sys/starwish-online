@@ -112,6 +112,8 @@ for (const name of browsers) {
           const m = alive[0];
           const d = Math.hypot(m.x - s.pos[0], m.z - s.pos[2]);
           if (d > 1.8) api.teleport(m.x - 1.1, m.z);
+          // Stage 7.6 指定目標：先鎖定再攻擊
+          api.lockTarget?.(m.id);
           api.press("attack");
           attacks++;
           await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
