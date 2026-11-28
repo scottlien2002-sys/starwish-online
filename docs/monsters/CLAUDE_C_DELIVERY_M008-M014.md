@@ -1,6 +1,6 @@
 # Claude C → Claude A：星廢垃圾場怪物 M008～M014 完整交付（含給 B、D 的需求）
 
-日期：2026-11-29
+日期：2026-11-29（V1 交付；同日更新：版本／commit、E2E 結果、M013 精英建議、M014 第二種攻擊 V1.1）
 資產分支：`assets/monster-rigs-m008-m014`（從 `assets/monster-rigs-m002-m007` 接續，只有資產、工具與文件，不改遊戲程式）
 特效分支：`feature/combat-vfx-stage3`（C 的戰鬥特效模組，新增屬性特效與 Boss 預警，見 §5）
 原始模型備份：`backup/monster-originals-m008-m014`（使用者 Tripo 原檔，未修改，附 SHA-256）
@@ -8,6 +8,35 @@
 
 > ⚠️ **iPhone 實機：全部未驗證。** 本文件所有數字都來自 C 的離線檢查（Python 讀回 GLB）與 CI（Chromium／WebKit 桌面）。
 > FPS、記憶體、觸控手感一律標示「未驗證」，沒有填任何 iPhone 數字。
+
+## 0. 版本與 commit（給 A 整合）
+
+| 項目 | 版本 | 分支 | commit | 說明 |
+|---|---|---|---|---|
+| M008～M014 模型＋7 動作 | **V1**（使用者已接受，小瑕疵不重做） | `assets/monster-rigs-m008-m014` | `5f3b44b`（本文件更新另有一筆 doc commit） | **A 整合請用這個** |
+| V1 備份 | V1 | `backup/monster-rigs-m008-m014-v1` | `5f3b44b` | 不再變動 |
+| 原始高精度模型 | 使用者 Tripo 原檔 | `backup/monster-originals-m008-m014`、`art/monsters-jy/source/` | `7bd256a` | 94k～149k 面、4096 貼圖，未修改，附 SHA-256 |
+| 屬性特效＋Boss 重拳預警 | V1 | `feature/combat-vfx-stage3` | `f966b64`＋`dda9de6`（型別修正）＋`6adab4e`（CI 加跑測試） | A 整合 V1 用這個 |
+| M014 第二種攻擊（模型＋動作） | **V1.1（獨立，新檔名）** | `assets/monster-m014-coreblast` | `4d1c35a` | 不影響 V1；A 決定何時採用 |
+| M014 第二種攻擊（特效＋同步） | V1.1（獨立） | `feature/combat-vfx-m014-coreblast` | `280292e`＋`b179efc`（CI） | 從 `feature/combat-vfx-stage3` 分出，不影響 V1 |
+
+### CI 結果（GitHub Actions，桌機 Chromium／WebKit；不是 iPhone）
+
+| 分支 | Run | 型別檢查 | 單元測試 | 建置 | 戰鬥特效 E2E（Chromium＋WebKit） | n75 相容 E2E | 部署 |
+|---|---|---|---|---|---|---|---|
+| `feature/combat-vfx-stage3`（V1） | 46169438734（`f966b64`） | ❌ 1 個型別錯誤（新屬性色沒加進 PALETTE_LIST）→ `dda9de6` 已修 | ✅ | ✅ | ✅ failures 0 | ✅ failures 0 | 暫停（hold） |
+| `feature/combat-vfx-stage3`（V1） | 46176521593（`6adab4e`） | ✅ | ✅ 37／37（含新測試 5 項） | ✅ | ✅ failures 0 | ✅ failures 0 | 暫停（hold） |
+| `feature/combat-vfx-m014-coreblast`（V1.1） | 46176519258（`b179efc`） | ✅ | ✅ 40／40（含新測試 8 項） | ✅ | ✅ failures 0 | ✅ failures 0 | 暫停（hold） |
+
+- E2E 兩組合計 709 項檢查通過（戰鬥特效 340＋n75 相容 369，與 Stage 7.5 相同項目，沒有退步）。n75 的「武器碰到兜帽」警告是 A 的舊項目，不是這次造成的。
+- 測試結果檔：`results/combat-vfx-<run>` 分支。
+- **iPhone 實機、正式遊戲內畫面：未驗證**（等 A 整合後驗收）。
+
+## 0.1 M013 精英建議
+
+- 建議：**M013 廢鐵鐮螂設為 Lv19 暗屬性精英怪**（Lv19 是工廠區最後一隻，緊接 Lv20 Boss；體型 1.9 m、雙鐮＋四腳的威脅感適合精英）。
+- 模型、動作不用改（精英的光環、名牌、體型放大等呈現由 A 決定）。
+- 精英的血量、傷害、技能、掉落：**由 A 決定**，C 不設定。GLB 內 `class` 欄位仍寫「elite status to be confirmed by A」。
 
 ## 1. 七隻怪物總表
 
@@ -79,7 +108,7 @@
 **M014 廢棄機甲王（Boss，火）**：4.5 m。骨盆、上身（胸口核心、排氣煙囪）、頭、肩甲＋上臂、肘、拳、大腿、膝脛、腳，全部剛性分離，0% 拉伸。腳掌保持平貼（機甲重踏）。
 - Attack（Boss 砸地）：**清楚的長前搖**——0.15 s 起後仰、雙拳舉高，1.0 s 到頂（頂點微顫），1.35 s 雙拳砸在前方地面，之後長震動與緩慢收招。
 - 前搖期間的**危險範圍提示**（建議）：圓形，中心在正前方 0.83 m，半徑 4.1 m，從 0.15 s 顯示到 1.35 s。這是依動畫拳頭落點量出來的建議值（兩拳落點相距 5.15 m），**正式範圍、傷害由 A 的 Boss 規則決定**。資料在 GLB `extras.monster.bossAttack`。
-- 第二種攻擊等其他 Boss 動作：規格書已註明等 A 的 Boss 規則，C 沒有做。
+- 第二種攻擊「魔導核心噴射」：使用者指定後已另外做成 V1.1（新檔名、獨立分支，見 §10），V1 檔案沒有改。
 
 ## 4. 品質檢查結果（C 離線讀回 GLB）
 
@@ -168,4 +197,51 @@ if (def) fx.monsterAttack(def, { position: () => m.pos, yaw: () => m.yaw },
 - 特效在戰鬥展示頁的實際畫面：CI 已跑型別檢查與單元測試；畫面需 A 整合後看。
 - M010 下顎只能小幅張合（閉嘴模型沒有口腔）。
 - M012 腿部石塊與桶底交界、M013 鐮刀根部，在近距離有接縫（遊戲鏡頭距離不明顯）。
-- M013 精英與否、M014 第二種攻擊：待 A 決定。
+- M013：C 建議 Lv19 暗屬性精英（§0.1），數值待 A 確認。
+- M014 第二種攻擊：已做 V1.1（§10），正式數值待 A 確認。
+
+## 10. M014 第二種攻擊「魔導核心噴射」（V1.1，獨立開發）
+
+使用者指定：保留重拳震地；胸口核心發光蓄力；前方清楚的扇形危險範圍；蓄力完成後向前噴射火焰能量；結束後自然回到待機；不重新生成模型；正式傷害、距離、冷卻、施放頻率由 A 決定。
+
+**檔案（新檔名，V1 不動）**
+- `public/models/monsters/m014/M014_ScrapMechKing_Rig_V1_1_{HQ,Lite}.glb`（分支 `assets/monster-m014-coreblast`，`4d1c35a`）
+  - HQ 1.88 MB（SHA-256 前 16 碼 `b46e6e67e0f19422`）、Lite 0.63 MB（`61aff3b2a811a5fe`），三角面 18,000／8,000，16 關節
+  - 8 組動作＝V1 的 7 組（完全相同）＋ `AttackCoreBlast`；`manifest.json` 加了兩個新檔（V1 兩個保留）
+  - 綁骨程式：`art/monsters-jy/rig/monsters/m014b_scrap_mech_king/`；檢查報告 `art/monsters-jy/verify/verify_M014_ScrapMechKing_Rig_V1_1.json`；分格圖 `art/monsters-jy/preview/m014b/`
+
+**動作 `AttackCoreBlast`（3.0 秒，最後一格＝Idle 第 0 格，誤差 0）**
+
+| 時間 s | 動作 | 畫面（特效） |
+|---|---|---|
+| 0.05～0.40 | 右腳後撤站穩 | — |
+| 0.20～1.60 | 雙臂張開往後、上身後仰，露出胸口核心；最後 0.7 秒機體顫動 | 核心蓄力光＋收束環（火色）；**扇形危險範圍**從頂點往外填滿，1.60 剛好填滿 |
+| 1.60 | 上身前推、胸口突出（噴射） | 核心閃光；火焰粒子往前扇形噴出 |
+| 1.60～2.30 | 後座震動 | 火焰噴射持續；建議命中點 1.65／1.90／2.15（扇形中段地面爆炸） |
+| 2.30～3.00 | 收招、腳收回，回到待機姿勢 | — |
+
+- 檢查：IK 夾限 0；剛性部位拉伸 0%；最低點 0；HQ／Lite 關節差 0.18 mm；結構 0 錯誤 0 警告。
+- 核心掛點：`Chest` 骨區域座標 (0, 0.476, 1.048) m；噴射瞬間核心在世界 (0.03, 2.35, 1.24) m，胸口朝下約 12°。
+- 建議扇形（只是預警美術的建議值）：頂點在 Boss 前方 1.24 m 地面，半徑 9 m，全角 50°，從 0.20 s 顯示到 1.60 s。
+- 以上都寫在 GLB `extras.monster.bossAttack2`。**正式傷害、距離（半徑／角度）、命中段數、冷卻、施放頻率：由 A 決定。**
+
+**特效（`feature/combat-vfx-m014-coreblast`，`280292e`）**
+- `CombatFx.bossSkill(BOSS_SKILL_FX.M014_CoreBlast, boss, { rate, startedAgo, radius, angleDeg, core, selfInside, onEvent })`
+  - 依時間自動播放：核心蓄力 → 扇形預警 → 火焰噴射 → 命中閃光（只有畫面，不判定、不扣血）
+  - `radius／angleDeg`：A 的正式值可以直接帶入，預警與噴射範圍跟著變
+  - `core`：傳 Chest 骨上的掛點世界座標；沒傳就用配方的預設位置
+  - `startedAgo`：多人晚到的玩家，自動補上已經過去的時間
+- 新增 `CombatFx.zoneCone()`（扇形範圍提示，和圓形 `zone()` 同規則：Boss 預警一定顯示）、`VfxSystem.coneWarning()`、`VfxSystem.flameJet()`；沿用現有材質、貼圖、粒子池與特效預算。
+- 原本的重拳震地（`JUNKYARD_ATTACK_FX.M014`＋圓形 `bossWarning`）保留不變，單元測試確認。
+- 畫面：CI 只驗證能編譯、建置、不影響既有 E2E；**扇形預警與噴射的實際畫面還沒在戰鬥展示頁看過（未驗證）**。
+
+**給 D 的同步方式**（`core/monsterFx.ts`）
+- 伺服器在 Boss「開始施放」時廣播一次 `BossSkillStart { monsterId, skill: "M014_CoreBlast", startTime, origin {x,z}, yaw, rate, radius?, angleDeg? }`。
+- 每個客戶端用 `skillTimeline(def, rate)` 算出同樣的事件時間：`chargeStart`、`telegraphStart`、`telegraphEnd`、`release`、`hit`×3、`jetEnd`、`end`；動作與特效由 `bossSkill(..., { startedAgo: 伺服器現在 − startTime })` 播放，所有人看到的預警範圍、噴射時間一致。
+- 命中判定在伺服器：在各個 `hit` 時間點用 `inCone(玩家位置, coneApex(def, origin, yaw), yaw, radius, angleDeg)`（XZ 平面）判斷，傷害用 A 的正式值，結果另外送給客戶端；客戶端被打中時用 `selfInside` 讓鏡頭震動。
+- Boss 正在施放時被打斷／死亡：伺服器送取消，客戶端呼叫回傳的 `cancel()`。
+
+**A 採用 V1.1 時要做的事**
+1. 把 `M014_ScrapMechKing_Rig_V1_1_{HQ,Lite}.glb` 帶入，riggedSpec 的 M014 換成 V1.1 檔名，新增 `AttackCoreBlast` 狀態（其他 7 組動作與 V1 相同）。
+2. 合併 `feature/combat-vfx-m014-coreblast` 的特效程式（從 V1 特效分支分出，只有新增）。
+3. 決定兩種攻擊的輪替、冷卻、距離、傷害。
