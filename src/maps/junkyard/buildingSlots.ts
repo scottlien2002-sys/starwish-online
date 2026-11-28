@@ -6,9 +6,12 @@
  * - 座標慣例與四大地標相同：glTF +Y 向上、模型正面（大門）朝 +Z；yaw 把模型正面轉到世界方向 (sin yaw, cos yaw)。
  * - 尺寸是「遊戲中 scale＝1 時」的公尺數；模型等比縮放（依寬 W），不拉伸。
  * - 單元測試（junkyard-map.test.ts）檢查：每個擺放的佔地不壓到主路線、出生區、橋與階梯、平台邊緣、四大地標。
+ * - BD00 齒輪：獨立模型，掛在 BD01 的軸承座（GEAR_MOUNT），遊戲程式旋轉；兩處共用。
  */
 
 export type BuildingKey = "machining" | "sorting" | "power";
+/** 使用者確認（2026-11-28）：BD00 大型機械齒輪為獨立模型，掛在 BD01 右側牆的軸承座，由遊戲程式旋轉 */
+export type BuildingPartKey = "gear";
 
 export interface BuildingModelSpec {
   /** 資產編號 */
@@ -83,6 +86,39 @@ export const BUILDING_MODELS: Readonly<Record<BuildingKey, BuildingModelSpec>> =
     liteKB: 450,
   },
 };
+
+/** BD00 大型機械齒輪（獨立模型；直徑＝w，厚＝d；兩處共用網格與貼圖） */
+export const BUILDING_PARTS: Readonly<Record<BuildingPartKey, BuildingModelSpec>> = {
+  gear: {
+    code: "BD00",
+    name: "大型機械齒輪",
+    stem: "jy_bd_gear",
+    raw: "Starwish_Junkyard_BD00_MechGear_RAW.glb",
+    w: 6,
+    d: 0.8,
+    bodyH: 6,
+    totalH: 6,
+    hqTris: 2000,
+    liteTris: 800,
+    hqTex: [512, 256],
+    liteTex: [256, 0],
+    hqKB: 300,
+    liteKB: 120,
+  },
+};
+
+/**
+ * BD01 右側牆的齒輪軸承座（模型座標，scale＝1，公尺；模型正面朝 +Z、「從正面看的右側」＝ −X）。
+ * 暫定值：中心離地 7 m、牆面中央偏前；模型到貨後依實際軸承座位置量測更新。
+ * 規則：牆上不畫齒輪；安裝座周圍直徑 6.5 m 牆面平整；其他齒輪裝飾直徑 ≤ 1.5 m，且離安裝座 ≥ 4 m。
+ */
+export const GEAR_MOUNT = { model: "machining" as BuildingKey, x: -11.2, y: 7, z: 2, normal: [-1, 0, 0] as const, clearR: 3.25 };
+
+/** 兩處齒輪：轉速（rad/s，約 40 秒一圈）與方向不同 */
+export const GEAR_PLACEMENTS: readonly { id: string; on: string; speed: number }[] = [
+  { id: "gear_fac1", on: "bd_fac1", speed: 0.157 },
+  { id: "gear_fac3", on: "bd_fac3", speed: -0.21 },
+];
 
 export interface BuildingPlacement {
   id: string;

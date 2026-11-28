@@ -283,3 +283,19 @@ test("V3.2 廠房 Tripo 預定擺放：不壓主路線、出生區、橋梯、�
     assert.ok(route >= 4.5 && spawn >= 1.2 && deck >= 4.5 && edge >= 1.5 && lm >= 10, msg);
   }
 });
+
+test("V3.2 BD00 齒輪：安裝座在 BD01 牆面上、齒輪不碰地、不超出牆面", async () => {
+  const { BUILDING_MODELS, BUILDING_PARTS, GEAR_MOUNT, GEAR_PLACEMENTS, BUILDING_PLACEMENTS } = await import("../../src/maps/junkyard/buildingSlots.ts");
+  const m = BUILDING_MODELS[GEAR_MOUNT.model];
+  const r = BUILDING_PARTS.gear.w / 2;
+  // 軸承座在右側牆面（−X）上；齒輪整圈在牆面範圍內、下緣離地 ≥ 3.5 m（玩家 1.25 m＋跳躍餘裕）
+  assert.ok(Math.abs(Math.abs(GEAR_MOUNT.x) - m.w / 2) < 0.6);
+  assert.ok(GEAR_MOUNT.y - r >= 3.5 && GEAR_MOUNT.y + r <= m.bodyH + 0.5);
+  assert.ok(Math.abs(GEAR_MOUNT.z) + r <= m.d / 2);
+  assert.ok(GEAR_MOUNT.clearR >= r);
+  for (const g of GEAR_PLACEMENTS) {
+    const p = BUILDING_PLACEMENTS.find((b) => b.id === g.on);
+    assert.ok(p && p.model === GEAR_MOUNT.model, g.id);
+  }
+  assert.notEqual(Math.sign(GEAR_PLACEMENTS[0]!.speed), Math.sign(GEAR_PLACEMENTS[1]!.speed));
+});
