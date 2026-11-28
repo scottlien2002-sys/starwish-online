@@ -372,12 +372,13 @@ try {
   }
   // 戰鬥音效：瀏覽器規定要先有使用者點擊才能出聲 → 點一下畫面上方空白處（不影響遊戲操作）
   await A.page.mouse.click(300, 160).catch(() => {});
-  const fA = fighter(A, N75, async () => ((await field(B).catch(() => null))?.skillsOk ?? 0) > 0, "A");
+  // N75：A 用技能（三連斬傷害高、可能單獨打倒）→ 等 B 真的打出傷害再出手，確保兩人都有貢獻
+  const fA = fighter(A, N75, async () => { const fb = await field(B).catch(() => null); return N75 ? (fb?.damageDealt ?? 0) > 0 : (fb?.skillsOk ?? 0) > 0; }, "A");
   // B 第一發之後要等 A 真的打出傷害（伺服器 hit 事件）才繼續，確保兩人都有貢獻
   const fB = fighter(B, true, async () => {
     if (!ready.A) return false;
     const [fa2, fb2] = await Promise.all([field(A).catch(() => null), field(B).catch(() => null)]);
-    return (fb2?.skillsOk ?? 0) === 0 || (fa2?.damageDealt ?? 0) > 0;
+    return (N75 ? (fb2?.damageDealt ?? 0) === 0 : (fb2?.skillsOk ?? 0) === 0) || (fa2?.damageDealt ?? 0) > 0;
   }, "B");
   const hpSamples = [];
   const tFight = Date.now();
@@ -528,7 +529,7 @@ try {
         const landA = (faM.skyLandings ?? []).filter((x) => !x.self);
         const lastA = landA.length > nA0 ? landA.at(-1) : null;
         const offA = lastA && lastA.tx !== null ? Math.hypot(lastA.x - lastA.tx, lastA.z - lastA.tz) : null;
-        mp87.meteor = { rM, lastB, offB, lastA, offA, skillsOk: [fbm.skillsOk, fbM.skillsOk], lastReject: fbM.lastReject, skyB: fbM.sky, skyA: faM.sky, castsB: fbM.castsShown, remoteCastsA: faM.remoteCastsShown };
+        mp87.meteor = { rM, lastB, offB, lastA, offA, skillsOk: [fbm.skillsOk, fbM.skillsOk], lastReject: fbM.lastReject, skyB: fbM.sky, skyA: faM.sky, diagB: fbM.castDiag, diagA: faM.castDiag, castsB: fbM.castsShown, remoteCastsA: faM.remoteCastsShown };
         if (rM?.ok) {
           check("Stage 8.7：星隕外觀落在目標位置（施放者畫面；與伺服器命中當下的判定位置一致，≤ 1.2 m）", offB !== null && offB <= 1.2, mp87.meteor);
           check("Stage 8.7：其他玩家看到的星隕也落在同一個目標上（≤ 1.5 m）", offA !== null && offA <= 1.5, mp87.meteor);

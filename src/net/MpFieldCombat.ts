@@ -115,6 +115,8 @@ export class MpFieldCombat {
   readonly stats = { attacksSent: 0, attacksOk: 0, attacksRejected: 0, skillsSent: 0, skillsOk: 0, hitsShown: 0, castsShown: 0, remoteCastsShown: 0, picksSent: 0, picksOk: 0, picksRejected: 0, monsterHitsTaken: 0, damageDealt: 0, lastReject: "", displacementsShown: 0, duplicateEventsIgnored: 0, castsCancelled: 0, ownNumbers: 0 };
   /** Stage 8.7：星隕外觀落點（x,z）與當時目標位置（tx,tz）；測試用來確認外觀落點＝伺服器判定位置 */
   /** 星隕外觀統計（d＝這裡的簡化畫面；a＝A 的 CombatFx） */
+  /** Stage 8.7 診斷：最近的施放（自己／其他玩家、有沒有時間軸、誰畫、處理了幾個畫面事件） */
+  readonly castDiag: { c: number; s: string; self: boolean; tl: boolean; viaHost: boolean; ev: number; proj: number; ended?: string }[] = [];
   readonly sky = { launchedD: 0, nullD: 0, launchedA: 0, nullA: 0, diedEarly: 0 };
   readonly skyLandings: { x: number; z: number; tx: number | null; tz: number | null; self: boolean; via: "a" | "d"; t: number }[] = [];
   private readonly dedupe = new CombatEventDedupe();
@@ -394,6 +396,8 @@ export class MpFieldCombat {
         let trail: WeaponTrail | null = null;
         const w = self && !viaHost ? this.host.weapon() : null;
         if (self && w && def?.weapon === "sword") trail = new WeaponTrail(this.host.scene, w.base, w.tip, VFX_QUALITY[this.tier].trailSegments, VFX_QUALITY[this.tier].trailLife, null);
+        this.castDiag.push({ c: e.c, s: e.s, self, tl: !!tl, viaHost, ev: 0, proj: 0 });
+        if (this.castDiag.length > 30) this.castDiag.shift();
         this.casts.set(e.c, { c: e.c, pid: e.p, self, def, tl: viaHost ? null : tl, yaw: e.y / 1000, targetNid: e.t, x: e.x / 100, z: e.z / 100, trail, trailEnd: -1, age: 0, dur: e.dur / 1000, viaHost });
         // Stage 8.5 技能位移：伺服器已驗證終點（ex/ez）；自己在位移期間不送移動輸入，位置由快照平滑追上
         if (self && e.md) this.client.holdInput(e.md + 60);
@@ -405,6 +409,8 @@ export class MpFieldCombat {
       }
       case "end": {
         const c = this.casts.get(e.c);
+        const dg = this.castDiag.find((x) => x.c === e.c);
+        if (dg) dg.ended = `end@${c ? c.age.toFixed(2) : "-"}`;
         if (c && !c.self) this.host.remoteSkillEnd?.(c.pid);
         if (c?.viaHost) this.host.selfCastEnd?.(e.c, false);
         c?.trail?.dispose();
@@ -543,7 +549,14 @@ export class MpFieldCombat {
         c.trailEnd = -1;
       }
       if (!c.tl || c.tl.done) continue;
-      for (const f of c.tl.advance(dt)) this.runVisual(c, f.event, f.end);
+      for (const f of c.tl.advance(dt)) {
+        const dg = this.castDiag.find((x) => x.c === c.c);
+        if (dg) {
+          dg.ev++;
+          if (f.event.kind === "projectile") dg.proj++;
+        }
+        this.runVisual(c, f.event, f.end);
+      }
       // 其他玩家：播 C 的技能動作，時間＝技能時間軸（與伺服器命中時間同一個時鐘）
       if (!c.self && c.def) this.host.remoteSkill?.(c.pid, c.def.clip, c.tl.t);
     }
@@ -702,6 +715,7 @@ export class MpFieldCombat {
       sharedFx: !this.ownsFx,
       skyLandings: this.skyLandings.slice(-10),
       sky: { ...this.sky },
+      castDiag: this.castDiag.slice(-8),
       audio: this.audio ? { ready: this.audio.ready, played: this.audio.played } : null,
       self: this.client.self,
       monsterHp: [...this.byNid.entries()].map(([nid, m]) => [nid, m.instance.instanceId, m.instance.currentHp, m.instance.currentState]),
