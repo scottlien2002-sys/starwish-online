@@ -182,6 +182,12 @@ export class NoviceAvatar {
       hw = Math.max(hw, Math.abs(bi.minimum.x), Math.abs(bi.maximum.x));
     }
     if (hw > 0.15 && hw < 0.6) this.headHalfWidth = hw;
+    // n75（Tripo 單一網格，沒有分開的頭／頭髮網格）：用綁在頭骨（含頭髮輔助骨）的頂點量頭部側邊半寬，
+    // 不然會用預設 0.33 m，寵物會停得離耳朵太遠（村莊 E2E 量到 0.8 m）
+    else if (hw === 0) {
+      const w2 = measureHeadHalfWidth(this.skinnedRef, this.headBone);
+      if (w2 !== null) this.headHalfWidth = w2;
+    }
     const durations = Object.fromEntries([...this.groups].map(([n, g]) => [n, (g.to - g.from) / 60])) as Partial<Record<AnimName, number>>;
     this.sm = new AnimStateMachine(durations);
     for (const n of ANIM_NAMES) this.weights.set(n, n === "Idle" ? 1 : 0);
@@ -694,4 +700,39 @@ export class NoviceAvatar {
   private emit(e: AvatarEvent): void {
     for (const fn of [...this.listeners]) fn(e);
   }
+}
+
+/** 綁在頭骨（與它的子骨）上的頂點，在綁定姿勢下離頭骨的最大左右距離（世界 x；載入時角色面向 +z） */
+function measureHeadHalfWidth(mesh: AbstractMesh | null, head: Bone | null): number | null {
+  const skel = mesh?.skeleton;
+  if (!mesh || !skel || !head) return null;
+  const pos = mesh.getVerticesData(VertexBuffer.PositionKind);
+  const idx = mesh.getVerticesData(VertexBuffer.MatricesIndicesKind);
+  const wt = mesh.getVerticesData(VertexBuffer.MatricesWeightsKind);
+  if (!pos || !idx || !wt) return null;
+  const headSet = new Set<number>();
+  for (let i = 0; i < skel.bones.length; i++) {
+    for (let b: Bone | null = skel.bones[i]!; b; b = b.getParent()) {
+      if (b === head) {
+        headSet.add(i);
+        break;
+      }
+    }
+  }
+  if (!headSet.size) return null;
+  mesh.computeWorldMatrix(true);
+  const wm = mesh.getWorldMatrix();
+  const hp = head.getAbsolutePosition(mesh);
+  const tmp = new Vector3();
+  const v = new Vector3();
+  let max = 0;
+  for (let k = 0; k * 3 < pos.length; k++) {
+    let w = 0;
+    for (let j = 0; j < 4; j++) if (headSet.has(idx[k * 4 + j]!)) w += wt[k * 4 + j]!;
+    if (w < 0.5) continue;
+    v.set(pos[k * 3]!, pos[k * 3 + 1]!, pos[k * 3 + 2]!);
+    Vector3.TransformCoordinatesToRef(v, wm, tmp);
+    max = Math.max(max, Math.abs(tmp.x - hp.x));
+  }
+  return max > 0.1 && max < 0.6 ? max : null;
 }

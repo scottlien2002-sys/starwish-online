@@ -430,8 +430,20 @@ try {
   check("兩人都拿到經驗（伺服器結算，擊殺只結算一次）", fldA.self?.exp > 0 && fldB.self?.exp > 0, { A: fldA.self, B: fldB.self });
   if (N75) {
     // ---------- Stage 8.7（Claude A）：多人 Target Lock × D 的伺服器驗證 × C 的 CombatFx ----------
+    // 怪物會反擊：B（法杖、血少）可能被伺服器判定倒地回村（正常規則）。那時這一段剩下的項目記為「略過」，不算通過也不算失敗；
+    // 目標失效、同時施放、斷線的完整判定另由 D 的伺服器測試（targeting.test.ts、combat-sync）驗證
     const play = (P, fn, arg) => P.page.evaluate(fn, arg);
-    const waitOk = async (P, key, before, ms = 6000) => {
+    const inField = async (P) => (await P.page.evaluate(() => !!window.__starwishPlay?.ready && window.__mpWorld?.client?.state === "online" && !window.__mpWorld?.client?.self?.down).catch(() => false));
+    const mp87 = (results.samples.mp87 = { skipped: [] });
+    const step = async (name, fn) => {
+      try {
+        await fn();
+      } catch (e) {
+        if (!(await inField(A)) || !(await inField(B))) mp87.skipped.push({ step: name, why: "玩家倒地或換地圖（伺服器規則）", err: String(e).slice(0, 160) });
+        else throw e;
+      }
+    };
+    const waitOk = async (P, key, before, ms = 8000) => {
       const t = Date.now();
       while (Date.now() - t < ms) {
         const f = await field(P).catch(() => null);
@@ -440,129 +452,161 @@ try {
       }
       return false;
     };
-    // 1) 沒有選目標：技能不送出（不扣 MP、不冷卻、不播特效）；不會自動打最近的怪
-    await play(A, () => window.__starwishPlay.lockTarget(null));
-    const f0 = await field(A);
-    const r0 = await play(A, () => window.__starwishPlay.skill("triple_slash"));
-    const a0 = await play(A, () => window.__starwishPlay.press("attack"));
-    void a0;
-    await sleep(400);
-    const f1 = await field(A);
-    const ls0 = await play(A, () => window.__starwishPlay.lockState());
-    check("Stage 8.7：多人沒有選目標時技能、普通攻擊都不送出（「請先選擇目標」；不自動打最近的怪）", !r0.ok && r0.reason === "no_target" && f1.skillsSent === f0.skillsSent && f1.attacksSent === f0.attacksSent && ls0.rejects.some((x) => x.error === "no_target"), { r0, sent: [f0.skillsSent, f1.skillsSent, f0.attacksSent, f1.attacksSent], rejects: ls0.rejects.slice(-3) });
+    const nowOf = (P) => play(P, () => window.__starwishPlay.skillState().loop.now);
+    const since = (log, t0) => log.filter((x) => x.t >= t0 - 0.05);
+    await drive(A, 0, 0);
+    await drive(B, 0, 0);
+    await sleep(1500);
+    // 1) 沒有選目標：技能、普通攻擊都不送出（不扣 MP、不冷卻、不播特效）；不會自動打最近的怪
+    await step("no_target", async () => {
+      await play(A, () => window.__starwishPlay.lockTarget(null));
+      const f0 = await field(A);
+      let r0 = null;
+      for (let k = 0; k < 12; k++) {
+        r0 = await play(A, () => window.__starwishPlay.skill("triple_slash"));
+        if (r0.reason !== "busy") break;
+        await sleep(500);
+      }
+      await play(A, () => window.__starwishPlay.press("attack"));
+      await sleep(400);
+      const f1 = await field(A);
+      const ls0 = await play(A, () => window.__starwishPlay.lockState());
+      check("Stage 8.7：多人沒有選目標時技能、普通攻擊都不送出（「請先選擇目標」；不自動打最近的怪）", !r0.ok && r0.reason === "no_target" && f1.skillsSent === f0.skillsSent && f1.attacksSent === f0.attacksSent && ls0.rejects.some((x) => x.error === "no_target"), { r0, sent: [f0.skillsSent, f1.skillsSent, f0.attacksSent, f1.attacksSent], rejects: ls0.rejects.slice(-3) });
+    });
     // 2) 旋風斬（self_area）不需要目標：伺服器接受
-    await sleep(800);
-    const okW = (await field(A)).skillsOk;
-    const rW = await play(A, () => window.__starwishPlay.skill("whirlwind"));
-    check("Stage 8.7：旋風斬（self_area）不選目標也能施放（伺服器接受）", rW.ok && (await waitOk(A, "skillsOk", okW)), { rW, last: (await field(A)).lastReject });
-    await sleep(2200);
-    // 3) 兩位玩家同時打不同的目標（各自鎖定、不互換、兩隻都被伺服器扣血；兩邊看到的血量一致）
+    await step("whirlwind", async () => {
+      await sleep(800);
+      const okW = (await field(A)).skillsOk;
+      let rW = null;
+      for (let k = 0; k < 12; k++) {
+        rW = await play(A, () => window.__starwishPlay.skill("whirlwind"));
+        if (rW.ok || rW.reason !== "busy") break;
+        await sleep(500);
+      }
+      check("Stage 8.7：旋風斬（self_area）不選目標也能施放（伺服器接受）", rW.ok && (await waitOk(A, "skillsOk", okW)), { rW, last: (await field(A)).lastReject });
+      await sleep(2200);
+    });
     const pick2 = await play(A, () => {
       const i = window.__starwishPlay.info();
       const al = i.monsters.filter((m) => m.kind === "star_dew_bobo" && m.hp > 0);
       al.sort((p, q) => Math.hypot(p.x - i.pos[0], p.z - i.pos[2]) - Math.hypot(q.x - i.pos[0], q.z - i.pos[2]));
       return al.slice(0, 2).map((m) => ({ id: m.id, hp: m.hp }));
-    });
-    results.samples.mp87 = { pick2 };
+    }).catch(() => []);
+    mp87.pick2 = pick2;
     if (pick2.length === 2) {
       const [m1, m2] = pick2;
-      // 鎖定紀錄只看這一段之後的（之前合作戰鬥、點畫面解鎖音效時也會選目標）
-      const [tA0, tB0] = await Promise.all([play(A, () => window.__starwishPlay.skillState().loop.now), play(B, () => window.__starwishPlay.skillState().loop.now)]);
-      const since = (log, t0) => log.filter((x) => x.t >= t0 - 0.05);
-      await play(A, (id) => window.__starwishPlay.lockTarget(id, "enemy"), m1.id);
-      await play(B, (id) => window.__starwishPlay.lockTarget(id, "enemy"), m2.id);
-      const tD = Date.now();
-      let hA = null, hB = null;
-      while (Date.now() - tD < 70000) {
-        const [ma, mb] = await Promise.all([monOf(A, m1.id), monOf(B, m2.id)]);
-        for (const [P, m, reach, sk] of [[A, ma, 1.7, null], [B, mb, 6, "staff_cast"]]) {
-          if (!m || m.hp <= 0) {
-            await drive(P, 0, 0);
+      // 3) 星隕（先做：B 從遠處施放，只會激怒這一隻）：外觀落點＝伺服器判定位置（目標位置）；兩邊各自畫一次
+      await step("meteor", async () => {
+        await play(B, (id) => window.__starwishPlay.lockTarget(id, "enemy"), m2.id);
+        const fbm = await field(B);
+        const nB0 = (fbm.skyLandings ?? []).filter((x) => x.self).length;
+        const nA0 = ((await field(A)).skyLandings ?? []).filter((x) => !x.self).length;
+        let rM = null;
+        for (let k = 0; k < 30 && !rM?.ok; k++) {
+          const mb = await monOf(B, m2.id);
+          if (!mb || mb.hp <= 0) break;
+          const d = Math.hypot(mb.x - mb.me[0], mb.z - mb.me[1]);
+          if (d > 10) {
+            await drive(B, (mb.x - mb.me[0]) / d, (mb.z - mb.me[1]) / d);
+            await sleep(400);
             continue;
           }
-          const dx = m.x - m.me[0], dz = m.z - m.me[1], d = Math.hypot(dx, dz);
-          if (d > reach) await drive(P, dx / d, dz / d);
-          else {
-            await drive(P, 0, 0);
-            await play(P, (sk) => (sk ? window.__starwishPlay.skill(sk) : window.__starwishPlay.press("attack")), sk);
-          }
+          await drive(B, 0, 0);
+          rM = await play(B, () => window.__starwishPlay.skill("star_meteor"));
+          if (!rM.ok) await sleep(600);
         }
-        hA = await monOf(A, m1.id);
-        hB = await monOf(A, m2.id);
-        if (hA && hB && hA.hp < m1.hp && hB.hp < m2.hp) break;
-        await sleep(200);
-      }
-      await drive(A, 0, 0);
-      await drive(B, 0, 0);
-      const [lA, lB] = await Promise.all([play(A, () => window.__starwishPlay.lockState()), play(B, () => window.__starwishPlay.lockState())]);
-      const idsA = new Set(since(lA.log, tA0).filter((x) => x.kind === "enemy").map((x) => x.id));
-      const idsB = new Set(since(lB.log, tB0).filter((x) => x.kind === "enemy").map((x) => x.id));
-      const [v1a, v1b, v2a, v2b] = await Promise.all([monOf(A, m1.id), monOf(B, m1.id), monOf(A, m2.id), monOf(B, m2.id)]);
-      results.samples.mp87.diff = { hA, hB, idsA: [...idsA], idsB: [...idsB], v: [v1a?.hp, v1b?.hp, v2a?.hp, v2b?.hp] };
-      check("Stage 8.7：A、B 同時各打各的鎖定目標，兩隻都被伺服器扣血；目標不會自動換成別隻", !!hA && !!hB && hA.hp < m1.hp && hB.hp < m2.hp && !idsA.has(m2.id) && !idsB.has(m1.id), results.samples.mp87.diff);
-      check("Stage 8.7：兩邊看到兩隻怪物的血量差距在一次傷害內（同一份伺服器狀態）", Math.abs((v1a?.hp ?? 0) - (v1b?.hp ?? -99)) <= 12 && Math.abs((v2a?.hp ?? 0) - (v2b?.hp ?? -99)) <= 12, results.samples.mp87.diff.v);
-      // 4) 星隕：外觀落點＝伺服器判定位置（目標位置）；兩邊各自畫一次
-      const fbm = await field(B);
-      let rM = null;
-      for (let k = 0; k < 20 && !(rM?.ok); k++) {
-        const mb = await monOf(B, m2.id);
-        if (!mb || mb.hp <= 0) break;
-        const d = Math.hypot(mb.x - mb.me[0], mb.z - mb.me[1]);
-        if (d > 10) {
-          await drive(B, (mb.x - mb.me[0]) / d, (mb.z - mb.me[1]) / d);
-          await sleep(400);
-          continue;
+        // CI 軟體繪圖的遊戲時間比實際時間慢：等到兩邊都畫完星隕落地（最多 30 秒）
+        let fbM = fbm, faM = await field(A);
+        for (let k = 0; k < 60 && rM?.ok; k++) {
+          [fbM, faM] = await Promise.all([field(B), field(A)]);
+          if ((fbM.skyLandings ?? []).filter((x) => x.self).length > nB0 && (faM.skyLandings ?? []).filter((x) => !x.self).length > nA0) break;
+          await sleep(500);
+        }
+        const landB = (fbM.skyLandings ?? []).filter((x) => x.self);
+        const lastB = landB.length > nB0 ? landB.at(-1) : null;
+        const offB = lastB && lastB.tx !== null ? Math.hypot(lastB.x - lastB.tx, lastB.z - lastB.tz) : null;
+        const landA = (faM.skyLandings ?? []).filter((x) => !x.self);
+        const lastA = landA.length > nA0 ? landA.at(-1) : null;
+        const offA = lastA && lastA.tx !== null ? Math.hypot(lastA.x - lastA.tx, lastA.z - lastA.tz) : null;
+        mp87.meteor = { rM, lastB, offB, lastA, offA, skillsOk: [fbm.skillsOk, fbM.skillsOk], lastReject: fbM.lastReject, skyB: fbM.sky, skyA: faM.sky, castsB: fbM.castsShown, remoteCastsA: faM.remoteCastsShown };
+        if (rM?.ok) {
+          check("Stage 8.7：星隕外觀落在目標位置（施放者畫面；與伺服器命中當下的判定位置一致，≤ 1.2 m）", offB !== null && offB <= 1.2, mp87.meteor);
+          check("Stage 8.7：其他玩家看到的星隕也落在同一個目標上（≤ 1.5 m）", offA !== null && offA <= 1.5, mp87.meteor);
+        } else check("Stage 8.7：星隕施放（B 在射程內、已鎖定目標）", false, mp87.meteor);
+      });
+      // 4) 兩位玩家同時打不同的目標（各自鎖定、不互換、兩隻都被伺服器扣血；兩邊看到的血量一致）
+      await step("two_targets", async () => {
+        const [tA0, tB0] = await Promise.all([nowOf(A), nowOf(B)]);
+        const h10 = (await monOf(A, m1.id))?.hp ?? m1.hp;
+        const h20 = (await monOf(A, m2.id))?.hp ?? m2.hp;
+        await play(A, (id) => window.__starwishPlay.lockTarget(id, "enemy"), m1.id);
+        await play(B, (id) => window.__starwishPlay.lockTarget(id, "enemy"), m2.id);
+        const tD = Date.now();
+        let hA = null, hB = null;
+        while (Date.now() - tD < 70000) {
+          const [ma, mb] = await Promise.all([monOf(A, m1.id), monOf(B, m2.id)]);
+          for (const [P, m, reach, sk] of [[A, ma, 1.7, null], [B, mb, 6, "staff_cast"]]) {
+            if (!m || m.hp <= 0) {
+              await drive(P, 0, 0);
+              continue;
+            }
+            const dx = m.x - m.me[0], dz = m.z - m.me[1], d = Math.hypot(dx, dz);
+            if (d > reach) await drive(P, dx / d, dz / d);
+            else {
+              await drive(P, 0, 0);
+              await play(P, (sk) => (sk ? window.__starwishPlay.skill(sk) : window.__starwishPlay.press("attack")), sk);
+            }
+          }
+          hA = await monOf(A, m1.id);
+          hB = await monOf(A, m2.id);
+          if (hA && hB && hA.hp < h10 && hB.hp < h20) break;
+          await sleep(200);
+        }
+        await drive(A, 0, 0);
+        await drive(B, 0, 0);
+        const [lA, lB] = await Promise.all([play(A, () => window.__starwishPlay.lockState()), play(B, () => window.__starwishPlay.lockState())]);
+        const idsA = new Set(since(lA.log, tA0).filter((x) => x.kind === "enemy").map((x) => x.id));
+        const idsB = new Set(since(lB.log, tB0).filter((x) => x.kind === "enemy").map((x) => x.id));
+        const [v1a, v1b, v2a, v2b] = await Promise.all([monOf(A, m1.id), monOf(B, m1.id), monOf(A, m2.id), monOf(B, m2.id)]);
+        mp87.diff = { h10, h20, hA, hB, idsA: [...idsA], idsB: [...idsB], v: [v1a?.hp, v1b?.hp, v2a?.hp, v2b?.hp] };
+        check("Stage 8.7：A、B 同時各打各的鎖定目標，兩隻都被伺服器扣血；目標不會自動換成別隻", !!hA && !!hB && hA.hp < h10 && hB.hp < h20 && !idsA.has(m2.id) && !idsB.has(m1.id), mp87.diff);
+        check("Stage 8.7：兩邊看到兩隻怪物的血量差距在一次傷害內（同一份伺服器狀態）", Math.abs((v1a?.hp ?? 0) - (v1b?.hp ?? -99)) <= 12 && Math.abs((v2a?.hp ?? 0) - (v2b?.hp ?? -99)) <= 12, mp87.diff.v);
+      });
+      // 5) 傷害數字不重複：A 畫面上自己打出的數字次數＝伺服器 hit 事件中自己的命中次數
+      await step("numbers", async () => {
+        const st = await play(A, () => window.__starwishPlay.skillState());
+        const cf = st.fx ?? {};
+        const fa5 = await field(A);
+        mp87.numbers = { numbers: cf.numbers, hurt: cf.hurt, ownNumbers: fa5.ownNumbers, dup: fa5.duplicateEventsIgnored };
+        check("Stage 8.7：傷害數字不重複（A 的命中數字次數＝伺服器自己的命中事件數；受傷數字另計）", (cf.numbers ?? -1) - (cf.hurt ?? 0) === fa5.ownNumbers && fa5.ownNumbers > 0, mp87.numbers);
+      });
+      // 6) 目標失效：B 鎖定的怪被打倒 → 自動解除鎖定，不改選別隻
+      await step("invalidation", async () => {
+        const tB1 = await nowOf(B);
+        const tK = Date.now();
+        while (Date.now() - tK < 40000) {
+          const mb = await monOf(B, m2.id);
+          if (!mb || mb.hp <= 0) break;
+          const d = Math.hypot(mb.x - mb.me[0], mb.z - mb.me[1]);
+          if (d > 6) await drive(B, (mb.x - mb.me[0]) / d, (mb.z - mb.me[1]) / d);
+          else {
+            await drive(B, 0, 0);
+            await play(B, () => window.__starwishPlay.skill("staff_cast"));
+          }
+          await sleep(300);
         }
         await drive(B, 0, 0);
-        rM = await play(B, () => window.__starwishPlay.skill("star_meteor"));
-        if (!rM.ok) await sleep(600);
-      }
-      // CI 軟體繪圖的遊戲時間比實際時間慢：等到兩邊都畫完星隕落地（最多 30 秒）
-      const nB0 = (fbm.skyLandings ?? []).filter((x) => x.self).length;
-      let fbM = fbm, faM = await field(A);
-      for (let k = 0; k < 60 && rM?.ok; k++) {
-        [fbM, faM] = await Promise.all([field(B), field(A)]);
-        if ((fbM.skyLandings ?? []).filter((x) => x.self).length > nB0 && (faM.skyLandings ?? []).some((x) => !x.self)) break;
-        await sleep(500);
-      }
-      const landB = (fbM.skyLandings ?? []).filter((x) => x.self);
-      const lastB = landB.length > nB0 ? landB.at(-1) : null;
-      const offB = lastB && lastB.tx !== null ? Math.hypot(lastB.x - lastB.tx, lastB.z - lastB.tz) : null;
-      const landA = (faM.skyLandings ?? []).filter((x) => !x.self).at(-1);
-      const offA = landA && landA.tx !== null ? Math.hypot(landA.x - landA.tx, landA.z - landA.tz) : null;
-      results.samples.mp87.meteor = { rM, lastB, offB, landA, offA, skillsOk: [fbm.skillsOk, fbM.skillsOk], lastReject: fbM.lastReject, skyB: fbM.sky, skyA: faM.sky, castsB: fbM.castsShown, remoteCastsA: faM.remoteCastsShown };
-      if (rM?.ok) {
-        check("Stage 8.7：星隕外觀落在目標位置（施放者畫面；與伺服器命中當下的判定位置一致，≤ 1.2 m）", offB !== null && offB <= 1.2, results.samples.mp87.meteor);
-        check("Stage 8.7：其他玩家看到的星隕也落在同一個目標上（≤ 1.5 m）", offA !== null && offA <= 1.5, results.samples.mp87.meteor);
-      } else check("Stage 8.7：星隕施放（B 在射程內、已鎖定目標）", false, results.samples.mp87.meteor);
-      // 5) 傷害數字不重複：A 畫面上自己打出的數字次數＝伺服器 hit 事件中自己的命中次數
-      const st = await play(A, () => window.__starwishPlay.skillState());
-      const cf = st.fx ?? {};
-      const fa5 = await field(A);
-      results.samples.mp87.numbers = { numbers: cf.numbers, hurt: cf.hurt, ownNumbers: fa5.ownNumbers, dup: fa5.duplicateEventsIgnored };
-      check("Stage 8.7：傷害數字不重複（A 的命中數字次數＝伺服器自己的命中事件數；受傷數字另計）", (cf.numbers ?? -1) - (cf.hurt ?? 0) === fa5.ownNumbers && fa5.ownNumbers > 0, results.samples.mp87.numbers);
-      // 6) 目標失效：B 鎖定的怪被打倒 → 自動解除鎖定，不改選別隻
-      const tK = Date.now();
-      while (Date.now() - tK < 40000) {
-        const mb = await monOf(B, m2.id);
-        if (!mb || mb.hp <= 0) break;
-        const d = Math.hypot(mb.x - mb.me[0], mb.z - mb.me[1]);
-        if (d > 6) await drive(B, (mb.x - mb.me[0]) / d, (mb.z - mb.me[1]) / d);
-        else {
-          await drive(B, 0, 0);
-          await play(B, () => window.__starwishPlay.skill("staff_cast"));
-        }
-        await sleep(300);
-      }
-      await drive(B, 0, 0);
-      await sleep(1200);
-      const mbEnd = await monOf(B, m2.id);
-      const lB2 = await play(B, () => window.__starwishPlay.lockState());
-      const after = since(lB2.log, tB0).filter((x) => x.kind === "enemy" && x.id !== m2.id);
-      results.samples.mp87.invalid = { hp: mbEnd?.hp, current: lB2.current, after };
-      if (mbEnd && mbEnd.hp <= 0) check("Stage 8.7：鎖定的怪物死亡後自動解除鎖定，沒有自動換別的目標", lB2.current === null && after.length === 0, results.samples.mp87.invalid);
-      else results.samples.mp87.invalidSkipped = "B 在 40 秒內沒打倒目標（CI 畫面慢）；目標失效改由 D 的伺服器測試與 A 的單人 E2E 驗證";
+        await sleep(1200);
+        const mbEnd = await monOf(B, m2.id);
+        const lB2 = await play(B, () => window.__starwishPlay.lockState());
+        const after = since(lB2.log, tB1).filter((x) => x.kind === "enemy" && x.id !== m2.id);
+        mp87.invalid = { hp: mbEnd?.hp, current: lB2.current, after };
+        if (mbEnd && mbEnd.hp <= 0) check("Stage 8.7：鎖定的怪物死亡後自動解除鎖定，沒有自動換別的目標", lB2.current === null && after.length === 0, mp87.invalid);
+        else mp87.skipped.push({ step: "invalidation", why: "B 在 40 秒內沒打倒目標（CI 畫面慢）" });
+      });
     }
+    await drive(A, 0, 0);
+    await drive(B, 0, 0);
   }
   await shot(A, "05_field_coop_kill_A");
   // 伺服器判定 B 被怪物打倒（B 傷害最高 → 怪物反擊 B，屬正常規則；CI 畫面很慢時戰鬥拉長就會發生）
