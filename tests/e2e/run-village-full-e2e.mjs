@@ -95,13 +95,21 @@ for (const name of browsers) {
         check("眨眼：Tripo 模型不支援（不假裝）", npcIds.every((id) => npcInfo.state[id].blinkTargets === 0), Object.fromEntries(npcIds.map((id) => [id, npcInfo.state[id].blinkTargets])));
         const n67 = await V(() => window.__starwishVillage.npc67());
         run.results.npc67 = n67;
-        // 2026-11-28：洛恩巡走暫緩 → 停在第一個停留點（不走動、不播動作），位置固定
+        // Stage 6.7：洛恩步行：Walk 播放速度＝實際速度÷0.6（加減速時也不滑步）；2026-11-29 確認洛恩維持巡走
         {
-          const w1 = await V(() => window.__starwishVillage.merchantPose());
-          await page.waitForTimeout(3000);
-          const w2 = await V(() => window.__starwishVillage.merchantPose());
-          run.results.merchantStatic = { w1, w2 };
-          check("洛恩靜態站姿：不巡走、不播動作（3 秒內位置與面向不變）", w1 && w2 && w1.anim === "Static" && w2.anim === "Static" && !w2.walking && Math.hypot(w2.x - w1.x, w2.z - w1.z) < 1e-6 && Math.abs(w2.facing - w1.facing) < 1e-6, { w1, w2 });
+          let wp = null;
+          for (let i = 0; i < 30 && !(wp && wp.anim === "Walk"); i++) {
+            await page.waitForTimeout(700);
+            wp = await V(() => window.__starwishVillage.merchantPose());
+          }
+          const start = wp;
+          if (wp && wp.anim === "Walk") {
+            await page.waitForTimeout(2000);
+            const w2 = await V(() => window.__starwishVillage.merchantPose());
+            if (w2 && w2.anim === "Walk") wp = w2;
+          }
+          run.results.merchantWalk = { start, steady: wp };
+          check("Stage 6.7 洛恩巡走：繞噴泉播放 Walk，播放速度跟隨實際移動速度（穩定步行 0.25～1.25 倍）", wp && wp.anim === "Walk" && wp.walkRate >= 0.25 && wp.walkRate <= 1.25, { start, steady: wp });
         }
         check("Stage 6.7 洛恩：N009 Tripo 模型（背光補光 0.3）（Idle／Walk／Talk／Turn）＋原本的小寵物；委託佈告欄 N008 模型可點擊", n67.set === "v67" && n67.fill === 0.3 && n67.merchant?.model === `pet_merchant67_${lod}` && ["Idle", "Walk", "Talk", "Turn"].every((a) => n67.merchant.animations.includes(a)) && n67.board.length >= 1 && n67.board.every((b) => b.pickable) && n67.board.reduce((a, b) => a + b.tris, 0) <= (q === "high" ? 6000 : 3000), n67);
       }
