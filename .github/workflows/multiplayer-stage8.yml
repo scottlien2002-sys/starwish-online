@@ -126,12 +126,18 @@ jobs:
           git fetch -q --depth=1 origin gh-pages:refs/remotes/origin/gh-pages
           git fetch -q --depth=1 origin 172ab048154b715abc11542717b712ae2cf5b535 235e93cc562b917cf55dc4b95b954597152a5d87
           git rev-parse origin/gh-pages | tee /tmp/ghpages.sha
+          # A 已於 gh-pages 912f61c 套用遷移 → 模擬回歸改用遷移前的 gh-pages（48ec031）當基準，結果可重現
+          git fetch -q --depth=1 origin 48ec031a78bdf3fdd41d6bd6c37d0d706fc11cbc
+          echo 48ec031a78bdf3fdd41d6bd6c37d0d706fc11cbc | tee /tmp/premig.sha
       - name: Verify 12 files (size, SHA-1, glTF header) and build new asset-remap.json
-        run: node tools/mp-pages-c-migration.mjs verify origin/gh-pages /tmp/mig
+        run: node tools/mp-pages-c-migration.mjs verify $(cat /tmp/premig.sha) /tmp/mig
+      - name: Deployed gh-pages asset-remap.json equals D's migration output (A applied 912f61c)
+        run: |
+          for p in preview-mp81 preview-mp82; do git show origin/gh-pages:$p/asset-remap.json | cmp - /tmp/mig/$p/asset-remap.json && echo "$p deployed == migration output"; done
       - name: Stage simulated gh-pages (migrated without preview-combat-vfx / original)
         run: |
-          node tools/mp-pages-c-migration.mjs stage origin/gh-pages /tmp/pages-m migrated /tmp/mig
-          node tools/mp-pages-c-migration.mjs stage origin/gh-pages /tmp/pages-o original /tmp/mig
+          node tools/mp-pages-c-migration.mjs stage $(cat /tmp/premig.sha) /tmp/pages-m migrated /tmp/mig
+          node tools/mp-pages-c-migration.mjs stage $(cat /tmp/premig.sha) /tmp/pages-o original /tmp/mig
           test ! -e /tmp/pages-m/preview-combat-vfx
       - name: Prepare Stage 8.1 / 8.2 worktrees (deployed code, unchanged)
         run: |
