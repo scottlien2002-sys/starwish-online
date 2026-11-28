@@ -80,8 +80,9 @@ for (const name of browsers) {
       const npcInfo = await V(() => window.__starwishVillage.npcs());
       run.results.npcModels = npcInfo.stats;
       const npcIds = ["sword", "knight", "smith", "mage", "church", "circus", "warehouse", "guild"];
-      // 2026-11-28 使用者決定：生活化動畫、走動、巡邏、隨機 Pose 暫緩 → 所有村莊人物 NPC 靜態站姿（&npcanim=1 可恢復對照）
-      check("正式NPC：8 位都已載入，各 1 個網格；全部靜態站姿（不播骨架動作），面向原本方向", npcIds.every((id) => npcInfo.stats[id] && npcInfo.stats[id].meshes === 1) && npcIds.every((id) => npcInfo.state[id]?.anim === "Static" && Math.abs(npcInfo.state[id].facing - npcInfo.state[id].home) < 1e-6), npcInfo);
+      const v67early = npcIds.filter((id) => id !== "guild");
+      // 2026-11-29 使用者決定：設施 NPC 恢復原地活動（Idle／Turn／Talk／Act，不走動）；商會掌櫃 NPC010 是靜態模型（沒有骨架）→ 靜態站姿
+      check("正式NPC：8 位都已載入，各 1 個網格；七位 Tripo NPC 有待機／轉身／對話／職業小動作並播放待機，商會掌櫃靜態站姿", npcIds.every((id) => npcInfo.stats[id] && npcInfo.stats[id].meshes === 1) && v67early.every((id) => ["Idle", "Turn", "Talk", "Act"].every((a) => npcInfo.stats[id].animations.includes(a)) && ["Idle", "Act", "Turn"].includes(npcInfo.state[id]?.anim)) && npcInfo.state.guild?.anim === "Static" && new Set(v67early.map((id) => npcInfo.state[id].nextAct)).size >= 5, npcInfo);
       // Stage 6.6：全村美術升級（外觀開啟、草叢小花、NPC 眨眼形狀鍵與職業小動作）
       {
         const a66 = await V(() => window.__starwishVillage.art66());
@@ -209,7 +210,7 @@ for (const name of browsers) {
         run.results.boardTap = { near, far, dialog: dlg.slice(0, 60) };
         check("Stage 6.7 委託佈告欄：在佈告欄前點擊 → 開啟委託介面；離太遠 → 只提示靠近", near === "board" && /委託/.test(dlg) && far === "too-far", run.results.boardTap);
       }
-      check("正式NPC：對話時與結束後都維持靜態站姿（不播骨架動作；只轉整個角色面向玩家）", npcRes.filter((r) => r.id !== "board").every((r) => r.talkAnim === "Static" && r.afterAnim === "Static"), npcRes.map((r) => ({ id: r.id, talk: r.talkAnim, after: r.afterAnim })));
+      check("正式NPC：對話時播放對話動作（Talk／面向玩家），結束後回到待機；商會掌櫃靜態模型只整體轉向", npcRes.filter((r) => r.id !== "board").every((r) => r.id === "guild" ? r.talkAnim === "Static" && r.afterAnim === "Static" : (r.talkAnim === "Talk" || r.talkAnim === "Turn") && r.afterAnim !== "Talk"), npcRes.map((r) => ({ id: r.id, talk: r.talkAnim, after: r.afterAnim })));
       check("鐵匠只有一位（轉職＋裝備鑑定）", npcs.filter((n) => n.id === "smith").length === 1 && /轉職/.test(npcs.find((n) => n.id === "smith").role) && /鑑定/.test(npcs.find((n) => n.id === "smith").role), npcs.find((n) => n.id === "smith"));
       // 星願商會：選單 → 交易所三分類（裝備／寵物詳細資料）→ 購買 → 掛賣（鎖定）→ 取消（解鎖）→ 再掛賣 → 他人買走（示範）→ 領取收益
       {
