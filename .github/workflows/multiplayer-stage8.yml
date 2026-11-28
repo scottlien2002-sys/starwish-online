@@ -269,8 +269,10 @@ jobs:
           MP_E2E_N75: "1"
           MP_E2E_TAG: n75_
         run: |
-          node tests/e2e/run-mp-e2e.mjs dist chromium
-          MP_E2E_TAG=n75wk_ node tests/e2e/run-mp-e2e.mjs dist webkit
+          rc=0
+          node tests/e2e/run-mp-e2e.mjs dist chromium || rc=1
+          MP_E2E_TAG=n75wk_ node tests/e2e/run-mp-e2e.mjs dist webkit || rc=1
+          exit $rc
       - name: Shared asset plan + migration test (/shared-assets/v1 simulated, Chromium)
         id: migrate
         continue-on-error: true

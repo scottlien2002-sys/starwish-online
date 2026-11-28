@@ -1549,6 +1549,7 @@ class StarsproutGame {
       // 多人：命中、傷害、暴擊由伺服器 hit 事件決定（MpFieldCombat 收到後才畫命中與數字）
       onHit: () => undefined,
       onProjectile: (ev, vis) => {
+        if (ev.from === "sky" && this.mpField) vis ? this.mpField.sky.launchedA++ : this.mpField.sky.nullA++;
         if (!vis) return;
         this.mpShots.push({ vis, targetNid, origNid: targetNid, sky: ev.from === "sky", life: ev.maxRange / Math.max(0.1, ev.speed) + 0.8 });
       },
@@ -1590,6 +1591,10 @@ class StarsproutGame {
       const s = this.mpShots[i]!;
       s.life -= dt;
       if (!s.vis.alive) {
+        if (s.sky && this.mpField) {
+          this.mpField.sky.diedEarly++;
+          this.mpField.recordLanding(s.vis.pos.x, s.vis.pos.z, s.origNid, true, "a");
+        }
         this.mpShots.splice(i, 1);
         continue;
       }

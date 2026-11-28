@@ -466,6 +466,9 @@ try {
     results.samples.mp87 = { pick2 };
     if (pick2.length === 2) {
       const [m1, m2] = pick2;
+      // 鎖定紀錄只看這一段之後的（之前合作戰鬥、點畫面解鎖音效時也會選目標）
+      const [tA0, tB0] = await Promise.all([play(A, () => window.__starwishPlay.skillState().loop.now), play(B, () => window.__starwishPlay.skillState().loop.now)]);
+      const since = (log, t0) => log.filter((x) => x.t >= t0 - 0.05);
       await play(A, (id) => window.__starwishPlay.lockTarget(id, "enemy"), m1.id);
       await play(B, (id) => window.__starwishPlay.lockTarget(id, "enemy"), m2.id);
       const tD = Date.now();
@@ -492,8 +495,8 @@ try {
       await drive(A, 0, 0);
       await drive(B, 0, 0);
       const [lA, lB] = await Promise.all([play(A, () => window.__starwishPlay.lockState()), play(B, () => window.__starwishPlay.lockState())]);
-      const idsA = new Set(lA.log.filter((x) => x.kind === "enemy").map((x) => x.id));
-      const idsB = new Set(lB.log.filter((x) => x.kind === "enemy").map((x) => x.id));
+      const idsA = new Set(since(lA.log, tA0).filter((x) => x.kind === "enemy").map((x) => x.id));
+      const idsB = new Set(since(lB.log, tB0).filter((x) => x.kind === "enemy").map((x) => x.id));
       const [v1a, v1b, v2a, v2b] = await Promise.all([monOf(A, m1.id), monOf(B, m1.id), monOf(A, m2.id), monOf(B, m2.id)]);
       results.samples.mp87.diff = { hA, hB, idsA: [...idsA], idsB: [...idsB], v: [v1a?.hp, v1b?.hp, v2a?.hp, v2b?.hp] };
       check("Stage 8.7：A、B 同時各打各的鎖定目標，兩隻都被伺服器扣血；目標不會自動換成別隻", !!hA && !!hB && hA.hp < m1.hp && hB.hp < m2.hp && !idsA.has(m2.id) && !idsB.has(m1.id), results.samples.mp87.diff);
@@ -514,14 +517,20 @@ try {
         rM = await play(B, () => window.__starwishPlay.skill("star_meteor"));
         if (!rM.ok) await sleep(600);
       }
-      await sleep(4500);
-      const [fbM, faM] = await Promise.all([field(B), field(A)]);
+      // CI 軟體繪圖的遊戲時間比實際時間慢：等到兩邊都畫完星隕落地（最多 30 秒）
+      const nB0 = (fbm.skyLandings ?? []).filter((x) => x.self).length;
+      let fbM = fbm, faM = await field(A);
+      for (let k = 0; k < 60 && rM?.ok; k++) {
+        [fbM, faM] = await Promise.all([field(B), field(A)]);
+        if ((fbM.skyLandings ?? []).filter((x) => x.self).length > nB0 && (faM.skyLandings ?? []).some((x) => !x.self)) break;
+        await sleep(500);
+      }
       const landB = (fbM.skyLandings ?? []).filter((x) => x.self);
-      const lastB = landB.at(-1);
+      const lastB = landB.length > nB0 ? landB.at(-1) : null;
       const offB = lastB && lastB.tx !== null ? Math.hypot(lastB.x - lastB.tx, lastB.z - lastB.tz) : null;
       const landA = (faM.skyLandings ?? []).filter((x) => !x.self).at(-1);
       const offA = landA && landA.tx !== null ? Math.hypot(landA.x - landA.tx, landA.z - landA.tz) : null;
-      results.samples.mp87.meteor = { rM, lastB, offB, landA, offA, skillsOk: [fbm.skillsOk, fbM.skillsOk], lastReject: fbM.lastReject };
+      results.samples.mp87.meteor = { rM, lastB, offB, landA, offA, skillsOk: [fbm.skillsOk, fbM.skillsOk], lastReject: fbM.lastReject, skyB: fbM.sky, skyA: faM.sky, castsB: fbM.castsShown, remoteCastsA: faM.remoteCastsShown };
       if (rM?.ok) {
         check("Stage 8.7：星隕外觀落在目標位置（施放者畫面；與伺服器命中當下的判定位置一致，≤ 1.2 m）", offB !== null && offB <= 1.2, results.samples.mp87.meteor);
         check("Stage 8.7：其他玩家看到的星隕也落在同一個目標上（≤ 1.5 m）", offA !== null && offA <= 1.5, results.samples.mp87.meteor);
@@ -549,7 +558,7 @@ try {
       await sleep(1200);
       const mbEnd = await monOf(B, m2.id);
       const lB2 = await play(B, () => window.__starwishPlay.lockState());
-      const after = lB2.log.filter((x) => x.kind === "enemy" && x.id !== m2.id);
+      const after = since(lB2.log, tB0).filter((x) => x.kind === "enemy" && x.id !== m2.id);
       results.samples.mp87.invalid = { hp: mbEnd?.hp, current: lB2.current, after };
       if (mbEnd && mbEnd.hp <= 0) check("Stage 8.7：鎖定的怪物死亡後自動解除鎖定，沒有自動換別的目標", lB2.current === null && after.length === 0, results.samples.mp87.invalid);
       else results.samples.mp87.invalidSkipped = "B 在 40 秒內沒打倒目標（CI 畫面慢）；目標失效改由 D 的伺服器測試與 A 的單人 E2E 驗證";

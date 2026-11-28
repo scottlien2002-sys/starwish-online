@@ -114,6 +114,8 @@ export class MpFieldCombat {
   /** 統計（測試介面） */
   readonly stats = { attacksSent: 0, attacksOk: 0, attacksRejected: 0, skillsSent: 0, skillsOk: 0, hitsShown: 0, castsShown: 0, remoteCastsShown: 0, picksSent: 0, picksOk: 0, picksRejected: 0, monsterHitsTaken: 0, damageDealt: 0, lastReject: "", displacementsShown: 0, duplicateEventsIgnored: 0, castsCancelled: 0, ownNumbers: 0 };
   /** Stage 8.7：星隕外觀落點（x,z）與當時目標位置（tx,tz）；測試用來確認外觀落點＝伺服器判定位置 */
+  /** 星隕外觀統計（d＝這裡的簡化畫面；a＝A 的 CombatFx） */
+  readonly sky = { launchedD: 0, nullD: 0, launchedA: 0, nullA: 0, diedEarly: 0 };
   readonly skyLandings: { x: number; z: number; tx: number | null; tz: number | null; self: boolean; via: "a" | "d"; t: number }[] = [];
   private readonly dedupe = new CombatEventDedupe();
   private dedupeWelcome = 0;
@@ -586,6 +588,7 @@ export class MpFieldCombat {
           dir = ev.fx === "swordWave" || !tpos ? fwd.clone() : tpos.subtract(from);
         }
         const p = this.vfx.launch(ev.fx, from, dir, ev.speed, { owner, palette: ev.palette ?? def.palette, distance: dist });
+        if (ev.from === "sky") p ? this.sky.launchedD++ : this.sky.nullD++;
         // 星隕（從天而降）也追同一個目標：伺服器以命中當下的目標位置判定（D 8.6R §4），外觀落點要一致
         if (p) this.projectiles.push({ p, targetNid: ev.homing || ev.from === "sky" ? c.targetNid : 0, origNid: c.targetNid, life: ev.maxRange / ev.speed + (ev.from === "sky" ? 0.8 : 0.3), sky: ev.from === "sky", self: c.self });
         return;
@@ -607,6 +610,10 @@ export class MpFieldCombat {
       const P = this.projectiles[i]!;
       P.life -= dt;
       if (!P.p.alive) {
+        if (P.sky) {
+          this.sky.diedEarly++;
+          this.recordLanding(P.p.pos.x, P.p.pos.z, P.origNid, P.self, "d");
+        }
         this.projectiles.splice(i, 1);
         continue;
       }
@@ -694,6 +701,7 @@ export class MpFieldCombat {
       vfx: { ...this.vfx.stats },
       sharedFx: !this.ownsFx,
       skyLandings: this.skyLandings.slice(-10),
+      sky: { ...this.sky },
       audio: this.audio ? { ready: this.audio.ready, played: this.audio.played } : null,
       self: this.client.self,
       monsterHp: [...this.byNid.entries()].map(([nid, m]) => [nid, m.instance.instanceId, m.instance.currentHp, m.instance.currentState]),
