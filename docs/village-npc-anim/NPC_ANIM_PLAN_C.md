@@ -1,6 +1,9 @@
 # 星芽村人形 NPC 生活化動畫：盤點與 Tripo 製作需求（Claude C）
 
-日期：2026-11-28　狀態：**等待使用者在 Tripo 製作綁骨與動畫**（C 判斷現有工具無法做到高品質，理由見 §2）
+日期：2026-11-28　狀態：**暫緩（使用者 2026-11-28 23:22 決定）**。規格保留，日後再安排製作。
+- 現階段不重做 A-Pose 模型、不重新綁骨、不做額外生活化動畫；所有村莊 NPC 保留現有模型與行為。
+- NPC010 商會掌櫃使用最新交付模型、維持靜態站姿，由 B 更新到村莊。原檔與接入建議在 `assets/npc010-merchant` 分支的 `art/npc010/`（addeb52）。
+- 下方是暫緩前的盤點與 Tripo 製作需求（C 判斷現有工具無法做到高品質，理由見 §2）。
 相關：`Starwish_Stage6_7_NPC_Integration_Report.md`（B）、`Starwish_Novice_N75_Male_Tech_Spec.md`（A）
 
 ## 1. 盤點（唯讀，來源 `feature/render-stage75-novice` 461fb9e，B 的 Stage 6.7 產出）
