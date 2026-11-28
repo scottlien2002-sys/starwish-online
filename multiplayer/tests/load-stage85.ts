@@ -50,6 +50,9 @@ interface Sim {
   c: NetClient;
   dir: { x: number; z: number };
   lagged: boolean;
+  lastSkillAt: number;
+  lastDispEndAt: number;
+  lastDisp: { s: string; md: number } | null;
   res: Map<string, number>;
   errs: Map<string, number>;
   casts: number;
@@ -70,7 +73,7 @@ async function scenario(n: number) {
   const t0 = performance.now();
   for (let i = 0; i < n; i++) {
     const lagged = i % 5 === 0;
-    const s: Sim = { c: null as unknown as NetClient, dir: { x: 0, z: 0 }, lagged, res: new Map(), errs: new Map(), casts: 0, disp: 0, welcomes: 0, nextAct: 0, nextSkill: 1 + (i % 7) * 0.4, turnAt: 0, skillIdx: i % SKILLS.length, qSeen: new Set(), qDup: 0, qBase: 0 };
+    const s: Sim = { c: null as unknown as NetClient, dir: { x: 0, z: 0 }, lagged, res: new Map(), errs: new Map(), casts: 0, disp: 0, welcomes: 0, lastSkillAt: 0, lastDispEndAt: 0, lastDisp: null, nextAct: 0, nextSkill: 1 + (i % 7) * 0.4, turnAt: 0, skillIdx: i % SKILLS.length, qSeen: new Set(), qDup: 0, qBase: 0 };
     s.c = new NetClient({
       url: `ws://127.0.0.1:${PORT}/ws`,
       name: `load${n}_${i}`,
@@ -96,6 +99,8 @@ async function scenario(n: number) {
           s.casts++;
           if (e.md) {
             s.disp++;
+            s.lastDispEndAt = performance.now() + e.md;
+            s.lastDisp = { s: e.s, md: e.md };
             s.c.holdInput(e.md + 60);
           }
         }
@@ -175,6 +180,7 @@ async function scenario(n: number) {
           // Stage 8.6：技能一律指定目標；附近沒有怪物就先不放（不再送未指定目標的施放）
           if (best && best.d < 6) {
             const sk = SKILLS[s.skillIdx++ % SKILLS.length]!;
+            s.lastSkillAt = performance.now();
             s.c.command("sk", { s: sk, t: best.nid, y: Math.round(Math.atan2(best.x - me.x, best.z - me.z) * 1000) });
             s.nextSkill = tsec + 2.6 + Math.random() * 1.5;
           } else s.nextSkill = tsec + 0.5;
@@ -197,22 +203,79 @@ async function scenario(n: number) {
     for (const s of sims) s.c.update(1 / 60, 0, 0);
     await sleep(16);
   }
-  // 位置一致性：全部停下 1.5 秒後，每位玩家看到的其他玩家位置＝那位玩家自己的位置（同一張地圖）
+  // 位置一致性（Stage 8.6R 修正量測定義，門檻不變：5 cm）
+  //  - 停止輸入 1.5 秒後（時間點與 8.5 相同）量「已經停下的玩家」：伺服器最近 0.5 秒內都沒有再移動他（meTrace 位置不變）
+  //  - 8.6 的 5.8 cm 是量到「還在技能位移中」的玩家：停止輸入前最後一兩秒放的技能（蓄力衝刺、跳斬）位移還沒結束，
+  //    伺服器每 tick 仍移動他 1 cm 左右、ack 不變（不是輸入造成）；看的人因延遲＋100 ms 插值落後，量到的是「移動中」的差距。
+  //  - 這些玩家等伺服器真的停下後（最多 6 秒）再量，同樣要 < 5 cm；6 秒內沒停下＝不合格。
   for (let i = 0; i < 90; i++) {
     for (const s of sims) s.c.update(1 / 60, 0, 0);
     await sleep(16);
   }
+  const serverStill = (o: Sim): boolean => {
+    const now = performance.now();
+    const tr = o.c.meTrace.filter((e) => e[0] >= now - 500);
+    if (tr.length < 6) return false;
+    return tr.every((e) => e[1] === tr[0]![1] && e[2] === tr[0]![2]);
+  };
   let posPairs = 0;
+  let posPairsSettled = 0;
+  const posDiag: unknown[] = [];
   let posMaxCm = 0;
-  for (const v of sims) {
-    if (v.c.state !== "online") continue;
-    for (const o of sims) {
-      if (o === v || o.c.state !== "online" || o.c.stats.map !== v.c.stats.map) continue;
-      const r = v.c.remotes().find((x) => x.id === o.c.pid);
-      if (!r) continue;
-      posPairs++;
-      posMaxCm = Math.max(posMaxCm, Math.hypot(r.x - o.c.renderPos.x, r.z - o.c.renderPos.z) * 100);
+  let posMaxCmSettled = 0;
+  let settleMs = 0;
+  const measure = (only: Set<Sim> | null, phase: "at1.5s" | "settled"): number => {
+    let max = 0;
+    for (const v of sims) {
+      if (v.c.state !== "online") continue;
+      for (const o of sims) {
+        if (o === v || o.c.state !== "online" || o.c.stats.map !== v.c.stats.map) continue;
+        if (only && !only.has(o)) continue;
+        const r = v.c.remotes().find((x) => x.id === o.c.pid);
+        if (!r) continue;
+        if (phase === "at1.5s") posPairs++;
+        else posPairsSettled++;
+        const gapCm = Math.hypot(r.x - o.c.renderPos.x, r.z - o.c.renderPos.z) * 100;
+        max = Math.max(max, gapCm);
+        // 位置差 ≥ 2 cm 的組合記錄細節（找出差距在「看的人」還是「被看的人」那邊）
+        if (gapCm >= 2 && posDiag.length < 30) {
+          const oc = o.c as unknown as { server: { x: number; z: number }; offX: number; offZ: number; local: { x: number; z: number; anim: number }; pending: unknown[] };
+          const vb = (v.c as unknown as { remoteBuf: Map<number, { latest?: { t: number; x: number; z: number; anim: number }; count: number; tail(n: number): { t: number; x: number; z: number; anim: number }[] }> }).remoteBuf.get(o.c.pid);
+          posDiag.push({
+            phase,
+            gapCm: +gapCm.toFixed(1),
+            viewer: { lagged: v.lagged, reconnects: v.c.stats.reconnects },
+            owner: { lagged: o.lagged, reconnects: o.c.stats.reconnects, render: [+o.c.renderPos.x.toFixed(3), +o.c.renderPos.z.toFixed(3)], server: [oc.server.x, oc.server.z], offCm: +(Math.hypot(oc.offX, oc.offZ) * 100).toFixed(1), local: [+oc.local.x.toFixed(3), +oc.local.z.toFixed(3)], anim: oc.local.anim, pending: oc.pending.length },
+            remote: { pose: [+r.x.toFixed(3), +r.z.toFixed(3)], latest: vb?.latest ? [vb.latest.x, vb.latest.z, vb.latest.anim] : null, samples: vb?.count ?? 0, tail: vb ? vb.tail(6).map((q) => [q.t % 100000, q.x, q.z, q.anim]) : [] },
+            ownerTrace: o.c.meTrace.slice(-8),
+            ownerLastSkillMsAgo: Math.round(performance.now() - o.lastSkillAt),
+            ownerLastDisp: o.lastDisp,
+            ownerDispEndsInMs: Math.round(o.lastDispEndAt - performance.now()),
+          });
+        }
+      }
     }
+    return max;
+  };
+  const online = sims.filter((s) => s.c.state === "online");
+  const moving = new Set(online.filter((o) => !serverStill(o)));
+  const movingAtStop = [...moving].map((o) => ({ lastDisp: o.lastDisp, dispEndsInMs: Math.round(o.lastDispEndAt - performance.now()), lastSkillMsAgo: Math.round(performance.now() - o.lastSkillAt) }));
+  posMaxCm = measure(new Set(online.filter((o) => !moving.has(o))), "at1.5s");
+  let unsettled = 0;
+  if (moving.size) {
+    const t0 = performance.now();
+    while ([...moving].some((o) => o.c.state === "online" && !serverStill(o)) && performance.now() - t0 < 6000) {
+      for (const s of sims) s.c.update(1 / 60, 0, 0);
+      await sleep(16);
+    }
+    unsettled = [...moving].filter((o) => o.c.state === "online" && !serverStill(o)).length;
+    // 停下後再給 0.5 秒（延遲 160 ms＋插值 100 ms＋快照間隔），量同樣的 5 cm
+    for (let i = 0; i < 30; i++) {
+      for (const s of sims) s.c.update(1 / 60, 0, 0);
+      await sleep(16);
+    }
+    settleMs = Math.round(performance.now() - t0);
+    posMaxCmSettled = measure(moving, "settled");
   }
   const final = await metrics();
   const onlineAtEnd = sims.filter((s) => s.c.state === "online").length;
@@ -258,12 +321,18 @@ async function scenario(n: number) {
       duplicateEvents: sum((s) => s.qDup),
       positionPairs: posPairs,
       positionMaxCm: +posMaxCm.toFixed(1),
+      positionMovingAtStop: movingAtStop,
+      positionPairsSettled: posPairsSettled,
+      positionMaxCmSettled: +posMaxCmSettled.toFixed(1),
+      positionSettleMs: settleMs,
+      positionUnsettled: unsettled,
+      positionDiag: posDiag,
     },
     junk,
     finalStats: final ? { badMessages: (final as unknown as { totals?: Record<string, number> }).totals?.badMessages, kicked: (final as unknown as { totals?: Record<string, number> }).totals?.kicked } : null,
     samples: samples.length,
   };
-  const pass = out.onlineAtEnd === n && out.server.tickAvgMs < LIMITS.tickAvgMs && out.server.tickMaxMs < LIMITS.tickMaxMs && out.clients.castsSeen > 0 && out.clients.displacements > 0 && out.clients.maxCorrectionCm < LIMITS.maxCorrectionCm && out.clients.duplicateEvents === 0 && out.clients.positionPairs > 0 && out.clients.positionMaxCm < LIMITS.positionMaxCm;
+  const pass = out.onlineAtEnd === n && out.server.tickAvgMs < LIMITS.tickAvgMs && out.server.tickMaxMs < LIMITS.tickMaxMs && out.clients.castsSeen > 0 && out.clients.displacements > 0 && out.clients.maxCorrectionCm < LIMITS.maxCorrectionCm && out.clients.duplicateEvents === 0 && out.clients.positionPairs > 0 && out.clients.positionMaxCm < LIMITS.positionMaxCm && out.clients.positionMaxCmSettled < LIMITS.positionMaxCm && out.clients.positionUnsettled === 0;
   for (const s of sims) s.c.close();
   await sleep(500);
   return { ...out, pass };

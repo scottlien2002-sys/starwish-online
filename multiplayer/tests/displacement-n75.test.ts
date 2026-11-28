@@ -194,8 +194,12 @@ test("跳斬、蓄力衝刺 × 地圖邊界／溪流／碰撞物：停在障礙�
 });
 
 test("跳斬的範圍判定用落地位置：起點打不到、落地打得到的怪物被命中", async () => {
-  const srv = await startServer({ allowUntargetedSkills: true }); // 位移測試在空地施放（Stage 8.6 起正式伺服器必須指定目標）
+  // Stage 8.6R：命中率 95%（rules.hitRate）→ 隨機 5% 會「範圍內但未命中」（ms=1, d=0），這是 8.6 偶發失敗的根本原因。
+  // 範圍判定與命中擲骰分開驗：範圍內＝一定有這隻怪的命中事件；擲到未命中就再放一次，直到確認有傷害。種子可用 SEED 重現
+  const seed = Number(process.env.SEED) || ((Date.now() >>> 0) % 1_000_000) + 1;
+  const srv = await startServer({ allowUntargetedSkills: true, combatSeed: seed }); // 位移測試在空地施放（Stage 8.6 起正式伺服器必須指定目標）
   const a = new CombatBot(srv, "landing");
+  let rolledMiss = 0;
   try {
     await a.online();
     const rm = room(srv, a);
@@ -231,13 +235,31 @@ test("跳斬的範圍判定用落地位置：起點打不到、落地打得到�
         }
         await untilT(() => a.ev.slice(n0).some((e) => e.k === "end" && e.c === cast.c), 5000, "end");
         const hits = a.ev.slice(n0).filter((e): e is Extract<CombatEvent, { k: "hit" }> => e.k === "hit" && e.c === cast.c && e.t === m.nid);
-        const q2 = inst.currentPosition;
+        // Stage 8.6R：用「命中當下」伺服器判定用的位置（cb.hitAudit），不是技能結束後的位置
+        // （8.6 的另一種偶發失敗：命中後怪物被激怒走動，技能結束時才量 → 量到的距離超過範圍）
+        const au = cb.hitAudit.find((x) => x.c === cast.c && x.t === m.nid);
+        const q2 = au ? { x: au.mx, z: au.mz } : inst.currentPosition;
+        const pl = au ? { x: au.px, z: au.pz } : { x: p.x, z: p.z };
         const startGap = Math.hypot(q2.x - sx, q2.z - sz) - br;
-        const landGap = Math.hypot(q2.x - p.x, q2.z - p.z) - br;
-        results.landing = { monster: inst.definition.monsterId, startGapM: +startGap.toFixed(2), landGapM: +landGap.toFixed(2), radius, slack: RULES.latencySlack, hits: hits.map((h) => ({ d: h.d, cr: h.cr, ms: h.ms })), hp: [hp0, inst.currentHp] };
+        const landGap = Math.hypot(q2.x - pl.x, q2.z - pl.z) - br;
+        const qEnd = inst.currentPosition;
+        const landGapAtEnd = Math.hypot(qEnd.x - p.x, qEnd.z - p.z) - br;
+        results.landing = { seed, monster: inst.definition.monsterId, startGapM: +startGap.toFixed(2), landGapM: +landGap.toFixed(2), landGapAtEndM: +landGapAtEnd.toFixed(2), audit: au ?? null, radius, slack: RULES.latencySlack, hits: hits.map((h) => ({ d: h.d, cr: h.cr, ms: h.ms })), hp: [hp0, inst.currentHp], rolledMiss };
         if (startGap <= radius + RULES.latencySlack || hits.length === 0) break; // 怪物自己走動了：換一隻
-        assert.ok(hits.length === 1 && hits[0]!.d > 0 && hits[0]!.ms === 0, `落地命中 ${JSON.stringify(hits)}`);
-        assert.ok(landGap <= radius + RULES.latencySlack, "命中時在落地位置的範圍內");
+        assert.equal(hits.length, 1, `範圍判定：落地位置範圍內一次（seed ${seed}）${JSON.stringify(hits)}`);
+        assert.ok(au, "伺服器有這一下命中的稽核紀錄");
+        assert.ok(landGap <= radius + RULES.latencySlack, `命中時在落地位置的範圍內（seed ${seed}）${JSON.stringify(results.landing)}`);
+        if (hits[0]!.ms === 1) {
+          // 範圍內但命中擲骰未中：伺服器正確回報 0 傷害；同一隻再試，確認傷害結算
+          assert.equal(hits[0]!.d, 0, "未命中不扣血");
+          assert.equal(hits[0]!.mr, 1, "未命中原因＝命中擲骰（不是揮空、不是投射物消失）");
+          assert.equal(inst.currentHp, hp0, "未命中血量不變");
+          rolledMiss++;
+          if (rolledMiss > 6) assert.fail(`連續未命中 ${rolledMiss} 次（seed ${seed}）`);
+          k--;
+          continue;
+        }
+        assert.ok(hits[0]!.d > 0 && hp0 - inst.currentHp === hits[0]!.d, `落地命中有傷害（seed ${seed}）${JSON.stringify(hits)}`);
         done = true;
       }
     }

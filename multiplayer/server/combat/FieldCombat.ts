@@ -33,7 +33,7 @@ import type { ServerPlayer, SkillDisplacement } from "../Room.ts";
 import { COMBAT_TEST_RULES as R, SKILL_DISPLACEMENT_TEST as DISP } from "./rules.ts";
 import { PLAYER_RADIUS } from "../../../src/maps/starsprout/route.ts";
 import { loadCombatData, type CombatData } from "./data.ts";
-import { MP_TEST, SUPPORT_SKILLS_TEST, supportBase, targetingOf, type SkillTargeting, type SupportSkillTest, type TargetRef } from "./targeting.ts";
+import { BASIC_ATTACK_TARGET_TYPE, MP_TEST, SUPPORT_SKILLS_TEST, needsEnemy, supportBase, targetingOf, type SkillTargeting, type SupportSkillTest, type TargetError, type TargetRef } from "./targeting.ts";
 
 /** 玩家基礎能力值（Claude A 測試設定；寵物加成在 Stage 8.4 移到伺服器前一律不採用客戶端數值） */
 export const SERVER_BASE_STATS = FIELD_TEST.baseStats;
@@ -46,6 +46,12 @@ export interface ServerMonster {
   lastSent: MonTuple | null;
   deaths: number;
   settledDeath: number;
+  /** Stage 8.6R：第幾條命（每次由活轉死＋1，不論死因）。施放時記下，命中時不同＝原目標已失效（重生後的新個體不算同一個目標） */
+  life: number;
+  aliveSeen: boolean;
+  /** 最近一次死亡的位置（星隕落在目標最後位置） */
+  lastDeathX?: number;
+  lastDeathZ?: number;
 }
 
 export interface LootEntity {
@@ -69,11 +75,15 @@ interface PendingHit {
   skill: SkillDef | null;
   spec: HitSpec | null;
   targetNid: number;
+  /** Stage 8.6R：施放時目標的「第幾條命」（deaths）。命中時不同＝目標已死亡或重生，視為失效（不打重生後的新個體） */
+  targetLife?: number;
   /** 施放時的位置與朝向（範圍判定用） */
   x: number;
   z: number;
   yaw: number;
-  /** Stage 8.6："__rel"＝投射物放出檢查點；support＝輔助效果生效 */
+  /** Stage 8.6R：投射物放出的時間（伺服器時鐘；只有投射物命中才有） */
+  releaseAt?: number;
+  /** Stage 8.6：support＝輔助效果生效 */
   support?: SupportSkillTest;
   targetPid?: number;
 }
@@ -85,8 +95,6 @@ interface CastLock {
   targetPid: number;
   targeting: SkillTargeting;
   cancelled: boolean;
-  /** 投射物已放出（之後失效依 afterRelease 處理） */
-  released: boolean;
 }
 
 export interface CombatCounters {
@@ -109,6 +117,10 @@ export interface CombatCounters {
   /** Stage 8.6 指定目標：取消的施放、消失的投射物、輔助施放、治療、增益 */
   castsCancelled?: number;
   projectilesFizzled?: number;
+  /** Stage 8.6R：輔助效果生效時目標失效而落空 */
+  supportFizzled?: number;
+  /** Stage 8.6R：目標驗證失敗的細部原因 */
+  targetRejectWhy?: Record<string, number>;
   supportCasts?: number;
   heals?: number;
   buffs?: number;
@@ -137,7 +149,24 @@ export class FieldCombat {
   readonly loot = new Map<string, LootEntity>();
   private readonly byNid = new Map<number, ServerMonster>();
   private readonly pending: PendingHit[] = [];
-  private readonly resolved = new Set<string>();
+  /** 一段命中對同一目標只結算一次（castId＋hitId＋targetId）。Stage 8.6R：依施放分組，施放全部結算完就清掉（長時間運作不累積） */
+  private readonly resolvedByCast = new Map<number, Set<string>>();
+  /** Stage 8.6R 稽核：最近 128 筆命中當下的伺服器位置（測試、除錯；不送給用戶端） */
+  readonly hitAudit: { c: number; h: string; t: number; at: number; px: number; pz: number; mx: number; mz: number; d: number; ms: 0 | 1 }[] = [];
+  private wasResolved(castId: number, key: string): boolean {
+    return this.resolvedByCast.get(castId)?.has(key) ?? false;
+  }
+  private markResolved(castId: number, key: string): void {
+    let set = this.resolvedByCast.get(castId);
+    if (!set) this.resolvedByCast.set(castId, (set = new Set()));
+    set.add(key);
+  }
+  /** 施放已沒有任何待結算命中：釋放鎖定與去重紀錄 */
+  private finishCast(castId: number): void {
+    if (this.pending.some((x) => x.castId === castId)) return;
+    this.locks.delete(castId);
+    this.resolvedByCast.delete(castId);
+  }
   /** Stage 8.6：施放中的目標鎖定 */
   private readonly locks = new Map<number, CastLock>();
   /** 測試用：允許不指定目標施放攻擊技能（只有舊的位移測試使用；正式伺服器一律 false） */
@@ -154,7 +183,10 @@ export class FieldCombat {
   /** 送背包更新給玩家（GameServer 提供） */
   onInventory: (p: ServerPlayer) => void = () => {};
 
-  constructor(host: CombatHost, store: CharacterStore, seed = Date.now() >>> 0) {
+  /** 戰鬥亂數種子（測試失敗時記錄，方便重現） */
+  readonly seed: number;
+  constructor(host: CombatHost, store: CharacterStore, seed: number = Date.now() >>> 0) {
+    this.seed = seed;
     this.host = host;
     this.store = store;
     this.data = loadCombatData();
@@ -169,7 +201,7 @@ export class FieldCombat {
     const add = (ctl: MonsterController): void => {
       const p = ctl.instance.currentPosition;
       p.y = host.ground(p.x, p.z);
-      const m: ServerMonster = { nid: nid++, ctl, threat: new Map(), dmgBy: new Map(), lastSent: null, deaths: 0, settledDeath: 0 };
+      const m: ServerMonster = { nid: nid++, ctl, threat: new Map(), dmgBy: new Map(), lastSent: null, deaths: 0, settledDeath: 0, life: 0, aliveSeen: ctl.instance.isAlive };
       this.monsters.push(m);
       this.byNid.set(m.nid, m);
     };
@@ -196,9 +228,17 @@ export class FieldCombat {
     return { ...combatTuningFromStats(s), attackSpeed: s.attackSpeed };
   }
 
-  private reject(reason: string): { ok: false; err: string } {
+  private reject(reason: string): { ok: false; err: string; why?: string } {
     this.counters.attacksRejected[reason] = (this.counters.attacksRejected[reason] ?? 0) + 1;
     return { ok: false, err: reason };
+  }
+
+  /** Stage 8.6R：目標驗證失敗＝A 的四個代碼（err）＋伺服器細部原因（why，只給除錯／測試） */
+  private rejectTarget(err: TargetError, why: string): { ok: false; err: string; why: string } {
+    this.counters.attacksRejected[err] = (this.counters.attacksRejected[err] ?? 0) + 1;
+    this.counters.targetRejectWhy = this.counters.targetRejectWhy ?? {};
+    this.counters.targetRejectWhy[why] = (this.counters.targetRejectWhy[why] ?? 0) + 1;
+    return { ok: false, err, why };
   }
 
   private canAct(p: ServerPlayer, nowS: number): string | null {
@@ -214,13 +254,17 @@ export class FieldCombat {
   }
 
   // ---------------- 玩家普通攻擊 ----------------
-  attack(p: ServerPlayer, targetNid: number, nowS: number): { ok: true; castId: number; hitAt: number } | { ok: false; err: string } {
+  attack(p: ServerPlayer, targetNid: number, nowS: number): { ok: true; castId: number; hitAt: number } | { ok: false; err: string; why?: string } {
     const why = this.canAct(p, nowS);
     if (why) return this.reject(why);
-    if (nowS < p.cs.nextAtk - R.cooldownSlack) return this.reject("cooldown");
+    // A 規格 §3：普通攻擊（enemy_single）也照同一流程：目標驗證先做
+    void BASIC_ATTACK_TARGET_TYPE;
+    if (!targetNid) return this.rejectTarget("no_target", "no_target");
     const m = this.byNid.get(targetNid);
-    if (!m || !m.ctl.instance.isAlive) return this.reject("bad_target");
-    if (this.distToBody(p, m) > R.attackRange + R.latencySlack) return this.reject("out_of_range");
+    if (!m) return this.rejectTarget("target_dead", "monster_missing");
+    if (!m.ctl.instance.isAlive) return this.rejectTarget("target_dead", "monster_dead");
+    if (this.distToBody(p, m) > R.attackRange + R.latencySlack) return this.rejectTarget("out_of_range", "out_of_range");
+    if (nowS < p.cs.nextAtk - R.cooldownSlack) return this.reject("cooldown");
     const t = this.tuning(p);
     const rate = attackPlaybackRate(t.attackSpeed);
     const hitDelay = ANIM_TIMING.attack.hit / rate;
@@ -241,7 +285,7 @@ export class FieldCombat {
   }
 
   // ---------------- 技能（Claude C 的展示技能資料；技能不代表正式職業技能） ----------------
-  skill(p: ServerPlayer, skillId: string, ref: TargetRef | number, yawMrad: number | null, nowS: number): { ok: true; castId: number; hits: number; duration: number } | { ok: false; err: string } {
+  skill(p: ServerPlayer, skillId: string, ref: TargetRef | number, yawMrad: number | null, nowS: number): { ok: true; castId: number; hits: number; duration: number } | { ok: false; err: string; why?: string } {
     const tref: TargetRef = typeof ref === "number" ? { nid: ref, pid: 0 } : ref;
     const why = this.canAct(p, nowS);
     if (why) return this.reject(why);
@@ -250,17 +294,27 @@ export class FieldCombat {
     const def = skillById(skillId);
     if (!def) return this.reject("unknown_skill");
     if (def.weapon !== p.appearance.weapon) return this.reject("wrong_weapon");
+    // Stage 8.6R：目標驗證＝A 的 Target Lock v1 §3（順序與代碼相同），之後才看冷卻、魔力
+    const tg: SkillTargeting = targetingOf(def.id) ?? { type: "enemy_front", mpCost: 0 };
+    let target: ServerMonster | undefined;
+    if (tg.type === "self_area" || tg.type === "self") {
+      // 不需要目標；鎖定的敵人只用來決定面向（A：target＝鎖定的敵人或 null；不會因目標失敗）
+      const m = tref.nid ? this.byNid.get(tref.nid) : undefined;
+      target = m && m.ctl.instance.isAlive && !tref.pid ? m : undefined;
+    } else if (needsEnemy(tg.type)) {
+      if (!tref.nid && !tref.pid && !this.allowUntargetedSkills) return this.rejectTarget("no_target", "no_target");
+      if (tref.pid) return this.rejectTarget("invalid_target", tref.pid === p.pid ? "self_for_enemy_skill" : "ally_for_enemy_skill");
+      if (tref.nid) {
+        const m = this.byNid.get(tref.nid);
+        if (!m) return this.rejectTarget("target_dead", "monster_missing");
+        if (!m.ctl.instance.isAlive) return this.rejectTarget("target_dead", "monster_dead");
+        if (this.distToBody(p, m) > def.range + R.latencySlack) return this.rejectTarget("out_of_range", "out_of_range");
+        target = m;
+      }
+    } else return this.rejectTarget("invalid_target", "unsupported_target_type");
+    const targetNid = target?.nid ?? 0;
     const cdUntil = p.cs.cds.get(def.id) ?? 0;
     if (nowS < cdUntil - R.cooldownSlack) return this.reject("skill_cooldown");
-    // Stage 8.6 指定目標：攻擊技能只能指定怪物；沒有指定不得施放；目標要存在、存活、在同一張地圖、在距離內
-    const tg: SkillTargeting = targetingOf(def.id) ?? { type: "enemy", requireTarget: true, mpCost: 0, lost: { beforeRelease: "cancel", afterRelease: "fizzle" } };
-    if (tref.pid) return this.reject("wrong_target_type");
-    const targetNid = tref.nid;
-    const target = targetNid ? this.byNid.get(targetNid) : undefined;
-    if (!targetNid && tg.requireTarget && !this.allowUntargetedSkills) return this.reject("need_target");
-    if (targetNid && (!target || !target.ctl.instance.isAlive)) return this.reject("bad_target");
-    if (target && this.distToBody(p, target) > def.range + R.latencySlack) return this.reject("out_of_range");
-    if (!target && def.faceTarget && def.events.some((e) => e.kind === "projectile" && e.homing)) return this.reject("need_target");
     if (p.cs.mp < tg.mpCost) return this.reject("no_mp");
     const clip = this.data.clips[p.gender][def.clip];
     if (!clip) return this.reject("no_clip");
@@ -291,16 +345,15 @@ export class FieldCombat {
       }
       for (const fe of tl.advance(step)) {
         if (fe.event.kind === "hit") {
-          this.pending.push({ at: nowS + el, castId, hitId: fe.event.hit.id, pid: p.pid, skill: def, spec: fe.event.hit, targetNid, x: p.x, z: p.z, yaw });
+          this.pending.push({ at: nowS + el, castId, hitId: fe.event.hit.id, pid: p.pid, skill: def, spec: fe.event.hit, targetNid, targetLife: target?.life, x: p.x, z: p.z, yaw });
           tl.hitstop(fe.event.hit.hitstopMs);
           n++;
         } else if (fe.event.kind === "projectile") {
           const q = target?.ctl.instance.currentPosition;
           // 飛行距離：一般投射物＝施放者到目標；從天而降（星隕）＝與畫面相同的高空落點距離（C 的落下起點：目標上方 (−2.2, 9, −1.5)）
           const dist = fe.event.from === "sky" ? SKY_DROP_M : q ? Math.min(fe.event.maxRange, Math.hypot(q.x - p.x, q.z - p.z)) : fe.event.maxRange;
-          // Stage 8.6：放出那一刻檢查目標（放出前目標失效 → 取消，不換目標）
-          this.pending.push({ at: nowS + el, castId, hitId: "__rel", pid: p.pid, skill: def, spec: null, targetNid, x: p.x, z: p.z, yaw });
-          this.pending.push({ at: nowS + el + dist / fe.event.speed, castId, hitId: fe.event.hit.id, pid: p.pid, skill: def, spec: fe.event.hit, targetNid, x: p.x, z: p.z, yaw });
+          // Stage 8.6R（A §7）：放出前目標失效也不取消——照常放出，命中時找不到目標就落空（不換目標）
+          this.pending.push({ at: nowS + el + dist / fe.event.speed, releaseAt: nowS + el, castId, hitId: fe.event.hit.id, pid: p.pid, skill: def, spec: fe.event.hit, targetNid, targetLife: target?.life, x: p.x, z: p.z, yaw });
           n++;
         }
       }
@@ -313,12 +366,13 @@ export class FieldCombat {
       p.cs.mp -= tg.mpCost;
       p.cs.statsDirty = true;
     }
-    this.locks.set(castId, { pid: p.pid, targetNid, targetPid: 0, targeting: tg, cancelled: false, released: !def.events.some((e) => e.kind === "projectile") });
+    this.locks.set(castId, { pid: p.pid, targetNid, targetPid: 0, targeting: tg, cancelled: false });
     p.cs.busyUntil = nowS + duration;
     p.cs.nextAtk = Math.max(p.cs.nextAtk, nowS + duration);
     this.counters.attacksAccepted++;
     if (target) this.addThreat(target, p.pid, 1);
-    this.emit({ k: "cast", c: castId, p: p.pid, s: def.id, t: targetNid, x: toCm(p.x), z: toCm(p.z), y: toMrad(yaw), st: Date.now(), r: Math.round(rate * 1000), dur: Math.round(duration * 1000), ...(disp ? { ex: toCm(disp.ex), ez: toCm(disp.ez), md: Math.round(disp.dur * 1000) } : {}) });
+    const ctr = tg.type === "enemy_area" && target ? target.ctl.instance.currentPosition : tg.type === "self_area" ? { x: p.x, z: p.z } : target ? target.ctl.instance.currentPosition : null;
+    this.emit({ k: "cast", c: castId, p: p.pid, s: def.id, t: targetNid, ...(ctr ? { cx: toCm(ctr.x), cz: toCm(ctr.z) } : {}), x: toCm(p.x), z: toCm(p.z), y: toMrad(yaw), st: Date.now(), r: Math.round(rate * 1000), dur: Math.round(duration * 1000), ...(disp ? { ex: toCm(disp.ex), ez: toCm(disp.ez), md: Math.round(disp.dur * 1000) } : {}) });
     this.pending.push({ at: nowS + duration, castId, hitId: "__end", pid: p.pid, skill: def, spec: null, targetNid: 0, x: p.x, z: p.z, yaw });
     return { ok: true, castId, hits: n, duration };
   }
@@ -327,19 +381,26 @@ export class FieldCombat {
    * Stage 8.6：輔助技能（測試替身 test_heal／test_guard）。驗證順序與攻擊技能相同：
    * 狀態 → 冷卻 → 目標類型（玩家／自己）→ 目標存在、在同一張地圖、在線、未倒地 → 距離 → MP；全部通過才扣 MP、進冷卻。
    */
-  private supportSkill(p: ServerPlayer, s: SupportSkillTest, ref: TargetRef, nowS: number): { ok: true; castId: number; hits: number; duration: number } | { ok: false; err: string } {
+  private supportSkill(p: ServerPlayer, s: SupportSkillTest, ref: TargetRef, nowS: number): { ok: true; castId: number; hits: number; duration: number } | { ok: false; err: string; why?: string } {
+    // A §3＋§6.6：ally_single 目標必須是同地圖的友方玩家（allowSelf 時可以是自己）；self 不需要目標
+    const tg = s.targeting;
+    let target: ServerPlayer | undefined;
+    if (tg.type === "self") {
+      if (ref.nid) return this.rejectTarget("invalid_target", "monster_for_self_skill");
+      if (ref.pid && ref.pid !== p.pid) return this.rejectTarget("invalid_target", "ally_for_self_skill");
+      target = p;
+    } else {
+      if (ref.nid) return this.rejectTarget("invalid_target", "monster_for_ally_skill");
+      if (!ref.pid) return this.rejectTarget("no_target", "no_target");
+      if (ref.pid === p.pid && !tg.allowSelf) return this.rejectTarget("invalid_target", "self_not_allowed");
+      target = this.host.get(ref.pid);
+      if (!target) return this.rejectTarget("target_dead", "player_not_here"); // 不存在或不在同一張地圖（房間）
+      if (!target.connected) return this.rejectTarget("target_dead", "player_offline");
+      if (target.down || target.cs.hp <= 0) return this.rejectTarget("target_dead", "player_down");
+      if (target !== p && Math.hypot(target.x - p.x, target.z - p.z) > s.range + R.latencySlack) return this.rejectTarget("out_of_range", "out_of_range");
+    }
     const cdUntil = p.cs.cds.get(s.id) ?? 0;
     if (nowS < cdUntil - R.cooldownSlack) return this.reject("skill_cooldown");
-    const tg = s.targeting;
-    if (ref.nid) return this.reject("wrong_target_type"); // 輔助技能不能指定怪物
-    if (!ref.pid) return this.reject("need_target");
-    if (tg.type === "self" && ref.pid !== p.pid) return this.reject("wrong_target_type");
-    if (tg.type === "ally" && ref.pid === p.pid) return this.reject("wrong_target_type");
-    const target = this.host.get(ref.pid);
-    if (!target) return this.reject("target_not_here"); // 不存在或不在同一張地圖（房間）
-    if (!target.connected) return this.reject("target_offline");
-    if (target.down || target.cs.hp <= 0) return this.reject("target_dead");
-    if (target !== p && Math.hypot(target.x - p.x, target.z - p.z) > s.range + R.latencySlack) return this.reject("out_of_range");
     if (p.cs.mp < tg.mpCost) return this.reject("no_mp");
     const base = supportBase(s);
     const clip = this.data.clips[p.gender][base.clip];
@@ -363,7 +424,7 @@ export class FieldCombat {
     p.state.yaw = yaw;
     p.act = ANIM.Attack;
     p.actSeq++;
-    this.locks.set(castId, { pid: p.pid, targetNid: 0, targetPid: target.pid, targeting: tg, cancelled: false, released: false });
+    this.locks.set(castId, { pid: p.pid, targetNid: 0, targetPid: target.pid, targeting: tg, cancelled: false });
     this.emit({ k: "cast", c: castId, p: p.pid, s: s.id, t: 0, tp: target.pid, x: toCm(p.x), z: toCm(p.z), y: toMrad(yaw), st: Date.now(), r: 1000, dur: Math.round(el * 1000) });
     this.pending.push({ at: nowS + release, castId, hitId: "effect", pid: p.pid, skill: null, spec: null, targetNid: 0, x: p.x, z: p.z, yaw, support: s, targetPid: target.pid });
     this.pending.push({ at: nowS + el, castId, hitId: "__end", pid: p.pid, skill: null, spec: null, targetNid: 0, x: p.x, z: p.z, yaw });
@@ -375,16 +436,21 @@ export class FieldCombat {
   private resolveSupport(h: PendingHit, p: ServerPlayer, nowS: number): void {
     const s = h.support!;
     const key = `${h.castId}|effect|p${h.targetPid}`;
-    if (this.resolved.has(key)) {
+    if (this.wasResolved(h.castId, key)) {
       this.counters.duplicateHitsBlocked++;
       return;
     }
-    this.resolved.add(key);
+    this.markResolved(h.castId, key);
     const t = h.targetPid ? this.host.get(h.targetPid) : undefined;
-    if (!t) return this.cancelCast(h.castId, p.pid, "target_left");
-    if (!t.connected) return this.cancelCast(h.castId, p.pid, "target_offline");
-    if (t.down || t.cs.hp <= 0) return this.cancelCast(h.castId, p.pid, "target_dead");
-    if (t !== p && Math.hypot(t.x - p.x, t.z - p.z) > s.range + R.latencySlack + R.impactSlack) return this.cancelCast(h.castId, p.pid, "target_out_of_range");
+    // A §7：已施放的照常播完；生效時目標失效 → 效果落空（不換目標、不退還 MP／冷卻）
+    const lost = !t ? 1 : !t.connected ? 2 : t.down || t.cs.hp <= 0 ? 3 : t !== p && Math.hypot(t.x - p.x, t.z - p.z) > s.range + R.latencySlack + R.impactSlack ? 4 : 0;
+    if (lost) {
+      this.counters.supportFizzled = (this.counters.supportFizzled ?? 0) + 1;
+      if (s.effect.kind === "heal") this.emit({ k: "heal", c: h.castId, p: p.pid, t: h.targetPid ?? 0, n: 0, hp: t?.cs.hp ?? 0, ms: 1, mr: lost as 1 | 2 | 3 | 4 });
+      else this.emit({ k: "buff", c: h.castId, p: p.pid, t: h.targetPid ?? 0, id: "guard", dur: 0, ms: 1, mr: lost as 1 | 2 | 3 | 4 });
+      return;
+    }
+    if (!t) return;
     if (s.effect.kind === "heal") {
       const before = t.cs.hp;
       t.cs.hp = Math.min(t.cs.maxHp, t.cs.hp + s.effect.amount);
@@ -450,9 +516,14 @@ export class FieldCombat {
 
   /** 命中範圍內的怪物（技能範圍判定用；單體或普通攻擊只打目標） */
   private targetsFor(h: PendingHit): ServerMonster[] {
-    const tgt = h.targetNid ? this.byNid.get(h.targetNid) : undefined;
+    const tgtAny = h.targetNid ? this.byNid.get(h.targetNid) : undefined;
+    // 同一個目標（同一條命）才算；重生後的新個體不是這次施放的目標
+    if (tgtAny) this.syncLife(tgtAny);
+    const tgt = tgtAny && (h.targetLife === undefined || tgtAny.life === h.targetLife) ? tgtAny : undefined;
     const spec = h.spec;
-    if (!spec || spec.single) return tgt ? [tgt] : [];
+    const type = this.locks.get(h.castId)?.targeting.type;
+    // A §2／§6.4：enemy_single（魔法彈、普通攻擊）只結算指定目標，途中或附近其他怪物不受影響
+    if (!spec || spec.single || type === "enemy_single") return tgt ? [tgt] : [];
     const p = this.host.get(h.pid);
     const cx = p?.x ?? h.x;
     const cz = p?.z ?? h.z;
@@ -462,8 +533,11 @@ export class FieldCombat {
       const q = m.ctl.instance.currentPosition;
       const br = m.ctl.instance.definition.bodyRadius ?? 0;
       if (spec.shape.type === "circle") {
-        const ox = spec.shape.center === "target" && tgt ? tgt.ctl.instance.currentPosition.x : cx;
-        const oz = spec.shape.center === "target" && tgt ? tgt.ctl.instance.currentPosition.z : cz;
+        // 以目標為中心（星隕）：命中時目標的伺服器位置（A §6.3）；目標已死亡＝死亡時的最後位置（A §7）
+        const dead = !!tgtAny && (!tgtAny.ctl.instance.isAlive || (h.targetLife !== undefined && tgtAny.life !== h.targetLife));
+        const tc = !tgtAny ? null : dead ? { x: tgtAny.lastDeathX ?? tgtAny.ctl.instance.currentPosition.x, z: tgtAny.lastDeathZ ?? tgtAny.ctl.instance.currentPosition.z } : tgtAny.ctl.instance.currentPosition;
+        const ox = spec.shape.center === "target" && tc ? tc.x : cx;
+        const oz = spec.shape.center === "target" && tc ? tc.z : cz;
         if (Math.hypot(q.x - ox, q.z - oz) - br <= spec.shape.radius + R.latencySlack) out.push(m);
       } else {
         const d = Math.hypot(q.x - cx, q.z - cz);
@@ -481,14 +555,11 @@ export class FieldCombat {
   /** 這一下結算完後，若動作已結束且沒有剩下的命中，就清除鎖定（避免記憶體累積） */
   private releaseLockLater(castId: number): void {
     queueMicrotask(() => {
-      if (!this.pending.some((x) => x.castId === castId) && !this.pendingEnd(castId)) this.locks.delete(castId);
+      this.finishCast(castId);
     });
   }
-  private pendingEnd(castId: number): boolean {
-    return this.pending.some((x) => x.castId === castId && x.hitId === "__end");
-  }
 
-  /** Stage 8.6：取消一次施放剩下的命中（只送一次取消事件；不換目標、不退 MP、冷卻照算，因為施放本身合法） */
+  /** 中斷一次施放剩下的命中（A §7：只有施放者倒地／離開地圖才中斷；只送一次 cancel；不換目標、不退 MP、冷卻照算，因為施放本身合法） */
   private cancelCast(castId: number, pid: number, why: string): void {
     const lk = this.locks.get(castId);
     if (lk?.cancelled) return;
@@ -501,7 +572,7 @@ export class FieldCombat {
     const p = this.host.get(h.pid);
     if (h.hitId === "__end") {
       // 動作結束；投射物可能還在飛（星隕、遠距離魔法彈）→ 鎖定保留到最後一下命中結算完
-      if (!this.pending.some((x) => x.castId === h.castId)) this.locks.delete(h.castId);
+      this.finishCast(h.castId);
       this.emit({ k: "end", c: h.castId, p: h.pid });
       return;
     }
@@ -516,29 +587,28 @@ export class FieldCombat {
     }
     if (h.support) return this.resolveSupport(h, p, nowS);
     const tgt = h.targetNid ? this.byNid.get(h.targetNid) : undefined;
-    const targetOk = !!tgt && tgt.ctl.instance.isAlive;
-    // 投射物放出檢查點：目標已失效 → 取消（不換目標）
-    if (h.hitId === "__rel") {
-      if (h.targetNid && !targetOk && lk?.targeting.lost.beforeRelease === "cancel") return this.cancelCast(h.castId, h.pid, "target_lost");
-      if (lk) lk.released = true;
-      return;
-    }
-    // 放出後目標失效：單體投射物（fizzle）消失、不打任何怪物；以目標為中心的範圍（landAtLastPosition）在目標最後位置落地
+    if (tgt) this.syncLife(tgt);
+    const targetOk = !!tgt && tgt.ctl.instance.isAlive && (h.targetLife === undefined || tgt.life === h.targetLife);
+    // A §7：後續命中找不到目標就落空——enemy_single 的投射物消失（不打途中或附近其他怪物）
     const isProjectile = !!h.skill?.events.some((e) => e.kind === "projectile" && e.hit.id === h.hitId);
-    if (isProjectile && h.targetNid && !targetOk && lk?.targeting.lost.afterRelease === "fizzle") {
+    if (h.targetNid && !targetOk && (lk?.targeting.type === "enemy_single" || (isProjectile && lk?.targeting.type !== "enemy_area"))) {
       this.counters.projectilesFizzled = (this.counters.projectilesFizzled ?? 0) + 1;
-      this.emit({ k: "hit", c: h.castId, h: h.hitId, p: p.pid, t: h.targetNid, d: 0, cr: 0, ms: 1, hp: tgt?.ctl.instance.currentHp ?? 0, kl: 0 });
+      const key = `${h.castId}|${h.hitId}|${h.targetNid}`;
+      if (!this.wasResolved(h.castId, key)) {
+        this.markResolved(h.castId, key);
+        this.emit({ k: "hit", c: h.castId, h: h.hitId, p: p.pid, t: h.targetNid, d: 0, cr: 0, ms: 1, mr: 2, hp: tgt?.ctl.instance.currentHp ?? 0, kl: 0 });
+      }
       return;
     }
     const list = this.targetsFor(h);
     const t = this.tuning(p);
     for (const m of list) {
       const key = `${h.castId}|${h.hitId}|${m.nid}`;
-      if (this.resolved.has(key)) {
+      if (this.wasResolved(h.castId, key)) {
         this.counters.duplicateHitsBlocked++;
         continue;
       }
-      this.resolved.add(key);
+      this.markResolved(h.castId, key);
       // 命中時目標已經死亡（被別人先打倒）：不結算、不送傷害
       if (!m.ctl.instance.isAlive) {
         this.counters.hitsOnDeadTarget = (this.counters.hitsOnDeadTarget ?? 0) + 1;
@@ -548,7 +618,7 @@ export class FieldCombat {
       const meleeSingle = !h.skill || (!!h.spec?.single && !h.skill.events.some((e) => e.kind === "projectile" && e.hit.id === h.hitId));
       const reach = h.skill ? h.skill.range : R.attackRange;
       if (meleeSingle && this.distToBody(p, m) > reach + R.impactSlack + R.latencySlack) {
-        this.emit({ k: "hit", c: h.castId, h: h.hitId, p: p.pid, t: m.nid, d: 0, cr: 0, ms: 1, hp: m.ctl.instance.currentHp, kl: 0 });
+        this.emit({ k: "hit", c: h.castId, h: h.hitId, p: p.pid, t: m.nid, d: 0, cr: 0, ms: 1, mr: 3, hp: m.ctl.instance.currentHp, kl: 0 });
         continue;
       }
       const miss = !h.spec?.forceCrit && this.rng.next() > R.hitRate;
@@ -566,7 +636,13 @@ export class FieldCombat {
         }
       }
       this.counters.hitsResolved++;
-      this.emit({ k: "hit", c: h.castId, h: h.hitId, p: p.pid, t: m.nid, d: dmg, cr: crit ? 1 : 0, ms: miss ? 1 : 0, hp: inst.currentHp, kl: killed ? 1 : 0 });
+      // Stage 8.6R 稽核：命中當下的施放者／怪物位置（伺服器判定用的值；最近 128 筆）
+      {
+        const mq = inst.currentPosition;
+        this.hitAudit.push({ c: h.castId, h: h.hitId, t: m.nid, at: +nowS.toFixed(3), px: +p.x.toFixed(2), pz: +p.z.toFixed(2), mx: +mq.x.toFixed(2), mz: +mq.z.toFixed(2), d: dmg, ms: miss ? 1 : 0 });
+        if (this.hitAudit.length > 128) this.hitAudit.shift();
+      }
+      this.emit({ k: "hit", c: h.castId, h: h.hitId, p: p.pid, t: m.nid, d: dmg, cr: crit ? 1 : 0, ms: miss ? 1 : 0, ...(miss ? { mr: 1 as const } : {}), hp: inst.currentHp, kl: killed ? 1 : 0 });
       // 普通攻擊的輕微擊退（與單機 Stage 7.4 相同規則；位置由伺服器決定，客戶端用插值顯示）
       if (!h.skill && dmg > 0 && !killed) this.knock(m, p, nowS);
       if (killed) {
@@ -595,6 +671,33 @@ export class FieldCombat {
     this.counters.knockbacks = (this.counters.knockbacks ?? 0) + 1;
   }
 
+  /**
+   * Stage 8.6R 診斷／測試：一次施放目前的階段。windup＝投射物還沒放出；released＝已放出、還有命中沒結算；done＝都結算完了。
+   * 也回報伺服器內部是否還留著這次施放的鎖定或待結算命中（狀態一致性檢查用）。
+   */
+  castPhase(castId: number, nowS: number): { phase: "windup" | "released" | "done"; pending: number; locked: boolean } {
+    const ps = this.pending.filter((h) => h.castId === castId);
+    const proj = ps.filter((h) => h.releaseAt !== undefined);
+    const phase = ps.length === 0 ? "done" : proj.length && proj.every((h) => h.releaseAt! > nowS) ? "windup" : "released";
+    return { phase, pending: ps.length, locked: this.locks.has(castId) };
+  }
+  /** Stage 8.6R 診斷：伺服器內部還留著的鎖定與待結算命中數（施放全部結束後應為 0） */
+  internalState(): { locks: number; pending: number; resolvedKeys: number; casts: number } {
+    return { locks: this.locks.size, pending: this.pending.length, resolvedKeys: [...this.resolvedByCast.values()].reduce((a, x) => a + x.size, 0), casts: this.resolvedByCast.size };
+  }
+
+  /** Stage 8.6R：偵測「活→死」（玩家打死、其他原因都算），記下第幾條命與死亡位置 */
+  private syncLife(m: ServerMonster): void {
+    const alive = m.ctl.instance.isAlive;
+    if (m.aliveSeen && !alive) {
+      m.life++;
+      const dp = m.ctl.instance.currentPosition;
+      m.lastDeathX = dp.x;
+      m.lastDeathZ = dp.z;
+    }
+    m.aliveSeen = alive;
+  }
+
   private addThreat(m: ServerMonster, pid: number, v: number): void {
     m.threat.set(pid, (m.threat.get(pid) ?? 0) + v);
   }
@@ -602,6 +705,7 @@ export class FieldCombat {
   // ---------------- 擊殺：每次死亡只結算一次 ----------------
   private onKilled(m: ServerMonster, killer: ServerPlayer, _nowS: number): void {
     this.counters.kills++;
+    this.syncLife(m);
     m.deaths++;
     if (m.settledDeath >= m.deaths) {
       this.counters.duplicateKillsBlocked++;
@@ -702,6 +806,8 @@ export class FieldCombat {
       pl.cs.mp = Math.min(pl.cs.maxMp, pl.cs.mp + MP_TEST.regenPerSec * dt);
       if (Math.floor(pl.cs.mp) !== before) pl.cs.statsDirty = true;
     }
+    // 0b. Stage 8.6R：每 tick 同步每隻怪物「第幾條命」（任何原因死亡都會讓舊的施放目標失效）
+    for (const m of this.monsters) this.syncLife(m);
     // 1. 到時間的命中
     if (this.pending.length) {
       this.pending.sort((a, b) => a.at - b.at);

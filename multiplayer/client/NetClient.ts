@@ -309,6 +309,9 @@ export class NetClient {
   /** Stage 8.5：≥ 20 cm 的位置校正紀錄（最近 20 筆，診斷用） */
   readonly correctionLog: { at: number; cm: number; map: string; pred: [number, number]; server: [number, number]; pending: number; held: boolean; snap: boolean }[] = [];
 
+  /** Stage 8.6R 診斷：最近的伺服器權威位置 [時間ms, x cm, z cm, anim, ack, 收到時待確認輸入數] */
+  readonly meTrace: [number, number, number, number, number, number][] = [];
+
   /** 收到 welcome 的次數（第一次連線＋每次重連；Stage 8.5 用戶端事件去重在重連時重設） */
   welcomeCount = 0;
 
@@ -572,6 +575,9 @@ export class NetClient {
     const predZ = this.local.z;
     this.server.x = fromCm(me[0]);
     this.server.z = fromCm(me[1]);
+    // Stage 8.6R 診斷：最近 12 筆伺服器權威位置（時間、位置、動畫、已確認輸入）
+    this.meTrace.push([Math.round(this.now()), me[0], me[1], me[3], ack, this.pending.length]);
+    if (this.meTrace.length > 12) this.meTrace.shift();
     this.server.yaw = fromMrad(me[2]);
     this.pending = this.pending.filter((p) => p.seq > ack);
     const s: MoveState = { x: this.server.x, z: this.server.z, yaw: this.server.yaw, speed: this.local.speed, anim: this.local.anim };

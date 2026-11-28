@@ -44,6 +44,11 @@ export class Interpolator {
     return this.samples[this.samples.length - 1];
   }
 
+  /** 診斷用：最近 n 筆 */
+  tail(n: number): readonly Sample[] {
+    return this.samples.slice(-n);
+  }
+
   get count(): number {
     return this.samples.length;
   }

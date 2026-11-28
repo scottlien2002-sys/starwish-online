@@ -58,6 +58,25 @@ jobs:
           set -o pipefail
           node --test --test-reporter=tap --test-concurrency=1 tests/targeting.test.ts | tee reports/targeting-tap.txt
           cp test-results/targeting.json reports/targeting-results.json
+      - name: Stage 8.6R repeated runs (targeting x3, leap-slam landing x10 random seeds + 3 known-miss seeds, 20-player stop position x5)
+        run: |
+          set -o pipefail
+          mkdir -p reports/repeat
+          for i in 1 2 3; do
+            node --test --test-reporter=tap --test-concurrency=1 tests/targeting.test.ts > reports/repeat/targeting-$i.txt
+            cp test-results/targeting.json reports/repeat/targeting-$i.json
+            echo "targeting run $i: $(grep -c '^ok' reports/repeat/targeting-$i.txt) ok / $(grep -c '^not ok' reports/repeat/targeting-$i.txt) not ok" | tee -a reports/repeat/summary.txt
+          done
+          for sd in 36 43 67 $(seq 1 10 | while read i; do echo $(( (RANDOM * 32768 + RANDOM) % 999999 + 1 )); done); do
+            SEED=$sd node --test --test-reporter=tap --test-concurrency=1 --test-name-pattern='跳斬的範圍' tests/displacement-n75.test.ts > reports/repeat/landing-$sd.txt
+            echo "landing seed $sd: $(grep -c '^ok' reports/repeat/landing-$sd.txt) ok / $(grep -c '^not ok' reports/repeat/landing-$sd.txt) not ok $(python3 -c "import json;print(json.load(open('test-results/displacement-n75.json')).get('landing'))")" | tee -a reports/repeat/summary.txt
+          done
+          for i in 1 2 3 4 5; do
+            LOAD_TAG=rep$i node tests/load-stage85.ts 20 20 > reports/repeat/load20-$i.txt
+            cp test-results/load85-rep$i.json reports/repeat/ 2>/dev/null || cp test-results/load85.json reports/repeat/load85-rep$i.json
+            grep '^20 人' reports/repeat/load20-$i.txt | tee -a reports/repeat/summary.txt
+          done
+          ! grep -qE '/ [1-9][0-9]* not ok|不合格' reports/repeat/summary.txt
       - name: Stage 8.5 server authority hardening + malformed packet fuzz
         run: |
           set -o pipefail
@@ -213,6 +232,10 @@ jobs:
           refs="556fee88619418bdbe4813fc4db9f43a22afe5f6"
           git rev-parse -q --verify origin/feature/combat-vfx-stage3 >/dev/null && refs="$refs origin/feature/combat-vfx-stage3"
           node tests/combatfx-compat/check.mjs $refs
+      - name: Stage 8.6R Target Lock compatibility (D's server rules == A's src/game/targetLock.ts; A's branch read only)
+        run: |
+          git fetch -q --depth=1 origin integration/stage76-target-lock:refs/remotes/origin/integration/stage76-target-lock
+          node tests/target-lock-compat/check.mjs origin/integration/stage76-target-lock
       - name: Build
         env:
           VITE_MP_SERVER: ${{ vars.MP_SERVER_URL }}

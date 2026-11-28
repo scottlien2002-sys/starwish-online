@@ -9,7 +9,7 @@
  */
 import { Color3, MeshBuilder, StandardMaterial, Vector3, type Mesh, type Scene } from "@babylonjs/core";
 import type { MonsterController } from "../monsters/framework/index.ts";
-import type { CombatEvent } from "../../multiplayer/shared/protocol.ts";
+import { ANIM, type CombatEvent } from "../../multiplayer/shared/protocol.ts";
 import type { NetClient, RemoteMonster, ServerLoot } from "../../multiplayer/client/NetClient.ts";
 import { VfxSystem, type Projectile } from "../combat-vfx/fx/VfxSystem.ts";
 import { DamageNumbers } from "../combat-vfx/fx/DamageNumbers.ts";
@@ -74,6 +74,17 @@ interface LootView {
   requested: number;
 }
 
+/**
+ * Stage 8.6R：伺服器目標驗證錯誤代碼＝A 的 Target Lock v1（src/game/targetLock.ts 的 TARGET_ERROR_TEXT，文字相同）。
+ * A 整合時可直接改成 import A 的 TARGET_ERROR_TEXT。
+ */
+const TARGET_ERROR_TEXT: Record<string, string> = {
+  no_target: "請先選擇目標",
+  invalid_target: "無效的技能目標",
+  out_of_range: "目標距離過遠",
+  target_dead: "目標已失效，無法施放",
+};
+
 export class MpFieldCombat {
   readonly client: NetClient;
   private readonly host: FieldHost;
@@ -136,6 +147,71 @@ export class MpFieldCombat {
 
   monsterOf(nid: number): MonsterController | undefined {
     return this.byNid.get(nid);
+  }
+
+  // ---------------- Stage 8.6R：接 A 的 Target Lock（src/game/targetLock.ts） ----------------
+  /**
+   * A 的 LockedTarget → 伺服器請求。多人模式的 id 對應（A 規格 §1「由 D 對應」）：
+   *  - enemy：用戶端怪物的 instanceId（A 點選得到的）或怪物 nid 字串 → 送 t＝nid
+   *  - ally：玩家 pid 字串 → 送 tp＝pid
+   *  - self：送 tp＝自己的 pid
+   * 回傳 null＝這個鎖定在多人畫面上已不存在（請當作 target_dead 處理）。
+   */
+  refOf(locked: { kind: "enemy" | "ally" | "self"; id: string } | null): { t?: number; tp?: number } | null {
+    if (!locked) return {};
+    if (locked.kind === "self") return { tp: this.client.pid };
+    if (locked.kind === "ally") {
+      const pid = Number(locked.id);
+      return Number.isInteger(pid) && pid > 0 ? { tp: pid } : null;
+    }
+    const n = /^\d+$/.test(locked.id) ? Number(locked.id) : this.nidOf(locked.id);
+    return n > 0 && this.byNid.has(n) ? { t: n } : null;
+  }
+
+  /** A 的 TargetResolver.state() 多人版：怪物用伺服器快照（血量、存活）、玩家用遠端快照（倒地＝不存活） */
+  targetState(locked: { kind: "enemy" | "ally" | "self"; id: string }): { x: number; z: number; r: number; alive: boolean; present: boolean } | null {
+    if (locked.kind === "self") {
+      const me = this.host.me();
+      return { x: me.x, z: me.z, r: 0.35, alive: !this.client.self?.down, present: true };
+    }
+    if (locked.kind === "ally") {
+      const rp = this.client.remotes().find((x) => x.id === Number(locked.id));
+      if (!rp) return null;
+      return { x: rp.x, z: rp.z, r: 0.35, alive: rp.anim !== ANIM.Death, present: true };
+    }
+    const ref = this.refOf(locked);
+    const mc = ref?.t ? this.byNid.get(ref.t) : undefined;
+    if (!mc) return null;
+    const q = mc.instance.currentPosition;
+    return { x: q.x, z: q.z, r: mc.instance.definition.bodyRadius ?? 0.5, alive: mc.instance.isAlive, present: true };
+  }
+
+  /** A 驗證通過後呼叫：技能（含輔助）用鎖定目標施放；self_area／self 技能 locked 可為 null。回傳指令編號，結果看 onCommandResult */
+  castLocked(skillId: string, locked: { kind: "enemy" | "ally" | "self"; id: string } | null): string | null {
+    if (this.client.state !== "online" || this.client.self?.down) return null;
+    const ref = this.refOf(locked);
+    if (!ref) {
+      this.host.toast(TARGET_ERROR_TEXT.target_dead!, 1000);
+      return null;
+    }
+    const me = this.host.me();
+    const id = this.client.command("sk", { s: skillId, ...ref, y: Math.round(Math.atan2(Math.sin(me.yaw), Math.cos(me.yaw)) * 1000) });
+    this.pendingCmd.set(id, "sk");
+    this.stats.skillsSent++;
+    return id;
+  }
+
+  /** A 驗證通過後呼叫：普通攻擊（enemy_single） */
+  attackLocked(locked: { kind: "enemy" | "ally" | "self"; id: string }): string | null {
+    if (this.client.state !== "online" || this.client.self?.down) return null;
+    const ref = this.refOf(locked);
+    if (!ref?.t) {
+      this.host.toast(TARGET_ERROR_TEXT[locked.kind === "enemy" ? "target_dead" : "invalid_target"]!, 1000);
+      return null;
+    }
+    const id = this.client.command("atk", { t: ref.t });
+    this.pendingCmd.set(id, "atk");
+    return id;
   }
 
   nidOf(instanceId: string): number {
@@ -289,10 +365,13 @@ export class MpFieldCombat {
     const k = this.pendingCmd.get(id);
     if (!k) return;
     this.pendingCmd.delete(id);
-    if (k === "atk") ok ? this.stats.attacksOk++ : this.stats.attacksRejected++;
+    if (k === "atk") {
+      ok ? this.stats.attacksOk++ : this.stats.attacksRejected++;
+      if (!ok && err && TARGET_ERROR_TEXT[err]) this.host.toast(TARGET_ERROR_TEXT[err]!, 900);
+    }
     else if (k === "sk") {
       if (ok) this.stats.skillsOk++;
-      else this.host.toast(err === "skill_cooldown" ? "技能冷卻中" : err === "wrong_weapon" ? "目前的武器不能使用這個技能" : `技能無法使用（${err}）`, 900);
+      else this.host.toast(TARGET_ERROR_TEXT[err ?? ""] ?? (err === "skill_cooldown" ? "技能冷卻中" : err === "wrong_weapon" ? "目前的武器不能使用這個技能" : `技能無法使用（${err}）`), 900);
     } else if (k === "pick") ok ? this.stats.picksOk++ : this.stats.picksRejected++;
     if (!ok && err) this.stats.lastReject = `${k}:${err}`;
   }
@@ -344,7 +423,8 @@ export class MpFieldCombat {
         const owner = self ? "self" : "other";
         const dist = this.distToMe(q.x, q.z);
         if (e.ms) {
-          if (self) this.dmg.show(at.add(new Vector3(0, 0.35, 0)), "MISS", "miss");
+          // mr：1＝命中擲骰未中（顯示 MISS）；2＝目標失效、投射物落空；3＝近戰揮空（A §7：落空不顯示數字）
+          if (self && (e.mr ?? 1) === 1) this.dmg.show(at.add(new Vector3(0, 0.35, 0)), "MISS", "miss");
           return;
         }
         const spec = cast?.def ? findHit(cast.def, e.h) : null;
@@ -402,18 +482,19 @@ export class MpFieldCombat {
         c?.trail?.dispose();
         this.casts.delete(e.c);
         this.stats.castsCancelled++;
-        if (e.p === me) this.host.toast(e.why === "target_lost" ? "目標已失效，施放取消" : "施放取消", 900);
+        if (e.p === me) this.host.toast("施放中斷", 900);
         return;
       }
       case "heal": {
         // 治療數字：只有施放者與被治療者看得到
         if (e.p !== me && e.t !== me) return;
+        if (e.ms) return; // 生效時目標失效：效果落空（不顯示 +0）
         const pos = e.t === me ? this.host.me() : this.host.remotePose(e.t);
         if (pos) this.dmg.show(new Vector3(pos.x, this.host.surface(pos.x, pos.z) + 1.9, pos.z), `+${e.n}`, "heal");
         return;
       }
       case "buff":
-        if (e.t === me) this.host.toast("獲得守護（測試）", 900);
+        if (e.t === me && !e.ms) this.host.toast("獲得守護（測試）", 900);
         return;
     }
   }

@@ -271,7 +271,7 @@ test("防作弊：偽造傷害、超過攻速、距離外攻擊、打死掉的�
     assert.equal(far.err, "out_of_range");
     // 4) 不存在的目標
     const bad = await cmd(a, "atk", { t: 9999 });
-    assert.equal(bad.err, "bad_target");
+    assert.equal(bad.err, "target_dead"); // Stage 8.6R：A 的 Target Lock 代碼（原 bad_target）
     // 5) 技能：起始武器是短劍 → 法杖技能被拒絕；未知技能被拒絕
     placeNear(srv, a, nid, 1.0);
     const wrong = await cmd(a, "sk", { s: "staff_cast", t: nid });
@@ -291,7 +291,7 @@ test("防作弊：偽造傷害、超過攻速、距離外攻擊、打死掉的�
     const castsBefore = cb.counters.attacksAccepted;
     inst.receiveDamage(inst.currentHp, room(srv, a).clock, "normal");
     const dead = await cmd(a, "atk", { t: nid });
-    assert.equal(dead.err, "bad_target");
+    assert.equal(dead.err, "target_dead"); // Stage 8.6R：A 的代碼
     assert.equal(cb.counters.attacksAccepted, castsBefore);
     results.antiCheat = { forgedDamageResult: hit.d, spam: { sent: 40, accepted: ok, cooldownRejects: cool, seconds: +secs.toFixed(2), interval }, rejected: cb.counters.attacksRejected };
   } finally {

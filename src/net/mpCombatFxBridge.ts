@@ -24,7 +24,7 @@ type Owner = "self" | "party" | "other";
 type DamageStyle = "normal" | "crit" | "player" | "heal" | "miss";
 /** C 的 CombatFx 中橋接會用到的部分（結構型別；與 556fee8 的 CombatFx 相容，見 tests/combatfx-compat） */
 export interface CombatFxPort<V extends Vec3 = Vec3> {
-  playSkill(actorId: string, skill: SkillDef, clip: ClipTiming, rate?: number, hooks?: { onHit?(hit: HitSpec, clipT: number): void; onEnd?(): void }): unknown;
+  playSkill(actorId: string, skill: SkillDef, clip: ClipTiming, rate?: number, hooks?: { onHit?(hit: HitSpec, clipT: number): void; onEnd?(): void }): { cancel?(): void } | null | unknown;
   basicSwing(actorId: string, palette?: Palette, seconds?: number, sfx?: SfxKey): void;
   hit(at: V, keys: readonly FxKey[], o?: { owner: Owner; damage?: number | string; crit?: boolean; palette?: Palette; shake?: number; sfx?: SfxKey; ground?: V; style?: DamageStyle; actorId?: string }): void;
   monsterDeath(groundAt: V, scale?: number): void;
@@ -64,12 +64,12 @@ export interface BridgeEvent {
 }
 
 export class MpCombatFxBridge<V extends Vec3> {
-  readonly stats = { casts: 0, remoteCasts: 0, basicSwings: 0, hits: 0, ownDamageNumbers: 0, crits: 0, misses: 0, playerHurt: 0, deaths: 0, duplicates: 0, skippedNoActor: 0, skippedNoMonster: 0, unknownSkill: 0, cancels: 0 };
+  readonly stats = { casts: 0, remoteCasts: 0, basicSwings: 0, hits: 0, ownDamageNumbers: 0, crits: 0, misses: 0, playerHurt: 0, deaths: 0, duplicates: 0, skippedNoActor: 0, skippedNoMonster: 0, unknownSkill: 0, cancels: 0, fxCancelled: 0 };
   private readonly dedupe = new CombatEventDedupe();
   private readonly fx: CombatFxPort<V>;
   private readonly ctx: BridgeContext<V>;
   /** 施放編號 → 技能 id（命中時找特效） */
-  private readonly castSkill = new Map<number, { skill: string; pid: number }>();
+  private readonly castSkill = new Map<number, { skill: string; pid: number; handle?: { cancel?(): void } | null }>();
 
   constructor(fx: CombatFxPort<V>, ctx: BridgeContext<V>) {
     this.fx = fx;
@@ -105,19 +105,28 @@ export class MpCombatFxBridge<V extends Vec3> {
           return;
         }
         // 命中由伺服器 hit 事件畫；onHit 不做任何判定
-        this.fx.playSkill(id, sk.def, sk.clip, (e.r ?? 1000) / 1000, {});
+        // C 的 SkillFxHandle（7aa1f74 起有 cancel()）：伺服器中斷施放時用來停止後續特效與拖尾
+        const h = this.fx.playSkill(id, sk.def, sk.clip, (e.r ?? 1000) / 1000, {}) as { cancel?(): void } | null;
+        const cs = this.castSkill.get(e.c!);
+        if (cs) cs.handle = h;
         this.stats.casts++;
         return;
       }
       case "end":
         this.castSkill.delete(e.c!);
         return;
-      case "cancel":
-        // Stage 8.6：伺服器取消（目標在放出前失效）→ 之後不會有命中；
-        // C 的 CombatFx 目前沒有「中止施放特效」介面，先只停止後續命中特效，待 A 排程補上
+      case "cancel": {
+        // Stage 8.6R：伺服器中斷施放（施放者倒地／離開地圖；A §7）→ C 的 SkillFxHandle.cancel()：停止後續特效事件與武器拖尾；
+        // 已經產生的特效（例如施法圈）照 C 的設計自然播完。C 舊版沒有 cancel() 時只停止後續命中特效
+        const cs = this.castSkill.get(e.c!);
+        if (cs?.handle && typeof cs.handle.cancel === "function") {
+          cs.handle.cancel();
+          this.stats.fxCancelled++;
+        }
         this.castSkill.delete(e.c!);
         this.stats.cancels++;
         return;
+      }
       case "hit": {
         const mon = this.ctx.monster(e.t!);
         if (!mon) {

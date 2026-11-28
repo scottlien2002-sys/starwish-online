@@ -151,15 +151,17 @@ export const MON_STATES = ["idle", "move", "attack", "hit", "death", "dead", "re
 /** Stage 8.5：每個戰鬥事件帶房間內遞增的序號 q（用戶端去重用；重新同步時重送的掉落物沒有 q） */
 export type CombatEvent = CombatEventBody & { q?: number };
 type CombatEventBody =
-  | { k: "cast"; c: number; p: number; s: string; t: number; /** Stage 8.6：指定的玩家目標（輔助技能） */ tp?: number; x: number; z: number; y: number; st: number; r: number; dur: number; /** Stage 8.5 技能位移：伺服器驗證後的終點（公分）與位移時間（毫秒）；沒有位移時不送 */ ex?: number; ez?: number; md?: number }
-  | { k: "hit"; c: number; h: string; p: number; t: number; d: number; cr: 0 | 1; ms: 0 | 1; hp: number; kl: 0 | 1 }
+  | { k: "cast"; c: number; p: number; s: string; t: number; /** Stage 8.6：指定的玩家目標（輔助技能） */ tp?: number; /** Stage 8.6R（A §6.5）：作用中心（公分；星隕＝施放時目標位置，命中時以目標當下位置判定；旋風斬＝自己） */ cx?: number; cz?: number; x: number; z: number; y: number; st: number; r: number; dur: number; /** Stage 8.5 技能位移：伺服器驗證後的終點（公分）與位移時間（毫秒）；沒有位移時不送 */ ex?: number; ez?: number; md?: number }
+  /** mr（Stage 8.6R，ms=1 時才有）：1＝命中擲骰未中、2＝投射物放出後目標失效而消失、3＝近戰出手時目標已跑出距離（揮空） */
+  | { k: "hit"; c: number; h: string; p: number; t: number; d: number; cr: 0 | 1; ms: 0 | 1; mr?: 1 | 2 | 3; hp: number; kl: 0 | 1 }
   | { k: "end"; c: number; p: number }
   /** Stage 8.6：施放被取消（目標在投射物放出／效果生效前失效、施放者離線或倒地）；why＝原因 */
   | { k: "cancel"; c: number; p: number; why: string }
   /** Stage 8.6：治療（施放者 p → 玩家 t，回復 n，治療後血量 hp） */
-  | { k: "heal"; c: number; p: number; t: number; n: number; hp: number }
+  /** ms=1：生效時目標失效而落空（mr：1 不在同一張地圖、2 離線、3 倒地、4 超出距離） */
+  | { k: "heal"; c: number; p: number; t: number; n: number; hp: number; ms?: 1; mr?: 1 | 2 | 3 | 4 }
   /** Stage 8.6：增益（施放者 p → 玩家 t，增益 id，持續毫秒 dur） */
-  | { k: "buff"; c: number; p: number; t: number; id: string; dur: number }
+  | { k: "buff"; c: number; p: number; t: number; id: string; dur: number; ms?: 1; mr?: 1 | 2 | 3 | 4 }
   | { k: "mh"; m: number; p: number; d: number; b: 0 | 1; hp: number }
   | { k: "die"; m: number; by: number }
   | { k: "loot"; u: string; i: string; n: number; x: number; z: number; o: number; ou: number; ex: number }

@@ -1,49 +1,52 @@
 /**
- * Stage 8.6（Claude D）：指定目標戰鬥的伺服器端驗證規則。
+ * Stage 8.6R（Claude D）：指定目標戰鬥的伺服器端驗證規則 —— 對齊 Claude A 的 Target Lock 規格 v1
+ * （Project：claude/Starwish_Target_Lock_Spec_A_C_D.md；A 的實作 src/game/targetLock.ts @ integration/stage76-target-lock 507b0df）。
  *
- * ⚠ 這是「測試設定」：技能名稱、目標類型、MP 消耗、目標失效時的處理，正式規格由 Claude A 的指定目標戰鬥系統決定。
- *   A 交付正式技能目標類型與事件介面後，只要替換這張表（或由 A 的技能資料提供同名欄位），伺服器驗證流程不用改。
+ * 不另立第二套規格：
+ *  - 技能目標類型、錯誤代碼、驗證順序、施放中失效的處理，全部照 A 的規格（名稱一字不差）。
+ *  - 六段展示技能的分類＝A 的 DEMO_SKILL_TARGET_TYPE（CI 會拿 A 分支的檔案逐項比對，見 tests/target-lock-compat.mjs）。
+ *  - 施放距離沿用 C 的 SkillDef.range（現有展示值）；本檔不新增任何正式數值。
  *
- * 規則（使用者 2026-11-28 指示）：
- *  - 攻擊技能必須先指定敵方目標；輔助技能必須指定符合條件的玩家；自身輔助可選自己。
- *  - 沒有指定目標不得施放；目標失效不得自動改打其他怪物。
- *  - 範圍技能仍會傷害範圍內其他合法敵人，施放中心依技能設定（self／target）。
- *  - 非法施放不扣 MP、不進冷卻。傷害、暴擊、命中、治療、增益都由伺服器結算。
+ * 伺服器另外保留的（A 規格沒有、但伺服器權威需要的）：
+ *  - 細部原因 why（例如 target_dead 細分為怪物不存在／玩家離線／不在同一張地圖），只放在回應的 data.why，給除錯與測試用；
+ *    用戶端顯示一律用 A 的四個代碼。
+ *  - 魔力：A 規格「之後有魔力系統時，扣除在驗證之後」。目前只有測試用 MP（攻擊技能消耗 0），驗證全部通過才扣。
  */
 import type { SkillDef } from "../../../src/combat-vfx/core/skills.ts";
 import { skillById } from "../../../src/combat-vfx/core/skills.ts";
 
-/** 目標類型：enemy＝怪物；ally＝其他玩家；self＝只能自己；allyOrSelf＝玩家（含自己） */
-export type TargetType = "enemy" | "ally" | "self" | "allyOrSelf";
+/** A 的 SkillTargetType（src/game/targetLock.ts） */
+export type SkillTargetType = "enemy_single" | "enemy_area" | "enemy_front" | "self_area" | "ally_single" | "ally_area" | "self";
 
-/** 施放中目標失效（死亡、離線、換地圖、離開合法範圍）時的處理 */
-export interface TargetLostPolicy {
-  /** 投射物放出（或輔助效果生效）之前失效：取消整個施放剩下的命中（不換目標） */
-  beforeRelease: "cancel";
-  /** 投射物已放出後失效：單體＝消失不造成傷害；以目標為中心的範圍＝在目標最後位置落地 */
-  afterRelease: "fizzle" | "landAtLastPosition";
-}
+/** A 的 TargetError：伺服器回應 err 一律是這四個之一（目標驗證失敗時） */
+export type TargetError = "no_target" | "invalid_target" | "out_of_range" | "target_dead";
 
 export interface SkillTargeting {
-  type: TargetType;
-  /** true＝一定要指定目標才能施放 */
-  requireTarget: boolean;
-  /** MP 消耗（測試值） */
+  type: SkillTargetType;
+  /** ally_single 是否允許選自己（A：allowSelf） */
+  allowSelf?: boolean;
+  /** 魔力消耗（測試值；攻擊技能 0＝不改變目前平衡） */
   mpCost: number;
-  lost: TargetLostPolicy;
 }
 
-export const TARGETING_TEST_NOTE = "Stage 8.6 指定目標測試設定（目標類型、MP、失效處理待 Claude A 正式規格）";
+/** A 的 needsEnemy／needsAlly */
+export const needsEnemy = (t: SkillTargetType): boolean => t === "enemy_single" || t === "enemy_area" || t === "enemy_front";
+export const needsAlly = (t: SkillTargetType): boolean => t === "ally_single";
 
-/** C 的 6 個展示技能：全部是攻擊技能＝必須指定敵方目標。MP 消耗未定案，先設 0（只驗證機制，不改變目前遊戲平衡） */
-export const SKILL_TARGETING_TEST: Readonly<Record<string, SkillTargeting>> = Object.freeze({
-  triple_slash: { type: "enemy", requireTarget: true, mpCost: 0, lost: { beforeRelease: "cancel", afterRelease: "fizzle" } },
-  leap_slam: { type: "enemy", requireTarget: true, mpCost: 0, lost: { beforeRelease: "cancel", afterRelease: "fizzle" } },
-  whirlwind: { type: "enemy", requireTarget: true, mpCost: 0, lost: { beforeRelease: "cancel", afterRelease: "fizzle" } },
-  charge_burst: { type: "enemy", requireTarget: true, mpCost: 0, lost: { beforeRelease: "cancel", afterRelease: "fizzle" } },
-  staff_cast: { type: "enemy", requireTarget: true, mpCost: 0, lost: { beforeRelease: "cancel", afterRelease: "fizzle" } },
-  star_meteor: { type: "enemy", requireTarget: true, mpCost: 0, lost: { beforeRelease: "cancel", afterRelease: "landAtLastPosition" } },
+export const TARGETING_NOTE = "Stage 8.6R 對齊 A 的 Target Lock v1（目標類型與錯誤代碼）；MP 為測試值";
+
+/** A 的 DEMO_SKILL_TARGET_TYPE（逐字相同；CI 比對） */
+export const DEMO_SKILL_TARGET_TYPE: Readonly<Record<string, SkillTargetType>> = Object.freeze({
+  triple_slash: "enemy_front",
+  staff_cast: "enemy_single",
+  leap_slam: "enemy_front",
+  whirlwind: "self_area",
+  star_meteor: "enemy_area",
+  charge_burst: "enemy_front",
 });
+
+/** A 的 BASIC_ATTACK_TARGET_TYPE */
+export const BASIC_ATTACK_TARGET_TYPE: SkillTargetType = "enemy_single";
 
 /**
  * 輔助技能「測試替身」：只給自動測試驗證治療／增益的伺服器流程（目標類型、MP、冷卻、失效）。
@@ -60,15 +63,17 @@ export interface SupportSkillTest {
   effect: { kind: "heal"; amount: number } | { kind: "guard"; damageTakenMul: number; seconds: number };
 }
 export const SUPPORT_SKILLS_TEST: Readonly<Record<string, SupportSkillTest>> = Object.freeze({
-  test_heal: { id: "test_heal", clipOf: "staff_cast", weapon: "any", range: 8, cooldown: 3, targeting: { type: "allyOrSelf", requireTarget: true, mpCost: 8, lost: { beforeRelease: "cancel", afterRelease: "fizzle" } }, effect: { kind: "heal", amount: 30 } },
-  test_guard: { id: "test_guard", clipOf: "staff_cast", weapon: "any", range: 0, cooldown: 6, targeting: { type: "self", requireTarget: true, mpCost: 5, lost: { beforeRelease: "cancel", afterRelease: "fizzle" } }, effect: { kind: "guard", damageTakenMul: 0.7, seconds: 8 } },
+  test_heal: { id: "test_heal", clipOf: "staff_cast", weapon: "any", range: 8, cooldown: 3, targeting: { type: "ally_single", allowSelf: true, mpCost: 8 }, effect: { kind: "heal", amount: 30 } },
+  test_guard: { id: "test_guard", clipOf: "staff_cast", weapon: "any", range: 0, cooldown: 6, targeting: { type: "self", mpCost: 5 }, effect: { kind: "guard", damageTakenMul: 0.7, seconds: 8 } },
 });
 
 /** MP（測試值）：上限、每秒回復 */
 export const MP_TEST = Object.freeze({ max: 40, regenPerSec: 2 });
 
 export function targetingOf(skillId: string): SkillTargeting | null {
-  return SKILL_TARGETING_TEST[skillId] ?? SUPPORT_SKILLS_TEST[skillId]?.targeting ?? null;
+  const t = DEMO_SKILL_TARGET_TYPE[skillId];
+  if (t) return { type: t, mpCost: 0 };
+  return SUPPORT_SKILLS_TEST[skillId]?.targeting ?? null;
 }
 /** 輔助測試技能借用的 C 技能定義（動作時間） */
 export function supportBase(s: SupportSkillTest): SkillDef {
@@ -80,3 +85,13 @@ export interface TargetRef {
   nid: number;
   pid: number;
 }
+
+/**
+ * A 規格 §7「施放中目標失效」（伺服器同左）：
+ *  - 已施放的照常播完（不取消、不換目標）；
+ *  - 後續命中找不到目標就落空：enemy_single 投射物消失（mr=2）、星隕（enemy_area）落在目標最後位置，範圍內其他敵人照常判定；
+ *  - 目標離開範圍（施放後）：近戰依技能形狀判定；投射物照常追蹤；
+ *  - 自己倒地：中斷施放（cancel why=caster_down）。
+ * 輔助技能目標失效：效果落空（heal n=0 ms=1），不換目標。
+ */
+export const LOST_POLICY_NOTE = "A Target Lock v1 §7";

@@ -31,6 +31,8 @@ import { createEmoteSystem, type RoomSystem } from "./extensions.ts";
 export interface ServerOptions {
   /** 測試用（Stage 8.6 之前的位移／負載測試）：允許不指定目標施放攻擊技能。正式伺服器一律不設定（＝false） */
   allowUntargetedSkills?: boolean;
+  /** 測試用（Stage 8.6R）：戰鬥亂數種子（命中／暴擊）。未設定＝依時間。測試失敗時可用同一種子重現 */
+  combatSeed?: number;
   port: number;
   host: string;
   tls?: { cert: string; key: string };
@@ -260,7 +262,7 @@ export class GameServer {
     const r = new Room(`${map}-${n}`, map, this.opts.roomCapacity);
     r.systems.push(...this.systems);
     if (map === "starsprout") {
-      r.combat = new FieldCombat(r, this.store);
+      r.combat = new FieldCombat(r, this.store, this.opts.combatSeed);
       r.combat.onInventory = (p) => void this.sendInventory(p);
     }
     this.rooms.set(r.key, r);
@@ -705,16 +707,18 @@ export class GameServer {
     const t = Number.isInteger(o.t) ? (o.t as number) : 0;
     if (k === "atk") {
       const r = cb.attack(p, t, live.room.clock);
-      return r.ok ? { ok: true, data: { c: r.castId } } : { ok: false, err: r.err };
+      return r.ok ? { ok: true, data: { c: r.castId } } : { ok: false, err: r.err, ...("why" in r && r.why ? { data: { why: r.why } } : {}) };
     }
     const sid = typeof o.s === "string" && o.s.length <= 32 ? o.s : "";
     const y = Number.isInteger(o.y) && Math.abs(o.y as number) <= 3142 ? (o.y as number) : null;
     // Stage 8.6 指定目標：t＝怪物編號、tp＝玩家編號（兩者只能有一個；格式錯誤視為非法目標）
     const tp = o.tp === undefined ? 0 : Number.isInteger(o.tp) && (o.tp as number) > 0 && (o.tp as number) < 1e9 ? (o.tp as number) : -1;
-    if (tp < 0 || (tp && t)) return { ok: false, err: "bad_target" };
+    // A 規格的代碼：目標格式錯誤、同時指定怪物與玩家＝invalid_target（細部原因放 data.why）
+    if (tp < 0) return { ok: false, err: "invalid_target", data: { why: "bad_target_format" } };
+    if (tp && t) return { ok: false, err: "invalid_target", data: { why: "both_targets" } };
     cb.allowUntargetedSkills = this.opts.allowUntargetedSkills === true;
     const r = cb.skill(p, sid, { nid: t, pid: tp }, y, live.room.clock);
-    return r.ok ? { ok: true, data: { c: r.castId, hits: r.hits, dur: Math.round(r.duration * 1000) } } : { ok: false, err: r.err };
+    return r.ok ? { ok: true, data: { c: r.castId, hits: r.hits, dur: Math.round(r.duration * 1000) } } : { ok: false, err: r.err, ...(r.why ? { data: { why: r.why } } : {}) };
   }
 
   private asyncCmd(c: Conn, p: ServerPlayer, live: Live, id: string, k: string, payload: unknown): void {
