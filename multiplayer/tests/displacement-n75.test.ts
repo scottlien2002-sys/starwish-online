@@ -143,7 +143,7 @@ async function castAt(srv: GameServer, a: CombatBot, s: string, spot: { x: numbe
 }
 
 test("跳斬、蓄力衝刺 × 地圖邊界／溪流／碰撞物：停在障礙物前、不穿過、路徑全部可站、旁觀者位置一致", async () => {
-  const srv = await startServer();
+  const srv = await startServer({ allowUntargetedSkills: true }); // 位移測試在空地施放（Stage 8.6 起正式伺服器必須指定目標）
   const bots: CombatBot[] = [];
   const rows: unknown[] = [];
   try {
@@ -194,7 +194,7 @@ test("跳斬、蓄力衝刺 × 地圖邊界／溪流／碰撞物：停在障礙�
 });
 
 test("跳斬的範圍判定用落地位置：起點打不到、落地打得到的怪物被命中", async () => {
-  const srv = await startServer();
+  const srv = await startServer({ allowUntargetedSkills: true }); // 位移測試在空地施放（Stage 8.6 起正式伺服器必須指定目標）
   const a = new CombatBot(srv, "landing");
   try {
     await a.online();
@@ -249,7 +249,7 @@ test("跳斬的範圍判定用落地位置：起點打不到、落地打得到�
 });
 
 test("技能結束後第一步：從伺服器位置開始、照一般速度上限；位移中斷線 → 位移停止、重連後位置一致；倒地 → 位移停止", async () => {
-  const srv = await startServer();
+  const srv = await startServer({ allowUntargetedSkills: true }); // 位移測試在空地施放（Stage 8.6 起正式伺服器必須指定目標）
   const a = new CombatBot(srv, "after");
   const b = new CombatBot(srv, "watch2");
   try {

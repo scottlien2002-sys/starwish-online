@@ -51,10 +51,15 @@ export interface PlayerCombatState {
   progressDirty: boolean;
   /** 需要送 ps（生命、等級、金幣）給本人 */
   statsDirty: boolean;
+  /** Stage 8.6：MP（測試值，伺服器結算；非法施放不扣） */
+  mp: number;
+  maxMp: number;
+  /** Stage 8.6：增益（id → 到期時間、受到傷害倍率、施放者） */
+  readonly buffs: Map<string, { until: number; damageTakenMul: number; from: number }>;
 }
 
 export function newCombatState(): PlayerCombatState {
-  return { hp: 100, maxHp: 100, level: 1, exp: 0, gold: 0, nextAtk: 0, busyUntil: 0, cds: new Map(), downAt: 0, progressDirty: false, statsDirty: true };
+  return { hp: 100, maxHp: 100, level: 1, exp: 0, gold: 0, nextAtk: 0, busyUntil: 0, cds: new Map(), downAt: 0, progressDirty: false, statsDirty: true, mp: 40, maxMp: 40, buffs: new Map() };
 }
 
 /** Stage 8.5 技能位移：施放時伺服器已驗證好的整條路徑（時間, x, z），每 tick 依時間取點 */

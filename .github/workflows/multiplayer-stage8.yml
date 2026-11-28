@@ -53,6 +53,11 @@ jobs:
           set -o pipefail
           node --test --test-reporter=tap --test-concurrency=1 tests/displacement.test.ts | tee reports/displacement-tap.txt
           cp test-results/displacement.json reports/displacement-results.json
+      - name: Stage 8.6 targeted combat (targets, illegal targets, AoE, support, target loss, simultaneous casts)
+        run: |
+          set -o pipefail
+          node --test --test-reporter=tap --test-concurrency=1 tests/targeting.test.ts | tee reports/targeting-tap.txt
+          cp test-results/targeting.json reports/targeting-results.json
       - name: Stage 8.5 server authority hardening + malformed packet fuzz
         run: |
           set -o pipefail

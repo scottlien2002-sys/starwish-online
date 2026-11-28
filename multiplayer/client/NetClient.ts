@@ -73,6 +73,9 @@ export interface SelfStats {
   expNext: number;
   gold: number;
   down: boolean;
+  /** Stage 8.6 測試用 MP（伺服器權威） */
+  mp: number;
+  maxMp: number;
 }
 
 export type NetEvent =
@@ -541,7 +544,7 @@ export class NetClient {
       const l = b.buf.latest;
       if (l) b.buf.push({ ...l, t: m.st });
     }
-    if (m.ps) this.self = { hp: m.ps[0], maxHp: m.ps[1], level: m.ps[2], exp: m.ps[3], expNext: m.ps[4], gold: m.ps[5], down: m.ps[6] === 1 };
+    if (m.ps) this.self = { hp: m.ps[0], maxHp: m.ps[1], level: m.ps[2], exp: m.ps[3], expNext: m.ps[4], gold: m.ps[5], down: m.ps[6] === 1, mp: m.ps[7] ?? 0, maxMp: m.ps[8] ?? 0 };
     for (const e of m.ev ?? []) {
       this.combatEvents++;
       if (e.k === "loot") this.loot.set(e.u, { uid: e.u, defId: e.i, qty: e.n, x: fromCm(e.x), z: fromCm(e.z), ownerPid: e.o, ownerUntil: e.ou, expiresAt: e.ex });
@@ -550,6 +553,7 @@ export class NetClient {
         const b = this.monBuf.get(e.t);
         if (b) b.hp = e.hp;
       } else if (e.k === "mh" && e.p === this.pid && this.self) this.self.hp = e.hp;
+      else if (e.k === "heal" && e.t === this.pid && this.self) this.self.hp = e.hp;
       this.opts.onCombat?.(e, m.st);
     }
   }

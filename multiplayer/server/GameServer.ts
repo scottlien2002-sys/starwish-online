@@ -29,6 +29,8 @@ import { MemoryStore, type CharacterStore } from "./persistence/Store.ts";
 import { createEmoteSystem, type RoomSystem } from "./extensions.ts";
 
 export interface ServerOptions {
+  /** 測試用（Stage 8.6 之前的位移／負載測試）：允許不指定目標施放攻擊技能。正式伺服器一律不設定（＝false） */
+  allowUntargetedSkills?: boolean;
   port: number;
   host: string;
   tls?: { cert: string; key: string };
@@ -707,7 +709,11 @@ export class GameServer {
     }
     const sid = typeof o.s === "string" && o.s.length <= 32 ? o.s : "";
     const y = Number.isInteger(o.y) && Math.abs(o.y as number) <= 3142 ? (o.y as number) : null;
-    const r = cb.skill(p, sid, t, y, live.room.clock);
+    // Stage 8.6 指定目標：t＝怪物編號、tp＝玩家編號（兩者只能有一個；格式錯誤視為非法目標）
+    const tp = o.tp === undefined ? 0 : Number.isInteger(o.tp) && (o.tp as number) > 0 && (o.tp as number) < 1e9 ? (o.tp as number) : -1;
+    if (tp < 0 || (tp && t)) return { ok: false, err: "bad_target" };
+    cb.allowUntargetedSkills = this.opts.allowUntargetedSkills === true;
+    const r = cb.skill(p, sid, { nid: t, pid: tp }, y, live.room.clock);
     return r.ok ? { ok: true, data: { c: r.castId, hits: r.hits, dur: Math.round(r.duration * 1000) } } : { ok: false, err: r.err };
   }
 

@@ -138,7 +138,8 @@ export interface SnapMsg {
   /** 戰鬥／掉落事件（這個 tick 發生的） */
   ev?: CombatEvent[];
   /** 自己的戰鬥資料（有變動或 full 時）：[生命, 最大生命, 等級, 經驗, 下一級所需, 金幣, 倒地 1/0] */
-  ps?: [number, number, number, number, number, number, number];
+  /** [hp, maxHp, level, exp, expNext, gold, down, mp?, maxMp?]（Stage 8.6 起附 MP） */
+  ps?: [number, number, number, number, number, number, number] | [number, number, number, number, number, number, number, number, number];
 }
 
 /** 怪物狀態：[網路編號, x 公分, z 公分, yaw 毫弧度, 生命, 狀態代碼, 攻擊序號, 受擊序號, 目標玩家編號] */
@@ -150,9 +151,15 @@ export const MON_STATES = ["idle", "move", "attack", "hit", "death", "dead", "re
 /** Stage 8.5：每個戰鬥事件帶房間內遞增的序號 q（用戶端去重用；重新同步時重送的掉落物沒有 q） */
 export type CombatEvent = CombatEventBody & { q?: number };
 type CombatEventBody =
-  | { k: "cast"; c: number; p: number; s: string; t: number; x: number; z: number; y: number; st: number; r: number; dur: number; /** Stage 8.5 技能位移：伺服器驗證後的終點（公分）與位移時間（毫秒）；沒有位移時不送 */ ex?: number; ez?: number; md?: number }
+  | { k: "cast"; c: number; p: number; s: string; t: number; /** Stage 8.6：指定的玩家目標（輔助技能） */ tp?: number; x: number; z: number; y: number; st: number; r: number; dur: number; /** Stage 8.5 技能位移：伺服器驗證後的終點（公分）與位移時間（毫秒）；沒有位移時不送 */ ex?: number; ez?: number; md?: number }
   | { k: "hit"; c: number; h: string; p: number; t: number; d: number; cr: 0 | 1; ms: 0 | 1; hp: number; kl: 0 | 1 }
   | { k: "end"; c: number; p: number }
+  /** Stage 8.6：施放被取消（目標在投射物放出／效果生效前失效、施放者離線或倒地）；why＝原因 */
+  | { k: "cancel"; c: number; p: number; why: string }
+  /** Stage 8.6：治療（施放者 p → 玩家 t，回復 n，治療後血量 hp） */
+  | { k: "heal"; c: number; p: number; t: number; n: number; hp: number }
+  /** Stage 8.6：增益（施放者 p → 玩家 t，增益 id，持續毫秒 dur） */
+  | { k: "buff"; c: number; p: number; t: number; id: string; dur: number }
   | { k: "mh"; m: number; p: number; d: number; b: 0 | 1; hp: number }
   | { k: "die"; m: number; by: number }
   | { k: "loot"; u: string; i: string; n: number; x: number; z: number; o: number; ou: number; ex: number }

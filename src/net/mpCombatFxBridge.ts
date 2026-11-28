@@ -64,7 +64,7 @@ export interface BridgeEvent {
 }
 
 export class MpCombatFxBridge<V extends Vec3> {
-  readonly stats = { casts: 0, remoteCasts: 0, basicSwings: 0, hits: 0, ownDamageNumbers: 0, crits: 0, misses: 0, playerHurt: 0, deaths: 0, duplicates: 0, skippedNoActor: 0, skippedNoMonster: 0, unknownSkill: 0 };
+  readonly stats = { casts: 0, remoteCasts: 0, basicSwings: 0, hits: 0, ownDamageNumbers: 0, crits: 0, misses: 0, playerHurt: 0, deaths: 0, duplicates: 0, skippedNoActor: 0, skippedNoMonster: 0, unknownSkill: 0, cancels: 0 };
   private readonly dedupe = new CombatEventDedupe();
   private readonly fx: CombatFxPort<V>;
   private readonly ctx: BridgeContext<V>;
@@ -111,6 +111,12 @@ export class MpCombatFxBridge<V extends Vec3> {
       }
       case "end":
         this.castSkill.delete(e.c!);
+        return;
+      case "cancel":
+        // Stage 8.6：伺服器取消（目標在放出前失效）→ 之後不會有命中；
+        // C 的 CombatFx 目前沒有「中止施放特效」介面，先只停止後續命中特效，待 A 排程補上
+        this.castSkill.delete(e.c!);
+        this.stats.cancels++;
         return;
       case "hit": {
         const mon = this.ctx.monster(e.t!);

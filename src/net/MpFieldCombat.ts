@@ -92,7 +92,7 @@ export class MpFieldCombat {
   readonly audio: CombatAudio | null;
   private readonly ownsFx: boolean;
   /** 統計（測試介面） */
-  readonly stats = { attacksSent: 0, attacksOk: 0, attacksRejected: 0, skillsSent: 0, skillsOk: 0, hitsShown: 0, castsShown: 0, remoteCastsShown: 0, picksSent: 0, picksOk: 0, picksRejected: 0, monsterHitsTaken: 0, damageDealt: 0, lastReject: "", displacementsShown: 0, duplicateEventsIgnored: 0 };
+  readonly stats = { attacksSent: 0, attacksOk: 0, attacksRejected: 0, skillsSent: 0, skillsOk: 0, hitsShown: 0, castsShown: 0, remoteCastsShown: 0, picksSent: 0, picksOk: 0, picksRejected: 0, monsterHitsTaken: 0, damageDealt: 0, lastReject: "", displacementsShown: 0, duplicateEventsIgnored: 0, castsCancelled: 0 };
   private readonly dedupe = new CombatEventDedupe();
   private dedupeWelcome = 0;
   private readonly pendingCmd = new Map<string, "atk" | "sk" | "pick">();
@@ -223,6 +223,26 @@ export class MpFieldCombat {
   }
 
   /** 展示技能（非正式職業技能）：短劍 → 三段連擊；法杖 → 魔法彈 */
+  /**
+   * Stage 8.6 指定目標：由 Claude A 的目標選取介面設定（怪物 nid 或玩家 pid）。
+   * 設定後技能一律送這個目標；目標失效不會自動改選別的（伺服器也會拒絕／取消）。
+   * 尚未設定時暫時沿用 8.4 的「距離內最近的怪物」，等 A 的選取介面接上後移除。
+   */
+  selected: { kind: "monster"; nid: number } | { kind: "player"; pid: number } | null = null;
+  setTarget(t: { kind: "monster"; nid: number } | { kind: "player"; pid: number } | null): void {
+    this.selected = t;
+  }
+
+  /** Stage 8.6：用指定目標施放任何技能（攻擊／輔助）；回傳指令編號，結果看伺服器回應 */
+  castAt(skillId: string, target: { kind: "monster"; nid: number } | { kind: "player"; pid: number }): string | null {
+    if (this.client.state !== "online" || this.client.self?.down) return null;
+    const me = this.host.me();
+    const id = this.client.command("sk", { s: skillId, ...(target.kind === "monster" ? { t: target.nid } : { tp: target.pid }), y: Math.round(Math.atan2(Math.sin(me.yaw), Math.cos(me.yaw)) * 1000) });
+    this.pendingCmd.set(id, "sk");
+    this.stats.skillsSent++;
+    return id;
+  }
+
   skill(weapon: "sword" | "staff"): boolean {
     if (this.client.state !== "online" || this.client.self?.down) return false;
     // Stage 8.5：網址 &mpskill=leap_slam／charge_burst／whirlwind 可換成其他展示技能（測試用；正式六職業技能未定案）
@@ -230,8 +250,16 @@ export class MpFieldCombat {
     const chosen = pick ? skillById(pick) : undefined;
     const def = chosen && chosen.weapon === weapon ? chosen : skillById(weapon === "staff" ? "staff_cast" : "triple_slash");
     if (!def) return false;
+    if (this.selected?.kind === "monster") {
+      const sel = this.byNid.get(this.selected.nid);
+      if (!sel || !sel.instance.isAlive) {
+        this.host.toast("目標已失效，請重新選取", 1000);
+        return false;
+      }
+      return this.castAt(def.id, this.selected) !== null;
+    }
     const t = this.pickTarget(def.range + 0.4);
-    if (!t && def.faceTarget) {
+    if (!t) {
       this.host.toast(`「${def.label}」範圍內沒有怪物`, 1000);
       return false;
     }
@@ -323,7 +351,8 @@ export class MpFieldCombat {
         const keys: FxKey[] = spec?.fx ?? ["hitFlash", "hitSpark"];
         this.vfx.hitFx(at, keys, self && e.cr === 1, { owner, palette: cast?.def?.palette ?? "steel", distance: dist });
         this.sfx(e.cr ? "crit" : spec?.sfx ?? (mc.instance.definition.level >= 9 ? "hitHeavy" : "hit"), self, q.x, q.z);
-        if (self || dist < 18) this.dmg.show(at.add(new Vector3(0, 0.35, 0)), e.d, e.cr ? "crit" : "normal");
+        // 傷害數字只顯示自己造成的（Stage 8.6；其他玩家造成的只畫命中特效）
+        if (self) this.dmg.show(at.add(new Vector3(0, 0.35, 0)), e.d, e.cr ? "crit" : "normal");
         this.stats.hitsShown++;
         if (self) this.stats.damageDealt += e.d;
         // 受擊回饋（0 傷害：只播受擊閃光，血量用伺服器的值）
@@ -365,6 +394,26 @@ export class MpFieldCombat {
         return;
       }
       case "down":
+        return;
+      case "cancel": {
+        // Stage 8.6：伺服器取消施放（目標在放出前失效等）→ 停止這次施放的畫面，不播命中
+        const c = this.casts.get(e.c);
+        if (c && !c.self) this.host.remoteSkillEnd?.(c.pid);
+        c?.trail?.dispose();
+        this.casts.delete(e.c);
+        this.stats.castsCancelled++;
+        if (e.p === me) this.host.toast(e.why === "target_lost" ? "目標已失效，施放取消" : "施放取消", 900);
+        return;
+      }
+      case "heal": {
+        // 治療數字：只有施放者與被治療者看得到
+        if (e.p !== me && e.t !== me) return;
+        const pos = e.t === me ? this.host.me() : this.host.remotePose(e.t);
+        if (pos) this.dmg.show(new Vector3(pos.x, this.host.surface(pos.x, pos.z) + 1.9, pos.z), `+${e.n}`, "heal");
+        return;
+      }
+      case "buff":
+        if (e.t === me) this.host.toast("獲得守護（測試）", 900);
         return;
     }
   }

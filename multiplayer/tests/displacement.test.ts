@@ -92,7 +92,7 @@ async function castAt(srv: GameServer, a: CombatBot, s: string, spot: { x: numbe
 }
 
 test("跳斬（測試設定）：開闊地前進根運動距離；伺服器、施放者、旁觀者三方最後位置一致；路徑沒有穿過障礙物", async () => {
-  const srv = await startServer();
+  const srv = await startServer({ allowUntargetedSkills: true }); // 位移測試在空地施放（Stage 8.6 起正式伺服器必須指定目標）
   const a = new CombatBot(srv, "leap");
   const b = new CombatBot(srv, "watch");
   try {
@@ -134,7 +134,7 @@ test("跳斬（測試設定）：開闊地前進根運動距離；伺服器、�
 });
 
 test("跳斬遇到岩石／樹／邊界：停在障礙物前（距離 < 根運動）、不穿過；之後再往前一點就是不能站的位置", async () => {
-  const srv = await startServer();
+  const srv = await startServer({ allowUntargetedSkills: true }); // 位移測試在空地施放（Stage 8.6 起正式伺服器必須指定目標）
   const a = new CombatBot(srv, "wall");
   try {
     await a.online();
@@ -165,7 +165,7 @@ test("跳斬遇到岩石／樹／邊界：停在障礙物前（距離 < 根運�
 });
 
 test("位移中的一般移動輸入：照算序號、不移動（不能邊跳斬邊走、也不會結束後補走）；結束後恢復移動", async () => {
-  const srv = await startServer();
+  const srv = await startServer({ allowUntargetedSkills: true }); // 位移測試在空地施放（Stage 8.6 起正式伺服器必須指定目標）
   const a = new CombatBot(srv, "input");
   try {
     await a.online();
@@ -206,7 +206,7 @@ test("位移中的一般移動輸入：照算序號、不移動（不能邊跳�
 });
 
 test("各展示技能位移量（測試設定）：三段連擊、突進、旋風斬照根運動；距離不超過上限；施放中不能再施放", async () => {
-  const srv = await startServer();
+  const srv = await startServer({ allowUntargetedSkills: true }); // 位移測試在空地施放（Stage 8.6 起正式伺服器必須指定目標）
   const a = new CombatBot(srv, "kinds");
   try {
     await a.online();
@@ -234,7 +234,7 @@ test("各展示技能位移量（測試設定）：三段連擊、突進、旋�
 });
 
 test("一般移動沒有跳躍：用移動輸入無法越過障礙物（只有伺服器驗證的技能位移會移動，且同樣不能越過）", async () => {
-  const srv = await startServer();
+  const srv = await startServer({ allowUntargetedSkills: true }); // 位移測試在空地施放（Stage 8.6 起正式伺服器必須指定目標）
   const a = new CombatBot(srv, "nojump");
   try {
     await a.online();
