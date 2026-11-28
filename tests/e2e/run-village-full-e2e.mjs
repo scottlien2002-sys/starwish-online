@@ -80,36 +80,28 @@ for (const name of browsers) {
       const npcInfo = await V(() => window.__starwishVillage.npcs());
       run.results.npcModels = npcInfo.stats;
       const npcIds = ["sword", "knight", "smith", "mage", "church", "circus", "warehouse", "guild"];
-      check("Stage 6.2 正式NPC：8 位都已載入（取代佔位人形），各 1 個網格，具備待機／轉身／對話動作", npcIds.every((id) => npcInfo.stats[id] && npcInfo.stats[id].meshes === 1 && ["Idle", "Turn", "Talk"].every((a) => npcInfo.stats[id].animations.includes(a))) && npcIds.every((id) => npcInfo.state[id]?.anim === "Idle"), npcInfo);
+      // 2026-11-28 使用者決定：生活化動畫、走動、巡邏、隨機 Pose 暫緩 → 所有村莊人物 NPC 靜態站姿（&npcanim=1 可恢復對照）
+      check("正式NPC：8 位都已載入，各 1 個網格；全部靜態站姿（不播骨架動作），面向原本方向", npcIds.every((id) => npcInfo.stats[id] && npcInfo.stats[id].meshes === 1) && npcIds.every((id) => npcInfo.state[id]?.anim === "Static" && Math.abs(npcInfo.state[id].facing - npcInfo.state[id].home) < 1e-6), npcInfo);
       // Stage 6.6：全村美術升級（外觀開啟、草叢小花、NPC 眨眼形狀鍵與職業小動作）
       {
         const a66 = await V(() => window.__starwishVillage.art66());
         run.results.art66 = a66;
         const minT = q === "high" ? 1200 : q === "medium" ? 700 : 300;
         check(`Stage 6.6 美術升級開啟：草叢 ≥ ${minT}、小花 ≥ ${Math.round(minT / 3)}（各 1 次繪製）、曝光 1.0／對比 1.12`, a66.look === true && a66.foliage && a66.foliage.tufts >= minT && a66.foliage.flowers >= Math.round(minT / 3) && a66.foliage.drawCalls === 2 && Math.abs(a66.lighting.exposure - 1) < 1e-6 && Math.abs(a66.lighting.contrast - 1.12) < 1e-6, a66);
-        // Stage 6.7：七位改用 Tripo 正式 NPC（v67）；星願商會掌櫃沒有提供 Tripo 模型，沿用 Stage 6.6（有眨眼形狀鍵）。
-        //   Tripo 模型的眼睛畫在貼圖上、沒有眼皮幾何 → 模型不支援眨眼（blinkTargets 0），不宣稱有眨眼
+        // Stage 6.7：七位 Tripo 正式 NPC（v67）；2026-11-28 星願商會掌櫃改用 NPC010 Tripo 正式模型（靜態、沒有骨架）
+        //   Tripo 模型的眼睛畫在貼圖上、沒有眼皮幾何 → 不支援眨眼（blinkTargets 0），不宣稱有眨眼
         const v67ids = npcIds.filter((id) => id !== "guild");
-        check("Stage 6.7 正式 NPC：七位使用 Tripo 模型（v67，依畫質 HQ／Lite）、星願商會掌櫃沿用 6.6 模型；全部有職業小動作 Act 且時間錯開", v67ids.every((id) => npcInfo.stats[id].model === `npc_${({ sword: "swordmaster", church: "priest", circus: "clown" })[id] ?? id}67_${lod}`) && npcInfo.stats.guild?.model === "npc_guild" && npcIds.every((id) => npcInfo.stats[id].animations.includes("Act")) && new Set(npcIds.map((id) => npcInfo.state[id].nextAct)).size >= 6, Object.fromEntries(npcIds.map((id) => [id, { model: npcInfo.stats[id].model, tris: npcInfo.stats[id].triangles, far: npcInfo.stats[id].farTriangles, anims: npcInfo.stats[id].animations, blink: npcInfo.state[id].blinkTargets, nextAct: npcInfo.state[id].nextAct }])));
-        check("Stage 6.7 眨眼：只有支援的模型（商會掌櫃 6.6 形狀鍵）會眨眼；Tripo 模型不支援（不假裝）", npcInfo.state.guild?.blinkTargets >= 1 && v67ids.every((id) => npcInfo.state[id].blinkTargets === 0), Object.fromEntries(npcIds.map((id) => [id, npcInfo.state[id].blinkTargets])));
+        check("正式 NPC：八位都使用 Tripo 模型（v67，依畫質 HQ／Lite）；商會掌櫃＝NPC010 靜態模型（沒有骨架動作）", v67ids.every((id) => npcInfo.stats[id].model === `npc_${({ sword: "swordmaster", church: "priest", circus: "clown" })[id] ?? id}67_${lod}`) && npcInfo.stats.guild?.model === `npc_guild67_${lod}` && npcInfo.stats.guild.animations.length === 0 && npcInfo.stats.guild.triangles <= 10000, Object.fromEntries(npcIds.map((id) => [id, { model: npcInfo.stats[id].model, tris: npcInfo.stats[id].triangles, far: npcInfo.stats[id].farTriangles, anims: npcInfo.stats[id].animations }])));
+        check("眨眼：Tripo 模型不支援（不假裝）", npcIds.every((id) => npcInfo.state[id].blinkTargets === 0), Object.fromEntries(npcIds.map((id) => [id, npcInfo.state[id].blinkTargets])));
         const n67 = await V(() => window.__starwishVillage.npc67());
         run.results.npc67 = n67;
-        // Stage 6.7：洛恩步行：Walk 播放速度＝實際速度÷0.6（加減速時也不滑步）
+        // 2026-11-28：洛恩巡走暫緩 → 停在第一個停留點（不走動、不播動作），位置固定
         {
-          let wp = null;
-          for (let i = 0; i < 30 && !(wp && wp.anim === "Walk"); i++) {
-            await page.waitForTimeout(700);
-            wp = await V(() => window.__starwishVillage.merchantPose());
-          }
-          // 剛起步時速度由 0 緩加速（播放速度接近下限是正確的）→ 看到 Walk 後再走 2 秒取樣，量穩定步行時的播放速度
-          const start = wp;
-          if (wp && wp.anim === "Walk") {
-            await page.waitForTimeout(2000);
-            const w2 = await V(() => window.__starwishVillage.merchantPose());
-            if (w2 && w2.anim === "Walk") wp = w2;
-          }
-          run.results.merchantWalk = { start, steady: wp };
-          check("Stage 6.7 洛恩巡走：播放 Walk，播放速度跟隨實際移動速度（巡走 0.6 m/s≈1 倍；起步、停下時較慢；穩定步行 0.25～1.25 倍）", wp && wp.anim === "Walk" && wp.walkRate >= 0.25 && wp.walkRate <= 1.25, { start, steady: wp });
+          const w1 = await V(() => window.__starwishVillage.merchantPose());
+          await page.waitForTimeout(3000);
+          const w2 = await V(() => window.__starwishVillage.merchantPose());
+          run.results.merchantStatic = { w1, w2 };
+          check("洛恩靜態站姿：不巡走、不播動作（3 秒內位置與面向不變）", w1 && w2 && w1.anim === "Static" && w2.anim === "Static" && !w2.walking && Math.hypot(w2.x - w1.x, w2.z - w1.z) < 1e-6 && Math.abs(w2.facing - w1.facing) < 1e-6, { w1, w2 });
         }
         check("Stage 6.7 洛恩：N009 Tripo 模型（背光補光 0.3）（Idle／Walk／Talk／Turn）＋原本的小寵物；委託佈告欄 N008 模型可點擊", n67.set === "v67" && n67.fill === 0.3 && n67.merchant?.model === `pet_merchant67_${lod}` && ["Idle", "Walk", "Talk", "Turn"].every((a) => n67.merchant.animations.includes(a)) && n67.board.length >= 1 && n67.board.every((b) => b.pickable) && n67.board.reduce((a, b) => a + b.tris, 0) <= (q === "high" ? 6000 : 3000), n67);
       }
@@ -209,7 +201,7 @@ for (const name of browsers) {
         run.results.boardTap = { near, far, dialog: dlg.slice(0, 60) };
         check("Stage 6.7 委託佈告欄：在佈告欄前點擊 → 開啟委託介面；離太遠 → 只提示靠近", near === "board" && /委託/.test(dlg) && far === "too-far", run.results.boardTap);
       }
-      check("正式NPC：對話時播放對話動作（Talk／面向玩家），結束後回到待機", npcRes.filter((r) => r.id !== "board").every((r) => (r.talkAnim === "Talk" || r.talkAnim === "Turn") && r.afterAnim !== "Talk"), npcRes.map((r) => ({ id: r.id, talk: r.talkAnim, after: r.afterAnim })));
+      check("正式NPC：對話時與結束後都維持靜態站姿（不播骨架動作；只轉整個角色面向玩家）", npcRes.filter((r) => r.id !== "board").every((r) => r.talkAnim === "Static" && r.afterAnim === "Static"), npcRes.map((r) => ({ id: r.id, talk: r.talkAnim, after: r.afterAnim })));
       check("鐵匠只有一位（轉職＋裝備鑑定）", npcs.filter((n) => n.id === "smith").length === 1 && /轉職/.test(npcs.find((n) => n.id === "smith").role) && /鑑定/.test(npcs.find((n) => n.id === "smith").role), npcs.find((n) => n.id === "smith"));
       // 星願商會：選單 → 交易所三分類（裝備／寵物詳細資料）→ 購買 → 掛賣（鎖定）→ 取消（解鎖）→ 再掛賣 → 他人買走（示範）→ 領取收益
       {

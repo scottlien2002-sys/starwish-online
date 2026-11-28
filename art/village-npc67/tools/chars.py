@@ -9,4 +9,6 @@ CHARS = {
     "N007_WarehouseKeeper_Female.glb": dict(key="warehouse", head_top=0.950, target=1.30),
     "N009_PetKeeper_Male_V2.glb":   dict(key="merchant",    head_top=0.950, target=1.32),
     "N008_QuestBoard.glb":          dict(key="board",       width=3.2),
+    # 2026-11-28：星願商會掌櫃（靜態站姿，不綁骨；實際輸出用 tools/static010.mjs，這一筆僅供紀錄）
+    "NPC010_Merchant.glb":          dict(key="guild",       head_top=0.98, target=1.36, static=True),
 }
