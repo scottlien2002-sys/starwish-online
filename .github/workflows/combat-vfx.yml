@@ -45,7 +45,7 @@ jobs:
         id: unit
         continue-on-error: true
         run: |
-          node --test tests/unit/combat-vfx.test.ts tests/unit/stage72.test.ts tests/unit/shared-assets-compat.test.ts 2>&1 | tee test-results/combat-vfx/unit.txt
+          node --test tests/unit/combat-vfx.test.ts tests/unit/stage72.test.ts tests/unit/shared-assets-compat.test.ts tests/unit/junkyard-monster-fx.test.ts tests/unit/boss-coreblast.test.ts 2>&1 | tee test-results/combat-vfx/unit.txt
           exit ${PIPESTATUS[0]}
 
       # A 的新版男性初心者 n75（Stage 7.5）：只在 CI 唯讀取出，用於 C 的相容性測試；不提交到 C 的分支、不部署
