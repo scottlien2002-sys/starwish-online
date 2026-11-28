@@ -1,0 +1,67 @@
+name: Blender — Junkyard monsters M008-M014 decimation (Claude C)
+
+# Claude C：使用者提供的 Tripo 原檔（art/monsters-jy/source，不修改）→ 解碼成 OBJ → Blender 減面（HQ／Lite）。
+# 骨架、權重、動畫由 starwish_rig（Python）在減面結果上製作。結果推到 art-junkyard-monsters-dec（一般 push）。
+# 不部署、不影響遊戲網站與 main。
+on:
+  workflow_dispatch:
+  push:
+    branches: ["assets/monster-rigs-m008-m014"]
+    paths:
+      - "art/monsters-jy/tools/decimate.py"
+      - "art/monsters-jy/tools/export_obj.py"
+      - ".github/workflows/jy-monster-decimate.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: jy-monster-decimate
+  cancel-in-progress: false
+
+env:
+  BLENDER_VERSION: "4.2.3"
+  BLENDER_SERIES: "4.2"
+
+jobs:
+  decimate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Python deps
+        run: pip install -q numpy scipy pillow
+      - name: Decode sources to OBJ
+        run: python3 art/monsters-jy/tools/export_obj.py art/monsters-jy/source /tmp/obj
+      - name: System libraries for Blender (headless)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libxkbcommon0 >/dev/null
+      - name: Download Blender (official, free)
+        run: |
+          URL="https://download.blender.org/release/Blender${BLENDER_SERIES}/blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+          curl -fsSL --retry 5 --retry-delay 10 "$URL" -o /tmp/blender.tar.xz || curl -fsSL --retry 5 "https://mirrors.ocf.berkeley.edu/blender/release/Blender${BLENDER_SERIES}/blender-${BLENDER_VERSION}-linux-x64.tar.xz" -o /tmp/blender.tar.xz
+          mkdir -p /opt/blender && tar -xf /tmp/blender.tar.xz -C /opt/blender --strip-components=1
+      - name: Decimate
+        run: |
+          mkdir -p out
+          /opt/blender/blender -b --factory-startup -noaudio -P art/monsters-jy/tools/decimate.py -- /tmp/obj out 2>&1 | tee out/decimate.log | grep -E "DEC|Error|Traceback" || true
+          cp /tmp/obj/export_info.json out/
+          ls -la out
+      - name: Push results to art-junkyard-monsters-dec (normal push, no force)
+        if: always()
+        run: |
+          echo "{\"commit\":\"${GITHUB_SHA}\",\"blender\":\"${BLENDER_VERSION}\",\"builtAt\":\"$(date -u +%FT%TZ)\"}" > out/build.json
+          REPO="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads "$REPO" art-junkyard-monsters-dec >/dev/null 2>&1; then
+            git clone -q --depth 1 --branch art-junkyard-monsters-dec "$REPO" /tmp/artdec
+          else
+            mkdir -p /tmp/artdec && cd /tmp/artdec && git init -q -b art-junkyard-monsters-dec && git remote add origin "$REPO" && cd -
+          fi
+          rsync -a --delete --exclude .git out/ /tmp/artdec/
+          cd /tmp/artdec && git add -A && git commit -q -m "decimate ${GITHUB_SHA}" && git push -q origin HEAD:art-junkyard-monsters-dec
