@@ -1,5 +1,5 @@
 {
- "startedAt": "2026-11-28T16:49:36.715Z",
+ "startedAt": "2026-11-28T17:33:43.274Z",
  "note": "CI 軟體繪圖：FPS 不代表 iPhone 實機",
  "runs": [
   {
@@ -31,7 +31,7 @@
       "errors": []
      }
     },
-    "正式NPC：8 位都已載入，各 1 個網格；全部靜態站姿（不播骨架動作），面向原本方向": {
+    "正式NPC：8 位都已載入，各 1 個網格；七位 Tripo NPC 有待機／轉身／對話／職業小動作並播放待機，商會掌櫃靜態站姿": {
      "ok": true,
      "detail": {
       "stats": {
@@ -129,67 +129,67 @@
       },
       "state": {
        "sword": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": 2.0420352248333655,
         "home": 2.0420352248333655,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 29.3
+        "nextAct": 23.1
        },
        "knight": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": 2.652900463031381,
         "home": 2.652900463031381,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 23.5
+        "nextAct": 39.8
        },
        "smith": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": 1.132702844874802,
         "home": 1.132702844874802,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 26.3
+        "nextAct": 35.6
        },
        "mage": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": -2.6878070480712677,
         "home": -2.6878070480712677,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 26.6
+        "nextAct": 31.9
        },
        "church": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": -1.9896753472735358,
         "home": -1.9896753472735358,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 27.1
+        "nextAct": 22
        },
        "circus": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": -0.9075712110370514,
         "home": -0.9075712110370514,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 29.5
+        "nextAct": 22.2
        },
        "warehouse": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": 0.48869219055841234,
         "home": 0.48869219055841234,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 36.5
+        "nextAct": 27
        },
        "guild": {
         "anim": "Static",
@@ -198,7 +198,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 39
+        "nextAct": 33.8
        }
       }
      }
@@ -325,30 +325,30 @@
      "ok": true,
      "detail": {
       "start": {
-       "x": -10.400093307891618,
-       "z": -2.911710697708137,
-       "yaw": -0.27298057842950674,
+       "x": -9.9969317849435,
+       "z": -4.086729118400972,
+       "yaw": -0.3880680668889351,
        "walking": true,
        "station": -1,
-       "bearing": 254.35936496694933,
+       "bearing": 247.76533760346354,
        "anim": "Walk",
-       "facing": -0.27298057842950674,
+       "facing": -0.3946462958884933,
        "lod": 1,
-       "paused": true,
-       "walkRate": 0.9996240572390949
+       "paused": false,
+       "walkRate": 0.2
       },
       "steady": {
-       "x": -10.688584557020814,
-       "z": -1.5473073926715957,
-       "yaw": -0.14376391176283948,
+       "x": -10.282132187180613,
+       "z": -3.304203033311424,
+       "yaw": -0.31093057842950533,
        "walking": true,
        "station": -1,
-       "bearing": 261.76293460969805,
+       "bearing": 252.18499013442795,
        "anim": "Walk",
-       "facing": -0.14376391176283948,
+       "facing": -0.31093057842950533,
        "lod": 1,
-       "paused": true,
-       "walkRate": 0.9999810378156104
+       "paused": false,
+       "walkRate": 0.9672871625519429
       }
      }
     },
@@ -580,34 +580,34 @@
     "村莊場景平均每幀三角面 ≤ 250000（不含玩家角色與寵物；含陰影貼圖繪製）": {
      "ok": true,
      "detail": {
-      "total": 412173,
-      "scene": 210340,
+      "total": 413929,
+      "scene": 212096,
       "character": 199965,
       "pet": 1868,
       "perView": {
        "arrival": {
-        "total": 398455,
+        "total": 398165,
         "character": 199965,
         "pet": 1868,
-        "draws": 102
+        "draws": 100
        },
        "spawn": {
-        "total": 433782,
+        "total": 433492,
         "character": 199965,
         "pet": 1868,
-        "draws": 106
+        "draws": 104
        },
        "plaza_north": {
-        "total": 428587,
+        "total": 438479,
         "character": 199965,
         "pet": 1868,
-        "draws": 105
+        "draws": 108
        },
        "east": {
-        "total": 387869,
+        "total": 385579,
         "character": 199965,
         "pet": 1868,
-        "draws": 96
+        "draws": 93
        }
       }
      }
@@ -616,25 +616,25 @@
      "ok": true,
      "detail": [
       "星願物語 Stage 6.4 星芽村 測試報告",
-      "時間 2026/11/28 16:51:20",
+      "時間 2026/11/28 17:35:10",
       "網址參數 ?map=village&art=full&quality=high&g=male",
       "裝置 Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
-      "模式 HQ（高畫質）：畫質 高畫質（來源：網址指定）、模型 HQ／載入 180 ms",
+      "模式 HQ（高畫質）：畫質 高畫質（來源：網址指定）、模型 HQ／載入 156 ms",
       "陰影（實際）：一般柔化陰影 PCF 1024｜陰影貼圖 1024×1024，PCF，取樣品質 中",
       "解析度（實際）：要求上限 1.25x、實際 1x、framebuffer 390×844、Hardware Scaling 1、裝置 DPR 2｜動態解析度 已介入（第 2 級／1.25→1x）",
       "抗鋸齒（實際）：MSAA 要求 4x、後製管線 4x、渲染目標 無法讀取x、裝置上限 4x → 實際生效 4x｜HDR 關、後製管線 開",
       "村莊 V1.3 佔位網格 5、三角形 15512、文字標籤 13；建築 8、NPC 站位 9、出生／復活點 24、傳送門 4（開放 1）",
       "碰撞 圓形 40、矩形 10；鏡頭避障 開",
       "目前畫面 Draw Calls 96、三角形 387869",
-      "全村整合 art=full：loaded，載入 30357 ms"
+      "全村整合 art=full：loaded，載入 23823 ms"
      ]
     },
     "繪製次數 ≤ 160（全村整合、high 畫質、任何位置）": {
      "ok": true,
      "detail": {
       "arrival": {
-       "drawCalls": 102,
-       "triangles": 398455,
+       "drawCalls": 100,
+       "triangles": 398165,
        "casters": {
         "active": 34,
         "total": 56,
@@ -642,8 +642,8 @@
        }
       },
       "spawn": {
-       "drawCalls": 106,
-       "triangles": 433782,
+       "drawCalls": 104,
+       "triangles": 433492,
        "casters": {
         "active": 49,
         "total": 56,
@@ -651,8 +651,8 @@
        }
       },
       "plaza_north": {
-       "drawCalls": 105,
-       "triangles": 428587,
+       "drawCalls": 108,
+       "triangles": 438479,
        "casters": {
         "active": 35,
         "total": 56,
@@ -660,8 +660,8 @@
        }
       },
       "east": {
-       "drawCalls": 96,
-       "triangles": 387869,
+       "drawCalls": 93,
+       "triangles": 385579,
        "casters": {
         "active": 23,
         "total": 56,
@@ -687,56 +687,56 @@
        "target": "npc:sword",
        "what": "npc:sword",
        "dialog": "劍士軍團教官・雷恩劍士轉職「握劍的手要穩，心更要穩。想成為劍士嗎？」想成為劍士嗎",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "knight",
        "target": "npc:knight",
        "what": "npc:knight",
        "dialog": "騎士軍團團長・艾德溫騎士轉職「騎士的盾，是為了守護身後的人而舉起的。」想成為騎士",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "mage",
        "target": "npc:mage",
        "what": "npc:mage",
        "dialog": "法師軍團導師・瑟琳娜法師轉職「星光裡藏著魔法的語言，你聽得見嗎？」想成為法師嗎？",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "church",
        "target": "npc:church",
        "what": "npc:church",
        "dialog": "祭司教堂導師・艾莉亞祭司轉職「願星願守護你。受傷了就來教堂休息吧。」想成為祭司嗎",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "circus",
        "target": "npc:circus",
        "what": "npc:circus",
        "dialog": "小丑馬戲團團長・波波洛小丑轉職「歡迎光臨！笑容也是一種了不起的力量喔～」想成為小",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "warehouse",
        "target": "npc:warehouse",
        "what": "npc:warehouse",
        "dialog": "倉庫管理員・米拉倉庫「要寄放東西嗎？每一件我都會好好記在帳本上。」要寄放物品嗎？",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "smith",
        "target": "npc:smith",
        "what": "npc:smith",
        "dialog": "鐵匠師傅・巴爾克鐵匠轉職＋裝備鑑定「哈！好裝備要千錘百鍊。強化、修理、詞條鑑定都",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "guild",
@@ -763,43 +763,43 @@
       "dialog": "委託佈告欄每日委託今天貼出的委託：\n       ・每日委託、討伐與採集委託由任務系統提供（Claude A 任務系統接"
      }
     },
-    "正式NPC：對話時與結束後都維持靜態站姿（不播骨架動作；只轉整個角色面向玩家）": {
+    "正式NPC：對話時播放對話動作（Talk／面向玩家），結束後回到待機；商會掌櫃靜態模型只整體轉向": {
      "ok": true,
      "detail": [
       {
        "id": "sword",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "knight",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "mage",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "church",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "circus",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "warehouse",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "smith",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "guild",
@@ -979,7 +979,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 252.80970000000002,
+         "t": 205.9086,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -993,7 +993,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 252.80970000000002,
+         "t": 205.9086,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -1095,22 +1095,22 @@
      "ok": true,
      "detail": {
       "near": {
-       "anim": "Static",
+       "anim": "Act",
        "facing": -2.6878070480712677,
        "home": -2.6878070480712677,
        "lod": 0,
        "paused": false,
        "blinkTargets": 0,
-       "nextAct": -42.6
+       "nextAct": 25.8
       },
       "far": {
-       "anim": "Static",
+       "anim": "Idle",
        "facing": -2.6878070480712677,
        "home": -2.6878070480712677,
        "lod": 1,
-       "paused": false,
+       "paused": true,
        "blinkTargets": 0,
-       "nextAct": -43.2
+       "nextAct": 25.2
       }
      }
     },
@@ -1183,8 +1183,8 @@
     "寵物在角色耳朵旁（停著時水平距離 0.15～0.6 m、高度在頭部附近 0.6～1.3 m）": {
      "ok": true,
      "detail": {
-      "earDist": 0.36810380932803277,
-      "earUp": 0.8268065929033388
+      "earDist": 0.3719404399496442,
+      "earUp": 0.8451957586309388
      }
     },
     "寵物不貼住、不穿透角色：跑步與快速轉身後，與頭部／身體的最小間距 ≥ 2 cm（含 B 端間距保護）": {
@@ -1216,7 +1216,7 @@
        {
         "name": "WishFountain_crystal",
         "ry": 0,
-        "y": -0.0002490126062184572
+        "y": -0.058724790811538696
        },
        {
         "name": "Portal_fx",
@@ -1226,14 +1226,14 @@
        {
         "name": "Portal_rune",
         "ry": 0,
-        "y": 0.04205947369337082
+        "y": -0.004180421121418476
        }
       ],
       "a2": [
        {
         "name": "WishFountain_crystal",
         "ry": 0,
-        "y": 0.04158898442983627
+        "y": -0.04690007120370865
        },
        {
         "name": "Portal_fx",
@@ -1243,7 +1243,7 @@
        {
         "name": "Portal_rune",
         "ry": 0,
-        "y": 0.04715965688228607
+        "y": 0.040853019803762436
        }
       ]
      }
@@ -1306,12 +1306,12 @@
       {
        "id": "base",
        "label": "目前基準",
-       "avgFps": 1.7843866171003713,
-       "low1Fps": 1.5805278963171954,
-       "minFps": 1.5805278963171954,
+       "avgFps": 2.276665444012989,
+       "low1Fps": 1.9794140934280717,
+       "minFps": 1.9794140934280717,
        "stutters": 18,
-       "avgDraw": 98,
-       "avgTris": 412409.6111111111,
+       "avgDraw": 97.72222222222223,
+       "avgTris": 404886.8333333333,
        "res": 1.25,
        "fb": "487×1055",
        "hwScaling": 0.8,
@@ -1326,12 +1326,12 @@
       {
        "id": "res1",
        "label": "解析度 1x",
-       "avgFps": 2.5253233816886245,
-       "low1Fps": 2.1857923497267757,
-       "minFps": 2.1857923497267757,
+       "avgFps": 3.1785272823591733,
+       "low1Fps": 2.789400278940028,
+       "minFps": 2.789400278940028,
        "stutters": 18,
-       "avgDraw": 97.5,
-       "avgTris": 409716.5,
+       "avgDraw": 98,
+       "avgTris": 405446.1666666667,
        "res": 1,
        "fb": "390×844",
        "hwScaling": 1,
@@ -1428,7 +1428,7 @@
     "art": {
      "on": true,
      "status": "loaded",
-     "loadMs": 30357,
+     "loadMs": 23823,
      "parts": {
       "環境": {
        "meshes": 7,
@@ -1642,36 +1642,36 @@
     },
     "merchantWalk": {
      "start": {
-      "x": -10.400093307891618,
-      "z": -2.911710697708137,
-      "yaw": -0.27298057842950674,
+      "x": -9.9969317849435,
+      "z": -4.086729118400972,
+      "yaw": -0.3880680668889351,
       "walking": true,
       "station": -1,
-      "bearing": 254.35936496694933,
+      "bearing": 247.76533760346354,
       "anim": "Walk",
-      "facing": -0.27298057842950674,
+      "facing": -0.3946462958884933,
       "lod": 1,
-      "paused": true,
-      "walkRate": 0.9996240572390949
+      "paused": false,
+      "walkRate": 0.2
      },
      "steady": {
-      "x": -10.688584557020814,
-      "z": -1.5473073926715957,
-      "yaw": -0.14376391176283948,
+      "x": -10.282132187180613,
+      "z": -3.304203033311424,
+      "yaw": -0.31093057842950533,
       "walking": true,
       "station": -1,
-      "bearing": 261.76293460969805,
+      "bearing": 252.18499013442795,
       "anim": "Walk",
-      "facing": -0.14376391176283948,
+      "facing": -0.31093057842950533,
       "lod": 1,
-      "paused": true,
-      "walkRate": 0.9999810378156104
+      "paused": false,
+      "walkRate": 0.9672871625519429
      }
     },
     "perf": {
      "arrival": {
-      "drawCalls": 102,
-      "triangles": 398455,
+      "drawCalls": 100,
+      "triangles": 398165,
       "casters": {
        "active": 34,
        "total": 56,
@@ -1679,8 +1679,8 @@
       }
      },
      "spawn": {
-      "drawCalls": 106,
-      "triangles": 433782,
+      "drawCalls": 104,
+      "triangles": 433492,
       "casters": {
        "active": 49,
        "total": 56,
@@ -1688,8 +1688,8 @@
       }
      },
      "plaza_north": {
-      "drawCalls": 105,
-      "triangles": 428587,
+      "drawCalls": 108,
+      "triangles": 438479,
       "casters": {
        "active": 35,
        "total": 56,
@@ -1697,8 +1697,8 @@
       }
      },
      "east": {
-      "drawCalls": 96,
-      "triangles": 387869,
+      "drawCalls": 93,
+      "triangles": 385579,
       "casters": {
        "active": 23,
        "total": 56,
@@ -1708,8 +1708,8 @@
     },
     "breakdown": {
      "arrival": {
-      "activeMeshes": 98,
-      "activeTriangles": 398455,
+      "activeMeshes": 94,
+      "activeTriangles": 398165,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -1732,7 +1732,7 @@
         "triangles": 17
        },
        "__root__": {
-        "meshes": 15,
+        "meshes": 13,
         "triangles": 0
        },
        "Env": {
@@ -1787,10 +1787,6 @@
         "meshes": 1,
         "triangles": 2000
        },
-       "洛恩": {
-        "meshes": 2,
-        "triangles": 290
-       },
        "NPC": {
         "meshes": 1,
         "triangles": 1977
@@ -1798,7 +1794,7 @@
       }
      },
      "spawn": {
-      "activeMeshes": 91,
+      "activeMeshes": 89,
       "activeTriangles": 433782,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
@@ -1814,7 +1810,7 @@
         "triangles": 17
        },
        "__root__": {
-        "meshes": 15,
+        "meshes": 13,
         "triangles": 0
        },
        "Env": {
@@ -1872,8 +1868,8 @@
       }
      },
      "plaza_north": {
-      "activeMeshes": 94,
-      "activeTriangles": 428587,
+      "activeMeshes": 99,
+      "activeTriangles": 438479,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -1892,7 +1888,7 @@
         "triangles": 17
        },
        "__root__": {
-        "meshes": 16,
+        "meshes": 18,
         "triangles": 0
        },
        "Env": {
@@ -1939,6 +1935,14 @@
         "meshes": 7,
         "triangles": 10507
        },
+       "pet": {
+        "meshes": 1,
+        "triangles": 9602
+       },
+       "洛恩": {
+        "meshes": 2,
+        "triangles": 290
+       },
        "NPC": {
         "meshes": 1,
         "triangles": 1977
@@ -1946,8 +1950,8 @@
       }
      },
      "east": {
-      "activeMeshes": 95,
-      "activeTriangles": 387869,
+      "activeMeshes": 90,
+      "activeTriangles": 385579,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -1962,7 +1966,7 @@
         "triangles": 17
        },
        "__root__": {
-        "meshes": 17,
+        "meshes": 15,
         "triangles": 0
        },
        "Env": {
@@ -2008,14 +2012,6 @@
        "Portal": {
         "meshes": 4,
         "triangles": 9955
-       },
-       "pet": {
-        "meshes": 1,
-        "triangles": 2000
-       },
-       "洛恩": {
-        "meshes": 2,
-        "triangles": 290
        },
        "NPC": {
         "meshes": 1,
@@ -2204,41 +2200,41 @@
       "duplicates": []
      }
     },
-    "avgTriangles": 412173,
+    "avgTriangles": 413929,
     "triangleSplit": {
-     "total": 412173,
-     "scene": 210340,
+     "total": 413929,
+     "scene": 212096,
      "character": 199965,
      "pet": 1868,
      "perView": {
       "arrival": {
-       "total": 398455,
+       "total": 398165,
        "character": 199965,
        "pet": 1868,
-       "draws": 102
+       "draws": 100
       },
       "spawn": {
-       "total": 433782,
+       "total": 433492,
        "character": 199965,
        "pet": 1868,
-       "draws": 106
+       "draws": 104
       },
       "plaza_north": {
-       "total": 428587,
+       "total": 438479,
        "character": 199965,
        "pet": 1868,
-       "draws": 105
+       "draws": 108
       },
       "east": {
-       "total": 387869,
+       "total": 385579,
        "character": 199965,
        "pet": 1868,
-       "draws": 96
+       "draws": 93
       }
      }
     },
     "totalWithCharacter": {
-     "avg": 412173,
+     "avg": 413929,
      "budget": 250000,
      "over": true
     },
@@ -2248,56 +2244,56 @@
       "target": "npc:sword",
       "what": "npc:sword",
       "dialog": "劍士軍團教官・雷恩劍士轉職「握劍的手要穩，心更要穩。想成為劍士嗎？」想成為劍士嗎",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "knight",
       "target": "npc:knight",
       "what": "npc:knight",
       "dialog": "騎士軍團團長・艾德溫騎士轉職「騎士的盾，是為了守護身後的人而舉起的。」想成為騎士",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "mage",
       "target": "npc:mage",
       "what": "npc:mage",
       "dialog": "法師軍團導師・瑟琳娜法師轉職「星光裡藏著魔法的語言，你聽得見嗎？」想成為法師嗎？",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "church",
       "target": "npc:church",
       "what": "npc:church",
       "dialog": "祭司教堂導師・艾莉亞祭司轉職「願星願守護你。受傷了就來教堂休息吧。」想成為祭司嗎",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "circus",
       "target": "npc:circus",
       "what": "npc:circus",
       "dialog": "小丑馬戲團團長・波波洛小丑轉職「歡迎光臨！笑容也是一種了不起的力量喔～」想成為小",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "warehouse",
       "target": "npc:warehouse",
       "what": "npc:warehouse",
       "dialog": "倉庫管理員・米拉倉庫「要寄放東西嗎？每一件我都會好好記在帳本上。」要寄放物品嗎？",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "smith",
       "target": "npc:smith",
       "what": "npc:smith",
       "dialog": "鐵匠師傅・巴爾克鐵匠轉職＋裝備鑑定「哈！好裝備要千錘百鍊。強化、修理、詞條鑑定都",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "guild",
@@ -2437,7 +2433,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 252.80970000000002,
+        "t": 205.9086,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -2451,7 +2447,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 252.80970000000002,
+        "t": 205.9086,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -2482,25 +2478,25 @@
       "dialog": "西方傳送門未開放這座傳送門目前處於休眠狀態，尚未開放。\n      關閉"
      }
     ],
-    "fpsSoftware": 106,
+    "fpsSoftware": 112,
     "lod": {
      "near": {
-      "anim": "Static",
+      "anim": "Act",
       "facing": -2.6878070480712677,
       "home": -2.6878070480712677,
       "lod": 0,
       "paused": false,
       "blinkTargets": 0,
-      "nextAct": -42.6
+      "nextAct": 25.8
      },
      "far": {
-      "anim": "Static",
+      "anim": "Idle",
       "facing": -2.6878070480712677,
       "home": -2.6878070480712677,
       "lod": 1,
-      "paused": false,
+      "paused": true,
       "blinkTargets": 0,
-      "nextAct": -43.2
+      "nextAct": 25.2
      }
     },
     "character": {
@@ -2530,12 +2526,12 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -23.3,
+      "minRawGapCm": -23,
       "minGapCm": 2,
-      "corrections": 61,
+      "corrections": 60,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
      },
-     "loadMs": 2540
+     "loadMs": 2004
     },
     "characterActions": {
      "attackButton": "Attack",
@@ -2548,8 +2544,8 @@
     },
     "pet": {
      "still": {
-      "horizontal": 0.36810380932803277,
-      "height": 0.8268065929033388
+      "horizontal": 0.3719404399496442,
+      "height": 0.8451957586309388
      },
      "pet": {
       "id": "bird4",
@@ -2568,7 +2564,7 @@
       {
        "name": "WishFountain_crystal",
        "ry": 0,
-       "y": -0.0002490126062184572
+       "y": -0.058724790811538696
       },
       {
        "name": "Portal_fx",
@@ -2578,14 +2574,14 @@
       {
        "name": "Portal_rune",
        "ry": 0,
-       "y": 0.04205947369337082
+       "y": -0.004180421121418476
       }
      ],
      "a2": [
       {
        "name": "WishFountain_crystal",
        "ry": 0,
-       "y": 0.04158898442983627
+       "y": -0.04690007120370865
       },
       {
        "name": "Portal_fx",
@@ -2595,7 +2591,7 @@
       {
        "name": "Portal_rune",
        "ry": 0,
-       "y": 0.04715965688228607
+       "y": 0.040853019803762436
       }
      ]
     },
@@ -2645,12 +2641,12 @@
      {
       "id": "base",
       "label": "目前基準",
-      "avgFps": 1.7843866171003713,
-      "low1Fps": 1.5805278963171954,
-      "minFps": 1.5805278963171954,
+      "avgFps": 2.276665444012989,
+      "low1Fps": 1.9794140934280717,
+      "minFps": 1.9794140934280717,
       "stutters": 18,
-      "avgDraw": 98,
-      "avgTris": 412409.6111111111,
+      "avgDraw": 97.72222222222223,
+      "avgTris": 404886.8333333333,
       "res": 1.25,
       "fb": "487×1055",
       "hwScaling": 0.8,
@@ -2665,12 +2661,12 @@
      {
       "id": "res1",
       "label": "解析度 1x",
-      "avgFps": 2.5253233816886245,
-      "low1Fps": 2.1857923497267757,
-      "minFps": 2.1857923497267757,
+      "avgFps": 3.1785272823591733,
+      "low1Fps": 2.789400278940028,
+      "minFps": 2.789400278940028,
       "stutters": 18,
-      "avgDraw": 97.5,
-      "avgTris": 409716.5,
+      "avgDraw": 98,
+      "avgTris": 405446.1666666667,
       "res": 1,
       "fb": "390×844",
       "hwScaling": 1,
@@ -2720,7 +2716,7 @@
       "errors": []
      }
     },
-    "正式NPC：8 位都已載入，各 1 個網格；全部靜態站姿（不播骨架動作），面向原本方向": {
+    "正式NPC：8 位都已載入，各 1 個網格；七位 Tripo NPC 有待機／轉身／對話／職業小動作並播放待機，商會掌櫃靜態站姿": {
      "ok": true,
      "detail": {
       "stats": {
@@ -2818,67 +2814,67 @@
       },
       "state": {
        "sword": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": 2.0420352248333655,
         "home": 2.0420352248333655,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 36.8
+        "nextAct": 35.5
        },
        "knight": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": 2.652900463031381,
         "home": 2.652900463031381,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 35.9
+        "nextAct": 23.7
        },
        "smith": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": 1.132702844874802,
         "home": 1.132702844874802,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 24.2
+        "nextAct": 27.9
        },
        "mage": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": -2.6878070480712677,
         "home": -2.6878070480712677,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 26.3
+        "nextAct": 34.8
        },
        "church": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": -1.9896753472735358,
         "home": -1.9896753472735358,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 25
+        "nextAct": 27.8
        },
        "circus": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": -0.9075712110370514,
         "home": -0.9075712110370514,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 27.3
+        "nextAct": 36.3
        },
        "warehouse": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": 0.48869219055841234,
         "home": 0.48869219055841234,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 27.9
+        "nextAct": 39.2
        },
        "guild": {
         "anim": "Static",
@@ -2887,7 +2883,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 35.2
+        "nextAct": 22
        }
       }
      }
@@ -3014,30 +3010,30 @@
      "ok": true,
      "detail": {
       "start": {
-       "x": -9.954506880276583,
-       "z": -4.189008566537696,
-       "yaw": -0.3983208164668472,
+       "x": -8.762828580759829,
+       "z": -6.312910205619806,
+       "yaw": -0.6242990969480237,
        "walking": true,
        "station": -1,
-       "bearing": 247.17789832424455,
+       "bearing": 234.23029659104964,
        "anim": "Walk",
-       "facing": -0.3983208164668472,
+       "facing": -0.6242990969480237,
        "lod": 1,
        "paused": false,
-       "walkRate": 0.3453458580027783
+       "walkRate": 0.999994658149066
       },
       "steady": {
-       "x": -9.954506880276583,
-       "z": -4.189008566537696,
-       "yaw": -0.3983208164668472,
+       "x": -9.426231197310399,
+       "z": -5.271258428008645,
+       "yaw": -0.50988798583691,
        "walking": true,
        "station": -1,
-       "bearing": 247.17789832424455,
+       "bearing": 240.7855703871187,
        "anim": "Walk",
-       "facing": -0.3983208164668472,
+       "facing": -0.50988798583691,
        "lod": 1,
        "paused": false,
-       "walkRate": 0.3453458580027783
+       "walkRate": 0.999994021764361
       }
      }
     },
@@ -3269,8 +3265,8 @@
     "村莊場景平均每幀三角面 ≤ 100000（不含玩家角色與寵物；含陰影貼圖繪製）": {
      "ok": true,
      "detail": {
-      "total": 131938,
-      "scene": 90115,
+      "total": 132511,
+      "scene": 90688,
       "character": 39955,
       "pet": 1868,
       "perView": {
@@ -3293,10 +3289,10 @@
         "draws": 82
        },
        "east": {
-        "total": 117740,
+        "total": 120030,
         "character": 39955,
         "pet": 1868,
-        "draws": 74
+        "draws": 77
        }
       }
      }
@@ -3305,17 +3301,17 @@
      "ok": true,
      "detail": [
       "星願物語 Stage 6.4 星芽村 測試報告",
-      "時間 2026/11/28 16:59:30",
+      "時間 2026/11/28 17:41:43",
       "網址參數 ?map=village&art=full&quality=medium&g=female",
       "裝置 Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
-      "模式 Lite 中畫質：畫質 中畫質（來源：網址指定）、模型 Lite／載入 161 ms",
+      "模式 Lite 中畫質：畫質 中畫質（來源：網址指定）、模型 Lite／載入 139 ms",
       "陰影（實際）：一般柔化陰影 PCF 1024｜陰影貼圖 1024×1024，PCF，取樣品質 中",
       "解析度（實際）：要求上限 1.25x、實際 1x、framebuffer 390×844、Hardware Scaling 1、裝置 DPR 2｜動態解析度 已介入（第 2 級／1.25→1x）",
       "抗鋸齒（實際）：MSAA 要求 2x、後製管線 2x、渲染目標 無法讀取x、裝置上限 4x → 實際生效 2x｜HDR 關、後製管線 開",
       "村莊 V1.3 佔位網格 5、三角形 12648、文字標籤 13；建築 8、NPC 站位 9、出生／復活點 24、傳送門 4（開放 1）",
       "碰撞 圓形 40、矩形 10；鏡頭避障 開",
-      "目前畫面 Draw Calls 74、三角形 117740",
-      "全村整合 art=full：loaded，載入 19265 ms"
+      "目前畫面 Draw Calls 77、三角形 120030",
+      "全村整合 art=full：loaded，載入 15436 ms"
      ]
     },
     "繪製次數 ≤ 120（全村整合、medium 畫質、任何位置）": {
@@ -3349,8 +3345,8 @@
        }
       },
       "east": {
-       "drawCalls": 74,
-       "triangles": 117740,
+       "drawCalls": 77,
+       "triangles": 120030,
        "casters": {
         "active": 10,
         "total": 53,
@@ -3362,10 +3358,10 @@
     "移動規則：一般行走走上石階到高台（不跳躍）": {
      "ok": true,
      "detail": {
-      "x": -5.817072295949935e-16,
+      "x": -6.123233995736774e-16,
       "y": 2,
-      "z": 24.500000000000117,
-      "yaw": -6.123233995719597e-17
+      "z": 25.000000000000124,
+      "yaw": -6.123233995732532e-17
      }
     },
     "NPC 互動：9 個互動點都能靠近後按下（NPC 對話：名稱、職責；佈告欄：委託介面）": {
@@ -3376,56 +3372,56 @@
        "target": "npc:sword",
        "what": "npc:sword",
        "dialog": "劍士軍團教官・雷恩劍士轉職「握劍的手要穩，心更要穩。想成為劍士嗎？」想成為劍士嗎",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "knight",
        "target": "npc:knight",
        "what": "npc:knight",
        "dialog": "騎士軍團團長・艾德溫騎士轉職「騎士的盾，是為了守護身後的人而舉起的。」想成為騎士",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "mage",
        "target": "npc:mage",
        "what": "npc:mage",
        "dialog": "法師軍團導師・瑟琳娜法師轉職「星光裡藏著魔法的語言，你聽得見嗎？」想成為法師嗎？",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "church",
        "target": "npc:church",
        "what": "npc:church",
        "dialog": "祭司教堂導師・艾莉亞祭司轉職「願星願守護你。受傷了就來教堂休息吧。」想成為祭司嗎",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "circus",
        "target": "npc:circus",
        "what": "npc:circus",
        "dialog": "小丑馬戲團團長・波波洛小丑轉職「歡迎光臨！笑容也是一種了不起的力量喔～」想成為小",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "warehouse",
        "target": "npc:warehouse",
        "what": "npc:warehouse",
        "dialog": "倉庫管理員・米拉倉庫「要寄放東西嗎？每一件我都會好好記在帳本上。」要寄放物品嗎？",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "smith",
        "target": "npc:smith",
        "what": "npc:smith",
        "dialog": "鐵匠師傅・巴爾克鐵匠轉職＋裝備鑑定「哈！好裝備要千錘百鍊。強化、修理、詞條鑑定都",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "guild",
@@ -3452,43 +3448,43 @@
       "dialog": "委託佈告欄每日委託今天貼出的委託：\n       ・每日委託、討伐與採集委託由任務系統提供（Claude A 任務系統接"
      }
     },
-    "正式NPC：對話時與結束後都維持靜態站姿（不播骨架動作；只轉整個角色面向玩家）": {
+    "正式NPC：對話時播放對話動作（Talk／面向玩家），結束後回到待機；商會掌櫃靜態模型只整體轉向": {
      "ok": true,
      "detail": [
       {
        "id": "sword",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "knight",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "mage",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "church",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "circus",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "warehouse",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "smith",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "guild",
@@ -3668,7 +3664,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 139.81069999999994,
+         "t": 110.75510000000004,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -3682,7 +3678,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 139.81069999999994,
+         "t": 110.75510000000004,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -3784,22 +3780,22 @@
      "ok": true,
      "detail": {
       "near": {
-       "anim": "Static",
+       "anim": "Act",
        "facing": -2.6878070480712677,
        "home": -2.6878070480712677,
        "lod": 0,
        "paused": false,
        "blinkTargets": 0,
-       "nextAct": -32.7
+       "nextAct": 23.2
       },
       "far": {
-       "anim": "Static",
+       "anim": "Idle",
        "facing": -2.6878070480712677,
        "home": -2.6878070480712677,
        "lod": 1,
-       "paused": false,
+       "paused": true,
        "blinkTargets": 0,
-       "nextAct": -33.3
+       "nextAct": 22.6
       }
      }
     },
@@ -3872,8 +3868,8 @@
     "寵物在角色耳朵旁（停著時水平距離 0.15～0.6 m、高度在頭部附近 0.6～1.3 m）": {
      "ok": true,
      "detail": {
-      "earDist": 0.3648516265242032,
-      "earUp": 0.8453127681675161
+      "earDist": 0.36876620754434897,
+      "earUp": 0.8475404864525065
      }
     },
     "寵物不貼住、不穿透角色：跑步與快速轉身後，與頭部／身體的最小間距 ≥ 2 cm（含 B 端間距保護）": {
@@ -3884,7 +3880,7 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -26.7,
+      "minRawGapCm": -26.2,
       "minGapCm": 2,
       "corrections": 3,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
@@ -3895,7 +3891,7 @@
      "detail": [
       "  寵物商人洛恩：網格 1、三角形 5000",
       "玩家角色：Claude A 正式初心者 C1.0-B5b（c10b5b）｜novice_c10b5b_female_lite.glb（女、Lite）｜三角面 39955、網格 27（可繪製 26、骨架網格 26）、骨骼 17｜動作 Attack／Death／Hurt／Idle／Jump／Run｜陰影 柔和腳底陰影（A 預設）｜本幀 Draw Calls：主畫面 26、陰影貼圖 0｜來源 Claude A feature/render-stage7-world@1c858d10／art-novice-c10b5b（唯讀，未修改）",
-      "寵物：鳥・完成體（A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供））｜高度 0.22 m、三角面 1868、網格 6｜本幀 Draw Calls：主畫面 6｜與角色頭部／身體最小間距 2 cm（修正前 -26.7 cm，間距保護修正 3 次）"
+      "寵物：鳥・完成體（A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供））｜高度 0.22 m、三角面 1868、網格 6｜本幀 Draw Calls：主畫面 6｜與角色頭部／身體最小間距 2 cm（修正前 -26.2 cm，間距保護修正 3 次）"
      ]
     },
     "星願之泉星晶動畫（旋轉＋上下浮動）持續播放": {
@@ -3905,7 +3901,7 @@
        {
         "name": "WishFountain_crystal",
         "ry": 0,
-        "y": 0.058439403772354126
+        "y": -0.040040235966444016
        },
        {
         "name": "Portal_fx",
@@ -3915,14 +3911,14 @@
        {
         "name": "Portal_rune",
         "ry": 0,
-        "y": 0.008747243322432041
+        "y": -0.0012127372901886702
        }
       ],
       "a2": [
        {
         "name": "WishFountain_crystal",
         "ry": 0,
-        "y": 0.043431252241134644
+        "y": -0.057985998690128326
        },
        {
         "name": "Portal_fx",
@@ -3932,7 +3928,7 @@
        {
         "name": "Portal_rune",
         "ry": 0,
-        "y": 0.04874030128121376
+        "y": -0.04848814010620117
        }
       ]
      }
@@ -3995,12 +3991,12 @@
       {
        "id": "base",
        "label": "目前基準",
-       "avgFps": 2.685124410764375,
-       "low1Fps": 2.3826542768646912,
-       "minFps": 2.3826542768646912,
-       "stutters": 18,
-       "avgDraw": 82.5,
-       "avgTris": 141635,
+       "avgFps": 3.435183511119147,
+       "low1Fps": 2.3116042533519505,
+       "minFps": 2.3116042533519505,
+       "stutters": 19,
+       "avgDraw": 80.63157894736842,
+       "avgTris": 133966,
        "res": 1.25,
        "fb": "487×1055",
        "hwScaling": 0.8,
@@ -4015,12 +4011,12 @@
       {
        "id": "res1",
        "label": "解析度 1x",
-       "avgFps": 3.934399072310056,
-       "low1Fps": 3.4129692832764507,
-       "minFps": 3.4129692832764507,
-       "stutters": 19,
-       "avgDraw": 82.94736842105263,
-       "avgTris": 141340.68421052632,
+       "avgFps": 5.062223159670956,
+       "low1Fps": 4.3365134431921115,
+       "minFps": 4.3365134431921115,
+       "stutters": 24,
+       "avgDraw": 80.33333333333333,
+       "avgTris": 132809.83333333334,
        "res": 1,
        "fb": "390×844",
        "hwScaling": 1,
@@ -4105,7 +4101,7 @@
     "art": {
      "on": true,
      "status": "loaded",
-     "loadMs": 19265,
+     "loadMs": 15436,
      "parts": {
       "環境": {
        "meshes": 2,
@@ -4319,30 +4315,30 @@
     },
     "merchantWalk": {
      "start": {
-      "x": -9.954506880276583,
-      "z": -4.189008566537696,
-      "yaw": -0.3983208164668472,
+      "x": -8.762828580759829,
+      "z": -6.312910205619806,
+      "yaw": -0.6242990969480237,
       "walking": true,
       "station": -1,
-      "bearing": 247.17789832424455,
+      "bearing": 234.23029659104964,
       "anim": "Walk",
-      "facing": -0.3983208164668472,
+      "facing": -0.6242990969480237,
       "lod": 1,
       "paused": false,
-      "walkRate": 0.3453458580027783
+      "walkRate": 0.999994658149066
      },
      "steady": {
-      "x": -9.954506880276583,
-      "z": -4.189008566537696,
-      "yaw": -0.3983208164668472,
+      "x": -9.426231197310399,
+      "z": -5.271258428008645,
+      "yaw": -0.50988798583691,
       "walking": true,
       "station": -1,
-      "bearing": 247.17789832424455,
+      "bearing": 240.7855703871187,
       "anim": "Walk",
-      "facing": -0.3983208164668472,
+      "facing": -0.50988798583691,
       "lod": 1,
       "paused": false,
-      "walkRate": 0.3453458580027783
+      "walkRate": 0.999994021764361
      }
     },
     "perf": {
@@ -4374,8 +4370,8 @@
       }
      },
      "east": {
-      "drawCalls": 74,
-      "triangles": 117740,
+      "drawCalls": 77,
+      "triangles": 120030,
       "casters": {
        "active": 10,
        "total": 53,
@@ -4611,8 +4607,8 @@
       }
      },
      "east": {
-      "activeMeshes": 82,
-      "activeTriangles": 117740,
+      "activeMeshes": 87,
+      "activeTriangles": 120030,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -4631,7 +4627,7 @@
         "triangles": 39955
        },
        "__root__": {
-        "meshes": 15,
+        "meshes": 17,
         "triangles": 0
        },
        "Env": {
@@ -4673,6 +4669,14 @@
        "Portal": {
         "meshes": 3,
         "triangles": 4477
+       },
+       "pet": {
+        "meshes": 1,
+        "triangles": 2000
+       },
+       "洛恩": {
+        "meshes": 2,
+        "triangles": 290
        },
        "NPC": {
         "meshes": 1,
@@ -4861,10 +4865,10 @@
       "duplicates": []
      }
     },
-    "avgTriangles": 131938,
+    "avgTriangles": 132511,
     "triangleSplit": {
-     "total": 131938,
-     "scene": 90115,
+     "total": 132511,
+     "scene": 90688,
      "character": 39955,
      "pet": 1868,
      "perView": {
@@ -4887,15 +4891,15 @@
        "draws": 82
       },
       "east": {
-       "total": 117740,
+       "total": 120030,
        "character": 39955,
        "pet": 1868,
-       "draws": 74
+       "draws": 77
       }
      }
     },
     "totalWithCharacter": {
-     "avg": 131938,
+     "avg": 132511,
      "budget": 100000,
      "over": true
     },
@@ -4905,56 +4909,56 @@
       "target": "npc:sword",
       "what": "npc:sword",
       "dialog": "劍士軍團教官・雷恩劍士轉職「握劍的手要穩，心更要穩。想成為劍士嗎？」想成為劍士嗎",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "knight",
       "target": "npc:knight",
       "what": "npc:knight",
       "dialog": "騎士軍團團長・艾德溫騎士轉職「騎士的盾，是為了守護身後的人而舉起的。」想成為騎士",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "mage",
       "target": "npc:mage",
       "what": "npc:mage",
       "dialog": "法師軍團導師・瑟琳娜法師轉職「星光裡藏著魔法的語言，你聽得見嗎？」想成為法師嗎？",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "church",
       "target": "npc:church",
       "what": "npc:church",
       "dialog": "祭司教堂導師・艾莉亞祭司轉職「願星願守護你。受傷了就來教堂休息吧。」想成為祭司嗎",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "circus",
       "target": "npc:circus",
       "what": "npc:circus",
       "dialog": "小丑馬戲團團長・波波洛小丑轉職「歡迎光臨！笑容也是一種了不起的力量喔～」想成為小",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "warehouse",
       "target": "npc:warehouse",
       "what": "npc:warehouse",
       "dialog": "倉庫管理員・米拉倉庫「要寄放東西嗎？每一件我都會好好記在帳本上。」要寄放物品嗎？",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "smith",
       "target": "npc:smith",
       "what": "npc:smith",
       "dialog": "鐵匠師傅・巴爾克鐵匠轉職＋裝備鑑定「哈！好裝備要千錘百鍊。強化、修理、詞條鑑定都",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "guild",
@@ -5094,7 +5098,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 139.81069999999994,
+        "t": 110.75510000000004,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -5108,7 +5112,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 139.81069999999994,
+        "t": 110.75510000000004,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -5139,25 +5143,25 @@
       "dialog": "西方傳送門未開放這座傳送門目前處於休眠狀態，尚未開放。\n      關閉"
      }
     ],
-    "fpsSoftware": 85,
+    "fpsSoftware": 81,
     "lod": {
      "near": {
-      "anim": "Static",
+      "anim": "Act",
       "facing": -2.6878070480712677,
       "home": -2.6878070480712677,
       "lod": 0,
       "paused": false,
       "blinkTargets": 0,
-      "nextAct": -32.7
+      "nextAct": 23.2
      },
      "far": {
-      "anim": "Static",
+      "anim": "Idle",
       "facing": -2.6878070480712677,
       "home": -2.6878070480712677,
       "lod": 1,
-      "paused": false,
+      "paused": true,
       "blinkTargets": 0,
-      "nextAct": -33.3
+      "nextAct": 22.6
      }
     },
     "character": {
@@ -5187,12 +5191,12 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -23.5,
+      "minRawGapCm": -23.2,
       "minGapCm": 2,
-      "corrections": 63,
+      "corrections": 58,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
      },
-     "loadMs": 1052
+     "loadMs": 849
     },
     "characterActions": {
      "attackButton": "Attack",
@@ -5205,8 +5209,8 @@
     },
     "pet": {
      "still": {
-      "horizontal": 0.3648516265242032,
-      "height": 0.8453127681675161
+      "horizontal": 0.36876620754434897,
+      "height": 0.8475404864525065
      },
      "pet": {
       "id": "bird4",
@@ -5214,7 +5218,7 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -26.7,
+      "minRawGapCm": -26.2,
       "minGapCm": 2,
       "corrections": 3,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
@@ -5225,7 +5229,7 @@
       {
        "name": "WishFountain_crystal",
        "ry": 0,
-       "y": 0.058439403772354126
+       "y": -0.040040235966444016
       },
       {
        "name": "Portal_fx",
@@ -5235,14 +5239,14 @@
       {
        "name": "Portal_rune",
        "ry": 0,
-       "y": 0.008747243322432041
+       "y": -0.0012127372901886702
       }
      ],
      "a2": [
       {
        "name": "WishFountain_crystal",
        "ry": 0,
-       "y": 0.043431252241134644
+       "y": -0.057985998690128326
       },
       {
        "name": "Portal_fx",
@@ -5252,7 +5256,7 @@
       {
        "name": "Portal_rune",
        "ry": 0,
-       "y": 0.04874030128121376
+       "y": -0.04848814010620117
       }
      ]
     },
@@ -5302,12 +5306,12 @@
      {
       "id": "base",
       "label": "目前基準",
-      "avgFps": 2.685124410764375,
-      "low1Fps": 2.3826542768646912,
-      "minFps": 2.3826542768646912,
-      "stutters": 18,
-      "avgDraw": 82.5,
-      "avgTris": 141635,
+      "avgFps": 3.435183511119147,
+      "low1Fps": 2.3116042533519505,
+      "minFps": 2.3116042533519505,
+      "stutters": 19,
+      "avgDraw": 80.63157894736842,
+      "avgTris": 133966,
       "res": 1.25,
       "fb": "487×1055",
       "hwScaling": 0.8,
@@ -5322,12 +5326,12 @@
      {
       "id": "res1",
       "label": "解析度 1x",
-      "avgFps": 3.934399072310056,
-      "low1Fps": 3.4129692832764507,
-      "minFps": 3.4129692832764507,
-      "stutters": 19,
-      "avgDraw": 82.94736842105263,
-      "avgTris": 141340.68421052632,
+      "avgFps": 5.062223159670956,
+      "low1Fps": 4.3365134431921115,
+      "minFps": 4.3365134431921115,
+      "stutters": 24,
+      "avgDraw": 80.33333333333333,
+      "avgTris": 132809.83333333334,
       "res": 1,
       "fb": "390×844",
       "hwScaling": 1,
@@ -5377,7 +5381,7 @@
       "errors": []
      }
     },
-    "正式NPC：8 位都已載入，各 1 個網格；全部靜態站姿（不播骨架動作），面向原本方向": {
+    "正式NPC：8 位都已載入，各 1 個網格；七位 Tripo NPC 有待機／轉身／對話／職業小動作並播放待機，商會掌櫃靜態站姿": {
      "ok": true,
      "detail": {
       "stats": {
@@ -5475,67 +5479,67 @@
       },
       "state": {
        "sword": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": 2.0420352248333655,
         "home": 2.0420352248333655,
         "lod": 1,
-        "paused": false,
-        "blinkTargets": 0,
-        "nextAct": 26.8
-       },
-       "knight": {
-        "anim": "Static",
-        "facing": 2.652900463031381,
-        "home": 2.652900463031381,
-        "lod": 1,
-        "paused": false,
-        "blinkTargets": 0,
-        "nextAct": 29.9
-       },
-       "smith": {
-        "anim": "Static",
-        "facing": 1.132702844874802,
-        "home": 1.132702844874802,
-        "lod": 1,
-        "paused": false,
-        "blinkTargets": 0,
-        "nextAct": 25.9
-       },
-       "mage": {
-        "anim": "Static",
-        "facing": -2.6878070480712677,
-        "home": -2.6878070480712677,
-        "lod": 1,
-        "paused": false,
-        "blinkTargets": 0,
-        "nextAct": 23.4
-       },
-       "church": {
-        "anim": "Static",
-        "facing": -1.9896753472735358,
-        "home": -1.9896753472735358,
-        "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
         "nextAct": 31.7
        },
+       "knight": {
+        "anim": "Idle",
+        "facing": 2.652900463031381,
+        "home": 2.652900463031381,
+        "lod": 1,
+        "paused": true,
+        "blinkTargets": 0,
+        "nextAct": 38.6
+       },
+       "smith": {
+        "anim": "Idle",
+        "facing": 1.132702844874802,
+        "home": 1.132702844874802,
+        "lod": 1,
+        "paused": true,
+        "blinkTargets": 0,
+        "nextAct": 28.6
+       },
+       "mage": {
+        "anim": "Idle",
+        "facing": -2.6878070480712677,
+        "home": -2.6878070480712677,
+        "lod": 1,
+        "paused": true,
+        "blinkTargets": 0,
+        "nextAct": 24.4
+       },
+       "church": {
+        "anim": "Idle",
+        "facing": -1.9896753472735358,
+        "home": -1.9896753472735358,
+        "lod": 1,
+        "paused": true,
+        "blinkTargets": 0,
+        "nextAct": 24.8
+       },
        "circus": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": -0.9075712110370514,
         "home": -0.9075712110370514,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 34.6
+        "nextAct": 36.1
        },
        "warehouse": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": 0.48869219055841234,
         "home": 0.48869219055841234,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 25.8
+        "nextAct": 34.2
        },
        "guild": {
         "anim": "Static",
@@ -5544,7 +5548,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 22.9
+        "nextAct": 22.8
        }
       }
      }
@@ -5671,30 +5675,30 @@
      "ok": true,
      "detail": {
       "start": {
-       "x": -8.088970567221473,
-       "z": -7.156015313191044,
-       "yaw": -0.7242768747258032,
+       "x": -6.515001055733053,
+       "z": -8.613638095705973,
+       "yaw": -0.9232379858369175,
        "walking": true,
        "station": -1,
-       "bearing": 228.50199187928604,
+       "bearing": 217.10235992538583,
        "anim": "Walk",
-       "facing": -0.7242768747258032,
+       "facing": -0.9232379858369175,
        "lod": 1,
        "paused": false,
-       "walkRate": 0.9999951696808861
+       "walkRate": 0.9999971474434229
       },
       "steady": {
-       "x": -8.882857569713497,
-       "z": -6.14286915017597,
-       "yaw": -0.6050268747258027,
+       "x": -7.46894008502269,
+       "z": -7.800957249359931,
+       "yaw": -0.8071379858369144,
        "walking": true,
        "station": -1,
-       "bearing": 235.3345135862212,
+       "bearing": 223.75439992685483,
        "anim": "Walk",
-       "facing": -0.6050268747258027,
+       "facing": -0.8071379858369144,
        "lod": 1,
        "paused": false,
-       "walkRate": 0.999995131856812
+       "walkRate": 0.9999971990641875
       }
      }
     },
@@ -5900,8 +5904,8 @@
     "村莊場景平均每幀三角面 ≤ 100000（不含玩家角色與寵物；含陰影貼圖繪製）": {
      "ok": true,
      "detail": {
-      "total": 100321,
-      "scene": 58072,
+      "total": 100344,
+      "scene": 58095,
       "character": 40381,
       "pet": 1868,
       "perView": {
@@ -5918,10 +5922,10 @@
         "draws": 65
        },
        "plaza_north": {
-        "total": 95969,
+        "total": 96061,
         "character": 40381,
         "pet": 1868,
-        "draws": 69
+        "draws": 70
        },
        "east": {
         "total": 99956,
@@ -5936,17 +5940,17 @@
      "ok": true,
      "detail": [
       "星願物語 Stage 6.4 星芽村 測試報告",
-      "時間 2026/11/28 17:04:34",
+      "時間 2026/11/28 17:45:47",
       "網址參數 ?map=village&art=full&quality=low&g=male",
       "裝置 Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
-      "模式 Lite 低畫質：畫質 低畫質（來源：網址指定）、模型 Lite／載入 149 ms",
+      "模式 Lite 低畫質：畫質 低畫質（來源：網址指定）、模型 Lite／載入 127 ms",
       "陰影（實際）：柔和腳底陰影（不使用陰影貼圖）｜陰影貼圖 不使用陰影貼圖",
       "解析度（實際）：要求上限 1x、實際 1x、framebuffer 390×844、Hardware Scaling 1、裝置 DPR 2｜動態解析度 未介入（階梯 1x）",
       "抗鋸齒（實際）：MSAA 要求 1x、沒有後製管線、畫布 MSAA 關、裝置上限 4x → 實際生效 1x｜HDR 關、後製管線 關",
       "村莊 V1.3 佔位網格 5、三角形 12648、文字標籤 13；建築 8、NPC 站位 9、出生／復活點 24、傳送門 4（開放 1）",
       "碰撞 圓形 40、矩形 10；鏡頭避障 開",
       "目前畫面 Draw Calls 70、三角形 99956",
-      "全村整合 art=full：loaded，載入 13842 ms"
+      "全村整合 art=full：loaded，載入 10948 ms"
      ]
     },
     "繪製次數 ≤ 100（全村整合、low 畫質、任何位置）": {
@@ -5971,8 +5975,8 @@
        }
       },
       "plaza_north": {
-       "drawCalls": 69,
-       "triangles": 95969,
+       "drawCalls": 70,
+       "triangles": 96061,
        "casters": {
         "active": 0,
         "total": 0,
@@ -6007,56 +6011,56 @@
        "target": "npc:sword",
        "what": "npc:sword",
        "dialog": "劍士軍團教官・雷恩劍士轉職「握劍的手要穩，心更要穩。想成為劍士嗎？」想成為劍士嗎",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "knight",
        "target": "npc:knight",
        "what": "npc:knight",
        "dialog": "騎士軍團團長・艾德溫騎士轉職「騎士的盾，是為了守護身後的人而舉起的。」想成為騎士",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "mage",
        "target": "npc:mage",
        "what": "npc:mage",
        "dialog": "法師軍團導師・瑟琳娜法師轉職「星光裡藏著魔法的語言，你聽得見嗎？」想成為法師嗎？",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Act"
       },
       {
        "id": "church",
        "target": "npc:church",
        "what": "npc:church",
        "dialog": "祭司教堂導師・艾莉亞祭司轉職「願星願守護你。受傷了就來教堂休息吧。」想成為祭司嗎",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "circus",
        "target": "npc:circus",
        "what": "npc:circus",
        "dialog": "小丑馬戲團團長・波波洛小丑轉職「歡迎光臨！笑容也是一種了不起的力量喔～」想成為小",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "warehouse",
        "target": "npc:warehouse",
        "what": "npc:warehouse",
        "dialog": "倉庫管理員・米拉倉庫「要寄放東西嗎？每一件我都會好好記在帳本上。」要寄放物品嗎？",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "smith",
        "target": "npc:smith",
        "what": "npc:smith",
        "dialog": "鐵匠師傅・巴爾克鐵匠轉職＋裝備鑑定「哈！好裝備要千錘百鍊。強化、修理、詞條鑑定都",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "guild",
@@ -6083,43 +6087,43 @@
       "dialog": "委託佈告欄每日委託今天貼出的委託：\n       ・每日委託、討伐與採集委託由任務系統提供（Claude A 任務系統接"
      }
     },
-    "正式NPC：對話時與結束後都維持靜態站姿（不播骨架動作；只轉整個角色面向玩家）": {
+    "正式NPC：對話時播放對話動作（Talk／面向玩家），結束後回到待機；商會掌櫃靜態模型只整體轉向": {
      "ok": true,
      "detail": [
       {
        "id": "sword",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "knight",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "mage",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Act"
       },
       {
        "id": "church",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "circus",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "warehouse",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "smith",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "guild",
@@ -6299,7 +6303,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 106.61659999999998,
+         "t": 84.00819999999996,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -6313,7 +6317,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 106.61659999999998,
+         "t": 84.00819999999996,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -6415,22 +6419,22 @@
      "ok": true,
      "detail": {
       "near": {
-       "anim": "Static",
+       "anim": "Act",
        "facing": -2.6878070480712677,
        "home": -2.6878070480712677,
        "lod": 0,
        "paused": false,
        "blinkTargets": 0,
-       "nextAct": -38.8
+       "nextAct": 18.8
       },
       "far": {
-       "anim": "Static",
+       "anim": "Idle",
        "facing": -2.6878070480712677,
        "home": -2.6878070480712677,
        "lod": 1,
-       "paused": false,
+       "paused": true,
        "blinkTargets": 0,
-       "nextAct": -39.4
+       "nextAct": 18.2
       }
      }
     },
@@ -6503,8 +6507,8 @@
     "寵物在角色耳朵旁（停著時水平距離 0.15～0.6 m、高度在頭部附近 0.6～1.3 m）": {
      "ok": true,
      "detail": {
-      "earDist": 0.36851452943828766,
-      "earUp": 0.8181317107441193
+      "earDist": 0.3694037362861388,
+      "earUp": 0.8287698268586587
      }
     },
     "寵物不貼住、不穿透角色：跑步與快速轉身後，與頭部／身體的最小間距 ≥ 2 cm（含 B 端間距保護）": {
@@ -6515,9 +6519,9 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -25.5,
+      "minRawGapCm": -26.2,
       "minGapCm": 2,
-      "corrections": 3,
+      "corrections": 4,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
      }
     },
@@ -6526,7 +6530,7 @@
      "detail": [
       "  寵物商人洛恩：網格 1、三角形 5000",
       "玩家角色：Claude A 正式初心者 C1.0-B5b（c10b5b）｜novice_c10b5b_male_lite.glb（男、Lite）｜三角面 40381、網格 27（可繪製 26、骨架網格 26）、骨骼 17｜動作 Attack／Death／Hurt／Idle／Jump／Run｜陰影 柔和腳底陰影（A 預設）｜本幀 Draw Calls：主畫面 26、陰影貼圖 0｜來源 Claude A feature/render-stage7-world@1c858d10／art-novice-c10b5b（唯讀，未修改）",
-      "寵物：鳥・完成體（A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供））｜高度 0.22 m、三角面 1868、網格 6｜本幀 Draw Calls：主畫面 6｜與角色頭部／身體最小間距 2 cm（修正前 -25.5 cm，間距保護修正 3 次）"
+      "寵物：鳥・完成體（A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供））｜高度 0.22 m、三角面 1868、網格 6｜本幀 Draw Calls：主畫面 6｜與角色頭部／身體最小間距 2 cm（修正前 -26.2 cm，間距保護修正 4 次）"
      ]
     },
     "星願之泉星晶動畫（旋轉＋上下浮動）持續播放": {
@@ -6536,7 +6540,7 @@
        {
         "name": "WishFountain_crystal",
         "ry": 0,
-        "y": -0.05932777374982834
+        "y": 0.058255068957805634
        },
        {
         "name": "Portal_fx",
@@ -6546,14 +6550,14 @@
        {
         "name": "Portal_rune",
         "ry": 0,
-        "y": -0.04649713635444641
+        "y": 0.048213373869657516
        }
       ],
       "a2": [
        {
         "name": "WishFountain_crystal",
         "ry": 0,
-        "y": -0.012564211152493954
+        "y": 0.022397663444280624
        },
        {
         "name": "Portal_fx",
@@ -6563,7 +6567,7 @@
        {
         "name": "Portal_rune",
         "ry": 0,
-        "y": -0.024728305637836456
+        "y": 0.007418913301080465
        }
       ]
      }
@@ -6647,7 +6651,7 @@
     "art": {
      "on": true,
      "status": "loaded",
-     "loadMs": 13842,
+     "loadMs": 10948,
      "parts": {
       "環境": {
        "meshes": 2,
@@ -6861,30 +6865,30 @@
     },
     "merchantWalk": {
      "start": {
-      "x": -8.088970567221473,
-      "z": -7.156015313191044,
-      "yaw": -0.7242768747258032,
+      "x": -6.515001055733053,
+      "z": -8.613638095705973,
+      "yaw": -0.9232379858369175,
       "walking": true,
       "station": -1,
-      "bearing": 228.50199187928604,
+      "bearing": 217.10235992538583,
       "anim": "Walk",
-      "facing": -0.7242768747258032,
+      "facing": -0.9232379858369175,
       "lod": 1,
       "paused": false,
-      "walkRate": 0.9999951696808861
+      "walkRate": 0.9999971474434229
      },
      "steady": {
-      "x": -8.882857569713497,
-      "z": -6.14286915017597,
-      "yaw": -0.6050268747258027,
+      "x": -7.46894008502269,
+      "z": -7.800957249359931,
+      "yaw": -0.8071379858369144,
       "walking": true,
       "station": -1,
-      "bearing": 235.3345135862212,
+      "bearing": 223.75439992685483,
       "anim": "Walk",
-      "facing": -0.6050268747258027,
+      "facing": -0.8071379858369144,
       "lod": 1,
       "paused": false,
-      "walkRate": 0.999995131856812
+      "walkRate": 0.9999971990641875
      }
     },
     "perf": {
@@ -6907,8 +6911,8 @@
       }
      },
      "plaza_north": {
-      "drawCalls": 69,
-      "triangles": 95969,
+      "drawCalls": 70,
+      "triangles": 96061,
       "casters": {
        "active": 0,
        "total": 0,
@@ -7087,8 +7091,8 @@
       }
      },
      "plaza_north": {
-      "activeMeshes": 86,
-      "activeTriangles": 95969,
+      "activeMeshes": 87,
+      "activeTriangles": 96061,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -7135,8 +7139,8 @@
         "triangles": 9232
        },
        "WishFountain": {
-        "meshes": 6,
-        "triangles": 10368
+        "meshes": 7,
+        "triangles": 10460
        },
        "Platform": {
         "meshes": 3,
@@ -7426,10 +7430,10 @@
       "duplicates": []
      }
     },
-    "avgTriangles": 100321,
+    "avgTriangles": 100344,
     "triangleSplit": {
-     "total": 100321,
-     "scene": 58072,
+     "total": 100344,
+     "scene": 58095,
      "character": 40381,
      "pet": 1868,
      "perView": {
@@ -7446,10 +7450,10 @@
        "draws": 65
       },
       "plaza_north": {
-       "total": 95969,
+       "total": 96061,
        "character": 40381,
        "pet": 1868,
-       "draws": 69
+       "draws": 70
       },
       "east": {
        "total": 99956,
@@ -7460,7 +7464,7 @@
      }
     },
     "totalWithCharacter": {
-     "avg": 100321,
+     "avg": 100344,
      "budget": 100000,
      "over": true
     },
@@ -7470,56 +7474,56 @@
       "target": "npc:sword",
       "what": "npc:sword",
       "dialog": "劍士軍團教官・雷恩劍士轉職「握劍的手要穩，心更要穩。想成為劍士嗎？」想成為劍士嗎",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "knight",
       "target": "npc:knight",
       "what": "npc:knight",
       "dialog": "騎士軍團團長・艾德溫騎士轉職「騎士的盾，是為了守護身後的人而舉起的。」想成為騎士",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "mage",
       "target": "npc:mage",
       "what": "npc:mage",
       "dialog": "法師軍團導師・瑟琳娜法師轉職「星光裡藏著魔法的語言，你聽得見嗎？」想成為法師嗎？",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Act"
      },
      {
       "id": "church",
       "target": "npc:church",
       "what": "npc:church",
       "dialog": "祭司教堂導師・艾莉亞祭司轉職「願星願守護你。受傷了就來教堂休息吧。」想成為祭司嗎",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "circus",
       "target": "npc:circus",
       "what": "npc:circus",
       "dialog": "小丑馬戲團團長・波波洛小丑轉職「歡迎光臨！笑容也是一種了不起的力量喔～」想成為小",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "warehouse",
       "target": "npc:warehouse",
       "what": "npc:warehouse",
       "dialog": "倉庫管理員・米拉倉庫「要寄放東西嗎？每一件我都會好好記在帳本上。」要寄放物品嗎？",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "smith",
       "target": "npc:smith",
       "what": "npc:smith",
       "dialog": "鐵匠師傅・巴爾克鐵匠轉職＋裝備鑑定「哈！好裝備要千錘百鍊。強化、修理、詞條鑑定都",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "guild",
@@ -7659,7 +7663,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 106.61659999999998,
+        "t": 84.00819999999996,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -7673,7 +7677,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 106.61659999999998,
+        "t": 84.00819999999996,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -7704,25 +7708,25 @@
       "dialog": "西方傳送門未開放這座傳送門目前處於休眠狀態，尚未開放。\n      關閉"
      }
     ],
-    "fpsSoftware": 67,
+    "fpsSoftware": 69,
     "lod": {
      "near": {
-      "anim": "Static",
+      "anim": "Act",
       "facing": -2.6878070480712677,
       "home": -2.6878070480712677,
       "lod": 0,
       "paused": false,
       "blinkTargets": 0,
-      "nextAct": -38.8
+      "nextAct": 18.8
      },
      "far": {
-      "anim": "Static",
+      "anim": "Idle",
       "facing": -2.6878070480712677,
       "home": -2.6878070480712677,
       "lod": 1,
-      "paused": false,
+      "paused": true,
       "blinkTargets": 0,
-      "nextAct": -39.4
+      "nextAct": 18.2
      }
     },
     "character": {
@@ -7752,12 +7756,12 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -22.3,
+      "minRawGapCm": -23.6,
       "minGapCm": 2,
-      "corrections": 54,
+      "corrections": 53,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
      },
-     "loadMs": 658
+     "loadMs": 529
     },
     "characterActions": {
      "attackButton": "Attack",
@@ -7770,8 +7774,8 @@
     },
     "pet": {
      "still": {
-      "horizontal": 0.36851452943828766,
-      "height": 0.8181317107441193
+      "horizontal": 0.3694037362861388,
+      "height": 0.8287698268586587
      },
      "pet": {
       "id": "bird4",
@@ -7779,9 +7783,9 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -25.5,
+      "minRawGapCm": -26.2,
       "minGapCm": 2,
-      "corrections": 3,
+      "corrections": 4,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
      }
     },
@@ -7790,7 +7794,7 @@
       {
        "name": "WishFountain_crystal",
        "ry": 0,
-       "y": -0.05932777374982834
+       "y": 0.058255068957805634
       },
       {
        "name": "Portal_fx",
@@ -7800,14 +7804,14 @@
       {
        "name": "Portal_rune",
        "ry": 0,
-       "y": -0.04649713635444641
+       "y": 0.048213373869657516
       }
      ],
      "a2": [
       {
        "name": "WishFountain_crystal",
        "ry": 0,
-       "y": -0.012564211152493954
+       "y": 0.022397663444280624
       },
       {
        "name": "Portal_fx",
@@ -7817,7 +7821,7 @@
       {
        "name": "Portal_rune",
        "ry": 0,
-       "y": -0.024728305637836456
+       "y": 0.007418913301080465
       }
      ]
     },
@@ -7900,7 +7904,7 @@
       "errors": []
      }
     },
-    "正式NPC：8 位都已載入，各 1 個網格；全部靜態站姿（不播骨架動作），面向原本方向": {
+    "正式NPC：8 位都已載入，各 1 個網格；七位 Tripo NPC 有待機／轉身／對話／職業小動作並播放待機，商會掌櫃靜態站姿": {
      "ok": true,
      "detail": {
       "stats": {
@@ -7998,67 +8002,67 @@
       },
       "state": {
        "sword": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": 2.0420352248333655,
         "home": 2.0420352248333655,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 32.8
+        "nextAct": 33.6
        },
        "knight": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": 2.652900463031381,
         "home": 2.652900463031381,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 31.3
+        "nextAct": 30.2
        },
        "smith": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": 1.132702844874802,
         "home": 1.132702844874802,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 25.5
+        "nextAct": 34
        },
        "mage": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": -2.6878070480712677,
         "home": -2.6878070480712677,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 29.6
+        "nextAct": 27.1
        },
        "church": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": -1.9896753472735358,
         "home": -1.9896753472735358,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 33.1
+        "nextAct": 35.2
        },
        "circus": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": -0.9075712110370514,
         "home": -0.9075712110370514,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 23.5
+        "nextAct": 31.3
        },
        "warehouse": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": 0.48869219055841234,
         "home": 0.48869219055841234,
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 34
+        "nextAct": 35.6
        },
        "guild": {
         "anim": "Static",
@@ -8067,7 +8071,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 22.9
+        "nextAct": 31.6
        }
       }
      }
@@ -8191,33 +8195,33 @@
      }
     },
     "Stage 6.7 洛恩巡走：繞噴泉播放 Walk，播放速度跟隨實際移動速度（穩定步行 0.25～1.25 倍）": {
-     "ok": true,
+     "ok": false,
      "detail": {
       "start": {
-       "x": -10.070567861665621,
-       "z": -3.9017512662377034,
-       "yaw": -0.36963302349525423,
+       "x": -9.977286787976702,
+       "z": -4.134458652649169,
+       "yaw": -0.39284717183657775,
        "walking": true,
        "station": -1,
-       "bearing": 248.82158778506198,
+       "bearing": 247.49151506011344,
        "anim": "Walk",
-       "facing": -0.36963302349525423,
+       "facing": -0.39284717183657775,
        "lod": 1,
        "paused": false,
-       "walkRate": 0.47595960323226516
+       "walkRate": 0.2
       },
       "steady": {
-       "x": -10.428533937276287,
-       "z": -2.808145280977598,
-       "yaw": -0.26303613398506903,
+       "x": -9.977286787976702,
+       "z": -4.134458652649169,
+       "yaw": -0.39284717183657775,
        "walking": true,
        "station": -1,
-       "bearing": 254.92913966321794,
+       "bearing": 247.49151506011344,
        "anim": "Walk",
-       "facing": -0.26303613398506903,
+       "facing": -0.39284717183657775,
        "lod": 1,
        "paused": false,
-       "walkRate": 0.9998740975051525
+       "walkRate": 0.2
       }
      }
     },
@@ -8485,17 +8489,17 @@
      "ok": true,
      "detail": [
       "星願物語 Stage 6.4 星芽村 測試報告",
-      "時間 2026/11/28 17:08:48",
+      "時間 2026/11/28 17:49:04",
       "網址參數 ?map=village&art=full&quality=high&g=male",
       "裝置 Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
-      "模式 HQ（高畫質）：畫質 高畫質（來源：網址指定）、模型 HQ／載入 173 ms",
+      "模式 HQ（高畫質）：畫質 高畫質（來源：網址指定）、模型 HQ／載入 144 ms",
       "陰影（實際）：一般柔化陰影 PCF 1024｜陰影貼圖 1024×1024，PCF，取樣品質 中",
       "解析度（實際）：要求上限 1.25x、實際 1x、framebuffer 844×390、Hardware Scaling 1、裝置 DPR 2｜動態解析度 已介入（第 2 級／1.25→1x）",
       "抗鋸齒（實際）：MSAA 要求 4x、後製管線 4x、渲染目標 無法讀取x、裝置上限 4x → 實際生效 4x｜HDR 關、後製管線 開",
       "村莊 V1.3 佔位網格 5、三角形 15512、文字標籤 13；建築 8、NPC 站位 9、出生／復活點 24、傳送門 4（開放 1）",
       "碰撞 圓形 40、矩形 10；鏡頭避障 開",
       "目前畫面 Draw Calls 133、三角形 445926",
-      "全村整合 art=full：loaded，載入 24872 ms"
+      "全村整合 art=full：loaded，載入 19850 ms"
      ]
     },
     "繪製次數 ≤ 160（全村整合、high 畫質、任何位置）": {
@@ -8556,56 +8560,56 @@
        "target": "npc:sword",
        "what": "npc:sword",
        "dialog": "劍士軍團教官・雷恩劍士轉職「握劍的手要穩，心更要穩。想成為劍士嗎？」想成為劍士嗎",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "knight",
        "target": "npc:knight",
        "what": "npc:knight",
        "dialog": "騎士軍團團長・艾德溫騎士轉職「騎士的盾，是為了守護身後的人而舉起的。」想成為騎士",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "mage",
        "target": "npc:mage",
        "what": "npc:mage",
        "dialog": "法師軍團導師・瑟琳娜法師轉職「星光裡藏著魔法的語言，你聽得見嗎？」想成為法師嗎？",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "church",
        "target": "npc:church",
        "what": "npc:church",
        "dialog": "祭司教堂導師・艾莉亞祭司轉職「願星願守護你。受傷了就來教堂休息吧。」想成為祭司嗎",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "circus",
        "target": "npc:circus",
        "what": "npc:circus",
        "dialog": "小丑馬戲團團長・波波洛小丑轉職「歡迎光臨！笑容也是一種了不起的力量喔～」想成為小",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "warehouse",
        "target": "npc:warehouse",
        "what": "npc:warehouse",
        "dialog": "倉庫管理員・米拉倉庫「要寄放東西嗎？每一件我都會好好記在帳本上。」要寄放物品嗎？",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "smith",
        "target": "npc:smith",
        "what": "npc:smith",
        "dialog": "鐵匠師傅・巴爾克鐵匠轉職＋裝備鑑定「哈！好裝備要千錘百鍊。強化、修理、詞條鑑定都",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "guild",
@@ -8632,43 +8636,43 @@
       "dialog": "委託佈告欄每日委託今天貼出的委託：\n       ・每日委託、討伐與採集委託由任務系統提供（Claude A 任務系統接"
      }
     },
-    "正式NPC：對話時與結束後都維持靜態站姿（不播骨架動作；只轉整個角色面向玩家）": {
+    "正式NPC：對話時播放對話動作（Talk／面向玩家），結束後回到待機；商會掌櫃靜態模型只整體轉向": {
      "ok": true,
      "detail": [
       {
        "id": "sword",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "knight",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "mage",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "church",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "circus",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "warehouse",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "smith",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "guild",
@@ -8842,7 +8846,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 190.89730000000006,
+         "t": 149.40779999999992,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -8856,7 +8860,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 190.89730000000006,
+         "t": 149.40779999999992,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -8951,22 +8955,22 @@
      "ok": true,
      "detail": {
       "near": {
-       "anim": "Static",
+       "anim": "Act",
        "facing": -2.6878070480712677,
        "home": -2.6878070480712677,
        "lod": 0,
        "paused": false,
        "blinkTargets": 0,
-       "nextAct": -24.6
+       "nextAct": 28.3
       },
       "far": {
-       "anim": "Static",
+       "anim": "Idle",
        "facing": -2.6878070480712677,
        "home": -2.6878070480712677,
        "lod": 1,
-       "paused": false,
+       "paused": true,
        "blinkTargets": 0,
-       "nextAct": -25.2
+       "nextAct": 27.7
       }
      }
     },
@@ -9039,8 +9043,8 @@
     "寵物在角色耳朵旁（停著時水平距離 0.15～0.6 m、高度在頭部附近 0.6～1.3 m）": {
      "ok": true,
      "detail": {
-      "earDist": 0.36739830720234984,
-      "earUp": 0.8365793797641106
+      "earDist": 0.37104546374735664,
+      "earUp": 0.8409323713847646
      }
     },
     "寵物不貼住、不穿透角色：跑步與快速轉身後，與頭部／身體的最小間距 ≥ 2 cm（含 B 端間距保護）": {
@@ -9051,7 +9055,7 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -28.4,
+      "minRawGapCm": -26.9,
       "minGapCm": 2,
       "corrections": 3,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
@@ -9062,7 +9066,7 @@
      "detail": [
       "  寵物商人洛恩：網格 1、三角形 9602",
       "玩家角色：Claude A 正式初心者 C1.0-B5b（c10b5b）｜novice_c10b5b_male_hq.glb（男、HQ）｜三角面 199965、網格 27（可繪製 26、骨架網格 26）、骨骼 17｜動作 Attack／Death／Hurt／Idle／Jump／Run｜陰影 柔和腳底陰影（A 預設）｜本幀 Draw Calls：主畫面 26、陰影貼圖 0｜來源 Claude A feature/render-stage7-world@1c858d10／art-novice-c10b5b（唯讀，未修改）",
-      "寵物：鳥・完成體（A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供））｜高度 0.22 m、三角面 1868、網格 6｜本幀 Draw Calls：主畫面 6｜與角色頭部／身體最小間距 2 cm（修正前 -28.4 cm，間距保護修正 3 次）"
+      "寵物：鳥・完成體（A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供））｜高度 0.22 m、三角面 1868、網格 6｜本幀 Draw Calls：主畫面 6｜與角色頭部／身體最小間距 2 cm（修正前 -26.9 cm，間距保護修正 3 次）"
      ]
     },
     "星願之泉星晶動畫（旋轉＋上下浮動）持續播放": {
@@ -9072,24 +9076,7 @@
        {
         "name": "WishFountain_crystal",
         "ry": 0,
-        "y": 0.04288166016340256
-       },
-       {
-        "name": "Portal_fx",
-        "ry": 0,
-        "y": 0
-       },
-       {
-        "name": "Portal_rune",
-        "ry": 0,
-        "y": 0.01086439285427332
-       }
-      ],
-      "a2": [
-       {
-        "name": "WishFountain_crystal",
-        "ry": 0,
-        "y": 0.0015710376901552081
+        "y": 0.008145982399582863
        },
        {
         "name": "Portal_fx",
@@ -9100,6 +9087,23 @@
         "name": "Portal_rune",
         "ry": 0,
         "y": 0.045200005173683167
+       }
+      ],
+      "a2": [
+       {
+        "name": "WishFountain_crystal",
+        "ry": 0,
+        "y": -0.040625929832458496
+       },
+       {
+        "name": "Portal_fx",
+        "ry": 0,
+        "y": 0
+       },
+       {
+        "name": "Portal_rune",
+        "ry": 0,
+        "y": 0.0413164384663105
        }
       ]
      }
@@ -9180,7 +9184,7 @@
     "art": {
      "on": true,
      "status": "loaded",
-     "loadMs": 24872,
+     "loadMs": 19850,
      "parts": {
       "環境": {
        "meshes": 7,
@@ -9394,30 +9398,30 @@
     },
     "merchantWalk": {
      "start": {
-      "x": -10.070567861665621,
-      "z": -3.9017512662377034,
-      "yaw": -0.36963302349525423,
+      "x": -9.977286787976702,
+      "z": -4.134458652649169,
+      "yaw": -0.39284717183657775,
       "walking": true,
       "station": -1,
-      "bearing": 248.82158778506198,
+      "bearing": 247.49151506011344,
       "anim": "Walk",
-      "facing": -0.36963302349525423,
+      "facing": -0.39284717183657775,
       "lod": 1,
       "paused": false,
-      "walkRate": 0.47595960323226516
+      "walkRate": 0.2
      },
      "steady": {
-      "x": -10.428533937276287,
-      "z": -2.808145280977598,
-      "yaw": -0.26303613398506903,
+      "x": -9.977286787976702,
+      "z": -4.134458652649169,
+      "yaw": -0.39284717183657775,
       "walking": true,
       "station": -1,
-      "bearing": 254.92913966321794,
+      "bearing": 247.49151506011344,
       "anim": "Walk",
-      "facing": -0.26303613398506903,
+      "facing": -0.39284717183657775,
       "lod": 1,
       "paused": false,
-      "walkRate": 0.9998740975051525
+      "walkRate": 0.2
      }
     },
     "perf": {
@@ -10088,56 +10092,56 @@
       "target": "npc:sword",
       "what": "npc:sword",
       "dialog": "劍士軍團教官・雷恩劍士轉職「握劍的手要穩，心更要穩。想成為劍士嗎？」想成為劍士嗎",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "knight",
       "target": "npc:knight",
       "what": "npc:knight",
       "dialog": "騎士軍團團長・艾德溫騎士轉職「騎士的盾，是為了守護身後的人而舉起的。」想成為騎士",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "mage",
       "target": "npc:mage",
       "what": "npc:mage",
       "dialog": "法師軍團導師・瑟琳娜法師轉職「星光裡藏著魔法的語言，你聽得見嗎？」想成為法師嗎？",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "church",
       "target": "npc:church",
       "what": "npc:church",
       "dialog": "祭司教堂導師・艾莉亞祭司轉職「願星願守護你。受傷了就來教堂休息吧。」想成為祭司嗎",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "circus",
       "target": "npc:circus",
       "what": "npc:circus",
       "dialog": "小丑馬戲團團長・波波洛小丑轉職「歡迎光臨！笑容也是一種了不起的力量喔～」想成為小",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "warehouse",
       "target": "npc:warehouse",
       "what": "npc:warehouse",
       "dialog": "倉庫管理員・米拉倉庫「要寄放東西嗎？每一件我都會好好記在帳本上。」要寄放物品嗎？",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "smith",
       "target": "npc:smith",
       "what": "npc:smith",
       "dialog": "鐵匠師傅・巴爾克鐵匠轉職＋裝備鑑定「哈！好裝備要千錘百鍊。強化、修理、詞條鑑定都",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "guild",
@@ -10277,7 +10281,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 190.89730000000006,
+        "t": 149.40779999999992,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -10291,7 +10295,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 190.89730000000006,
+        "t": 149.40779999999992,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -10322,25 +10326,25 @@
       "dialog": "西方傳送門未開放這座傳送門目前處於休眠狀態，尚未開放。\n      關閉"
      }
     ],
-    "fpsSoftware": 125,
+    "fpsSoftware": 119,
     "lod": {
      "near": {
-      "anim": "Static",
+      "anim": "Act",
       "facing": -2.6878070480712677,
       "home": -2.6878070480712677,
       "lod": 0,
       "paused": false,
       "blinkTargets": 0,
-      "nextAct": -24.6
+      "nextAct": 28.3
      },
      "far": {
-      "anim": "Static",
+      "anim": "Idle",
       "facing": -2.6878070480712677,
       "home": -2.6878070480712677,
       "lod": 1,
-      "paused": false,
+      "paused": true,
       "blinkTargets": 0,
-      "nextAct": -25.2
+      "nextAct": 27.7
      }
     },
     "character": {
@@ -10370,12 +10374,12 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -23.3,
+      "minRawGapCm": -22.8,
       "minGapCm": 2,
-      "corrections": 53,
+      "corrections": 59,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
      },
-     "loadMs": 2742
+     "loadMs": 1784
     },
     "characterActions": {
      "attackButton": "Attack",
@@ -10388,8 +10392,8 @@
     },
     "pet": {
      "still": {
-      "horizontal": 0.36739830720234984,
-      "height": 0.8365793797641106
+      "horizontal": 0.37104546374735664,
+      "height": 0.8409323713847646
      },
      "pet": {
       "id": "bird4",
@@ -10397,7 +10401,7 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -28.4,
+      "minRawGapCm": -26.9,
       "minGapCm": 2,
       "corrections": 3,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
@@ -10408,24 +10412,7 @@
       {
        "name": "WishFountain_crystal",
        "ry": 0,
-       "y": 0.04288166016340256
-      },
-      {
-       "name": "Portal_fx",
-       "ry": 0,
-       "y": 0
-      },
-      {
-       "name": "Portal_rune",
-       "ry": 0,
-       "y": 0.01086439285427332
-      }
-     ],
-     "a2": [
-      {
-       "name": "WishFountain_crystal",
-       "ry": 0,
-       "y": 0.0015710376901552081
+       "y": 0.008145982399582863
       },
       {
        "name": "Portal_fx",
@@ -10436,6 +10423,23 @@
        "name": "Portal_rune",
        "ry": 0,
        "y": 0.045200005173683167
+      }
+     ],
+     "a2": [
+      {
+       "name": "WishFountain_crystal",
+       "ry": 0,
+       "y": -0.040625929832458496
+      },
+      {
+       "name": "Portal_fx",
+       "ry": 0,
+       "y": 0
+      },
+      {
+       "name": "Portal_rune",
+       "ry": 0,
+       "y": 0.0413164384663105
       }
      ]
     },
@@ -10487,7 +10491,7 @@
      "bad": []
     }
    },
-   "ok": true
+   "ok": false
   },
   {
    "browser": "chromium",
@@ -10518,7 +10522,7 @@
       "errors": []
      }
     },
-    "正式NPC：8 位都已載入，各 1 個網格；全部靜態站姿（不播骨架動作），面向原本方向": {
+    "正式NPC：8 位都已載入，各 1 個網格；七位 Tripo NPC 有待機／轉身／對話／職業小動作並播放待機，商會掌櫃靜態站姿": {
      "ok": true,
      "detail": {
       "stats": {
@@ -10616,67 +10620,67 @@
       },
       "state": {
        "sword": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": 2.0420352248333655,
         "home": 2.0420352248333655,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 34.2
+        "nextAct": 32.3
        },
        "knight": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": 2.652900463031381,
         "home": 2.652900463031381,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 37
+        "nextAct": 21.9
        },
        "smith": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": 1.132702844874802,
         "home": 1.132702844874802,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 31.4
+        "nextAct": 27.7
        },
        "mage": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": -2.6878070480712677,
         "home": -2.6878070480712677,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 34.6
+        "nextAct": 38.7
        },
        "church": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": -1.9896753472735358,
         "home": -1.9896753472735358,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 37.5
+        "nextAct": 35.7
        },
        "circus": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": -0.9075712110370514,
         "home": -0.9075712110370514,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 25.4
+        "nextAct": 28.5
        },
        "warehouse": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": 0.48869219055841234,
         "home": 0.48869219055841234,
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 30.8
+        "nextAct": 36.5
        },
        "guild": {
         "anim": "Static",
@@ -10685,7 +10689,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 31.6
+        "nextAct": 35
        }
       }
      }
@@ -10812,30 +10816,30 @@
      "ok": true,
      "detail": {
       "start": {
-       "x": -9.064228323725265,
-       "z": -5.8719472830890345,
-       "yaw": -0.5748379858369131,
+       "x": -7.718902041679112,
+       "z": -7.5537110926326845,
+       "yaw": -0.7745824302813659,
        "walking": true,
        "station": -1,
-       "bearing": 237.06420950774395,
+       "bearing": 225.6196958598914,
        "anim": "Walk",
-       "facing": -0.5748379858369131,
+       "facing": -0.7745824302813659,
        "lod": 1,
        "paused": false,
-       "walkRate": 0.9999931024115577
+       "walkRate": 0.9999957899273414
       },
       "steady": {
-       "x": -9.682518644041563,
-       "z": -4.784227493314627,
-       "yaw": -0.45892436751797766,
+       "x": -8.564265630568139,
+       "z": -6.5797685528496626,
+       "yaw": -0.6550990969480213,
        "walking": true,
        "station": -1,
-       "bearing": 243.70557062550915,
+       "bearing": 232.46558658204685,
        "anim": "Walk",
-       "facing": -0.45892436751797766,
+       "facing": -0.6550990969480213,
        "lod": 1,
        "paused": false,
-       "walkRate": 0.9864754957762208
+       "walkRate": 0.9999960056916745
       }
      }
     },
@@ -11068,17 +11072,17 @@
      "ok": true,
      "detail": [
       "星願物語 Stage 6.4 星芽村 測試報告",
-      "時間 2026/11/28 17:14:24",
+      "時間 2026/11/28 17:53:33",
       "網址參數 ?map=village&art=full&quality=medium&g=female",
       "裝置 Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
-      "模式 Lite 中畫質：畫質 中畫質（來源：網址指定）、模型 Lite／載入 165 ms",
+      "模式 Lite 中畫質：畫質 中畫質（來源：網址指定）、模型 Lite／載入 135 ms",
       "陰影（實際）：一般柔化陰影 PCF 1024｜陰影貼圖 1024×1024，PCF，取樣品質 中",
       "解析度（實際）：要求上限 1.25x、實際 1x、framebuffer 844×390、Hardware Scaling 1、裝置 DPR 2｜動態解析度 已介入（第 2 級／1.25→1x）",
       "抗鋸齒（實際）：MSAA 要求 2x、後製管線 2x、渲染目標 無法讀取x、裝置上限 4x → 實際生效 2x｜HDR 關、後製管線 開",
       "村莊 V1.3 佔位網格 5、三角形 12648、文字標籤 13；建築 8、NPC 站位 9、出生／復活點 24、傳送門 4（開放 1）",
       "碰撞 圓形 40、矩形 10；鏡頭避障 開",
       "目前畫面 Draw Calls 106、三角形 148708",
-      "全村整合 art=full：loaded，載入 15881 ms"
+      "全村整合 art=full：loaded，載入 13151 ms"
      ]
     },
     "繪製次數 ≤ 120（全村整合、medium 畫質、任何位置）": {
@@ -11125,10 +11129,10 @@
     "移動規則：一般行走走上石階到高台（不跳躍）": {
      "ok": true,
      "detail": {
-      "x": -5.510910596163096e-16,
+      "x": -6.123233995736774e-16,
       "y": 2,
-      "z": 24.00000000000011,
-      "yaw": -6.123233995667142e-17
+      "z": 25.000000000000124,
+      "yaw": -6.123233995732532e-17
      }
     },
     "NPC 互動：9 個互動點都能靠近後按下（NPC 對話：名稱、職責；佈告欄：委託介面）": {
@@ -11139,56 +11143,56 @@
        "target": "npc:sword",
        "what": "npc:sword",
        "dialog": "劍士軍團教官・雷恩劍士轉職「握劍的手要穩，心更要穩。想成為劍士嗎？」想成為劍士嗎",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "knight",
        "target": "npc:knight",
        "what": "npc:knight",
        "dialog": "騎士軍團團長・艾德溫騎士轉職「騎士的盾，是為了守護身後的人而舉起的。」想成為騎士",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "mage",
        "target": "npc:mage",
        "what": "npc:mage",
        "dialog": "法師軍團導師・瑟琳娜法師轉職「星光裡藏著魔法的語言，你聽得見嗎？」想成為法師嗎？",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "church",
        "target": "npc:church",
        "what": "npc:church",
        "dialog": "祭司教堂導師・艾莉亞祭司轉職「願星願守護你。受傷了就來教堂休息吧。」想成為祭司嗎",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "circus",
        "target": "npc:circus",
        "what": "npc:circus",
        "dialog": "小丑馬戲團團長・波波洛小丑轉職「歡迎光臨！笑容也是一種了不起的力量喔～」想成為小",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "warehouse",
        "target": "npc:warehouse",
        "what": "npc:warehouse",
        "dialog": "倉庫管理員・米拉倉庫「要寄放東西嗎？每一件我都會好好記在帳本上。」要寄放物品嗎？",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "smith",
        "target": "npc:smith",
        "what": "npc:smith",
        "dialog": "鐵匠師傅・巴爾克鐵匠轉職＋裝備鑑定「哈！好裝備要千錘百鍊。強化、修理、詞條鑑定都",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "guild",
@@ -11215,43 +11219,43 @@
       "dialog": "委託佈告欄每日委託今天貼出的委託：\n       ・每日委託、討伐與採集委託由任務系統提供（Claude A 任務系統接"
      }
     },
-    "正式NPC：對話時與結束後都維持靜態站姿（不播骨架動作；只轉整個角色面向玩家）": {
+    "正式NPC：對話時播放對話動作（Talk／面向玩家），結束後回到待機；商會掌櫃靜態模型只整體轉向": {
      "ok": true,
      "detail": [
       {
        "id": "sword",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "knight",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "mage",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "church",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "circus",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "warehouse",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "smith",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "guild",
@@ -11425,7 +11429,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 121.60160000000009,
+         "t": 98.4965,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -11439,7 +11443,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 121.60160000000009,
+         "t": 98.4965,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -11534,22 +11538,22 @@
      "ok": true,
      "detail": {
       "near": {
-       "anim": "Static",
+       "anim": "Act",
        "facing": -2.6878070480712677,
        "home": -2.6878070480712677,
        "lod": 0,
        "paused": false,
        "blinkTargets": 0,
-       "nextAct": -21.4
+       "nextAct": 14.5
       },
       "far": {
-       "anim": "Static",
+       "anim": "Idle",
        "facing": -2.6878070480712677,
        "home": -2.6878070480712677,
        "lod": 1,
-       "paused": false,
+       "paused": true,
        "blinkTargets": 0,
-       "nextAct": -22
+       "nextAct": 13.9
       }
      }
     },
@@ -11622,8 +11626,8 @@
     "寵物在角色耳朵旁（停著時水平距離 0.15～0.6 m、高度在頭部附近 0.6～1.3 m）": {
      "ok": true,
      "detail": {
-      "earDist": 0.3702557399746265,
-      "earUp": 0.8616265518989769
+      "earDist": 0.37191924002339577,
+      "earUp": 0.8545679849184629
      }
     },
     "寵物不貼住、不穿透角色：跑步與快速轉身後，與頭部／身體的最小間距 ≥ 2 cm（含 B 端間距保護）": {
@@ -11634,7 +11638,7 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -26.9,
+      "minRawGapCm": -27.5,
       "minGapCm": 2,
       "corrections": 3,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
@@ -11645,7 +11649,7 @@
      "detail": [
       "  寵物商人洛恩：網格 1、三角形 5000",
       "玩家角色：Claude A 正式初心者 C1.0-B5b（c10b5b）｜novice_c10b5b_female_lite.glb（女、Lite）｜三角面 39955、網格 27（可繪製 26、骨架網格 26）、骨骼 17｜動作 Attack／Death／Hurt／Idle／Jump／Run｜陰影 柔和腳底陰影（A 預設）｜本幀 Draw Calls：主畫面 26、陰影貼圖 0｜來源 Claude A feature/render-stage7-world@1c858d10／art-novice-c10b5b（唯讀，未修改）",
-      "寵物：鳥・完成體（A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供））｜高度 0.22 m、三角面 1868、網格 6｜本幀 Draw Calls：主畫面 6｜與角色頭部／身體最小間距 2 cm（修正前 -26.9 cm，間距保護修正 3 次）"
+      "寵物：鳥・完成體（A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供））｜高度 0.22 m、三角面 1868、網格 6｜本幀 Draw Calls：主畫面 6｜與角色頭部／身體最小間距 2 cm（修正前 -27.5 cm，間距保護修正 3 次）"
      ]
     },
     "星願之泉星晶動畫（旋轉＋上下浮動）持續播放": {
@@ -11655,7 +11659,7 @@
        {
         "name": "WishFountain_crystal",
         "ry": 0,
-        "y": -0.05274149030447006
+        "y": 0.014391527511179447
        },
        {
         "name": "Portal_fx",
@@ -11665,14 +11669,14 @@
        {
         "name": "Portal_rune",
         "ry": 0,
-        "y": 0.027508072555065155
+        "y": -0.045095041394233704
        }
       ],
       "a2": [
        {
         "name": "WishFountain_crystal",
         "ry": 0,
-        "y": -0.052854545414447784
+        "y": 0.058439403772354126
        },
        {
         "name": "Portal_fx",
@@ -11682,7 +11686,7 @@
        {
         "name": "Portal_rune",
         "ry": 0,
-        "y": -0.02771170064806938
+        "y": 0.008747243322432041
        }
       ]
      }
@@ -11763,7 +11767,7 @@
     "art": {
      "on": true,
      "status": "loaded",
-     "loadMs": 15881,
+     "loadMs": 13151,
      "parts": {
       "環境": {
        "meshes": 2,
@@ -11977,30 +11981,30 @@
     },
     "merchantWalk": {
      "start": {
-      "x": -9.064228323725265,
-      "z": -5.8719472830890345,
-      "yaw": -0.5748379858369131,
+      "x": -7.718902041679112,
+      "z": -7.5537110926326845,
+      "yaw": -0.7745824302813659,
       "walking": true,
       "station": -1,
-      "bearing": 237.06420950774395,
+      "bearing": 225.6196958598914,
       "anim": "Walk",
-      "facing": -0.5748379858369131,
+      "facing": -0.7745824302813659,
       "lod": 1,
       "paused": false,
-      "walkRate": 0.9999931024115577
+      "walkRate": 0.9999957899273414
      },
      "steady": {
-      "x": -9.682518644041563,
-      "z": -4.784227493314627,
-      "yaw": -0.45892436751797766,
+      "x": -8.564265630568139,
+      "z": -6.5797685528496626,
+      "yaw": -0.6550990969480213,
       "walking": true,
       "station": -1,
-      "bearing": 243.70557062550915,
+      "bearing": 232.46558658204685,
       "anim": "Walk",
-      "facing": -0.45892436751797766,
+      "facing": -0.6550990969480213,
       "lod": 1,
       "paused": false,
-      "walkRate": 0.9864754957762208
+      "walkRate": 0.9999960056916745
      }
     },
     "perf": {
@@ -12675,56 +12679,56 @@
       "target": "npc:sword",
       "what": "npc:sword",
       "dialog": "劍士軍團教官・雷恩劍士轉職「握劍的手要穩，心更要穩。想成為劍士嗎？」想成為劍士嗎",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "knight",
       "target": "npc:knight",
       "what": "npc:knight",
       "dialog": "騎士軍團團長・艾德溫騎士轉職「騎士的盾，是為了守護身後的人而舉起的。」想成為騎士",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "mage",
       "target": "npc:mage",
       "what": "npc:mage",
       "dialog": "法師軍團導師・瑟琳娜法師轉職「星光裡藏著魔法的語言，你聽得見嗎？」想成為法師嗎？",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "church",
       "target": "npc:church",
       "what": "npc:church",
       "dialog": "祭司教堂導師・艾莉亞祭司轉職「願星願守護你。受傷了就來教堂休息吧。」想成為祭司嗎",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "circus",
       "target": "npc:circus",
       "what": "npc:circus",
       "dialog": "小丑馬戲團團長・波波洛小丑轉職「歡迎光臨！笑容也是一種了不起的力量喔～」想成為小",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "warehouse",
       "target": "npc:warehouse",
       "what": "npc:warehouse",
       "dialog": "倉庫管理員・米拉倉庫「要寄放東西嗎？每一件我都會好好記在帳本上。」要寄放物品嗎？",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "smith",
       "target": "npc:smith",
       "what": "npc:smith",
       "dialog": "鐵匠師傅・巴爾克鐵匠轉職＋裝備鑑定「哈！好裝備要千錘百鍊。強化、修理、詞條鑑定都",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "guild",
@@ -12864,7 +12868,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 121.60160000000009,
+        "t": 98.4965,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -12878,7 +12882,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 121.60160000000009,
+        "t": 98.4965,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -12909,25 +12913,25 @@
       "dialog": "西方傳送門未開放這座傳送門目前處於休眠狀態，尚未開放。\n      關閉"
      }
     ],
-    "fpsSoftware": 100,
+    "fpsSoftware": 94,
     "lod": {
      "near": {
-      "anim": "Static",
+      "anim": "Act",
       "facing": -2.6878070480712677,
       "home": -2.6878070480712677,
       "lod": 0,
       "paused": false,
       "blinkTargets": 0,
-      "nextAct": -21.4
+      "nextAct": 14.5
      },
      "far": {
-      "anim": "Static",
+      "anim": "Idle",
       "facing": -2.6878070480712677,
       "home": -2.6878070480712677,
       "lod": 1,
-      "paused": false,
+      "paused": true,
       "blinkTargets": 0,
-      "nextAct": -22
+      "nextAct": 13.9
      }
     },
     "character": {
@@ -12957,12 +12961,12 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -23.4,
+      "minRawGapCm": -23.1,
       "minGapCm": 2,
-      "corrections": 59,
+      "corrections": 51,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
      },
-     "loadMs": 1100
+     "loadMs": 873
     },
     "characterActions": {
      "attackButton": "Attack",
@@ -12975,8 +12979,8 @@
     },
     "pet": {
      "still": {
-      "horizontal": 0.3702557399746265,
-      "height": 0.8616265518989769
+      "horizontal": 0.37191924002339577,
+      "height": 0.8545679849184629
      },
      "pet": {
       "id": "bird4",
@@ -12984,7 +12988,7 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -26.9,
+      "minRawGapCm": -27.5,
       "minGapCm": 2,
       "corrections": 3,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
@@ -12995,7 +12999,7 @@
       {
        "name": "WishFountain_crystal",
        "ry": 0,
-       "y": -0.05274149030447006
+       "y": 0.014391527511179447
       },
       {
        "name": "Portal_fx",
@@ -13005,14 +13009,14 @@
       {
        "name": "Portal_rune",
        "ry": 0,
-       "y": 0.027508072555065155
+       "y": -0.045095041394233704
       }
      ],
      "a2": [
       {
        "name": "WishFountain_crystal",
        "ry": 0,
-       "y": -0.052854545414447784
+       "y": 0.058439403772354126
       },
       {
        "name": "Portal_fx",
@@ -13022,7 +13026,7 @@
       {
        "name": "Portal_rune",
        "ry": 0,
-       "y": -0.02771170064806938
+       "y": 0.008747243322432041
       }
      ]
     },
@@ -13171,7 +13175,7 @@
       "errors": []
      }
     },
-    "正式NPC：8 位都已載入，各 1 個網格；全部靜態站姿（不播骨架動作），面向原本方向": {
+    "正式NPC：8 位都已載入，各 1 個網格；七位 Tripo NPC 有待機／轉身／對話／職業小動作並播放待機，商會掌櫃靜態站姿": {
      "ok": true,
      "detail": {
       "stats": {
@@ -13269,67 +13273,67 @@
       },
       "state": {
        "sword": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": 2.0420352248333655,
         "home": 2.0420352248333655,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 22.3
+        "nextAct": 28.2
        },
        "knight": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": 2.652900463031381,
         "home": 2.652900463031381,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 29.4
+        "nextAct": 26.3
        },
        "smith": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": 1.132702844874802,
         "home": 1.132702844874802,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 22.6
+        "nextAct": 28.2
        },
        "mage": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": -2.6878070480712677,
         "home": -2.6878070480712677,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 30.9
+        "nextAct": 25.7
        },
        "church": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": -1.9896753472735358,
         "home": -1.9896753472735358,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 37.9
+        "nextAct": 34
        },
        "circus": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": -0.9075712110370514,
         "home": -0.9075712110370514,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 34.1
+        "nextAct": 38.3
        },
        "warehouse": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": 0.48869219055841234,
         "home": 0.48869219055841234,
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 28.7
+        "nextAct": 39.9
        },
        "guild": {
         "anim": "Static",
@@ -13338,7 +13342,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 29.2
+        "nextAct": 36.1
        }
       }
      }
@@ -13465,30 +13469,30 @@
      "ok": true,
      "detail": {
       "start": {
-       "x": -5.446424204758949,
-       "z": -9.326117272574685,
-       "yaw": -1.0422268747258026,
+       "x": -4.261616869523992,
+       "z": -9.923639536852825,
+       "yaw": -1.1651702034295057,
        "walking": true,
        "station": -1,
-       "bearing": 210.28479878310156,
+       "bearing": 203.2406649290898,
        "anim": "Walk",
-       "facing": -1.0422268747258026,
+       "facing": -1.1651702034295057,
        "lod": 1,
        "paused": false,
-       "walkRate": 0.9999274275773767
+       "walkRate": 0.3552316514588086
       },
       "steady": {
-       "x": -6.478670409189158,
-       "z": -8.640997033276703,
-       "yaw": -0.9274490969480246,
+       "x": -5.113042038968052,
+       "z": -9.512980663690294,
+       "yaw": -1.0776157636146915,
        "walking": true,
        "station": -1,
-       "bearing": 216.8610810316586,
+       "bearing": 208.25716480811082,
        "anim": "Walk",
-       "facing": -0.9274490969480246,
+       "facing": -1.0776157636146915,
        "lod": 1,
        "paused": false,
-       "walkRate": 0.9999946776020454
+       "walkRate": 0.9973941950460163
       }
      }
     },
@@ -13696,14 +13700,14 @@
      "ok": true,
      "detail": {
       "arrival": {
-       "active": 34,
+       "active": 36,
        "total": 56,
-       "triangles": 59365
+       "triangles": 61365
       },
       "spawn": {
        "active": 49,
        "total": 56,
-       "triangles": 100727
+       "triangles": 108329
       },
       "plaza_north": {
        "active": 35,
@@ -13720,28 +13724,28 @@
     "村莊場景平均每幀三角面 ≤ 250000（不含玩家角色與寵物；含陰影貼圖繪製）": {
      "ok": true,
      "detail": {
-      "total": 409168,
-      "scene": 207335,
+      "total": 411601,
+      "scene": 209768,
       "character": 199965,
       "pet": 1868,
       "perView": {
        "arrival": {
-        "total": 398433,
+        "total": 400455,
         "character": 199965,
         "pet": 1868,
-        "draws": 101
+        "draws": 103
        },
        "spawn": {
-        "total": 431492,
+        "total": 439094,
         "character": 199965,
         "pet": 1868,
         "draws": 103
        },
        "plaza_north": {
-        "total": 420877,
+        "total": 420985,
         "character": 199965,
         "pet": 1868,
-        "draws": 104
+        "draws": 105
        },
        "east": {
         "total": 385869,
@@ -13756,43 +13760,43 @@
      "ok": true,
      "detail": [
       "星願物語 Stage 6.4 星芽村 測試報告",
-      "時間 2026/11/28 17:18:12",
+      "時間 2026/11/28 17:56:41",
       "網址參數 ?map=village&art=full&quality=high&g=male",
       "裝置 Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6 Safari/605.1.15",
-      "模式 HQ（高畫質）：畫質 高畫質（來源：網址指定）、模型 HQ／載入 1222 ms",
+      "模式 HQ（高畫質）：畫質 高畫質（來源：網址指定）、模型 HQ／載入 908 ms",
       "陰影（實際）：一般柔化陰影 PCF 1024｜陰影貼圖 1024×1024，PCF，取樣品質 中",
       "解析度（實際）：要求上限 1.25x、實際 1x、framebuffer 390×844、Hardware Scaling 1、裝置 DPR 2｜動態解析度 已介入（第 2 級／1.25→1x）",
       "抗鋸齒（實際）：MSAA 要求 4x、後製管線 4x、渲染目標 無法讀取x、裝置上限 8x → 實際生效 4x｜HDR 關、後製管線 開",
       "村莊 V1.3 佔位網格 5、三角形 15512、文字標籤 13；建築 8、NPC 站位 9、出生／復活點 24、傳送門 4（開放 1）",
       "碰撞 圓形 40、矩形 10；鏡頭避障 開",
       "目前畫面 Draw Calls 95、三角形 385869",
-      "全村整合 art=full：loaded，載入 1351 ms"
+      "全村整合 art=full：loaded，載入 1136 ms"
      ]
     },
     "繪製次數 ≤ 160（全村整合、high 畫質、任何位置）": {
      "ok": true,
      "detail": {
       "arrival": {
-       "drawCalls": 101,
-       "triangles": 398433,
+       "drawCalls": 103,
+       "triangles": 400455,
        "casters": {
-        "active": 34,
+        "active": 36,
         "total": 56,
-        "triangles": 59365
+        "triangles": 61365
        }
       },
       "spawn": {
        "drawCalls": 103,
-       "triangles": 431492,
+       "triangles": 439094,
        "casters": {
         "active": 49,
         "total": 56,
-        "triangles": 100727
+        "triangles": 108329
        }
       },
       "plaza_north": {
-       "drawCalls": 104,
-       "triangles": 420877,
+       "drawCalls": 105,
+       "triangles": 420985,
        "casters": {
         "active": 35,
         "total": 56,
@@ -13813,10 +13817,10 @@
     "移動規則：一般行走走上石階到高台（不跳躍）": {
      "ok": true,
      "detail": {
-      "x": -5.510910596163096e-16,
+      "x": -5.817072295949935e-16,
       "y": 2,
-      "z": 24.00000000000011,
-      "yaw": -6.123233995667142e-17
+      "z": 24.500000000000117,
+      "yaw": -6.123233995719597e-17
      }
     },
     "NPC 互動：9 個互動點都能靠近後按下（NPC 對話：名稱、職責；佈告欄：委託介面）": {
@@ -13827,56 +13831,56 @@
        "target": "npc:sword",
        "what": "npc:sword",
        "dialog": "劍士軍團教官・雷恩劍士轉職「握劍的手要穩，心更要穩。想成為劍士嗎？」想成為劍士嗎",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "knight",
        "target": "npc:knight",
        "what": "npc:knight",
        "dialog": "騎士軍團團長・艾德溫騎士轉職「騎士的盾，是為了守護身後的人而舉起的。」想成為騎士",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "mage",
        "target": "npc:mage",
        "what": "npc:mage",
        "dialog": "法師軍團導師・瑟琳娜法師轉職「星光裡藏著魔法的語言，你聽得見嗎？」想成為法師嗎？",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "church",
        "target": "npc:church",
        "what": "npc:church",
        "dialog": "祭司教堂導師・艾莉亞祭司轉職「願星願守護你。受傷了就來教堂休息吧。」想成為祭司嗎",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "circus",
        "target": "npc:circus",
        "what": "npc:circus",
        "dialog": "小丑馬戲團團長・波波洛小丑轉職「歡迎光臨！笑容也是一種了不起的力量喔～」想成為小",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "warehouse",
        "target": "npc:warehouse",
        "what": "npc:warehouse",
        "dialog": "倉庫管理員・米拉倉庫「要寄放東西嗎？每一件我都會好好記在帳本上。」要寄放物品嗎？",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "smith",
        "target": "npc:smith",
        "what": "npc:smith",
        "dialog": "鐵匠師傅・巴爾克鐵匠轉職＋裝備鑑定「哈！好裝備要千錘百鍊。強化、修理、詞條鑑定都",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "guild",
@@ -13903,43 +13907,43 @@
       "dialog": "委託佈告欄每日委託今天貼出的委託：\n       ・每日委託、討伐與採集委託由任務系統提供（Claude A 任務系統接"
      }
     },
-    "正式NPC：對話時與結束後都維持靜態站姿（不播骨架動作；只轉整個角色面向玩家）": {
+    "正式NPC：對話時播放對話動作（Talk／面向玩家），結束後回到待機；商會掌櫃靜態模型只整體轉向": {
      "ok": true,
      "detail": [
       {
        "id": "sword",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "knight",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "mage",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "church",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "circus",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "warehouse",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "smith",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "guild",
@@ -14119,7 +14123,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 72.046,
+         "t": 60.392,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -14133,7 +14137,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 72.046,
+         "t": 60.392,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -14235,22 +14239,22 @@
      "ok": true,
      "detail": {
       "near": {
-       "anim": "Static",
+       "anim": "Act",
        "facing": -2.6878070480712677,
        "home": -2.6878070480712677,
        "lod": 0,
        "paused": false,
        "blinkTargets": 0,
-       "nextAct": -9.5
+       "nextAct": 19.6
       },
       "far": {
-       "anim": "Static",
+       "anim": "Idle",
        "facing": -2.6878070480712677,
        "home": -2.6878070480712677,
        "lod": 1,
-       "paused": false,
+       "paused": true,
        "blinkTargets": 0,
-       "nextAct": -9.9
+       "nextAct": 19.2
       }
      }
     },
@@ -14323,8 +14327,8 @@
     "寵物在角色耳朵旁（停著時水平距離 0.15～0.6 m、高度在頭部附近 0.6～1.3 m）": {
      "ok": true,
      "detail": {
-      "earDist": 0.3717119072045085,
-      "earUp": 0.8461206262264431
+      "earDist": 0.3690776220170058,
+      "earUp": 0.8413850125681052
      }
     },
     "寵物不貼住、不穿透角色：跑步與快速轉身後，與頭部／身體的最小間距 ≥ 2 cm（含 B 端間距保護）": {
@@ -14335,7 +14339,7 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -27.1,
+      "minRawGapCm": -27.5,
       "minGapCm": 2,
       "corrections": 4,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
@@ -14346,7 +14350,7 @@
      "detail": [
       "  寵物商人洛恩：網格 1、三角形 9602",
       "玩家角色：Claude A 正式初心者 C1.0-B5b（c10b5b）｜novice_c10b5b_male_hq.glb（男、HQ）｜三角面 199965、網格 27（可繪製 26、骨架網格 26）、骨骼 17｜動作 Attack／Death／Hurt／Idle／Jump／Run｜陰影 柔和腳底陰影（A 預設）｜本幀 Draw Calls：主畫面 26、陰影貼圖 0｜來源 Claude A feature/render-stage7-world@1c858d10／art-novice-c10b5b（唯讀，未修改）",
-      "寵物：鳥・完成體（A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供））｜高度 0.22 m、三角面 1868、網格 6｜本幀 Draw Calls：主畫面 6｜與角色頭部／身體最小間距 2 cm（修正前 -27.1 cm，間距保護修正 4 次）"
+      "寵物：鳥・完成體（A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供））｜高度 0.22 m、三角面 1868、網格 6｜本幀 Draw Calls：主畫面 6｜與角色頭部／身體最小間距 2 cm（修正前 -27.5 cm，間距保護修正 4 次）"
      ]
     },
     "星願之泉星晶動畫（旋轉＋上下浮動）持續播放": {
@@ -14356,7 +14360,7 @@
        {
         "name": "WishFountain_crystal",
         "ry": 0,
-        "y": 0.05566072091460228
+        "y": -0.04687456786632538
        },
        {
         "name": "Portal_fx",
@@ -14366,14 +14370,14 @@
        {
         "name": "Portal_rune",
         "ry": 0,
-        "y": 0.012939837761223316
+        "y": -0.023464372381567955
        }
       ],
       "a2": [
        {
         "name": "WishFountain_crystal",
         "ry": 0,
-        "y": 0.03551552817225456
+        "y": -0.038879211992025375
        },
        {
         "name": "Portal_fx",
@@ -14383,7 +14387,7 @@
        {
         "name": "Portal_rune",
         "ry": 0,
-        "y": 0.04843347519636154
+        "y": -0.03700130060315132
        }
       ]
      }
@@ -14479,7 +14483,7 @@
     "art": {
      "on": true,
      "status": "loaded",
-     "loadMs": 1351,
+     "loadMs": 1136,
      "parts": {
       "環境": {
        "meshes": 7,
@@ -14693,54 +14697,54 @@
     },
     "merchantWalk": {
      "start": {
-      "x": -5.446424204758949,
-      "z": -9.326117272574685,
-      "yaw": -1.0422268747258026,
+      "x": -4.261616869523992,
+      "z": -9.923639536852825,
+      "yaw": -1.1651702034295057,
       "walking": true,
       "station": -1,
-      "bearing": 210.28479878310156,
+      "bearing": 203.2406649290898,
       "anim": "Walk",
-      "facing": -1.0422268747258026,
+      "facing": -1.1651702034295057,
       "lod": 1,
       "paused": false,
-      "walkRate": 0.9999274275773767
+      "walkRate": 0.3552316514588086
      },
      "steady": {
-      "x": -6.478670409189158,
-      "z": -8.640997033276703,
-      "yaw": -0.9274490969480246,
+      "x": -5.113042038968052,
+      "z": -9.512980663690294,
+      "yaw": -1.0776157636146915,
       "walking": true,
       "station": -1,
-      "bearing": 216.8610810316586,
+      "bearing": 208.25716480811082,
       "anim": "Walk",
-      "facing": -0.9274490969480246,
+      "facing": -1.0776157636146915,
       "lod": 1,
       "paused": false,
-      "walkRate": 0.9999946776020454
+      "walkRate": 0.9973941950460163
      }
     },
     "perf": {
      "arrival": {
-      "drawCalls": 101,
-      "triangles": 398433,
+      "drawCalls": 103,
+      "triangles": 400455,
       "casters": {
-       "active": 34,
+       "active": 36,
        "total": 56,
-       "triangles": 59365
+       "triangles": 61365
       }
      },
      "spawn": {
       "drawCalls": 103,
-      "triangles": 431492,
+      "triangles": 439094,
       "casters": {
        "active": 49,
        "total": 56,
-       "triangles": 100727
+       "triangles": 108329
       }
      },
      "plaza_north": {
-      "drawCalls": 104,
-      "triangles": 420877,
+      "drawCalls": 105,
+      "triangles": 420985,
       "casters": {
        "active": 35,
        "total": 56,
@@ -14759,8 +14763,8 @@
     },
     "breakdown": {
      "arrival": {
-      "activeMeshes": 95,
-      "activeTriangles": 398433,
+      "activeMeshes": 98,
+      "activeTriangles": 400455,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -14787,7 +14791,7 @@
         "triangles": 199965
        },
        "__root__": {
-        "meshes": 13,
+        "meshes": 15,
         "triangles": 0
        },
        "Env": {
@@ -14839,8 +14843,8 @@
         "triangles": 2000
        },
        "洛恩": {
-        "meshes": 1,
-        "triangles": 268
+        "meshes": 2,
+        "triangles": 290
        },
        "NPC": {
         "meshes": 1,
@@ -14850,7 +14854,7 @@
      },
      "spawn": {
       "activeMeshes": 86,
-      "activeTriangles": 431492,
+      "activeTriangles": 439094,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -14915,8 +14919,8 @@
       }
      },
      "plaza_north": {
-      "activeMeshes": 93,
-      "activeTriangles": 420877,
+      "activeMeshes": 94,
+      "activeTriangles": 420985,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -14959,8 +14963,8 @@
         "triangles": 26438
        },
        "WishFountain": {
-        "meshes": 6,
-        "triangles": 25536
+        "meshes": 7,
+        "triangles": 25644
        },
        "Platform": {
         "meshes": 4,
@@ -15247,30 +15251,30 @@
       "duplicates": []
      }
     },
-    "avgTriangles": 409168,
+    "avgTriangles": 411601,
     "triangleSplit": {
-     "total": 409168,
-     "scene": 207335,
+     "total": 411601,
+     "scene": 209768,
      "character": 199965,
      "pet": 1868,
      "perView": {
       "arrival": {
-       "total": 398433,
+       "total": 400455,
        "character": 199965,
        "pet": 1868,
-       "draws": 101
+       "draws": 103
       },
       "spawn": {
-       "total": 431492,
+       "total": 439094,
        "character": 199965,
        "pet": 1868,
        "draws": 103
       },
       "plaza_north": {
-       "total": 420877,
+       "total": 420985,
        "character": 199965,
        "pet": 1868,
-       "draws": 104
+       "draws": 105
       },
       "east": {
        "total": 385869,
@@ -15281,7 +15285,7 @@
      }
     },
     "totalWithCharacter": {
-     "avg": 409168,
+     "avg": 411601,
      "budget": 250000,
      "over": true
     },
@@ -15291,56 +15295,56 @@
       "target": "npc:sword",
       "what": "npc:sword",
       "dialog": "劍士軍團教官・雷恩劍士轉職「握劍的手要穩，心更要穩。想成為劍士嗎？」想成為劍士嗎",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "knight",
       "target": "npc:knight",
       "what": "npc:knight",
       "dialog": "騎士軍團團長・艾德溫騎士轉職「騎士的盾，是為了守護身後的人而舉起的。」想成為騎士",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "mage",
       "target": "npc:mage",
       "what": "npc:mage",
       "dialog": "法師軍團導師・瑟琳娜法師轉職「星光裡藏著魔法的語言，你聽得見嗎？」想成為法師嗎？",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "church",
       "target": "npc:church",
       "what": "npc:church",
       "dialog": "祭司教堂導師・艾莉亞祭司轉職「願星願守護你。受傷了就來教堂休息吧。」想成為祭司嗎",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "circus",
       "target": "npc:circus",
       "what": "npc:circus",
       "dialog": "小丑馬戲團團長・波波洛小丑轉職「歡迎光臨！笑容也是一種了不起的力量喔～」想成為小",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "warehouse",
       "target": "npc:warehouse",
       "what": "npc:warehouse",
       "dialog": "倉庫管理員・米拉倉庫「要寄放東西嗎？每一件我都會好好記在帳本上。」要寄放物品嗎？",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "smith",
       "target": "npc:smith",
       "what": "npc:smith",
       "dialog": "鐵匠師傅・巴爾克鐵匠轉職＋裝備鑑定「哈！好裝備要千錘百鍊。強化、修理、詞條鑑定都",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "guild",
@@ -15480,7 +15484,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 72.046,
+        "t": 60.392,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -15494,7 +15498,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 72.046,
+        "t": 60.392,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -15525,25 +15529,25 @@
       "dialog": "西方傳送門未開放這座傳送門目前處於休眠狀態，尚未開放。\n      關閉"
      }
     ],
-    "fpsSoftware": 106,
+    "fpsSoftware": 113,
     "lod": {
      "near": {
-      "anim": "Static",
+      "anim": "Act",
       "facing": -2.6878070480712677,
       "home": -2.6878070480712677,
       "lod": 0,
       "paused": false,
       "blinkTargets": 0,
-      "nextAct": -9.5
+      "nextAct": 19.6
      },
      "far": {
-      "anim": "Static",
+      "anim": "Idle",
       "facing": -2.6878070480712677,
       "home": -2.6878070480712677,
       "lod": 1,
-      "paused": false,
+      "paused": true,
       "blinkTargets": 0,
-      "nextAct": -9.9
+      "nextAct": 19.2
      }
     },
     "character": {
@@ -15573,12 +15577,12 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -23.5,
+      "minRawGapCm": -22.7,
       "minGapCm": 2,
-      "corrections": 43,
+      "corrections": 44,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
      },
-     "loadMs": 631
+     "loadMs": 476
     },
     "characterActions": {
      "attackButton": "Attack",
@@ -15591,8 +15595,8 @@
     },
     "pet": {
      "still": {
-      "horizontal": 0.3717119072045085,
-      "height": 0.8461206262264431
+      "horizontal": 0.3690776220170058,
+      "height": 0.8413850125681052
      },
      "pet": {
       "id": "bird4",
@@ -15600,7 +15604,7 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -27.1,
+      "minRawGapCm": -27.5,
       "minGapCm": 2,
       "corrections": 4,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
@@ -15611,7 +15615,7 @@
       {
        "name": "WishFountain_crystal",
        "ry": 0,
-       "y": 0.05566072091460228
+       "y": -0.04687456786632538
       },
       {
        "name": "Portal_fx",
@@ -15621,14 +15625,14 @@
       {
        "name": "Portal_rune",
        "ry": 0,
-       "y": 0.012939837761223316
+       "y": -0.023464372381567955
       }
      ],
      "a2": [
       {
        "name": "WishFountain_crystal",
        "ry": 0,
-       "y": 0.03551552817225456
+       "y": -0.038879211992025375
       },
       {
        "name": "Portal_fx",
@@ -15638,7 +15642,7 @@
       {
        "name": "Portal_rune",
        "ry": 0,
-       "y": 0.04843347519636154
+       "y": -0.03700130060315132
       }
      ]
     },
@@ -15721,7 +15725,7 @@
       "errors": []
      }
     },
-    "正式NPC：8 位都已載入，各 1 個網格；全部靜態站姿（不播骨架動作），面向原本方向": {
+    "正式NPC：8 位都已載入，各 1 個網格；七位 Tripo NPC 有待機／轉身／對話／職業小動作並播放待機，商會掌櫃靜態站姿": {
      "ok": true,
      "detail": {
       "stats": {
@@ -15819,67 +15823,67 @@
       },
       "state": {
        "sword": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": 2.0420352248333655,
         "home": 2.0420352248333655,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 26.9
+        "nextAct": 36.2
        },
        "knight": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": 2.652900463031381,
         "home": 2.652900463031381,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 26.4
+        "nextAct": 23.8
        },
        "smith": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": 1.132702844874802,
         "home": 1.132702844874802,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 27.2
+        "nextAct": 39.8
        },
        "mage": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": -2.6878070480712677,
         "home": -2.6878070480712677,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 31.4
+        "nextAct": 25.6
        },
        "church": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": -1.9896753472735358,
         "home": -1.9896753472735358,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 33.1
+        "nextAct": 37.6
        },
        "circus": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": -0.9075712110370514,
         "home": -0.9075712110370514,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 27.8
+        "nextAct": 35.1
        },
        "warehouse": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": 0.48869219055841234,
         "home": 0.48869219055841234,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 36.4
+        "nextAct": 25
        },
        "guild": {
         "anim": "Static",
@@ -15888,7 +15892,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 26.4
+        "nextAct": 28.1
        }
       }
      }
@@ -16015,30 +16019,30 @@
      "ok": true,
      "detail": {
       "start": {
-       "x": -4.133785939943937,
-       "z": -9.977565524852334,
-       "yaw": -1.1780165784295058,
+       "x": -4.134284813052739,
+       "z": -9.977358823083467,
+       "yaw": -1.177966578429506,
        "walking": true,
        "station": -1,
-       "bearing": 202.50462185954734,
+       "bearing": 202.507486648523,
        "anim": "Walk",
-       "facing": -1.1780165784295058,
+       "facing": -1.177966578429506,
        "lod": 1,
        "paused": false,
        "walkRate": 0.2
       },
       "steady": {
-       "x": -4.608451385137917,
-       "z": -9.767403740545408,
-       "yaw": -1.1299462034295054,
+       "x": -4.638199048358453,
+       "z": -9.753312749410158,
+       "yaw": -1.1268984013461718,
        "walking": true,
        "station": -1,
-       "bearing": 205.2588514666586,
+       "bearing": 205.43347766282477,
        "anim": "Walk",
-       "facing": -1.1299462034295054,
+       "facing": -1.1268984013461718,
        "lod": 1,
        "paused": false,
-       "walkRate": 0.747950312985753
+       "walkRate": 0.7737145667068182
       }
      }
     },
@@ -16306,17 +16310,17 @@
      "ok": true,
      "detail": [
       "星願物語 Stage 6.4 星芽村 測試報告",
-      "時間 2026/11/28 17:20:17",
+      "時間 2026/11/28 17:58:30",
       "網址參數 ?map=village&art=full&quality=medium&g=female",
       "裝置 Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6 Safari/605.1.15",
-      "模式 Lite 中畫質：畫質 中畫質（來源：網址指定）、模型 Lite／載入 414 ms",
+      "模式 Lite 中畫質：畫質 中畫質（來源：網址指定）、模型 Lite／載入 342 ms",
       "陰影（實際）：一般柔化陰影 PCF 1024｜陰影貼圖 1024×1024，PCF，取樣品質 中",
       "解析度（實際）：要求上限 1.25x、實際 1x、framebuffer 390×844、Hardware Scaling 1、裝置 DPR 2｜動態解析度 已介入（第 2 級／1.25→1x）",
       "抗鋸齒（實際）：MSAA 要求 2x、後製管線 2x、渲染目標 無法讀取x、裝置上限 8x → 實際生效 2x｜HDR 關、後製管線 開",
       "村莊 V1.3 佔位網格 5、三角形 12648、文字標籤 13；建築 8、NPC 站位 9、出生／復活點 24、傳送門 4（開放 1）",
       "碰撞 圓形 40、矩形 10；鏡頭避障 開",
       "目前畫面 Draw Calls 77、三角形 120030",
-      "全村整合 art=full：loaded，載入 3732 ms"
+      "全村整合 art=full：loaded，載入 3314 ms"
      ]
     },
     "繪製次數 ≤ 120（全村整合、medium 畫質、任何位置）": {
@@ -16363,10 +16367,10 @@
     "移動規則：一般行走走上石階到高台（不跳躍）": {
      "ok": true,
      "detail": {
-      "x": -6.0038309328199e-16,
+      "x": -5.795640976964855e-16,
       "y": 2,
-      "z": 24.804999999999993,
-      "yaw": -6.123233995729457e-17
+      "z": 24.465000000000032,
+      "yaw": -6.12323399571783e-17
      }
     },
     "NPC 互動：9 個互動點都能靠近後按下（NPC 對話：名稱、職責；佈告欄：委託介面）": {
@@ -16377,56 +16381,56 @@
        "target": "npc:sword",
        "what": "npc:sword",
        "dialog": "劍士軍團教官・雷恩劍士轉職「握劍的手要穩，心更要穩。想成為劍士嗎？」想成為劍士嗎",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "knight",
        "target": "npc:knight",
        "what": "npc:knight",
        "dialog": "騎士軍團團長・艾德溫騎士轉職「騎士的盾，是為了守護身後的人而舉起的。」想成為騎士",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "mage",
        "target": "npc:mage",
        "what": "npc:mage",
        "dialog": "法師軍團導師・瑟琳娜法師轉職「星光裡藏著魔法的語言，你聽得見嗎？」想成為法師嗎？",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "church",
        "target": "npc:church",
        "what": "npc:church",
        "dialog": "祭司教堂導師・艾莉亞祭司轉職「願星願守護你。受傷了就來教堂休息吧。」想成為祭司嗎",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "circus",
        "target": "npc:circus",
        "what": "npc:circus",
        "dialog": "小丑馬戲團團長・波波洛小丑轉職「歡迎光臨！笑容也是一種了不起的力量喔～」想成為小",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "warehouse",
        "target": "npc:warehouse",
        "what": "npc:warehouse",
        "dialog": "倉庫管理員・米拉倉庫「要寄放東西嗎？每一件我都會好好記在帳本上。」要寄放物品嗎？",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "smith",
        "target": "npc:smith",
        "what": "npc:smith",
        "dialog": "鐵匠師傅・巴爾克鐵匠轉職＋裝備鑑定「哈！好裝備要千錘百鍊。強化、修理、詞條鑑定都",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "guild",
@@ -16453,43 +16457,43 @@
       "dialog": "委託佈告欄每日委託今天貼出的委託：\n       ・每日委託、討伐與採集委託由任務系統提供（Claude A 任務系統接"
      }
     },
-    "正式NPC：對話時與結束後都維持靜態站姿（不播骨架動作；只轉整個角色面向玩家）": {
+    "正式NPC：對話時播放對話動作（Talk／面向玩家），結束後回到待機；商會掌櫃靜態模型只整體轉向": {
      "ok": true,
      "detail": [
       {
        "id": "sword",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "knight",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "mage",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "church",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "circus",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "warehouse",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "smith",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "guild",
@@ -16669,7 +16673,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 41.912,
+         "t": 38.527,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -16683,7 +16687,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 41.912,
+         "t": 38.527,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -16785,22 +16789,22 @@
      "ok": true,
      "detail": {
       "near": {
-       "anim": "Static",
+       "anim": "Act",
        "facing": -2.6878070480712677,
        "home": -2.6878070480712677,
        "lod": 0,
        "paused": false,
        "blinkTargets": 0,
-       "nextAct": -9.3
+       "nextAct": 21.1
       },
       "far": {
-       "anim": "Static",
+       "anim": "Idle",
        "facing": -2.6878070480712677,
        "home": -2.6878070480712677,
        "lod": 1,
-       "paused": false,
+       "paused": true,
        "blinkTargets": 0,
-       "nextAct": -9.6
+       "nextAct": 20.8
       }
      }
     },
@@ -16840,8 +16844,8 @@
      "detail": {
       "run": [
        "Run",
-       4.999999999999982,
-       2.0746887966804906
+       4.999999999999962,
+       2.074688796680482
       ],
       "idle": "Idle"
      }
@@ -16873,8 +16877,8 @@
     "寵物在角色耳朵旁（停著時水平距離 0.15～0.6 m、高度在頭部附近 0.6～1.3 m）": {
      "ok": true,
      "detail": {
-      "earDist": 0.36717518529916815,
-      "earUp": 0.8340123357520284
+      "earDist": 0.3646762091546187,
+      "earUp": 0.8444070577286833
      }
     },
     "寵物不貼住、不穿透角色：跑步與快速轉身後，與頭部／身體的最小間距 ≥ 2 cm（含 B 端間距保護）": {
@@ -16885,7 +16889,7 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -28.7,
+      "minRawGapCm": -28.1,
       "minGapCm": 2,
       "corrections": 3,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
@@ -16896,7 +16900,7 @@
      "detail": [
       "  寵物商人洛恩：網格 1、三角形 5000",
       "玩家角色：Claude A 正式初心者 C1.0-B5b（c10b5b）｜novice_c10b5b_female_lite.glb（女、Lite）｜三角面 39955、網格 27（可繪製 26、骨架網格 26）、骨骼 17｜動作 Attack／Death／Hurt／Idle／Jump／Run｜陰影 柔和腳底陰影（A 預設）｜本幀 Draw Calls：主畫面 26、陰影貼圖 0｜來源 Claude A feature/render-stage7-world@1c858d10／art-novice-c10b5b（唯讀，未修改）",
-      "寵物：鳥・完成體（A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供））｜高度 0.22 m、三角面 1868、網格 6｜本幀 Draw Calls：主畫面 6｜與角色頭部／身體最小間距 2 cm（修正前 -28.7 cm，間距保護修正 3 次）"
+      "寵物：鳥・完成體（A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供））｜高度 0.22 m、三角面 1868、網格 6｜本幀 Draw Calls：主畫面 6｜與角色頭部／身體最小間距 2 cm（修正前 -28.1 cm，間距保護修正 3 次）"
      ]
     },
     "星願之泉星晶動畫（旋轉＋上下浮動）持續播放": {
@@ -16906,7 +16910,7 @@
        {
         "name": "WishFountain_crystal",
         "ry": 0,
-        "y": 0.009259588085114956
+        "y": 0.05940750986337662
        },
        {
         "name": "Portal_fx",
@@ -16916,14 +16920,14 @@
        {
         "name": "Portal_rune",
         "ry": 0,
-        "y": 0.04978150874376297
+        "y": -0.011507104150950909
        }
       ],
       "a2": [
        {
         "name": "WishFountain_crystal",
         "ry": 0,
-        "y": -0.058071013540029526
+        "y": -0.016111085191369057
        },
        {
         "name": "Portal_fx",
@@ -16933,7 +16937,7 @@
        {
         "name": "Portal_rune",
         "ry": 0,
-        "y": -0.031271547079086304
+        "y": 0.042862795293331146
        }
       ]
      }
@@ -17017,7 +17021,7 @@
     "art": {
      "on": true,
      "status": "loaded",
-     "loadMs": 3732,
+     "loadMs": 3314,
      "parts": {
       "環境": {
        "meshes": 2,
@@ -17231,30 +17235,30 @@
     },
     "merchantWalk": {
      "start": {
-      "x": -4.133785939943937,
-      "z": -9.977565524852334,
-      "yaw": -1.1780165784295058,
+      "x": -4.134284813052739,
+      "z": -9.977358823083467,
+      "yaw": -1.177966578429506,
       "walking": true,
       "station": -1,
-      "bearing": 202.50462185954734,
+      "bearing": 202.507486648523,
       "anim": "Walk",
-      "facing": -1.1780165784295058,
+      "facing": -1.177966578429506,
       "lod": 1,
       "paused": false,
       "walkRate": 0.2
      },
      "steady": {
-      "x": -4.608451385137917,
-      "z": -9.767403740545408,
-      "yaw": -1.1299462034295054,
+      "x": -4.638199048358453,
+      "z": -9.753312749410158,
+      "yaw": -1.1268984013461718,
       "walking": true,
       "station": -1,
-      "bearing": 205.2588514666586,
+      "bearing": 205.43347766282477,
       "anim": "Walk",
-      "facing": -1.1299462034295054,
+      "facing": -1.1268984013461718,
       "lod": 1,
       "paused": false,
-      "walkRate": 0.747950312985753
+      "walkRate": 0.7737145667068182
      }
     },
     "perf": {
@@ -17829,56 +17833,56 @@
       "target": "npc:sword",
       "what": "npc:sword",
       "dialog": "劍士軍團教官・雷恩劍士轉職「握劍的手要穩，心更要穩。想成為劍士嗎？」想成為劍士嗎",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "knight",
       "target": "npc:knight",
       "what": "npc:knight",
       "dialog": "騎士軍團團長・艾德溫騎士轉職「騎士的盾，是為了守護身後的人而舉起的。」想成為騎士",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "mage",
       "target": "npc:mage",
       "what": "npc:mage",
       "dialog": "法師軍團導師・瑟琳娜法師轉職「星光裡藏著魔法的語言，你聽得見嗎？」想成為法師嗎？",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "church",
       "target": "npc:church",
       "what": "npc:church",
       "dialog": "祭司教堂導師・艾莉亞祭司轉職「願星願守護你。受傷了就來教堂休息吧。」想成為祭司嗎",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "circus",
       "target": "npc:circus",
       "what": "npc:circus",
       "dialog": "小丑馬戲團團長・波波洛小丑轉職「歡迎光臨！笑容也是一種了不起的力量喔～」想成為小",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "warehouse",
       "target": "npc:warehouse",
       "what": "npc:warehouse",
       "dialog": "倉庫管理員・米拉倉庫「要寄放東西嗎？每一件我都會好好記在帳本上。」要寄放物品嗎？",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "smith",
       "target": "npc:smith",
       "what": "npc:smith",
       "dialog": "鐵匠師傅・巴爾克鐵匠轉職＋裝備鑑定「哈！好裝備要千錘百鍊。強化、修理、詞條鑑定都",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "guild",
@@ -18018,7 +18022,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 41.912,
+        "t": 38.527,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -18032,7 +18036,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 41.912,
+        "t": 38.527,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -18066,22 +18070,22 @@
     "fpsSoftware": 83,
     "lod": {
      "near": {
-      "anim": "Static",
+      "anim": "Act",
       "facing": -2.6878070480712677,
       "home": -2.6878070480712677,
       "lod": 0,
       "paused": false,
       "blinkTargets": 0,
-      "nextAct": -9.3
+      "nextAct": 21.1
      },
      "far": {
-      "anim": "Static",
+      "anim": "Idle",
       "facing": -2.6878070480712677,
       "home": -2.6878070480712677,
       "lod": 1,
-      "paused": false,
+      "paused": true,
       "blinkTargets": 0,
-      "nextAct": -9.6
+      "nextAct": 20.8
      }
     },
     "character": {
@@ -18111,12 +18115,12 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -23.4,
+      "minRawGapCm": -22.8,
       "minGapCm": 2,
-      "corrections": 15,
+      "corrections": 10,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
      },
-     "loadMs": 303
+     "loadMs": 264
     },
     "characterActions": {
      "attackButton": "Attack",
@@ -18129,8 +18133,8 @@
     },
     "pet": {
      "still": {
-      "horizontal": 0.36717518529916815,
-      "height": 0.8340123357520284
+      "horizontal": 0.3646762091546187,
+      "height": 0.8444070577286833
      },
      "pet": {
       "id": "bird4",
@@ -18138,7 +18142,7 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -28.7,
+      "minRawGapCm": -28.1,
       "minGapCm": 2,
       "corrections": 3,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
@@ -18149,7 +18153,7 @@
       {
        "name": "WishFountain_crystal",
        "ry": 0,
-       "y": 0.009259588085114956
+       "y": 0.05940750986337662
       },
       {
        "name": "Portal_fx",
@@ -18159,14 +18163,14 @@
       {
        "name": "Portal_rune",
        "ry": 0,
-       "y": 0.04978150874376297
+       "y": -0.011507104150950909
       }
      ],
      "a2": [
       {
        "name": "WishFountain_crystal",
        "ry": 0,
-       "y": -0.058071013540029526
+       "y": -0.016111085191369057
       },
       {
        "name": "Portal_fx",
@@ -18176,7 +18180,7 @@
       {
        "name": "Portal_rune",
        "ry": 0,
-       "y": -0.031271547079086304
+       "y": 0.042862795293331146
       }
      ]
     },
@@ -18259,7 +18263,7 @@
       "errors": []
      }
     },
-    "正式NPC：8 位都已載入，各 1 個網格；全部靜態站姿（不播骨架動作），面向原本方向": {
+    "正式NPC：8 位都已載入，各 1 個網格；七位 Tripo NPC 有待機／轉身／對話／職業小動作並播放待機，商會掌櫃靜態站姿": {
      "ok": true,
      "detail": {
       "stats": {
@@ -18357,67 +18361,67 @@
       },
       "state": {
        "sword": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": 2.0420352248333655,
         "home": 2.0420352248333655,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 32.8
+        "nextAct": 32
        },
        "knight": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": 2.652900463031381,
         "home": 2.652900463031381,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 29.1
+        "nextAct": 26.8
        },
        "smith": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": 1.132702844874802,
         "home": 1.132702844874802,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 30.4
+        "nextAct": 37.6
        },
        "mage": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": -2.6878070480712677,
         "home": -2.6878070480712677,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 25.1
+        "nextAct": 27.2
        },
        "church": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": -1.9896753472735358,
         "home": -1.9896753472735358,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 23.2
+        "nextAct": 38.9
        },
        "circus": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": -0.9075712110370514,
         "home": -0.9075712110370514,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 36.9
+        "nextAct": 26.6
        },
        "warehouse": {
-        "anim": "Static",
+        "anim": "Idle",
         "facing": 0.48869219055841234,
         "home": 0.48869219055841234,
         "lod": 1,
-        "paused": false,
+        "paused": true,
         "blinkTargets": 0,
-        "nextAct": 28.5
+        "nextAct": 26.5
        },
        "guild": {
         "anim": "Static",
@@ -18426,7 +18430,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 38.4
+        "nextAct": 33.8
        }
       }
      }
@@ -18553,30 +18557,30 @@
      "ok": true,
      "detail": {
       "start": {
-       "x": -4.136852287060855,
-       "z": -9.97629456035854,
-       "yaw": -1.177709234679506,
+       "x": -4.139219046496427,
+       "z": -9.975312811391992,
+       "yaw": -1.1774719846795059,
        "walking": true,
        "station": -1,
-       "bearing": 202.52223135928216,
+       "bearing": 202.53582478297153,
        "anim": "Walk",
-       "facing": -1.177709234679506,
+       "facing": -1.1774719846795059,
        "lod": 1,
        "paused": false,
        "walkRate": 0.2
       },
       "steady": {
-       "x": -4.658207126942354,
-       "z": -9.74377269657413,
-       "yaw": -1.1248459846795063,
+       "x": -4.640453869965012,
+       "z": -9.752240146793287,
+       "yaw": -1.1266672034295053,
        "walking": true,
        "station": -1,
-       "bearing": 205.55107247562705,
+       "bearing": 205.44672432768198,
        "anim": "Walk",
-       "facing": -1.1248459846795063,
+       "facing": -1.1266672034295053,
        "lod": 1,
        "paused": false,
-       "walkRate": 0.790321834744199
+       "walkRate": 0.7759680627958855
       }
      }
     },
@@ -18782,8 +18786,8 @@
     "村莊場景平均每幀三角面 ≤ 100000（不含玩家角色與寵物；含陰影貼圖繪製）": {
      "ok": true,
      "detail": {
-      "total": 100393,
-      "scene": 58144,
+      "total": 100893,
+      "scene": 58644,
       "character": 40381,
       "pet": 1868,
       "perView": {
@@ -18800,10 +18804,10 @@
         "draws": 65
        },
        "plaza_north": {
-        "total": 95969,
+        "total": 97969,
         "character": 40381,
         "pet": 1868,
-        "draws": 69
+        "draws": 70
        },
        "east": {
         "total": 99956,
@@ -18818,17 +18822,17 @@
      "ok": true,
      "detail": [
       "星願物語 Stage 6.4 星芽村 測試報告",
-      "時間 2026/11/28 17:21:39",
+      "時間 2026/11/28 17:59:43",
       "網址參數 ?map=village&art=full&quality=low&g=male",
       "裝置 Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6 Safari/605.1.15",
-      "模式 Lite 低畫質：畫質 低畫質（來源：網址指定）、模型 Lite／載入 349 ms",
+      "模式 Lite 低畫質：畫質 低畫質（來源：網址指定）、模型 Lite／載入 300 ms",
       "陰影（實際）：柔和腳底陰影（不使用陰影貼圖）｜陰影貼圖 不使用陰影貼圖",
       "解析度（實際）：要求上限 1x、實際 1x、framebuffer 390×844、Hardware Scaling 1、裝置 DPR 2｜動態解析度 未介入（階梯 1x）",
       "抗鋸齒（實際）：MSAA 要求 1x、沒有後製管線、畫布 MSAA 關、裝置上限 8x → 實際生效 1x｜HDR 關、後製管線 關",
       "村莊 V1.3 佔位網格 5、三角形 12648、文字標籤 13；建築 8、NPC 站位 9、出生／復活點 24、傳送門 4（開放 1）",
       "碰撞 圓形 40、矩形 10；鏡頭避障 開",
       "目前畫面 Draw Calls 70、三角形 99956",
-      "全村整合 art=full：loaded，載入 3132 ms"
+      "全村整合 art=full：loaded，載入 2661 ms"
      ]
     },
     "繪製次數 ≤ 100（全村整合、low 畫質、任何位置）": {
@@ -18853,8 +18857,8 @@
        }
       },
       "plaza_north": {
-       "drawCalls": 69,
-       "triangles": 95969,
+       "drawCalls": 70,
+       "triangles": 97969,
        "casters": {
         "active": 0,
         "total": 0,
@@ -18875,10 +18879,10 @@
     "移動規則：一般行走走上石階到高台（不跳躍）": {
      "ok": true,
      "detail": {
-      "x": -5.89055110389877e-16,
+      "x": -5.541526766141774e-16,
       "y": 2,
-      "z": 24.619999999999997,
-      "yaw": -6.123233995724497e-17
+      "z": 24.04999999999999,
+      "yaw": -6.123233995676238e-17
      }
     },
     "NPC 互動：9 個互動點都能靠近後按下（NPC 對話：名稱、職責；佈告欄：委託介面）": {
@@ -18889,56 +18893,56 @@
        "target": "npc:sword",
        "what": "npc:sword",
        "dialog": "劍士軍團教官・雷恩劍士轉職「握劍的手要穩，心更要穩。想成為劍士嗎？」想成為劍士嗎",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "knight",
        "target": "npc:knight",
        "what": "npc:knight",
        "dialog": "騎士軍團團長・艾德溫騎士轉職「騎士的盾，是為了守護身後的人而舉起的。」想成為騎士",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "mage",
        "target": "npc:mage",
        "what": "npc:mage",
        "dialog": "法師軍團導師・瑟琳娜法師轉職「星光裡藏著魔法的語言，你聽得見嗎？」想成為法師嗎？",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "church",
        "target": "npc:church",
        "what": "npc:church",
        "dialog": "祭司教堂導師・艾莉亞祭司轉職「願星願守護你。受傷了就來教堂休息吧。」想成為祭司嗎",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "circus",
        "target": "npc:circus",
        "what": "npc:circus",
        "dialog": "小丑馬戲團團長・波波洛小丑轉職「歡迎光臨！笑容也是一種了不起的力量喔～」想成為小",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "warehouse",
        "target": "npc:warehouse",
        "what": "npc:warehouse",
        "dialog": "倉庫管理員・米拉倉庫「要寄放東西嗎？每一件我都會好好記在帳本上。」要寄放物品嗎？",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "smith",
        "target": "npc:smith",
        "what": "npc:smith",
        "dialog": "鐵匠師傅・巴爾克鐵匠轉職＋裝備鑑定「哈！好裝備要千錘百鍊。強化、修理、詞條鑑定都",
-       "talkAnim": "Static",
-       "afterAnim": "Static"
+       "talkAnim": "Talk",
+       "afterAnim": "Idle"
       },
       {
        "id": "guild",
@@ -18965,43 +18969,43 @@
       "dialog": "委託佈告欄每日委託今天貼出的委託：\n       ・每日委託、討伐與採集委託由任務系統提供（Claude A 任務系統接"
      }
     },
-    "正式NPC：對話時與結束後都維持靜態站姿（不播骨架動作；只轉整個角色面向玩家）": {
+    "正式NPC：對話時播放對話動作（Talk／面向玩家），結束後回到待機；商會掌櫃靜態模型只整體轉向": {
      "ok": true,
      "detail": [
       {
        "id": "sword",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "knight",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "mage",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "church",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "circus",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "warehouse",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "smith",
-       "talk": "Static",
-       "after": "Static"
+       "talk": "Talk",
+       "after": "Idle"
       },
       {
        "id": "guild",
@@ -19181,7 +19185,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 37.435,
+         "t": 34.047,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -19195,7 +19199,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 37.435,
+         "t": 34.047,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -19297,22 +19301,22 @@
      "ok": true,
      "detail": {
       "near": {
-       "anim": "Static",
+       "anim": "Act",
        "facing": -2.6878070480712677,
        "home": -2.6878070480712677,
        "lod": 0,
        "paused": false,
        "blinkTargets": 0,
-       "nextAct": -14.3
+       "nextAct": 18.5
       },
       "far": {
-       "anim": "Static",
+       "anim": "Idle",
        "facing": -2.6878070480712677,
        "home": -2.6878070480712677,
        "lod": 1,
-       "paused": false,
+       "paused": true,
        "blinkTargets": 0,
-       "nextAct": -14.6
+       "nextAct": 18.3
       }
      }
     },
@@ -19352,8 +19356,8 @@
      "detail": {
       "run": [
        "Run",
-       5.000000000000023,
-       2.212389380530984
+       5.000000000000034,
+       2.2123893805309884
       ],
       "idle": "Idle"
      }
@@ -19385,8 +19389,8 @@
     "寵物在角色耳朵旁（停著時水平距離 0.15～0.6 m、高度在頭部附近 0.6～1.3 m）": {
      "ok": true,
      "detail": {
-      "earDist": 0.3681590266523091,
-      "earUp": 0.8237962381212574
+      "earDist": 0.36378857660194125,
+      "earUp": 0.8228043244482833
      }
     },
     "寵物不貼住、不穿透角色：跑步與快速轉身後，與頭部／身體的最小間距 ≥ 2 cm（含 B 端間距保護）": {
@@ -19397,9 +19401,9 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -21.5,
+      "minRawGapCm": -28.2,
       "minGapCm": 2,
-      "corrections": 3,
+      "corrections": 6,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
      }
     },
@@ -19408,7 +19412,7 @@
      "detail": [
       "  寵物商人洛恩：網格 1、三角形 5000",
       "玩家角色：Claude A 正式初心者 C1.0-B5b（c10b5b）｜novice_c10b5b_male_lite.glb（男、Lite）｜三角面 40381、網格 27（可繪製 26、骨架網格 26）、骨骼 17｜動作 Attack／Death／Hurt／Idle／Jump／Run｜陰影 柔和腳底陰影（A 預設）｜本幀 Draw Calls：主畫面 26、陰影貼圖 0｜來源 Claude A feature/render-stage7-world@1c858d10／art-novice-c10b5b（唯讀，未修改）",
-      "寵物：鳥・完成體（A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供））｜高度 0.22 m、三角面 1868、網格 6｜本幀 Draw Calls：主畫面 6｜與角色頭部／身體最小間距 2 cm（修正前 -21.5 cm，間距保護修正 3 次）"
+      "寵物：鳥・完成體（A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供））｜高度 0.22 m、三角面 1868、網格 6｜本幀 Draw Calls：主畫面 6｜與角色頭部／身體最小間距 2 cm（修正前 -28.2 cm，間距保護修正 6 次）"
      ]
     },
     "星願之泉星晶動畫（旋轉＋上下浮動）持續播放": {
@@ -19418,7 +19422,7 @@
        {
         "name": "WishFountain_crystal",
         "ry": 0,
-        "y": -0.05996252968907356
+        "y": -0.005199535749852657
        },
        {
         "name": "Portal_fx",
@@ -19428,14 +19432,14 @@
        {
         "name": "Portal_rune",
         "ry": 0,
-        "y": 0.02712167240679264
+        "y": -0.0022869156673550606
        }
       ],
       "a2": [
        {
         "name": "WishFountain_crystal",
         "ry": 0,
-        "y": 0.027634715661406517
+        "y": 0.058217890560626984
        },
        {
         "name": "Portal_fx",
@@ -19445,7 +19449,7 @@
        {
         "name": "Portal_rune",
         "ry": 0,
-        "y": -0.04861203208565712
+        "y": -0.03750252351164818
        }
       ]
      }
@@ -19529,7 +19533,7 @@
     "art": {
      "on": true,
      "status": "loaded",
-     "loadMs": 3132,
+     "loadMs": 2661,
      "parts": {
       "環境": {
        "meshes": 2,
@@ -19743,30 +19747,30 @@
     },
     "merchantWalk": {
      "start": {
-      "x": -4.136852287060855,
-      "z": -9.97629456035854,
-      "yaw": -1.177709234679506,
+      "x": -4.139219046496427,
+      "z": -9.975312811391992,
+      "yaw": -1.1774719846795059,
       "walking": true,
       "station": -1,
-      "bearing": 202.52223135928216,
+      "bearing": 202.53582478297153,
       "anim": "Walk",
-      "facing": -1.177709234679506,
+      "facing": -1.1774719846795059,
       "lod": 1,
       "paused": false,
       "walkRate": 0.2
      },
      "steady": {
-      "x": -4.658207126942354,
-      "z": -9.74377269657413,
-      "yaw": -1.1248459846795063,
+      "x": -4.640453869965012,
+      "z": -9.752240146793287,
+      "yaw": -1.1266672034295053,
       "walking": true,
       "station": -1,
-      "bearing": 205.55107247562705,
+      "bearing": 205.44672432768198,
       "anim": "Walk",
-      "facing": -1.1248459846795063,
+      "facing": -1.1266672034295053,
       "lod": 1,
       "paused": false,
-      "walkRate": 0.790321834744199
+      "walkRate": 0.7759680627958855
      }
     },
     "perf": {
@@ -19789,8 +19793,8 @@
       }
      },
      "plaza_north": {
-      "drawCalls": 69,
-      "triangles": 95969,
+      "drawCalls": 70,
+      "triangles": 97969,
       "casters": {
        "active": 0,
        "total": 0,
@@ -19973,8 +19977,8 @@
       }
      },
      "plaza_north": {
-      "activeMeshes": 86,
-      "activeTriangles": 95969,
+      "activeMeshes": 87,
+      "activeTriangles": 97969,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -20043,6 +20047,10 @@
        "Portal": {
         "meshes": 6,
         "triangles": 4819
+       },
+       "pet": {
+        "meshes": 1,
+        "triangles": 2000
        },
        "NPC": {
         "meshes": 1,
@@ -20312,10 +20320,10 @@
       "duplicates": []
      }
     },
-    "avgTriangles": 100393,
+    "avgTriangles": 100893,
     "triangleSplit": {
-     "total": 100393,
-     "scene": 58144,
+     "total": 100893,
+     "scene": 58644,
      "character": 40381,
      "pet": 1868,
      "perView": {
@@ -20332,10 +20340,10 @@
        "draws": 65
       },
       "plaza_north": {
-       "total": 95969,
+       "total": 97969,
        "character": 40381,
        "pet": 1868,
-       "draws": 69
+       "draws": 70
       },
       "east": {
        "total": 99956,
@@ -20346,7 +20354,7 @@
      }
     },
     "totalWithCharacter": {
-     "avg": 100393,
+     "avg": 100893,
      "budget": 100000,
      "over": true
     },
@@ -20356,56 +20364,56 @@
       "target": "npc:sword",
       "what": "npc:sword",
       "dialog": "劍士軍團教官・雷恩劍士轉職「握劍的手要穩，心更要穩。想成為劍士嗎？」想成為劍士嗎",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "knight",
       "target": "npc:knight",
       "what": "npc:knight",
       "dialog": "騎士軍團團長・艾德溫騎士轉職「騎士的盾，是為了守護身後的人而舉起的。」想成為騎士",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "mage",
       "target": "npc:mage",
       "what": "npc:mage",
       "dialog": "法師軍團導師・瑟琳娜法師轉職「星光裡藏著魔法的語言，你聽得見嗎？」想成為法師嗎？",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "church",
       "target": "npc:church",
       "what": "npc:church",
       "dialog": "祭司教堂導師・艾莉亞祭司轉職「願星願守護你。受傷了就來教堂休息吧。」想成為祭司嗎",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "circus",
       "target": "npc:circus",
       "what": "npc:circus",
       "dialog": "小丑馬戲團團長・波波洛小丑轉職「歡迎光臨！笑容也是一種了不起的力量喔～」想成為小",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "warehouse",
       "target": "npc:warehouse",
       "what": "npc:warehouse",
       "dialog": "倉庫管理員・米拉倉庫「要寄放東西嗎？每一件我都會好好記在帳本上。」要寄放物品嗎？",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "smith",
       "target": "npc:smith",
       "what": "npc:smith",
       "dialog": "鐵匠師傅・巴爾克鐵匠轉職＋裝備鑑定「哈！好裝備要千錘百鍊。強化、修理、詞條鑑定都",
-      "talkAnim": "Static",
-      "afterAnim": "Static"
+      "talkAnim": "Talk",
+      "afterAnim": "Idle"
      },
      {
       "id": "guild",
@@ -20545,7 +20553,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 37.435,
+        "t": 34.047,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -20559,7 +20567,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 37.435,
+        "t": 34.047,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -20590,25 +20598,25 @@
       "dialog": "西方傳送門未開放這座傳送門目前處於休眠狀態，尚未開放。\n      關閉"
      }
     ],
-    "fpsSoftware": 65,
+    "fpsSoftware": 69,
     "lod": {
      "near": {
-      "anim": "Static",
+      "anim": "Act",
       "facing": -2.6878070480712677,
       "home": -2.6878070480712677,
       "lod": 0,
       "paused": false,
       "blinkTargets": 0,
-      "nextAct": -14.3
+      "nextAct": 18.5
      },
      "far": {
-      "anim": "Static",
+      "anim": "Idle",
       "facing": -2.6878070480712677,
       "home": -2.6878070480712677,
       "lod": 1,
-      "paused": false,
+      "paused": true,
       "blinkTargets": 0,
-      "nextAct": -14.6
+      "nextAct": 18.3
      }
     },
     "character": {
@@ -20638,12 +20646,12 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -23.7,
+      "minRawGapCm": -20.8,
       "minGapCm": 2,
       "corrections": 10,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
      },
-     "loadMs": 872
+     "loadMs": 728
     },
     "characterActions": {
      "attackButton": "Attack",
@@ -20656,8 +20664,8 @@
     },
     "pet": {
      "still": {
-      "horizontal": 0.3681590266523091,
-      "height": 0.8237962381212574
+      "horizontal": 0.36378857660194125,
+      "height": 0.8228043244482833
      },
      "pet": {
       "id": "bird4",
@@ -20665,9 +20673,9 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -21.5,
+      "minRawGapCm": -28.2,
       "minGapCm": 2,
-      "corrections": 3,
+      "corrections": 6,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
      }
     },
@@ -20676,7 +20684,7 @@
       {
        "name": "WishFountain_crystal",
        "ry": 0,
-       "y": -0.05996252968907356
+       "y": -0.005199535749852657
       },
       {
        "name": "Portal_fx",
@@ -20686,14 +20694,14 @@
       {
        "name": "Portal_rune",
        "ry": 0,
-       "y": 0.02712167240679264
+       "y": -0.0022869156673550606
       }
      ],
      "a2": [
       {
        "name": "WishFountain_crystal",
        "ry": 0,
-       "y": 0.027634715661406517
+       "y": 0.058217890560626984
       },
       {
        "name": "Portal_fx",
@@ -20703,7 +20711,7 @@
       {
        "name": "Portal_rune",
        "ry": 0,
-       "y": -0.04861203208565712
+       "y": -0.03750252351164818
       }
      ]
     },
@@ -20758,5 +20766,5 @@
    "ok": true
   }
  ],
- "finishedAt": "2026-11-28T17:22:29.656Z"
+ "finishedAt": "2026-11-28T18:00:27.454Z"
 }
