@@ -15,7 +15,7 @@ X, Y, Z = np.eye(3)
 LEGS = list(SK.limbs)
 TOE = {k: SK.tail[SK.idx[SK.limbs[k].end]].copy() for k in LEGS}
 CLIPS = {'Idle': (3.0, True, 30), 'Move': (0.72, True, 60), 'Run': (0.44, True, 60), 'Attack': (1.5, False, 60),
-         'Hurt': (0.5, False, 60), 'Death': (1.6, False, 60), 'Respawn': (1.4, False, 60)}
+         'Hurt': (0.5, False, 90), 'Death': (1.6, False, 60), 'Respawn': (1.4, False, 60)}
 ATTACK_HIT_TIME = 0.62
 MOVE_SPEED = 1.0
 RUN_SPEED = 2.4

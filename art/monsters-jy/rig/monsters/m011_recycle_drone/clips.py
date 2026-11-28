@@ -13,7 +13,7 @@ from .config import SK, HOVER_M
 TAU = 2 * np.pi
 X, Y, Z = np.eye(3)
 CLIPS = {'Idle': (2.0, True, 30), 'Move': (1.0, True, 30), 'Run': (0.6, True, 60), 'Attack': (1.3, False, 60),
-         'Hurt': (0.5, False, 60), 'Death': (1.6, False, 60), 'Respawn': (1.5, False, 60)}
+         'Hurt': (0.5, False, 90), 'Death': (1.6, False, 60), 'Respawn': (1.5, False, 60)}
 ATTACK_HIT_TIME = 0.55
 MOVE_SPEED = 1.0
 RUN_SPEED = 2.6
