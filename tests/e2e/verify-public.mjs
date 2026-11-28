@@ -128,7 +128,11 @@ for (const [name, vp] of [["webkit", { width: 393, height: 852 }], ["chromium", 
           if (i.hp < 40) api.heal();
           const m = i.monsters.find((x) => x.kind === "star_dew_bobo" && x.state !== "death" && x.state !== "dead" && x.hp > 0);
           if (m && Math.hypot(m.x - i.pos[0], m.z - i.pos[2]) > 1.2) api.teleport(m.x + 0.9, m.z);
-          else api.press("attack");
+          else {
+            // Stage 7.6 指定目標：先鎖定再攻擊（舊版沒有 lockTarget 時照舊）
+            if (m) api.lockTarget?.(m.id);
+            api.press("attack");
+          }
         });
         await page.waitForTimeout(250);
         if (k === 4) await page.screenshot({ path: `${dir}/7_field_attack_fx.png` });
