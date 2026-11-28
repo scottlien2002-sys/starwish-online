@@ -104,10 +104,16 @@ for (const name of browsers) {
             wp = await V(() => window.__starwishVillage.merchantPose());
           }
           const start = wp;
+          // 剛起步時由 0 緩加速（播放速度接近下限是正確的）→ 繼續取樣到真的走出 0.5 m 再量穩定步行速度
+          //   （CI 軟體繪圖幀率低，7 位 NPC 也播動作後，2 秒可能只走了幾幀，不代表 iPhone）
           if (wp && wp.anim === "Walk") {
-            await page.waitForTimeout(2000);
-            const w2 = await V(() => window.__starwishVillage.merchantPose());
-            if (w2 && w2.anim === "Walk") wp = w2;
+            for (let i = 0; i < 12; i++) {
+              await page.waitForTimeout(1000);
+              const w2 = await V(() => window.__starwishVillage.merchantPose());
+              if (!w2 || w2.anim !== "Walk") break;
+              wp = w2;
+              if (Math.hypot(w2.x - start.x, w2.z - start.z) > 0.5 && w2.walkRate >= 0.25) break;
+            }
           }
           run.results.merchantWalk = { start, steady: wp };
           check("Stage 6.7 洛恩巡走：繞噴泉播放 Walk，播放速度跟隨實際移動速度（穩定步行 0.25～1.25 倍）", wp && wp.anim === "Walk" && wp.walkRate >= 0.25 && wp.walkRate <= 1.25, { start, steady: wp });
