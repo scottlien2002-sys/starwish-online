@@ -1,5 +1,5 @@
 {
- "startedAt": "2026-11-28T16:09:46.243Z",
+ "startedAt": "2026-11-28T16:49:36.715Z",
  "note": "CI 軟體繪圖：FPS 不代表 iPhone 實機",
  "runs": [
   {
@@ -135,7 +135,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 38.8
+        "nextAct": 29.3
        },
        "knight": {
         "anim": "Static",
@@ -144,7 +144,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 24.1
+        "nextAct": 23.5
        },
        "smith": {
         "anim": "Static",
@@ -153,7 +153,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 27.4
+        "nextAct": 26.3
        },
        "mage": {
         "anim": "Static",
@@ -162,7 +162,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 28.6
+        "nextAct": 26.6
        },
        "church": {
         "anim": "Static",
@@ -171,7 +171,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 35.5
+        "nextAct": 27.1
        },
        "circus": {
         "anim": "Static",
@@ -180,7 +180,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 33.5
+        "nextAct": 29.5
        },
        "warehouse": {
         "anim": "Static",
@@ -189,7 +189,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 36.6
+        "nextAct": 36.5
        },
        "guild": {
         "anim": "Static",
@@ -198,7 +198,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 34.4
+        "nextAct": 39
        }
       }
      }
@@ -321,34 +321,34 @@
       "guild": 0
      }
     },
-    "洛恩靜態站姿：不巡走、不播動作（3 秒內位置與面向不變）": {
+    "Stage 6.7 洛恩巡走：繞噴泉播放 Walk，播放速度跟隨實際移動速度（穩定步行 0.25～1.25 倍）": {
      "ok": true,
      "detail": {
-      "w1": {
-       "x": -4.132981069542964,
-       "z": -9.9778989511219,
-       "yaw": -2.7488935718910694,
-       "walking": false,
-       "station": 0,
-       "bearing": 202.5,
-       "anim": "Static",
-       "facing": -2.7488935718910694,
+      "start": {
+       "x": -10.400093307891618,
+       "z": -2.911710697708137,
+       "yaw": -0.27298057842950674,
+       "walking": true,
+       "station": -1,
+       "bearing": 254.35936496694933,
+       "anim": "Walk",
+       "facing": -0.27298057842950674,
        "lod": 1,
-       "paused": false,
-       "walkRate": 0.2
+       "paused": true,
+       "walkRate": 0.9996240572390949
       },
-      "w2": {
-       "x": -4.132981069542964,
-       "z": -9.9778989511219,
-       "yaw": -2.7488935718910694,
-       "walking": false,
-       "station": 0,
-       "bearing": 202.5,
-       "anim": "Static",
-       "facing": -2.7488935718910694,
+      "steady": {
+       "x": -10.688584557020814,
+       "z": -1.5473073926715957,
+       "yaw": -0.14376391176283948,
+       "walking": true,
+       "station": -1,
+       "bearing": 261.76293460969805,
+       "anim": "Walk",
+       "facing": -0.14376391176283948,
        "lod": 1,
-       "paused": false,
-       "walkRate": 0.2
+       "paused": true,
+       "walkRate": 0.9999810378156104
       }
      }
     },
@@ -556,58 +556,58 @@
      "ok": true,
      "detail": {
       "arrival": {
-       "active": 36,
+       "active": 34,
        "total": 56,
-       "triangles": 61365
+       "triangles": 59365
       },
       "spawn": {
        "active": 49,
        "total": 56,
-       "triangles": 108329
+       "triangles": 100727
       },
       "plaza_north": {
        "active": 35,
        "total": 56,
-       "triangles": 106132
+       "triangles": 113734
       },
       "east": {
-       "active": 21,
+       "active": 23,
        "total": 56,
-       "triangles": 65576
+       "triangles": 67576
       }
      }
     },
     "村莊場景平均每幀三角面 ≤ 250000（不含玩家角色與寵物；含陰影貼圖繪製）": {
      "ok": true,
      "detail": {
-      "total": 412074,
-      "scene": 210241,
+      "total": 412173,
+      "scene": 210340,
       "character": 199965,
       "pet": 1868,
       "perView": {
        "arrival": {
-        "total": 400455,
+        "total": 398455,
         "character": 199965,
         "pet": 1868,
-        "draws": 103
+        "draws": 102
        },
        "spawn": {
-        "total": 439094,
+        "total": 433782,
         "character": 199965,
         "pet": 1868,
-        "draws": 103
+        "draws": 106
        },
        "plaza_north": {
-        "total": 423167,
+        "total": 428587,
         "character": 199965,
         "pet": 1868,
-        "draws": 107
+        "draws": 105
        },
        "east": {
-        "total": 385579,
+        "total": 387869,
         "character": 199965,
         "pet": 1868,
-        "draws": 93
+        "draws": 96
        }
       }
      }
@@ -616,56 +616,56 @@
      "ok": true,
      "detail": [
       "星願物語 Stage 6.4 星芽村 測試報告",
-      "時間 2026/11/28 16:11:10",
+      "時間 2026/11/28 16:51:20",
       "網址參數 ?map=village&art=full&quality=high&g=male",
       "裝置 Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
-      "模式 HQ（高畫質）：畫質 高畫質（來源：網址指定）、模型 HQ／載入 158 ms",
+      "模式 HQ（高畫質）：畫質 高畫質（來源：網址指定）、模型 HQ／載入 180 ms",
       "陰影（實際）：一般柔化陰影 PCF 1024｜陰影貼圖 1024×1024，PCF，取樣品質 中",
       "解析度（實際）：要求上限 1.25x、實際 1x、framebuffer 390×844、Hardware Scaling 1、裝置 DPR 2｜動態解析度 已介入（第 2 級／1.25→1x）",
       "抗鋸齒（實際）：MSAA 要求 4x、後製管線 4x、渲染目標 無法讀取x、裝置上限 4x → 實際生效 4x｜HDR 關、後製管線 開",
       "村莊 V1.3 佔位網格 5、三角形 15512、文字標籤 13；建築 8、NPC 站位 9、出生／復活點 24、傳送門 4（開放 1）",
       "碰撞 圓形 40、矩形 10；鏡頭避障 開",
-      "目前畫面 Draw Calls 93、三角形 385579",
-      "全村整合 art=full：loaded，載入 24179 ms"
+      "目前畫面 Draw Calls 96、三角形 387869",
+      "全村整合 art=full：loaded，載入 30357 ms"
      ]
     },
     "繪製次數 ≤ 160（全村整合、high 畫質、任何位置）": {
      "ok": true,
      "detail": {
       "arrival": {
-       "drawCalls": 103,
-       "triangles": 400455,
+       "drawCalls": 102,
+       "triangles": 398455,
        "casters": {
-        "active": 36,
+        "active": 34,
         "total": 56,
-        "triangles": 61365
+        "triangles": 59365
        }
       },
       "spawn": {
-       "drawCalls": 103,
-       "triangles": 439094,
+       "drawCalls": 106,
+       "triangles": 433782,
        "casters": {
         "active": 49,
         "total": 56,
-        "triangles": 108329
+        "triangles": 100727
        }
       },
       "plaza_north": {
-       "drawCalls": 107,
-       "triangles": 423167,
+       "drawCalls": 105,
+       "triangles": 428587,
        "casters": {
         "active": 35,
         "total": 56,
-        "triangles": 106132
+        "triangles": 113734
        }
       },
       "east": {
-       "drawCalls": 93,
-       "triangles": 385579,
+       "drawCalls": 96,
+       "triangles": 387869,
        "casters": {
-        "active": 21,
+        "active": 23,
         "total": 56,
-        "triangles": 65576
+        "triangles": 67576
        }
       }
      }
@@ -979,7 +979,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 204.57099999999997,
+         "t": 252.80970000000002,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -993,7 +993,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 204.57099999999997,
+         "t": 252.80970000000002,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -1101,7 +1101,7 @@
        "lod": 0,
        "paused": false,
        "blinkTargets": 0,
-       "nextAct": -43.2
+       "nextAct": -42.6
       },
       "far": {
        "anim": "Static",
@@ -1110,7 +1110,7 @@
        "lod": 1,
        "paused": false,
        "blinkTargets": 0,
-       "nextAct": -43.8
+       "nextAct": -43.2
       }
      }
     },
@@ -1183,8 +1183,8 @@
     "寵物在角色耳朵旁（停著時水平距離 0.15～0.6 m、高度在頭部附近 0.6～1.3 m）": {
      "ok": true,
      "detail": {
-      "earDist": 0.3682307364733641,
-      "earUp": 0.826631374010153
+      "earDist": 0.36810380932803277,
+      "earUp": 0.8268065929033388
      }
     },
     "寵物不貼住、不穿透角色：跑步與快速轉身後，與頭部／身體的最小間距 ≥ 2 cm（含 B 端間距保護）": {
@@ -1195,7 +1195,7 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -26.4,
+      "minRawGapCm": -27,
       "minGapCm": 2,
       "corrections": 3,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
@@ -1206,7 +1206,7 @@
      "detail": [
       "  寵物商人洛恩：網格 1、三角形 9602",
       "玩家角色：Claude A 正式初心者 C1.0-B5b（c10b5b）｜novice_c10b5b_male_hq.glb（男、HQ）｜三角面 199965、網格 27（可繪製 26、骨架網格 26）、骨骼 17｜動作 Attack／Death／Hurt／Idle／Jump／Run｜陰影 柔和腳底陰影（A 預設）｜本幀 Draw Calls：主畫面 26、陰影貼圖 0｜來源 Claude A feature/render-stage7-world@1c858d10／art-novice-c10b5b（唯讀，未修改）",
-      "寵物：鳥・完成體（A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供））｜高度 0.22 m、三角面 1868、網格 6｜本幀 Draw Calls：主畫面 6｜與角色頭部／身體最小間距 2 cm（修正前 -26.4 cm，間距保護修正 3 次）"
+      "寵物：鳥・完成體（A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供））｜高度 0.22 m、三角面 1868、網格 6｜本幀 Draw Calls：主畫面 6｜與角色頭部／身體最小間距 2 cm（修正前 -27 cm，間距保護修正 3 次）"
      ]
     },
     "星願之泉星晶動畫（旋轉＋上下浮動）持續播放": {
@@ -1216,7 +1216,7 @@
        {
         "name": "WishFountain_crystal",
         "ry": 0,
-        "y": 0.016912216320633888
+        "y": -0.0002490126062184572
        },
        {
         "name": "Portal_fx",
@@ -1226,14 +1226,14 @@
        {
         "name": "Portal_rune",
         "ry": 0,
-        "y": -0.04473784565925598
+        "y": 0.04205947369337082
        }
       ],
       "a2": [
        {
         "name": "WishFountain_crystal",
         "ry": 0,
-        "y": -0.03359360247850418
+        "y": 0.04158898442983627
        },
        {
         "name": "Portal_fx",
@@ -1243,7 +1243,7 @@
        {
         "name": "Portal_rune",
         "ry": 0,
-        "y": -0.04190268740057945
+        "y": 0.04715965688228607
        }
       ]
      }
@@ -1306,12 +1306,12 @@
       {
        "id": "base",
        "label": "目前基準",
-       "avgFps": 2.2393351662706427,
-       "low1Fps": 1.9630938358857144,
-       "minFps": 1.9630938358857144,
+       "avgFps": 1.7843866171003713,
+       "low1Fps": 1.5805278963171954,
+       "minFps": 1.5805278963171954,
        "stutters": 18,
-       "avgDraw": 98.05555555555556,
-       "avgTris": 412949.3888888889,
+       "avgDraw": 98,
+       "avgTris": 412409.6111111111,
        "res": 1.25,
        "fb": "487×1055",
        "hwScaling": 0.8,
@@ -1326,12 +1326,12 @@
       {
        "id": "res1",
        "label": "解析度 1x",
-       "avgFps": 3.111387678904754,
-       "low1Fps": 2.711496746203562,
-       "minFps": 2.711496746203562,
+       "avgFps": 2.5253233816886245,
+       "low1Fps": 2.1857923497267757,
+       "minFps": 2.1857923497267757,
        "stutters": 18,
-       "avgDraw": 98.16666666666667,
-       "avgTris": 412959.1666666667,
+       "avgDraw": 97.5,
+       "avgTris": 409716.5,
        "res": 1,
        "fb": "390×844",
        "hwScaling": 1,
@@ -1428,7 +1428,7 @@
     "art": {
      "on": true,
      "status": "loaded",
-     "loadMs": 24179,
+     "loadMs": 30357,
      "parts": {
       "環境": {
        "meshes": 7,
@@ -1640,76 +1640,76 @@
       "model": "pet_merchant67_hq"
      }
     },
-    "merchantStatic": {
-     "w1": {
-      "x": -4.132981069542964,
-      "z": -9.9778989511219,
-      "yaw": -2.7488935718910694,
-      "walking": false,
-      "station": 0,
-      "bearing": 202.5,
-      "anim": "Static",
-      "facing": -2.7488935718910694,
+    "merchantWalk": {
+     "start": {
+      "x": -10.400093307891618,
+      "z": -2.911710697708137,
+      "yaw": -0.27298057842950674,
+      "walking": true,
+      "station": -1,
+      "bearing": 254.35936496694933,
+      "anim": "Walk",
+      "facing": -0.27298057842950674,
       "lod": 1,
-      "paused": false,
-      "walkRate": 0.2
+      "paused": true,
+      "walkRate": 0.9996240572390949
      },
-     "w2": {
-      "x": -4.132981069542964,
-      "z": -9.9778989511219,
-      "yaw": -2.7488935718910694,
-      "walking": false,
-      "station": 0,
-      "bearing": 202.5,
-      "anim": "Static",
-      "facing": -2.7488935718910694,
+     "steady": {
+      "x": -10.688584557020814,
+      "z": -1.5473073926715957,
+      "yaw": -0.14376391176283948,
+      "walking": true,
+      "station": -1,
+      "bearing": 261.76293460969805,
+      "anim": "Walk",
+      "facing": -0.14376391176283948,
       "lod": 1,
-      "paused": false,
-      "walkRate": 0.2
+      "paused": true,
+      "walkRate": 0.9999810378156104
      }
     },
     "perf": {
      "arrival": {
-      "drawCalls": 103,
-      "triangles": 400455,
+      "drawCalls": 102,
+      "triangles": 398455,
       "casters": {
-       "active": 36,
+       "active": 34,
        "total": 56,
-       "triangles": 61365
+       "triangles": 59365
       }
      },
      "spawn": {
-      "drawCalls": 103,
-      "triangles": 439094,
+      "drawCalls": 106,
+      "triangles": 433782,
       "casters": {
        "active": 49,
        "total": 56,
-       "triangles": 108329
+       "triangles": 100727
       }
      },
      "plaza_north": {
-      "drawCalls": 107,
-      "triangles": 423167,
+      "drawCalls": 105,
+      "triangles": 428587,
       "casters": {
        "active": 35,
        "total": 56,
-       "triangles": 106132
+       "triangles": 113734
       }
      },
      "east": {
-      "drawCalls": 93,
-      "triangles": 385579,
+      "drawCalls": 96,
+      "triangles": 387869,
       "casters": {
-       "active": 21,
+       "active": 23,
        "total": 56,
-       "triangles": 65576
+       "triangles": 67576
       }
      }
     },
     "breakdown": {
      "arrival": {
       "activeMeshes": 98,
-      "activeTriangles": 400455,
+      "activeTriangles": 398455,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -1798,8 +1798,8 @@
       }
      },
      "spawn": {
-      "activeMeshes": 86,
-      "activeTriangles": 439094,
+      "activeMeshes": 91,
+      "activeTriangles": 433782,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -1814,7 +1814,7 @@
         "triangles": 17
        },
        "__root__": {
-        "meshes": 13,
+        "meshes": 15,
         "triangles": 0
        },
        "Env": {
@@ -1857,6 +1857,14 @@
         "meshes": 4,
         "triangles": 9955
        },
+       "pet": {
+        "meshes": 1,
+        "triangles": 2000
+       },
+       "洛恩": {
+        "meshes": 2,
+        "triangles": 290
+       },
        "NPC": {
         "meshes": 1,
         "triangles": 2000
@@ -1864,8 +1872,8 @@
       }
      },
      "plaza_north": {
-      "activeMeshes": 98,
-      "activeTriangles": 423167,
+      "activeMeshes": 94,
+      "activeTriangles": 428587,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -1884,7 +1892,7 @@
         "triangles": 17
        },
        "__root__": {
-        "meshes": 18,
+        "meshes": 16,
         "triangles": 0
        },
        "Env": {
@@ -1908,8 +1916,8 @@
         "triangles": 1868
        },
        "WishFountain": {
-        "meshes": 6,
-        "triangles": 25536
+        "meshes": 7,
+        "triangles": 25644
        },
        "Platform": {
         "meshes": 4,
@@ -1931,14 +1939,6 @@
         "meshes": 7,
         "triangles": 10507
        },
-       "pet": {
-        "meshes": 1,
-        "triangles": 2000
-       },
-       "洛恩": {
-        "meshes": 2,
-        "triangles": 290
-       },
        "NPC": {
         "meshes": 1,
         "triangles": 1977
@@ -1946,8 +1946,8 @@
       }
      },
      "east": {
-      "activeMeshes": 91,
-      "activeTriangles": 385579,
+      "activeMeshes": 95,
+      "activeTriangles": 387869,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -1962,7 +1962,7 @@
         "triangles": 17
        },
        "__root__": {
-        "meshes": 15,
+        "meshes": 17,
         "triangles": 0
        },
        "Env": {
@@ -2012,6 +2012,10 @@
        "pet": {
         "meshes": 1,
         "triangles": 2000
+       },
+       "洛恩": {
+        "meshes": 2,
+        "triangles": 290
        },
        "NPC": {
         "meshes": 1,
@@ -2200,41 +2204,41 @@
       "duplicates": []
      }
     },
-    "avgTriangles": 412074,
+    "avgTriangles": 412173,
     "triangleSplit": {
-     "total": 412074,
-     "scene": 210241,
+     "total": 412173,
+     "scene": 210340,
      "character": 199965,
      "pet": 1868,
      "perView": {
       "arrival": {
-       "total": 400455,
+       "total": 398455,
        "character": 199965,
        "pet": 1868,
-       "draws": 103
+       "draws": 102
       },
       "spawn": {
-       "total": 439094,
+       "total": 433782,
        "character": 199965,
        "pet": 1868,
-       "draws": 103
+       "draws": 106
       },
       "plaza_north": {
-       "total": 423167,
+       "total": 428587,
        "character": 199965,
        "pet": 1868,
-       "draws": 107
+       "draws": 105
       },
       "east": {
-       "total": 385579,
+       "total": 387869,
        "character": 199965,
        "pet": 1868,
-       "draws": 93
+       "draws": 96
       }
      }
     },
     "totalWithCharacter": {
-     "avg": 412074,
+     "avg": 412173,
      "budget": 250000,
      "over": true
     },
@@ -2433,7 +2437,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 204.57099999999997,
+        "t": 252.80970000000002,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -2447,7 +2451,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 204.57099999999997,
+        "t": 252.80970000000002,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -2478,7 +2482,7 @@
       "dialog": "西方傳送門未開放這座傳送門目前處於休眠狀態，尚未開放。\n      關閉"
      }
     ],
-    "fpsSoftware": 105,
+    "fpsSoftware": 106,
     "lod": {
      "near": {
       "anim": "Static",
@@ -2487,7 +2491,7 @@
       "lod": 0,
       "paused": false,
       "blinkTargets": 0,
-      "nextAct": -43.2
+      "nextAct": -42.6
      },
      "far": {
       "anim": "Static",
@@ -2496,7 +2500,7 @@
       "lod": 1,
       "paused": false,
       "blinkTargets": 0,
-      "nextAct": -43.8
+      "nextAct": -43.2
      }
     },
     "character": {
@@ -2526,12 +2530,12 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -22.6,
+      "minRawGapCm": -23.3,
       "minGapCm": 2,
-      "corrections": 64,
+      "corrections": 61,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
      },
-     "loadMs": 2066
+     "loadMs": 2540
     },
     "characterActions": {
      "attackButton": "Attack",
@@ -2544,8 +2548,8 @@
     },
     "pet": {
      "still": {
-      "horizontal": 0.3682307364733641,
-      "height": 0.826631374010153
+      "horizontal": 0.36810380932803277,
+      "height": 0.8268065929033388
      },
      "pet": {
       "id": "bird4",
@@ -2553,7 +2557,7 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -26.4,
+      "minRawGapCm": -27,
       "minGapCm": 2,
       "corrections": 3,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
@@ -2564,7 +2568,7 @@
       {
        "name": "WishFountain_crystal",
        "ry": 0,
-       "y": 0.016912216320633888
+       "y": -0.0002490126062184572
       },
       {
        "name": "Portal_fx",
@@ -2574,14 +2578,14 @@
       {
        "name": "Portal_rune",
        "ry": 0,
-       "y": -0.04473784565925598
+       "y": 0.04205947369337082
       }
      ],
      "a2": [
       {
        "name": "WishFountain_crystal",
        "ry": 0,
-       "y": -0.03359360247850418
+       "y": 0.04158898442983627
       },
       {
        "name": "Portal_fx",
@@ -2591,7 +2595,7 @@
       {
        "name": "Portal_rune",
        "ry": 0,
-       "y": -0.04190268740057945
+       "y": 0.04715965688228607
       }
      ]
     },
@@ -2641,12 +2645,12 @@
      {
       "id": "base",
       "label": "目前基準",
-      "avgFps": 2.2393351662706427,
-      "low1Fps": 1.9630938358857144,
-      "minFps": 1.9630938358857144,
+      "avgFps": 1.7843866171003713,
+      "low1Fps": 1.5805278963171954,
+      "minFps": 1.5805278963171954,
       "stutters": 18,
-      "avgDraw": 98.05555555555556,
-      "avgTris": 412949.3888888889,
+      "avgDraw": 98,
+      "avgTris": 412409.6111111111,
       "res": 1.25,
       "fb": "487×1055",
       "hwScaling": 0.8,
@@ -2661,12 +2665,12 @@
      {
       "id": "res1",
       "label": "解析度 1x",
-      "avgFps": 3.111387678904754,
-      "low1Fps": 2.711496746203562,
-      "minFps": 2.711496746203562,
+      "avgFps": 2.5253233816886245,
+      "low1Fps": 2.1857923497267757,
+      "minFps": 2.1857923497267757,
       "stutters": 18,
-      "avgDraw": 98.16666666666667,
-      "avgTris": 412959.1666666667,
+      "avgDraw": 97.5,
+      "avgTris": 409716.5,
       "res": 1,
       "fb": "390×844",
       "hwScaling": 1,
@@ -2820,7 +2824,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 32.1
+        "nextAct": 36.8
        },
        "knight": {
         "anim": "Static",
@@ -2829,7 +2833,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 34.7
+        "nextAct": 35.9
        },
        "smith": {
         "anim": "Static",
@@ -2838,7 +2842,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 28.1
+        "nextAct": 24.2
        },
        "mage": {
         "anim": "Static",
@@ -2847,7 +2851,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 23.8
+        "nextAct": 26.3
        },
        "church": {
         "anim": "Static",
@@ -2856,7 +2860,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 31.3
+        "nextAct": 25
        },
        "circus": {
         "anim": "Static",
@@ -2865,7 +2869,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 26.8
+        "nextAct": 27.3
        },
        "warehouse": {
         "anim": "Static",
@@ -2874,7 +2878,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 36.1
+        "nextAct": 27.9
        },
        "guild": {
         "anim": "Static",
@@ -2883,7 +2887,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 26.1
+        "nextAct": 35.2
        }
       }
      }
@@ -3006,34 +3010,34 @@
       "guild": 0
      }
     },
-    "洛恩靜態站姿：不巡走、不播動作（3 秒內位置與面向不變）": {
+    "Stage 6.7 洛恩巡走：繞噴泉播放 Walk，播放速度跟隨實際移動速度（穩定步行 0.25～1.25 倍）": {
      "ok": true,
      "detail": {
-      "w1": {
-       "x": -4.132981069542964,
-       "z": -9.9778989511219,
-       "yaw": -2.7488935718910694,
-       "walking": false,
-       "station": 0,
-       "bearing": 202.5,
-       "anim": "Static",
-       "facing": -2.7488935718910694,
+      "start": {
+       "x": -9.954506880276583,
+       "z": -4.189008566537696,
+       "yaw": -0.3983208164668472,
+       "walking": true,
+       "station": -1,
+       "bearing": 247.17789832424455,
+       "anim": "Walk",
+       "facing": -0.3983208164668472,
        "lod": 1,
        "paused": false,
-       "walkRate": 0.2
+       "walkRate": 0.3453458580027783
       },
-      "w2": {
-       "x": -4.132981069542964,
-       "z": -9.9778989511219,
-       "yaw": -2.7488935718910694,
-       "walking": false,
-       "station": 0,
-       "bearing": 202.5,
-       "anim": "Static",
-       "facing": -2.7488935718910694,
+      "steady": {
+       "x": -9.954506880276583,
+       "z": -4.189008566537696,
+       "yaw": -0.3983208164668472,
+       "walking": true,
+       "station": -1,
+       "bearing": 247.17789832424455,
+       "anim": "Walk",
+       "facing": -0.3983208164668472,
        "lod": 1,
        "paused": false,
-       "walkRate": 0.2
+       "walkRate": 0.3453458580027783
       }
      }
     },
@@ -3248,12 +3252,12 @@
       "spawn": {
        "active": 25,
        "total": 53,
-       "triangles": 43494
+       "triangles": 40494
       },
       "plaza_north": {
-       "active": 15,
+       "active": 17,
        "total": 53,
-       "triangles": 38358
+       "triangles": 40358
       },
       "east": {
        "active": 10,
@@ -3265,34 +3269,34 @@
     "村莊場景平均每幀三角面 ≤ 100000（不含玩家角色與寵物；含陰影貼圖繪製）": {
      "ok": true,
      "detail": {
-      "total": 133333,
-      "scene": 91510,
+      "total": 131938,
+      "scene": 90115,
       "character": 39955,
       "pet": 1868,
       "perView": {
        "arrival": {
-        "total": 122886,
+        "total": 122596,
         "character": 39955,
         "pet": 1868,
-        "draws": 82
+        "draws": 80
        },
        "spawn": {
-        "total": 148736,
+        "total": 145736,
         "character": 39955,
         "pet": 1868,
         "draws": 84
        },
        "plaza_north": {
-        "total": 141971,
+        "total": 141681,
         "character": 39955,
         "pet": 1868,
-        "draws": 84
+        "draws": 82
        },
        "east": {
-        "total": 119740,
+        "total": 117740,
         "character": 39955,
         "pet": 1868,
-        "draws": 75
+        "draws": 74
        }
       }
      }
@@ -3301,25 +3305,25 @@
      "ok": true,
      "detail": [
       "星願物語 Stage 6.4 星芽村 測試報告",
-      "時間 2026/11/28 16:17:49",
+      "時間 2026/11/28 16:59:30",
       "網址參數 ?map=village&art=full&quality=medium&g=female",
       "裝置 Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
-      "模式 Lite 中畫質：畫質 中畫質（來源：網址指定）、模型 Lite／載入 143 ms",
+      "模式 Lite 中畫質：畫質 中畫質（來源：網址指定）、模型 Lite／載入 161 ms",
       "陰影（實際）：一般柔化陰影 PCF 1024｜陰影貼圖 1024×1024，PCF，取樣品質 中",
       "解析度（實際）：要求上限 1.25x、實際 1x、framebuffer 390×844、Hardware Scaling 1、裝置 DPR 2｜動態解析度 已介入（第 2 級／1.25→1x）",
       "抗鋸齒（實際）：MSAA 要求 2x、後製管線 2x、渲染目標 無法讀取x、裝置上限 4x → 實際生效 2x｜HDR 關、後製管線 開",
       "村莊 V1.3 佔位網格 5、三角形 12648、文字標籤 13；建築 8、NPC 站位 9、出生／復活點 24、傳送門 4（開放 1）",
       "碰撞 圓形 40、矩形 10；鏡頭避障 開",
-      "目前畫面 Draw Calls 75、三角形 119740",
-      "全村整合 art=full：loaded，載入 15525 ms"
+      "目前畫面 Draw Calls 74、三角形 117740",
+      "全村整合 art=full：loaded，載入 19265 ms"
      ]
     },
     "繪製次數 ≤ 120（全村整合、medium 畫質、任何位置）": {
      "ok": true,
      "detail": {
       "arrival": {
-       "drawCalls": 82,
-       "triangles": 122886,
+       "drawCalls": 80,
+       "triangles": 122596,
        "casters": {
         "active": 20,
         "total": 53,
@@ -3328,25 +3332,25 @@
       },
       "spawn": {
        "drawCalls": 84,
-       "triangles": 148736,
+       "triangles": 145736,
        "casters": {
         "active": 25,
         "total": 53,
-        "triangles": 43494
+        "triangles": 40494
        }
       },
       "plaza_north": {
-       "drawCalls": 84,
-       "triangles": 141971,
+       "drawCalls": 82,
+       "triangles": 141681,
        "casters": {
-        "active": 15,
+        "active": 17,
         "total": 53,
-        "triangles": 38358
+        "triangles": 40358
        }
       },
       "east": {
-       "drawCalls": 75,
-       "triangles": 119740,
+       "drawCalls": 74,
+       "triangles": 117740,
        "casters": {
         "active": 10,
         "total": 53,
@@ -3358,10 +3362,10 @@
     "移動規則：一般行走走上石階到高台（不跳躍）": {
      "ok": true,
      "detail": {
-      "x": -6.123233995736774e-16,
+      "x": -5.817072295949935e-16,
       "y": 2,
-      "z": 25.000000000000124,
-      "yaw": -6.123233995732532e-17
+      "z": 24.500000000000117,
+      "yaw": -6.123233995719597e-17
      }
     },
     "NPC 互動：9 個互動點都能靠近後按下（NPC 對話：名稱、職責；佈告欄：委託介面）": {
@@ -3664,7 +3668,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 113.06709999999998,
+         "t": 139.81069999999994,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -3678,7 +3682,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 113.06709999999998,
+         "t": 139.81069999999994,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -3786,7 +3790,7 @@
        "lod": 0,
        "paused": false,
        "blinkTargets": 0,
-       "nextAct": -37.5
+       "nextAct": -32.7
       },
       "far": {
        "anim": "Static",
@@ -3795,7 +3799,7 @@
        "lod": 1,
        "paused": false,
        "blinkTargets": 0,
-       "nextAct": -38.1
+       "nextAct": -33.3
       }
      }
     },
@@ -3868,8 +3872,8 @@
     "寵物在角色耳朵旁（停著時水平距離 0.15～0.6 m、高度在頭部附近 0.6～1.3 m）": {
      "ok": true,
      "detail": {
-      "earDist": 0.36869756645130874,
-      "earUp": 0.8365856839761139
+      "earDist": 0.3648516265242032,
+      "earUp": 0.8453127681675161
      }
     },
     "寵物不貼住、不穿透角色：跑步與快速轉身後，與頭部／身體的最小間距 ≥ 2 cm（含 B 端間距保護）": {
@@ -3880,7 +3884,7 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -25.9,
+      "minRawGapCm": -26.7,
       "minGapCm": 2,
       "corrections": 3,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
@@ -3891,7 +3895,7 @@
      "detail": [
       "  寵物商人洛恩：網格 1、三角形 5000",
       "玩家角色：Claude A 正式初心者 C1.0-B5b（c10b5b）｜novice_c10b5b_female_lite.glb（女、Lite）｜三角面 39955、網格 27（可繪製 26、骨架網格 26）、骨骼 17｜動作 Attack／Death／Hurt／Idle／Jump／Run｜陰影 柔和腳底陰影（A 預設）｜本幀 Draw Calls：主畫面 26、陰影貼圖 0｜來源 Claude A feature/render-stage7-world@1c858d10／art-novice-c10b5b（唯讀，未修改）",
-      "寵物：鳥・完成體（A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供））｜高度 0.22 m、三角面 1868、網格 6｜本幀 Draw Calls：主畫面 6｜與角色頭部／身體最小間距 2 cm（修正前 -25.9 cm，間距保護修正 3 次）"
+      "寵物：鳥・完成體（A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供））｜高度 0.22 m、三角面 1868、網格 6｜本幀 Draw Calls：主畫面 6｜與角色頭部／身體最小間距 2 cm（修正前 -26.7 cm，間距保護修正 3 次）"
      ]
     },
     "星願之泉星晶動畫（旋轉＋上下浮動）持續播放": {
@@ -3901,7 +3905,7 @@
        {
         "name": "WishFountain_crystal",
         "ry": 0,
-        "y": -0.029323499649763107
+        "y": 0.058439403772354126
        },
        {
         "name": "Portal_fx",
@@ -3911,14 +3915,14 @@
        {
         "name": "Portal_rune",
         "ry": 0,
-        "y": 0.011678269132971764
+        "y": 0.008747243322432041
        }
       ],
       "a2": [
        {
         "name": "WishFountain_crystal",
         "ry": 0,
-        "y": -0.05995241180062294
+        "y": 0.043431252241134644
        },
        {
         "name": "Portal_fx",
@@ -3928,7 +3932,7 @@
        {
         "name": "Portal_rune",
         "ry": 0,
-        "y": -0.04372143745422363
+        "y": 0.04874030128121376
        }
       ]
      }
@@ -3991,12 +3995,12 @@
       {
        "id": "base",
        "label": "目前基準",
-       "avgFps": 3.339543712869534,
-       "low1Fps": 2.3551577955724325,
-       "minFps": 2.3551577955724325,
-       "stutters": 19,
-       "avgDraw": 81.89473684210526,
-       "avgTris": 140335.47368421053,
+       "avgFps": 2.685124410764375,
+       "low1Fps": 2.3826542768646912,
+       "minFps": 2.3826542768646912,
+       "stutters": 18,
+       "avgDraw": 82.5,
+       "avgTris": 141635,
        "res": 1.25,
        "fb": "487×1055",
        "hwScaling": 0.8,
@@ -4011,12 +4015,12 @@
       {
        "id": "res1",
        "label": "解析度 1x",
-       "avgFps": 5.028705527385517,
-       "low1Fps": 4.224757076466856,
-       "minFps": 4.224757076466856,
-       "stutters": 24,
-       "avgDraw": 81.625,
-       "avgTris": 139990.875,
+       "avgFps": 3.934399072310056,
+       "low1Fps": 3.4129692832764507,
+       "minFps": 3.4129692832764507,
+       "stutters": 19,
+       "avgDraw": 82.94736842105263,
+       "avgTris": 141340.68421052632,
        "res": 1,
        "fb": "390×844",
        "hwScaling": 1,
@@ -4101,7 +4105,7 @@
     "art": {
      "on": true,
      "status": "loaded",
-     "loadMs": 15525,
+     "loadMs": 19265,
      "parts": {
       "環境": {
        "meshes": 2,
@@ -4313,38 +4317,38 @@
       "model": "pet_merchant67_lite"
      }
     },
-    "merchantStatic": {
-     "w1": {
-      "x": -4.132981069542964,
-      "z": -9.9778989511219,
-      "yaw": -2.7488935718910694,
-      "walking": false,
-      "station": 0,
-      "bearing": 202.5,
-      "anim": "Static",
-      "facing": -2.7488935718910694,
+    "merchantWalk": {
+     "start": {
+      "x": -9.954506880276583,
+      "z": -4.189008566537696,
+      "yaw": -0.3983208164668472,
+      "walking": true,
+      "station": -1,
+      "bearing": 247.17789832424455,
+      "anim": "Walk",
+      "facing": -0.3983208164668472,
       "lod": 1,
       "paused": false,
-      "walkRate": 0.2
+      "walkRate": 0.3453458580027783
      },
-     "w2": {
-      "x": -4.132981069542964,
-      "z": -9.9778989511219,
-      "yaw": -2.7488935718910694,
-      "walking": false,
-      "station": 0,
-      "bearing": 202.5,
-      "anim": "Static",
-      "facing": -2.7488935718910694,
+     "steady": {
+      "x": -9.954506880276583,
+      "z": -4.189008566537696,
+      "yaw": -0.3983208164668472,
+      "walking": true,
+      "station": -1,
+      "bearing": 247.17789832424455,
+      "anim": "Walk",
+      "facing": -0.3983208164668472,
       "lod": 1,
       "paused": false,
-      "walkRate": 0.2
+      "walkRate": 0.3453458580027783
      }
     },
     "perf": {
      "arrival": {
-      "drawCalls": 82,
-      "triangles": 122886,
+      "drawCalls": 80,
+      "triangles": 122596,
       "casters": {
        "active": 20,
        "total": 53,
@@ -4353,25 +4357,25 @@
      },
      "spawn": {
       "drawCalls": 84,
-      "triangles": 148736,
+      "triangles": 145736,
       "casters": {
        "active": 25,
        "total": 53,
-       "triangles": 43494
+       "triangles": 40494
       }
      },
      "plaza_north": {
-      "drawCalls": 84,
-      "triangles": 141971,
+      "drawCalls": 82,
+      "triangles": 141681,
       "casters": {
-       "active": 15,
+       "active": 17,
        "total": 53,
-       "triangles": 38358
+       "triangles": 40358
       }
      },
      "east": {
-      "drawCalls": 75,
-      "triangles": 119740,
+      "drawCalls": 74,
+      "triangles": 117740,
       "casters": {
        "active": 10,
        "total": 53,
@@ -4381,8 +4385,8 @@
     },
     "breakdown": {
      "arrival": {
-      "activeMeshes": 90,
-      "activeTriangles": 122886,
+      "activeMeshes": 86,
+      "activeTriangles": 122596,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -4409,7 +4413,7 @@
         "triangles": 39955
        },
        "__root__": {
-        "meshes": 15,
+        "meshes": 13,
         "triangles": 0
        },
        "Env": {
@@ -4460,10 +4464,6 @@
         "meshes": 1,
         "triangles": 2000
        },
-       "洛恩": {
-        "meshes": 2,
-        "triangles": 290
-       },
        "NPC": {
         "meshes": 1,
         "triangles": 1977
@@ -4472,7 +4472,7 @@
      },
      "spawn": {
       "activeMeshes": 78,
-      "activeTriangles": 148736,
+      "activeTriangles": 145736,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -4537,8 +4537,8 @@
       }
      },
      "plaza_north": {
-      "activeMeshes": 90,
-      "activeTriangles": 141971,
+      "activeMeshes": 85,
+      "activeTriangles": 141681,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -4561,7 +4561,7 @@
         "triangles": 39955
        },
        "__root__": {
-        "meshes": 18,
+        "meshes": 16,
         "triangles": 0
        },
        "Env": {
@@ -4604,14 +4604,6 @@
         "meshes": 6,
         "triangles": 4819
        },
-       "pet": {
-        "meshes": 1,
-        "triangles": 2000
-       },
-       "洛恩": {
-        "meshes": 2,
-        "triangles": 290
-       },
        "NPC": {
         "meshes": 1,
         "triangles": 1977
@@ -4619,8 +4611,8 @@
       }
      },
      "east": {
-      "activeMeshes": 83,
-      "activeTriangles": 119740,
+      "activeMeshes": 82,
+      "activeTriangles": 117740,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -4681,10 +4673,6 @@
        "Portal": {
         "meshes": 3,
         "triangles": 4477
-       },
-       "pet": {
-        "meshes": 1,
-        "triangles": 2000
        },
        "NPC": {
         "meshes": 1,
@@ -4873,41 +4861,41 @@
       "duplicates": []
      }
     },
-    "avgTriangles": 133333,
+    "avgTriangles": 131938,
     "triangleSplit": {
-     "total": 133333,
-     "scene": 91510,
+     "total": 131938,
+     "scene": 90115,
      "character": 39955,
      "pet": 1868,
      "perView": {
       "arrival": {
-       "total": 122886,
+       "total": 122596,
        "character": 39955,
        "pet": 1868,
-       "draws": 82
+       "draws": 80
       },
       "spawn": {
-       "total": 148736,
+       "total": 145736,
        "character": 39955,
        "pet": 1868,
        "draws": 84
       },
       "plaza_north": {
-       "total": 141971,
+       "total": 141681,
        "character": 39955,
        "pet": 1868,
-       "draws": 84
+       "draws": 82
       },
       "east": {
-       "total": 119740,
+       "total": 117740,
        "character": 39955,
        "pet": 1868,
-       "draws": 75
+       "draws": 74
       }
      }
     },
     "totalWithCharacter": {
-     "avg": 133333,
+     "avg": 131938,
      "budget": 100000,
      "over": true
     },
@@ -5106,7 +5094,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 113.06709999999998,
+        "t": 139.81069999999994,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -5120,7 +5108,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 113.06709999999998,
+        "t": 139.81069999999994,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -5160,7 +5148,7 @@
       "lod": 0,
       "paused": false,
       "blinkTargets": 0,
-      "nextAct": -37.5
+      "nextAct": -32.7
      },
      "far": {
       "anim": "Static",
@@ -5169,7 +5157,7 @@
       "lod": 1,
       "paused": false,
       "blinkTargets": 0,
-      "nextAct": -38.1
+      "nextAct": -33.3
      }
     },
     "character": {
@@ -5199,12 +5187,12 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -23.1,
+      "minRawGapCm": -23.5,
       "minGapCm": 2,
-      "corrections": 57,
+      "corrections": 63,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
      },
-     "loadMs": 874
+     "loadMs": 1052
     },
     "characterActions": {
      "attackButton": "Attack",
@@ -5217,8 +5205,8 @@
     },
     "pet": {
      "still": {
-      "horizontal": 0.36869756645130874,
-      "height": 0.8365856839761139
+      "horizontal": 0.3648516265242032,
+      "height": 0.8453127681675161
      },
      "pet": {
       "id": "bird4",
@@ -5226,7 +5214,7 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -25.9,
+      "minRawGapCm": -26.7,
       "minGapCm": 2,
       "corrections": 3,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
@@ -5237,7 +5225,7 @@
       {
        "name": "WishFountain_crystal",
        "ry": 0,
-       "y": -0.029323499649763107
+       "y": 0.058439403772354126
       },
       {
        "name": "Portal_fx",
@@ -5247,14 +5235,14 @@
       {
        "name": "Portal_rune",
        "ry": 0,
-       "y": 0.011678269132971764
+       "y": 0.008747243322432041
       }
      ],
      "a2": [
       {
        "name": "WishFountain_crystal",
        "ry": 0,
-       "y": -0.05995241180062294
+       "y": 0.043431252241134644
       },
       {
        "name": "Portal_fx",
@@ -5264,7 +5252,7 @@
       {
        "name": "Portal_rune",
        "ry": 0,
-       "y": -0.04372143745422363
+       "y": 0.04874030128121376
       }
      ]
     },
@@ -5314,12 +5302,12 @@
      {
       "id": "base",
       "label": "目前基準",
-      "avgFps": 3.339543712869534,
-      "low1Fps": 2.3551577955724325,
-      "minFps": 2.3551577955724325,
-      "stutters": 19,
-      "avgDraw": 81.89473684210526,
-      "avgTris": 140335.47368421053,
+      "avgFps": 2.685124410764375,
+      "low1Fps": 2.3826542768646912,
+      "minFps": 2.3826542768646912,
+      "stutters": 18,
+      "avgDraw": 82.5,
+      "avgTris": 141635,
       "res": 1.25,
       "fb": "487×1055",
       "hwScaling": 0.8,
@@ -5334,12 +5322,12 @@
      {
       "id": "res1",
       "label": "解析度 1x",
-      "avgFps": 5.028705527385517,
-      "low1Fps": 4.224757076466856,
-      "minFps": 4.224757076466856,
-      "stutters": 24,
-      "avgDraw": 81.625,
-      "avgTris": 139990.875,
+      "avgFps": 3.934399072310056,
+      "low1Fps": 3.4129692832764507,
+      "minFps": 3.4129692832764507,
+      "stutters": 19,
+      "avgDraw": 82.94736842105263,
+      "avgTris": 141340.68421052632,
       "res": 1,
       "fb": "390×844",
       "hwScaling": 1,
@@ -5493,7 +5481,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 25.9
+        "nextAct": 26.8
        },
        "knight": {
         "anim": "Static",
@@ -5502,7 +5490,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 24.1
+        "nextAct": 29.9
        },
        "smith": {
         "anim": "Static",
@@ -5511,7 +5499,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 34.2
+        "nextAct": 25.9
        },
        "mage": {
         "anim": "Static",
@@ -5520,7 +5508,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 28.7
+        "nextAct": 23.4
        },
        "church": {
         "anim": "Static",
@@ -5529,7 +5517,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 30.2
+        "nextAct": 31.7
        },
        "circus": {
         "anim": "Static",
@@ -5538,7 +5526,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 31.6
+        "nextAct": 34.6
        },
        "warehouse": {
         "anim": "Static",
@@ -5547,7 +5535,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 29.4
+        "nextAct": 25.8
        },
        "guild": {
         "anim": "Static",
@@ -5556,7 +5544,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 27.4
+        "nextAct": 22.9
        }
       }
      }
@@ -5679,34 +5667,34 @@
       "guild": 0
      }
     },
-    "洛恩靜態站姿：不巡走、不播動作（3 秒內位置與面向不變）": {
+    "Stage 6.7 洛恩巡走：繞噴泉播放 Walk，播放速度跟隨實際移動速度（穩定步行 0.25～1.25 倍）": {
      "ok": true,
      "detail": {
-      "w1": {
-       "x": -4.132981069542964,
-       "z": -9.9778989511219,
-       "yaw": -2.7488935718910694,
-       "walking": false,
-       "station": 0,
-       "bearing": 202.5,
-       "anim": "Static",
-       "facing": -2.7488935718910694,
+      "start": {
+       "x": -8.088970567221473,
+       "z": -7.156015313191044,
+       "yaw": -0.7242768747258032,
+       "walking": true,
+       "station": -1,
+       "bearing": 228.50199187928604,
+       "anim": "Walk",
+       "facing": -0.7242768747258032,
        "lod": 1,
        "paused": false,
-       "walkRate": 0.2
+       "walkRate": 0.9999951696808861
       },
-      "w2": {
-       "x": -4.132981069542964,
-       "z": -9.9778989511219,
-       "yaw": -2.7488935718910694,
-       "walking": false,
-       "station": 0,
-       "bearing": 202.5,
-       "anim": "Static",
-       "facing": -2.7488935718910694,
+      "steady": {
+       "x": -8.882857569713497,
+       "z": -6.14286915017597,
+       "yaw": -0.6050268747258027,
+       "walking": true,
+       "station": -1,
+       "bearing": 235.3345135862212,
+       "anim": "Walk",
+       "facing": -0.6050268747258027,
        "lod": 1,
        "paused": false,
-       "walkRate": 0.2
+       "walkRate": 0.999995131856812
       }
      }
     },
@@ -5912,16 +5900,16 @@
     "村莊場景平均每幀三角面 ≤ 100000（不含玩家角色與寵物；含陰影貼圖繪製）": {
      "ok": true,
      "detail": {
-      "total": 100916,
-      "scene": 58667,
+      "total": 100321,
+      "scene": 58072,
       "character": 40381,
       "pet": 1868,
       "perView": {
        "arrival": {
-        "total": 105759,
+        "total": 105469,
         "character": 40381,
         "pet": 1868,
-        "draws": 75
+        "draws": 73
        },
        "spawn": {
         "total": 99888,
@@ -5930,16 +5918,16 @@
         "draws": 65
        },
        "plaza_north": {
-        "total": 98351,
+        "total": 95969,
         "character": 40381,
         "pet": 1868,
-        "draws": 73
+        "draws": 69
        },
        "east": {
-        "total": 99666,
+        "total": 99956,
         "character": 40381,
         "pet": 1868,
-        "draws": 68
+        "draws": 70
        }
       }
      }
@@ -5948,25 +5936,25 @@
      "ok": true,
      "detail": [
       "星願物語 Stage 6.4 星芽村 測試報告",
-      "時間 2026/11/28 16:21:56",
+      "時間 2026/11/28 17:04:34",
       "網址參數 ?map=village&art=full&quality=low&g=male",
       "裝置 Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
-      "模式 Lite 低畫質：畫質 低畫質（來源：網址指定）、模型 Lite／載入 123 ms",
+      "模式 Lite 低畫質：畫質 低畫質（來源：網址指定）、模型 Lite／載入 149 ms",
       "陰影（實際）：柔和腳底陰影（不使用陰影貼圖）｜陰影貼圖 不使用陰影貼圖",
       "解析度（實際）：要求上限 1x、實際 1x、framebuffer 390×844、Hardware Scaling 1、裝置 DPR 2｜動態解析度 未介入（階梯 1x）",
       "抗鋸齒（實際）：MSAA 要求 1x、沒有後製管線、畫布 MSAA 關、裝置上限 4x → 實際生效 1x｜HDR 關、後製管線 關",
       "村莊 V1.3 佔位網格 5、三角形 12648、文字標籤 13；建築 8、NPC 站位 9、出生／復活點 24、傳送門 4（開放 1）",
       "碰撞 圓形 40、矩形 10；鏡頭避障 開",
-      "目前畫面 Draw Calls 68、三角形 99666",
-      "全村整合 art=full：loaded，載入 11301 ms"
+      "目前畫面 Draw Calls 70、三角形 99956",
+      "全村整合 art=full：loaded，載入 13842 ms"
      ]
     },
     "繪製次數 ≤ 100（全村整合、low 畫質、任何位置）": {
      "ok": true,
      "detail": {
       "arrival": {
-       "drawCalls": 75,
-       "triangles": 105759,
+       "drawCalls": 73,
+       "triangles": 105469,
        "casters": {
         "active": 0,
         "total": 0,
@@ -5979,12 +5967,12 @@
        "casters": {
         "active": 0,
         "total": 0,
-        "triangles": 62499
+        "triangles": 59499
        }
       },
       "plaza_north": {
-       "drawCalls": 73,
-       "triangles": 98351,
+       "drawCalls": 69,
+       "triangles": 95969,
        "casters": {
         "active": 0,
         "total": 0,
@@ -5992,8 +5980,8 @@
        }
       },
       "east": {
-       "drawCalls": 68,
-       "triangles": 99666,
+       "drawCalls": 70,
+       "triangles": 99956,
        "casters": {
         "active": 0,
         "total": 0,
@@ -6311,7 +6299,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 84.43170000000006,
+         "t": 106.61659999999998,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -6325,7 +6313,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 84.43170000000006,
+         "t": 106.61659999999998,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -6433,7 +6421,7 @@
        "lod": 0,
        "paused": false,
        "blinkTargets": 0,
-       "nextAct": -35.8
+       "nextAct": -38.8
       },
       "far": {
        "anim": "Static",
@@ -6442,7 +6430,7 @@
        "lod": 1,
        "paused": false,
        "blinkTargets": 0,
-       "nextAct": -36.4
+       "nextAct": -39.4
       }
      }
     },
@@ -6515,8 +6503,8 @@
     "寵物在角色耳朵旁（停著時水平距離 0.15～0.6 m、高度在頭部附近 0.6～1.3 m）": {
      "ok": true,
      "detail": {
-      "earDist": 0.36866515214305196,
-      "earUp": 0.8200122481464694
+      "earDist": 0.36851452943828766,
+      "earUp": 0.8181317107441193
      }
     },
     "寵物不貼住、不穿透角色：跑步與快速轉身後，與頭部／身體的最小間距 ≥ 2 cm（含 B 端間距保護）": {
@@ -6527,7 +6515,7 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -25.3,
+      "minRawGapCm": -25.5,
       "minGapCm": 2,
       "corrections": 3,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
@@ -6538,7 +6526,7 @@
      "detail": [
       "  寵物商人洛恩：網格 1、三角形 5000",
       "玩家角色：Claude A 正式初心者 C1.0-B5b（c10b5b）｜novice_c10b5b_male_lite.glb（男、Lite）｜三角面 40381、網格 27（可繪製 26、骨架網格 26）、骨骼 17｜動作 Attack／Death／Hurt／Idle／Jump／Run｜陰影 柔和腳底陰影（A 預設）｜本幀 Draw Calls：主畫面 26、陰影貼圖 0｜來源 Claude A feature/render-stage7-world@1c858d10／art-novice-c10b5b（唯讀，未修改）",
-      "寵物：鳥・完成體（A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供））｜高度 0.22 m、三角面 1868、網格 6｜本幀 Draw Calls：主畫面 6｜與角色頭部／身體最小間距 2 cm（修正前 -25.3 cm，間距保護修正 3 次）"
+      "寵物：鳥・完成體（A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供））｜高度 0.22 m、三角面 1868、網格 6｜本幀 Draw Calls：主畫面 6｜與角色頭部／身體最小間距 2 cm（修正前 -25.5 cm，間距保護修正 3 次）"
      ]
     },
     "星願之泉星晶動畫（旋轉＋上下浮動）持續播放": {
@@ -6548,7 +6536,7 @@
        {
         "name": "WishFountain_crystal",
         "ry": 0,
-        "y": 0.05371615290641785
+        "y": -0.05932777374982834
        },
        {
         "name": "Portal_fx",
@@ -6558,14 +6546,14 @@
        {
         "name": "Portal_rune",
         "ry": 0,
-        "y": 0.043187499046325684
+        "y": -0.04649713635444641
        }
       ],
       "a2": [
        {
         "name": "WishFountain_crystal",
         "ry": 0,
-        "y": 0.03400508686900139
+        "y": -0.012564211152493954
        },
        {
         "name": "Portal_fx",
@@ -6575,7 +6563,7 @@
        {
         "name": "Portal_rune",
         "ry": 0,
-        "y": 0.01988130621612072
+        "y": -0.024728305637836456
        }
       ]
      }
@@ -6659,7 +6647,7 @@
     "art": {
      "on": true,
      "status": "loaded",
-     "loadMs": 11301,
+     "loadMs": 13842,
      "parts": {
       "環境": {
        "meshes": 2,
@@ -6871,38 +6859,38 @@
       "model": "pet_merchant67_lite"
      }
     },
-    "merchantStatic": {
-     "w1": {
-      "x": -4.132981069542964,
-      "z": -9.9778989511219,
-      "yaw": -2.7488935718910694,
-      "walking": false,
-      "station": 0,
-      "bearing": 202.5,
-      "anim": "Static",
-      "facing": -2.7488935718910694,
+    "merchantWalk": {
+     "start": {
+      "x": -8.088970567221473,
+      "z": -7.156015313191044,
+      "yaw": -0.7242768747258032,
+      "walking": true,
+      "station": -1,
+      "bearing": 228.50199187928604,
+      "anim": "Walk",
+      "facing": -0.7242768747258032,
       "lod": 1,
       "paused": false,
-      "walkRate": 0.2
+      "walkRate": 0.9999951696808861
      },
-     "w2": {
-      "x": -4.132981069542964,
-      "z": -9.9778989511219,
-      "yaw": -2.7488935718910694,
-      "walking": false,
-      "station": 0,
-      "bearing": 202.5,
-      "anim": "Static",
-      "facing": -2.7488935718910694,
+     "steady": {
+      "x": -8.882857569713497,
+      "z": -6.14286915017597,
+      "yaw": -0.6050268747258027,
+      "walking": true,
+      "station": -1,
+      "bearing": 235.3345135862212,
+      "anim": "Walk",
+      "facing": -0.6050268747258027,
       "lod": 1,
       "paused": false,
-      "walkRate": 0.2
+      "walkRate": 0.999995131856812
      }
     },
     "perf": {
      "arrival": {
-      "drawCalls": 75,
-      "triangles": 105759,
+      "drawCalls": 73,
+      "triangles": 105469,
       "casters": {
        "active": 0,
        "total": 0,
@@ -6915,12 +6903,12 @@
       "casters": {
        "active": 0,
        "total": 0,
-       "triangles": 62499
+       "triangles": 59499
       }
      },
      "plaza_north": {
-      "drawCalls": 73,
-      "triangles": 98351,
+      "drawCalls": 69,
+      "triangles": 95969,
       "casters": {
        "active": 0,
        "total": 0,
@@ -6928,8 +6916,8 @@
       }
      },
      "east": {
-      "drawCalls": 68,
-      "triangles": 99666,
+      "drawCalls": 70,
+      "triangles": 99956,
       "casters": {
        "active": 0,
        "total": 0,
@@ -6939,8 +6927,8 @@
     },
     "breakdown": {
      "arrival": {
-      "activeMeshes": 91,
-      "activeTriangles": 105759,
+      "activeMeshes": 87,
+      "activeTriangles": 105469,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -6971,7 +6959,7 @@
         "triangles": 40381
        },
        "__root__": {
-        "meshes": 15,
+        "meshes": 13,
         "triangles": 0
        },
        "Env": {
@@ -7021,10 +7009,6 @@
        "pet": {
         "meshes": 1,
         "triangles": 2000
-       },
-       "洛恩": {
-        "meshes": 2,
-        "triangles": 290
        },
        "NPC": {
         "meshes": 1,
@@ -7103,8 +7087,8 @@
       }
      },
      "plaza_north": {
-      "activeMeshes": 92,
-      "activeTriangles": 98351,
+      "activeMeshes": 86,
+      "activeTriangles": 95969,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -7131,7 +7115,7 @@
         "triangles": 40381
        },
        "__root__": {
-        "meshes": 18,
+        "meshes": 16,
         "triangles": 0
        },
        "Env": {
@@ -7151,8 +7135,8 @@
         "triangles": 9232
        },
        "WishFountain": {
-        "meshes": 7,
-        "triangles": 10460
+        "meshes": 6,
+        "triangles": 10368
        },
        "Platform": {
         "meshes": 3,
@@ -7174,14 +7158,6 @@
         "meshes": 6,
         "triangles": 4819
        },
-       "pet": {
-        "meshes": 1,
-        "triangles": 2000
-       },
-       "洛恩": {
-        "meshes": 2,
-        "triangles": 290
-       },
        "NPC": {
         "meshes": 1,
         "triangles": 1977
@@ -7189,8 +7165,8 @@
       }
      },
      "east": {
-      "activeMeshes": 84,
-      "activeTriangles": 99666,
+      "activeMeshes": 88,
+      "activeTriangles": 99956,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -7213,7 +7189,7 @@
         "triangles": 40381
        },
        "__root__": {
-        "meshes": 15,
+        "meshes": 17,
         "triangles": 0
        },
        "Env": {
@@ -7259,6 +7235,10 @@
        "pet": {
         "meshes": 1,
         "triangles": 2000
+       },
+       "洛恩": {
+        "meshes": 2,
+        "triangles": 290
        },
        "NPC": {
         "meshes": 1,
@@ -7446,18 +7426,18 @@
       "duplicates": []
      }
     },
-    "avgTriangles": 100916,
+    "avgTriangles": 100321,
     "triangleSplit": {
-     "total": 100916,
-     "scene": 58667,
+     "total": 100321,
+     "scene": 58072,
      "character": 40381,
      "pet": 1868,
      "perView": {
       "arrival": {
-       "total": 105759,
+       "total": 105469,
        "character": 40381,
        "pet": 1868,
-       "draws": 75
+       "draws": 73
       },
       "spawn": {
        "total": 99888,
@@ -7466,21 +7446,21 @@
        "draws": 65
       },
       "plaza_north": {
-       "total": 98351,
+       "total": 95969,
        "character": 40381,
        "pet": 1868,
-       "draws": 73
+       "draws": 69
       },
       "east": {
-       "total": 99666,
+       "total": 99956,
        "character": 40381,
        "pet": 1868,
-       "draws": 68
+       "draws": 70
       }
      }
     },
     "totalWithCharacter": {
-     "avg": 100916,
+     "avg": 100321,
      "budget": 100000,
      "over": true
     },
@@ -7679,7 +7659,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 84.43170000000006,
+        "t": 106.61659999999998,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -7693,7 +7673,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 84.43170000000006,
+        "t": 106.61659999999998,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -7724,7 +7704,7 @@
       "dialog": "西方傳送門未開放這座傳送門目前處於休眠狀態，尚未開放。\n      關閉"
      }
     ],
-    "fpsSoftware": 68,
+    "fpsSoftware": 67,
     "lod": {
      "near": {
       "anim": "Static",
@@ -7733,7 +7713,7 @@
       "lod": 0,
       "paused": false,
       "blinkTargets": 0,
-      "nextAct": -35.8
+      "nextAct": -38.8
      },
      "far": {
       "anim": "Static",
@@ -7742,7 +7722,7 @@
       "lod": 1,
       "paused": false,
       "blinkTargets": 0,
-      "nextAct": -36.4
+      "nextAct": -39.4
      }
     },
     "character": {
@@ -7772,12 +7752,12 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -23.5,
+      "minRawGapCm": -22.3,
       "minGapCm": 2,
-      "corrections": 59,
+      "corrections": 54,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
      },
-     "loadMs": 522
+     "loadMs": 658
     },
     "characterActions": {
      "attackButton": "Attack",
@@ -7790,8 +7770,8 @@
     },
     "pet": {
      "still": {
-      "horizontal": 0.36866515214305196,
-      "height": 0.8200122481464694
+      "horizontal": 0.36851452943828766,
+      "height": 0.8181317107441193
      },
      "pet": {
       "id": "bird4",
@@ -7799,7 +7779,7 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -25.3,
+      "minRawGapCm": -25.5,
       "minGapCm": 2,
       "corrections": 3,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
@@ -7810,7 +7790,7 @@
       {
        "name": "WishFountain_crystal",
        "ry": 0,
-       "y": 0.05371615290641785
+       "y": -0.05932777374982834
       },
       {
        "name": "Portal_fx",
@@ -7820,14 +7800,14 @@
       {
        "name": "Portal_rune",
        "ry": 0,
-       "y": 0.043187499046325684
+       "y": -0.04649713635444641
       }
      ],
      "a2": [
       {
        "name": "WishFountain_crystal",
        "ry": 0,
-       "y": 0.03400508686900139
+       "y": -0.012564211152493954
       },
       {
        "name": "Portal_fx",
@@ -7837,7 +7817,7 @@
       {
        "name": "Portal_rune",
        "ry": 0,
-       "y": 0.01988130621612072
+       "y": -0.024728305637836456
       }
      ]
     },
@@ -8024,7 +8004,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 38.3
+        "nextAct": 32.8
        },
        "knight": {
         "anim": "Static",
@@ -8033,7 +8013,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 37.4
+        "nextAct": 31.3
        },
        "smith": {
         "anim": "Static",
@@ -8042,7 +8022,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 28.9
+        "nextAct": 25.5
        },
        "mage": {
         "anim": "Static",
@@ -8051,7 +8031,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 26.7
+        "nextAct": 29.6
        },
        "church": {
         "anim": "Static",
@@ -8060,7 +8040,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 35.1
+        "nextAct": 33.1
        },
        "circus": {
         "anim": "Static",
@@ -8069,7 +8049,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 29.8
+        "nextAct": 23.5
        },
        "warehouse": {
         "anim": "Static",
@@ -8078,7 +8058,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 36.8
+        "nextAct": 34
        },
        "guild": {
         "anim": "Static",
@@ -8087,7 +8067,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 32
+        "nextAct": 22.9
        }
       }
      }
@@ -8210,34 +8190,34 @@
       "guild": 0
      }
     },
-    "洛恩靜態站姿：不巡走、不播動作（3 秒內位置與面向不變）": {
+    "Stage 6.7 洛恩巡走：繞噴泉播放 Walk，播放速度跟隨實際移動速度（穩定步行 0.25～1.25 倍）": {
      "ok": true,
      "detail": {
-      "w1": {
-       "x": -4.132981069542964,
-       "z": -9.9778989511219,
-       "yaw": -2.7488935718910694,
-       "walking": false,
-       "station": 0,
-       "bearing": 202.5,
-       "anim": "Static",
-       "facing": -2.7488935718910694,
+      "start": {
+       "x": -10.070567861665621,
+       "z": -3.9017512662377034,
+       "yaw": -0.36963302349525423,
+       "walking": true,
+       "station": -1,
+       "bearing": 248.82158778506198,
+       "anim": "Walk",
+       "facing": -0.36963302349525423,
        "lod": 1,
        "paused": false,
-       "walkRate": 0.2
+       "walkRate": 0.47595960323226516
       },
-      "w2": {
-       "x": -4.132981069542964,
-       "z": -9.9778989511219,
-       "yaw": -2.7488935718910694,
-       "walking": false,
-       "station": 0,
-       "bearing": 202.5,
-       "anim": "Static",
-       "facing": -2.7488935718910694,
+      "steady": {
+       "x": -10.428533937276287,
+       "z": -2.808145280977598,
+       "yaw": -0.26303613398506903,
+       "walking": true,
+       "station": -1,
+       "bearing": 254.92913966321794,
+       "anim": "Walk",
+       "facing": -0.26303613398506903,
        "lod": 1,
        "paused": false,
-       "walkRate": 0.2
+       "walkRate": 0.9998740975051525
       }
      }
     },
@@ -8445,24 +8425,24 @@
      "ok": true,
      "detail": {
       "arrival": {
-       "active": 36,
+       "active": 34,
        "total": 56,
-       "triangles": 61365
+       "triangles": 59365
       },
       "spawn": {
        "active": 49,
        "total": 56,
-       "triangles": 108329
+       "triangles": 100727
       },
       "plaza_north": {
        "active": 35,
        "total": 56,
-       "triangles": 106132
+       "triangles": 113734
       },
       "east": {
-       "active": 21,
+       "active": 23,
        "total": 56,
-       "triangles": 65576
+       "triangles": 67576
       }
      }
     },
@@ -8475,28 +8455,28 @@
       "pet": 1868,
       "perView": {
        "arrival": {
-        "total": 435305,
+        "total": 433305,
         "character": 199965,
         "pet": 1868,
-        "draws": 134
+        "draws": 133
        },
        "spawn": {
-        "total": 472915,
+        "total": 457711,
         "character": 199965,
         "pet": 1868,
         "draws": 121
        },
        "plaza_north": {
-        "total": 440613,
+        "total": 455817,
         "character": 199965,
         "pet": 1868,
         "draws": 122
        },
        "east": {
-        "total": 444014,
+        "total": 446014,
         "character": 199965,
         "pet": 1868,
-        "draws": 133
+        "draws": 134
        }
       }
      }
@@ -8505,56 +8485,56 @@
      "ok": true,
      "detail": [
       "星願物語 Stage 6.4 星芽村 測試報告",
-      "時間 2026/11/28 16:25:14",
+      "時間 2026/11/28 17:08:48",
       "網址參數 ?map=village&art=full&quality=high&g=male",
       "裝置 Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
-      "模式 HQ（高畫質）：畫質 高畫質（來源：網址指定）、模型 HQ／載入 146 ms",
+      "模式 HQ（高畫質）：畫質 高畫質（來源：網址指定）、模型 HQ／載入 173 ms",
       "陰影（實際）：一般柔化陰影 PCF 1024｜陰影貼圖 1024×1024，PCF，取樣品質 中",
       "解析度（實際）：要求上限 1.25x、實際 1x、framebuffer 844×390、Hardware Scaling 1、裝置 DPR 2｜動態解析度 已介入（第 2 級／1.25→1x）",
       "抗鋸齒（實際）：MSAA 要求 4x、後製管線 4x、渲染目標 無法讀取x、裝置上限 4x → 實際生效 4x｜HDR 關、後製管線 開",
       "村莊 V1.3 佔位網格 5、三角形 15512、文字標籤 13；建築 8、NPC 站位 9、出生／復活點 24、傳送門 4（開放 1）",
       "碰撞 圓形 40、矩形 10；鏡頭避障 開",
-      "目前畫面 Draw Calls 132、三角形 443926",
-      "全村整合 art=full：loaded，載入 20074 ms"
+      "目前畫面 Draw Calls 133、三角形 445926",
+      "全村整合 art=full：loaded，載入 24872 ms"
      ]
     },
     "繪製次數 ≤ 160（全村整合、high 畫質、任何位置）": {
      "ok": true,
      "detail": {
       "arrival": {
-       "drawCalls": 134,
-       "triangles": 435305,
+       "drawCalls": 133,
+       "triangles": 433305,
        "casters": {
-        "active": 36,
+        "active": 34,
         "total": 56,
-        "triangles": 61365
+        "triangles": 59365
        }
       },
       "spawn": {
        "drawCalls": 121,
-       "triangles": 472915,
+       "triangles": 457711,
        "casters": {
         "active": 49,
         "total": 56,
-        "triangles": 108329
+        "triangles": 100727
        }
       },
       "plaza_north": {
        "drawCalls": 122,
-       "triangles": 440613,
+       "triangles": 455817,
        "casters": {
         "active": 35,
         "total": 56,
-        "triangles": 106132
+        "triangles": 113734
        }
       },
       "east": {
-       "drawCalls": 133,
-       "triangles": 444014,
+       "drawCalls": 134,
+       "triangles": 446014,
        "casters": {
-        "active": 21,
+        "active": 23,
         "total": 56,
-        "triangles": 65576
+        "triangles": 67576
        }
       }
      }
@@ -8862,7 +8842,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 150.34719999999996,
+         "t": 190.89730000000006,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -8876,7 +8856,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 150.34719999999996,
+         "t": 190.89730000000006,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -8977,7 +8957,7 @@
        "lod": 0,
        "paused": false,
        "blinkTargets": 0,
-       "nextAct": -28.1
+       "nextAct": -24.6
       },
       "far": {
        "anim": "Static",
@@ -8986,7 +8966,7 @@
        "lod": 1,
        "paused": false,
        "blinkTargets": 0,
-       "nextAct": -28.7
+       "nextAct": -25.2
       }
      }
     },
@@ -9059,8 +9039,8 @@
     "寵物在角色耳朵旁（停著時水平距離 0.15～0.6 m、高度在頭部附近 0.6～1.3 m）": {
      "ok": true,
      "detail": {
-      "earDist": 0.37057504620603754,
-      "earUp": 0.8282425646940587
+      "earDist": 0.36739830720234984,
+      "earUp": 0.8365793797641106
      }
     },
     "寵物不貼住、不穿透角色：跑步與快速轉身後，與頭部／身體的最小間距 ≥ 2 cm（含 B 端間距保護）": {
@@ -9071,7 +9051,7 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -26.5,
+      "minRawGapCm": -28.4,
       "minGapCm": 2,
       "corrections": 3,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
@@ -9082,7 +9062,7 @@
      "detail": [
       "  寵物商人洛恩：網格 1、三角形 9602",
       "玩家角色：Claude A 正式初心者 C1.0-B5b（c10b5b）｜novice_c10b5b_male_hq.glb（男、HQ）｜三角面 199965、網格 27（可繪製 26、骨架網格 26）、骨骼 17｜動作 Attack／Death／Hurt／Idle／Jump／Run｜陰影 柔和腳底陰影（A 預設）｜本幀 Draw Calls：主畫面 26、陰影貼圖 0｜來源 Claude A feature/render-stage7-world@1c858d10／art-novice-c10b5b（唯讀，未修改）",
-      "寵物：鳥・完成體（A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供））｜高度 0.22 m、三角面 1868、網格 6｜本幀 Draw Calls：主畫面 6｜與角色頭部／身體最小間距 2 cm（修正前 -26.5 cm，間距保護修正 3 次）"
+      "寵物：鳥・完成體（A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供））｜高度 0.22 m、三角面 1868、網格 6｜本幀 Draw Calls：主畫面 6｜與角色頭部／身體最小間距 2 cm（修正前 -28.4 cm，間距保護修正 3 次）"
      ]
     },
     "星願之泉星晶動畫（旋轉＋上下浮動）持續播放": {
@@ -9092,7 +9072,7 @@
        {
         "name": "WishFountain_crystal",
         "ry": 0,
-        "y": 0.01462246011942625
+        "y": 0.04288166016340256
        },
        {
         "name": "Portal_fx",
@@ -9102,14 +9082,14 @@
        {
         "name": "Portal_rune",
         "ry": 0,
-        "y": 0.03818531706929207
+        "y": 0.01086439285427332
        }
       ],
       "a2": [
        {
         "name": "WishFountain_crystal",
         "ry": 0,
-        "y": -0.0300111323595047
+        "y": 0.0015710376901552081
        },
        {
         "name": "Portal_fx",
@@ -9119,7 +9099,7 @@
        {
         "name": "Portal_rune",
         "ry": 0,
-        "y": 0.04891982674598694
+        "y": 0.045200005173683167
        }
       ]
      }
@@ -9200,7 +9180,7 @@
     "art": {
      "on": true,
      "status": "loaded",
-     "loadMs": 20074,
+     "loadMs": 24872,
      "parts": {
       "環境": {
        "meshes": 7,
@@ -9412,76 +9392,76 @@
       "model": "pet_merchant67_hq"
      }
     },
-    "merchantStatic": {
-     "w1": {
-      "x": -4.132981069542964,
-      "z": -9.9778989511219,
-      "yaw": -2.7488935718910694,
-      "walking": false,
-      "station": 0,
-      "bearing": 202.5,
-      "anim": "Static",
-      "facing": -2.7488935718910694,
+    "merchantWalk": {
+     "start": {
+      "x": -10.070567861665621,
+      "z": -3.9017512662377034,
+      "yaw": -0.36963302349525423,
+      "walking": true,
+      "station": -1,
+      "bearing": 248.82158778506198,
+      "anim": "Walk",
+      "facing": -0.36963302349525423,
       "lod": 1,
       "paused": false,
-      "walkRate": 0.2
+      "walkRate": 0.47595960323226516
      },
-     "w2": {
-      "x": -4.132981069542964,
-      "z": -9.9778989511219,
-      "yaw": -2.7488935718910694,
-      "walking": false,
-      "station": 0,
-      "bearing": 202.5,
-      "anim": "Static",
-      "facing": -2.7488935718910694,
+     "steady": {
+      "x": -10.428533937276287,
+      "z": -2.808145280977598,
+      "yaw": -0.26303613398506903,
+      "walking": true,
+      "station": -1,
+      "bearing": 254.92913966321794,
+      "anim": "Walk",
+      "facing": -0.26303613398506903,
       "lod": 1,
       "paused": false,
-      "walkRate": 0.2
+      "walkRate": 0.9998740975051525
      }
     },
     "perf": {
      "arrival": {
-      "drawCalls": 134,
-      "triangles": 435305,
+      "drawCalls": 133,
+      "triangles": 433305,
       "casters": {
-       "active": 36,
+       "active": 34,
        "total": 56,
-       "triangles": 61365
+       "triangles": 59365
       }
      },
      "spawn": {
       "drawCalls": 121,
-      "triangles": 472915,
+      "triangles": 457711,
       "casters": {
        "active": 49,
        "total": 56,
-       "triangles": 108329
+       "triangles": 100727
       }
      },
      "plaza_north": {
       "drawCalls": 122,
-      "triangles": 440613,
+      "triangles": 455817,
       "casters": {
        "active": 35,
        "total": 56,
-       "triangles": 106132
+       "triangles": 113734
       }
      },
      "east": {
-      "drawCalls": 133,
-      "triangles": 444014,
+      "drawCalls": 134,
+      "triangles": 446014,
       "casters": {
-       "active": 21,
+       "active": 23,
        "total": 56,
-       "triangles": 65576
+       "triangles": 67576
       }
      }
     },
     "breakdown": {
      "arrival": {
       "activeMeshes": 140,
-      "activeTriangles": 435305,
+      "activeTriangles": 433305,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -9591,7 +9571,7 @@
      },
      "spawn": {
       "activeMeshes": 114,
-      "activeTriangles": 472915,
+      "activeTriangles": 457711,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -9671,7 +9651,7 @@
        },
        "pet": {
         "meshes": 1,
-        "triangles": 9602
+        "triangles": 2000
        },
        "洛恩": {
         "meshes": 2,
@@ -9685,7 +9665,7 @@
      },
      "plaza_north": {
       "activeMeshes": 119,
-      "activeTriangles": 440613,
+      "activeTriangles": 455817,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -9761,7 +9741,7 @@
        },
        "pet": {
         "meshes": 1,
-        "triangles": 2000
+        "triangles": 9602
        },
        "洛恩": {
         "meshes": 2,
@@ -9775,7 +9755,7 @@
      },
      "east": {
       "activeMeshes": 144,
-      "activeTriangles": 444014,
+      "activeTriangles": 446014,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -10072,28 +10052,28 @@
      "pet": 1868,
      "perView": {
       "arrival": {
-       "total": 435305,
+       "total": 433305,
        "character": 199965,
        "pet": 1868,
-       "draws": 134
+       "draws": 133
       },
       "spawn": {
-       "total": 472915,
+       "total": 457711,
        "character": 199965,
        "pet": 1868,
        "draws": 121
       },
       "plaza_north": {
-       "total": 440613,
+       "total": 455817,
        "character": 199965,
        "pet": 1868,
        "draws": 122
       },
       "east": {
-       "total": 444014,
+       "total": 446014,
        "character": 199965,
        "pet": 1868,
-       "draws": 133
+       "draws": 134
       }
      }
     },
@@ -10297,7 +10277,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 150.34719999999996,
+        "t": 190.89730000000006,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -10311,7 +10291,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 150.34719999999996,
+        "t": 190.89730000000006,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -10342,7 +10322,7 @@
       "dialog": "西方傳送門未開放這座傳送門目前處於休眠狀態，尚未開放。\n      關閉"
      }
     ],
-    "fpsSoftware": 119,
+    "fpsSoftware": 125,
     "lod": {
      "near": {
       "anim": "Static",
@@ -10351,7 +10331,7 @@
       "lod": 0,
       "paused": false,
       "blinkTargets": 0,
-      "nextAct": -28.1
+      "nextAct": -24.6
      },
      "far": {
       "anim": "Static",
@@ -10360,7 +10340,7 @@
       "lod": 1,
       "paused": false,
       "blinkTargets": 0,
-      "nextAct": -28.7
+      "nextAct": -25.2
      }
     },
     "character": {
@@ -10390,12 +10370,12 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -22.5,
+      "minRawGapCm": -23.3,
       "minGapCm": 2,
-      "corrections": 63,
+      "corrections": 53,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
      },
-     "loadMs": 2202
+     "loadMs": 2742
     },
     "characterActions": {
      "attackButton": "Attack",
@@ -10408,8 +10388,8 @@
     },
     "pet": {
      "still": {
-      "horizontal": 0.37057504620603754,
-      "height": 0.8282425646940587
+      "horizontal": 0.36739830720234984,
+      "height": 0.8365793797641106
      },
      "pet": {
       "id": "bird4",
@@ -10417,7 +10397,7 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -26.5,
+      "minRawGapCm": -28.4,
       "minGapCm": 2,
       "corrections": 3,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
@@ -10428,7 +10408,7 @@
       {
        "name": "WishFountain_crystal",
        "ry": 0,
-       "y": 0.01462246011942625
+       "y": 0.04288166016340256
       },
       {
        "name": "Portal_fx",
@@ -10438,14 +10418,14 @@
       {
        "name": "Portal_rune",
        "ry": 0,
-       "y": 0.03818531706929207
+       "y": 0.01086439285427332
       }
      ],
      "a2": [
       {
        "name": "WishFountain_crystal",
        "ry": 0,
-       "y": -0.0300111323595047
+       "y": 0.0015710376901552081
       },
       {
        "name": "Portal_fx",
@@ -10455,7 +10435,7 @@
       {
        "name": "Portal_rune",
        "ry": 0,
-       "y": 0.04891982674598694
+       "y": 0.045200005173683167
       }
      ]
     },
@@ -10642,7 +10622,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 38.8
+        "nextAct": 34.2
        },
        "knight": {
         "anim": "Static",
@@ -10651,7 +10631,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 24
+        "nextAct": 37
        },
        "smith": {
         "anim": "Static",
@@ -10660,7 +10640,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 28.6
+        "nextAct": 31.4
        },
        "mage": {
         "anim": "Static",
@@ -10669,7 +10649,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 26.8
+        "nextAct": 34.6
        },
        "church": {
         "anim": "Static",
@@ -10678,7 +10658,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 37
+        "nextAct": 37.5
        },
        "circus": {
         "anim": "Static",
@@ -10687,7 +10667,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 38.4
+        "nextAct": 25.4
        },
        "warehouse": {
         "anim": "Static",
@@ -10696,7 +10676,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 36.7
+        "nextAct": 30.8
        },
        "guild": {
         "anim": "Static",
@@ -10705,7 +10685,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 25
+        "nextAct": 31.6
        }
       }
      }
@@ -10828,34 +10808,34 @@
       "guild": 0
      }
     },
-    "洛恩靜態站姿：不巡走、不播動作（3 秒內位置與面向不變）": {
+    "Stage 6.7 洛恩巡走：繞噴泉播放 Walk，播放速度跟隨實際移動速度（穩定步行 0.25～1.25 倍）": {
      "ok": true,
      "detail": {
-      "w1": {
-       "x": -4.132981069542964,
-       "z": -9.9778989511219,
-       "yaw": -2.7488935718910694,
-       "walking": false,
-       "station": 0,
-       "bearing": 202.5,
-       "anim": "Static",
-       "facing": -2.7488935718910694,
+      "start": {
+       "x": -9.064228323725265,
+       "z": -5.8719472830890345,
+       "yaw": -0.5748379858369131,
+       "walking": true,
+       "station": -1,
+       "bearing": 237.06420950774395,
+       "anim": "Walk",
+       "facing": -0.5748379858369131,
        "lod": 1,
        "paused": false,
-       "walkRate": 0.2
+       "walkRate": 0.9999931024115577
       },
-      "w2": {
-       "x": -4.132981069542964,
-       "z": -9.9778989511219,
-       "yaw": -2.7488935718910694,
-       "walking": false,
-       "station": 0,
-       "bearing": 202.5,
-       "anim": "Static",
-       "facing": -2.7488935718910694,
+      "steady": {
+       "x": -9.682518644041563,
+       "z": -4.784227493314627,
+       "yaw": -0.45892436751797766,
+       "walking": true,
+       "station": -1,
+       "bearing": 243.70557062550915,
+       "anim": "Walk",
+       "facing": -0.45892436751797766,
        "lod": 1,
        "paused": false,
-       "walkRate": 0.2
+       "walkRate": 0.9864754957762208
       }
      }
     },
@@ -11070,12 +11050,12 @@
       "spawn": {
        "active": 25,
        "total": 53,
-       "triangles": 43494
+       "triangles": 40494
       },
       "plaza_north": {
-       "active": 15,
+       "active": 17,
        "total": 53,
-       "triangles": 38358
+       "triangles": 40358
       },
       "east": {
        "active": 10,
@@ -11088,17 +11068,17 @@
      "ok": true,
      "detail": [
       "星願物語 Stage 6.4 星芽村 測試報告",
-      "時間 2026/11/28 16:29:45",
+      "時間 2026/11/28 17:14:24",
       "網址參數 ?map=village&art=full&quality=medium&g=female",
       "裝置 Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
-      "模式 Lite 中畫質：畫質 中畫質（來源：網址指定）、模型 Lite／載入 131 ms",
+      "模式 Lite 中畫質：畫質 中畫質（來源：網址指定）、模型 Lite／載入 165 ms",
       "陰影（實際）：一般柔化陰影 PCF 1024｜陰影貼圖 1024×1024，PCF，取樣品質 中",
       "解析度（實際）：要求上限 1.25x、實際 1x、framebuffer 844×390、Hardware Scaling 1、裝置 DPR 2｜動態解析度 已介入（第 2 級／1.25→1x）",
       "抗鋸齒（實際）：MSAA 要求 2x、後製管線 2x、渲染目標 無法讀取x、裝置上限 4x → 實際生效 2x｜HDR 關、後製管線 開",
       "村莊 V1.3 佔位網格 5、三角形 12648、文字標籤 13；建築 8、NPC 站位 9、出生／復活點 24、傳送門 4（開放 1）",
       "碰撞 圓形 40、矩形 10；鏡頭避障 開",
       "目前畫面 Draw Calls 106、三角形 148708",
-      "全村整合 art=full：loaded，載入 12412 ms"
+      "全村整合 art=full：loaded，載入 15881 ms"
      ]
     },
     "繪製次數 ≤ 120（全村整合、medium 畫質、任何位置）": {
@@ -11115,20 +11095,20 @@
       },
       "spawn": {
        "drawCalls": 100,
-       "triangles": 168830,
+       "triangles": 162830,
        "casters": {
         "active": 25,
         "total": 53,
-        "triangles": 43494
+        "triangles": 40494
        }
       },
       "plaza_north": {
-       "drawCalls": 95,
-       "triangles": 151065,
+       "drawCalls": 96,
+       "triangles": 153065,
        "casters": {
-        "active": 15,
+        "active": 17,
         "total": 53,
-        "triangles": 38358
+        "triangles": 40358
        }
       },
       "east": {
@@ -11145,10 +11125,10 @@
     "移動規則：一般行走走上石階到高台（不跳躍）": {
      "ok": true,
      "detail": {
-      "x": -6.123233995736774e-16,
+      "x": -5.510910596163096e-16,
       "y": 2,
-      "z": 25.000000000000124,
-      "yaw": -6.123233995732532e-17
+      "z": 24.00000000000011,
+      "yaw": -6.123233995667142e-17
      }
     },
     "NPC 互動：9 個互動點都能靠近後按下（NPC 對話：名稱、職責；佈告欄：委託介面）": {
@@ -11445,7 +11425,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 98.435,
+         "t": 121.60160000000009,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -11459,7 +11439,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 98.435,
+         "t": 121.60160000000009,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -11560,7 +11540,7 @@
        "lod": 0,
        "paused": false,
        "blinkTargets": 0,
-       "nextAct": -31.4
+       "nextAct": -21.4
       },
       "far": {
        "anim": "Static",
@@ -11569,7 +11549,7 @@
        "lod": 1,
        "paused": false,
        "blinkTargets": 0,
-       "nextAct": -32
+       "nextAct": -22
       }
      }
     },
@@ -11642,8 +11622,8 @@
     "寵物在角色耳朵旁（停著時水平距離 0.15～0.6 m、高度在頭部附近 0.6～1.3 m）": {
      "ok": true,
      "detail": {
-      "earDist": 0.37118404579606756,
-      "earUp": 0.8586120190334003
+      "earDist": 0.3702557399746265,
+      "earUp": 0.8616265518989769
      }
     },
     "寵物不貼住、不穿透角色：跑步與快速轉身後，與頭部／身體的最小間距 ≥ 2 cm（含 B 端間距保護）": {
@@ -11654,7 +11634,7 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -27.8,
+      "minRawGapCm": -26.9,
       "minGapCm": 2,
       "corrections": 3,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
@@ -11665,7 +11645,7 @@
      "detail": [
       "  寵物商人洛恩：網格 1、三角形 5000",
       "玩家角色：Claude A 正式初心者 C1.0-B5b（c10b5b）｜novice_c10b5b_female_lite.glb（女、Lite）｜三角面 39955、網格 27（可繪製 26、骨架網格 26）、骨骼 17｜動作 Attack／Death／Hurt／Idle／Jump／Run｜陰影 柔和腳底陰影（A 預設）｜本幀 Draw Calls：主畫面 26、陰影貼圖 0｜來源 Claude A feature/render-stage7-world@1c858d10／art-novice-c10b5b（唯讀，未修改）",
-      "寵物：鳥・完成體（A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供））｜高度 0.22 m、三角面 1868、網格 6｜本幀 Draw Calls：主畫面 6｜與角色頭部／身體最小間距 2 cm（修正前 -27.8 cm，間距保護修正 3 次）"
+      "寵物：鳥・完成體（A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供））｜高度 0.22 m、三角面 1868、網格 6｜本幀 Draw Calls：主畫面 6｜與角色頭部／身體最小間距 2 cm（修正前 -26.9 cm，間距保護修正 3 次）"
      ]
     },
     "星願之泉星晶動畫（旋轉＋上下浮動）持續播放": {
@@ -11675,7 +11655,7 @@
        {
         "name": "WishFountain_crystal",
         "ry": 0,
-        "y": 0.020698964595794678
+        "y": -0.05274149030447006
        },
        {
         "name": "Portal_fx",
@@ -11685,14 +11665,14 @@
        {
         "name": "Portal_rune",
         "ry": 0,
-        "y": -0.04191479831933975
+        "y": 0.027508072555065155
        }
       ],
       "a2": [
        {
         "name": "WishFountain_crystal",
         "ry": 0,
-        "y": 0.05957868695259094
+        "y": -0.052854545414447784
        },
        {
         "name": "Portal_fx",
@@ -11702,7 +11682,7 @@
        {
         "name": "Portal_rune",
         "ry": 0,
-        "y": 0.015055181458592415
+        "y": -0.02771170064806938
        }
       ]
      }
@@ -11783,7 +11763,7 @@
     "art": {
      "on": true,
      "status": "loaded",
-     "loadMs": 12412,
+     "loadMs": 15881,
      "parts": {
       "環境": {
        "meshes": 2,
@@ -11995,32 +11975,32 @@
       "model": "pet_merchant67_lite"
      }
     },
-    "merchantStatic": {
-     "w1": {
-      "x": -4.132981069542964,
-      "z": -9.9778989511219,
-      "yaw": -2.7488935718910694,
-      "walking": false,
-      "station": 0,
-      "bearing": 202.5,
-      "anim": "Static",
-      "facing": -2.7488935718910694,
+    "merchantWalk": {
+     "start": {
+      "x": -9.064228323725265,
+      "z": -5.8719472830890345,
+      "yaw": -0.5748379858369131,
+      "walking": true,
+      "station": -1,
+      "bearing": 237.06420950774395,
+      "anim": "Walk",
+      "facing": -0.5748379858369131,
       "lod": 1,
       "paused": false,
-      "walkRate": 0.2
+      "walkRate": 0.9999931024115577
      },
-     "w2": {
-      "x": -4.132981069542964,
-      "z": -9.9778989511219,
-      "yaw": -2.7488935718910694,
-      "walking": false,
-      "station": 0,
-      "bearing": 202.5,
-      "anim": "Static",
-      "facing": -2.7488935718910694,
+     "steady": {
+      "x": -9.682518644041563,
+      "z": -4.784227493314627,
+      "yaw": -0.45892436751797766,
+      "walking": true,
+      "station": -1,
+      "bearing": 243.70557062550915,
+      "anim": "Walk",
+      "facing": -0.45892436751797766,
       "lod": 1,
       "paused": false,
-      "walkRate": 0.2
+      "walkRate": 0.9864754957762208
      }
     },
     "perf": {
@@ -12035,20 +12015,20 @@
      },
      "spawn": {
       "drawCalls": 100,
-      "triangles": 168830,
+      "triangles": 162830,
       "casters": {
        "active": 25,
        "total": 53,
-       "triangles": 43494
+       "triangles": 40494
       }
      },
      "plaza_north": {
-      "drawCalls": 95,
-      "triangles": 151065,
+      "drawCalls": 96,
+      "triangles": 153065,
       "casters": {
-       "active": 15,
+       "active": 17,
        "total": 53,
-       "triangles": 38358
+       "triangles": 40358
       }
      },
      "east": {
@@ -12174,7 +12154,7 @@
      },
      "spawn": {
       "activeMeshes": 104,
-      "activeTriangles": 168830,
+      "activeTriangles": 162830,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -12254,7 +12234,7 @@
        },
        "pet": {
         "meshes": 1,
-        "triangles": 5000
+        "triangles": 2000
        },
        "洛恩": {
         "meshes": 2,
@@ -12267,8 +12247,8 @@
       }
      },
      "plaza_north": {
-      "activeMeshes": 108,
-      "activeTriangles": 151157,
+      "activeMeshes": 107,
+      "activeTriangles": 153065,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -12311,8 +12291,8 @@
         "triangles": 9232
        },
        "WishFountain": {
-        "meshes": 7,
-        "triangles": 10460
+        "meshes": 6,
+        "triangles": 10368
        },
        "Platform": {
         "meshes": 3,
@@ -12647,10 +12627,10 @@
       "duplicates": []
      }
     },
-    "avgTriangles": 152616,
+    "avgTriangles": 151616,
     "triangleSplit": {
-     "total": 152616,
-     "scene": 110793,
+     "total": 151616,
+     "scene": 109793,
      "character": 39955,
      "pet": 1868,
      "perView": {
@@ -12661,16 +12641,16 @@
        "draws": 106
       },
       "spawn": {
-       "total": 168830,
+       "total": 162830,
        "character": 39955,
        "pet": 1868,
        "draws": 100
       },
       "plaza_north": {
-       "total": 151065,
+       "total": 153065,
        "character": 39955,
        "pet": 1868,
-       "draws": 95
+       "draws": 96
       },
       "east": {
        "total": 148756,
@@ -12681,11 +12661,11 @@
      }
     },
     "landscapeTrianglesInfo": {
-     "scene": 110793,
+     "scene": 109793,
      "budgetPortrait": 100000
     },
     "totalWithCharacter": {
-     "avg": 152616,
+     "avg": 151616,
      "budget": 100000,
      "over": true
     },
@@ -12884,7 +12864,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 98.435,
+        "t": 121.60160000000009,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -12898,7 +12878,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 98.435,
+        "t": 121.60160000000009,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -12929,7 +12909,7 @@
       "dialog": "西方傳送門未開放這座傳送門目前處於休眠狀態，尚未開放。\n      關閉"
      }
     ],
-    "fpsSoftware": 95,
+    "fpsSoftware": 100,
     "lod": {
      "near": {
       "anim": "Static",
@@ -12938,7 +12918,7 @@
       "lod": 0,
       "paused": false,
       "blinkTargets": 0,
-      "nextAct": -31.4
+      "nextAct": -21.4
      },
      "far": {
       "anim": "Static",
@@ -12947,7 +12927,7 @@
       "lod": 1,
       "paused": false,
       "blinkTargets": 0,
-      "nextAct": -32
+      "nextAct": -22
      }
     },
     "character": {
@@ -12977,12 +12957,12 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -23,
+      "minRawGapCm": -23.4,
       "minGapCm": 2,
-      "corrections": 61,
+      "corrections": 59,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
      },
-     "loadMs": 868
+     "loadMs": 1100
     },
     "characterActions": {
      "attackButton": "Attack",
@@ -12995,8 +12975,8 @@
     },
     "pet": {
      "still": {
-      "horizontal": 0.37118404579606756,
-      "height": 0.8586120190334003
+      "horizontal": 0.3702557399746265,
+      "height": 0.8616265518989769
      },
      "pet": {
       "id": "bird4",
@@ -13004,7 +12984,7 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -27.8,
+      "minRawGapCm": -26.9,
       "minGapCm": 2,
       "corrections": 3,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
@@ -13015,7 +12995,7 @@
       {
        "name": "WishFountain_crystal",
        "ry": 0,
-       "y": 0.020698964595794678
+       "y": -0.05274149030447006
       },
       {
        "name": "Portal_fx",
@@ -13025,14 +13005,14 @@
       {
        "name": "Portal_rune",
        "ry": 0,
-       "y": -0.04191479831933975
+       "y": 0.027508072555065155
       }
      ],
      "a2": [
       {
        "name": "WishFountain_crystal",
        "ry": 0,
-       "y": 0.05957868695259094
+       "y": -0.052854545414447784
       },
       {
        "name": "Portal_fx",
@@ -13042,7 +13022,7 @@
       {
        "name": "Portal_rune",
        "ry": 0,
-       "y": 0.015055181458592415
+       "y": -0.02771170064806938
       }
      ]
     },
@@ -13295,7 +13275,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 34.9
+        "nextAct": 22.3
        },
        "knight": {
         "anim": "Static",
@@ -13304,7 +13284,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 38.2
+        "nextAct": 29.4
        },
        "smith": {
         "anim": "Static",
@@ -13313,7 +13293,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 38.7
+        "nextAct": 22.6
        },
        "mage": {
         "anim": "Static",
@@ -13322,7 +13302,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 35.1
+        "nextAct": 30.9
        },
        "church": {
         "anim": "Static",
@@ -13331,7 +13311,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 39.5
+        "nextAct": 37.9
        },
        "circus": {
         "anim": "Static",
@@ -13340,7 +13320,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 28.7
+        "nextAct": 34.1
        },
        "warehouse": {
         "anim": "Static",
@@ -13349,7 +13329,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 26.9
+        "nextAct": 28.7
        },
        "guild": {
         "anim": "Static",
@@ -13358,7 +13338,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 32.5
+        "nextAct": 29.2
        }
       }
      }
@@ -13481,34 +13461,34 @@
       "guild": 0
      }
     },
-    "洛恩靜態站姿：不巡走、不播動作（3 秒內位置與面向不變）": {
+    "Stage 6.7 洛恩巡走：繞噴泉播放 Walk，播放速度跟隨實際移動速度（穩定步行 0.25～1.25 倍）": {
      "ok": true,
      "detail": {
-      "w1": {
-       "x": -4.132981069542964,
-       "z": -9.9778989511219,
-       "yaw": -2.7488935718910694,
-       "walking": false,
-       "station": 0,
-       "bearing": 202.5,
-       "anim": "Static",
-       "facing": -2.7488935718910694,
+      "start": {
+       "x": -5.446424204758949,
+       "z": -9.326117272574685,
+       "yaw": -1.0422268747258026,
+       "walking": true,
+       "station": -1,
+       "bearing": 210.28479878310156,
+       "anim": "Walk",
+       "facing": -1.0422268747258026,
        "lod": 1,
        "paused": false,
-       "walkRate": 1
+       "walkRate": 0.9999274275773767
       },
-      "w2": {
-       "x": -4.132981069542964,
-       "z": -9.9778989511219,
-       "yaw": -2.7488935718910694,
-       "walking": false,
-       "station": 0,
-       "bearing": 202.5,
-       "anim": "Static",
-       "facing": -2.7488935718910694,
+      "steady": {
+       "x": -6.478670409189158,
+       "z": -8.640997033276703,
+       "yaw": -0.9274490969480246,
+       "walking": true,
+       "station": -1,
+       "bearing": 216.8610810316586,
+       "anim": "Walk",
+       "facing": -0.9274490969480246,
        "lod": 1,
        "paused": false,
-       "walkRate": 0.2
+       "walkRate": 0.9999946776020454
       }
      }
     },
@@ -13716,14 +13696,14 @@
      "ok": true,
      "detail": {
       "arrival": {
-       "active": 36,
+       "active": 34,
        "total": 56,
-       "triangles": 61365
+       "triangles": 59365
       },
       "spawn": {
        "active": 49,
        "total": 56,
-       "triangles": 108329
+       "triangles": 100727
       },
       "plaza_north": {
        "active": 35,
@@ -13740,34 +13720,34 @@
     "村莊場景平均每幀三角面 ≤ 250000（不含玩家角色與寵物；含陰影貼圖繪製）": {
      "ok": true,
      "detail": {
-      "total": 412074,
-      "scene": 210241,
+      "total": 409168,
+      "scene": 207335,
       "character": 199965,
       "pet": 1868,
       "perView": {
        "arrival": {
-        "total": 400455,
+        "total": 398433,
         "character": 199965,
         "pet": 1868,
-        "draws": 103
+        "draws": 101
        },
        "spawn": {
-        "total": 439094,
+        "total": 431492,
         "character": 199965,
         "pet": 1868,
         "draws": 103
        },
        "plaza_north": {
-        "total": 423167,
+        "total": 420877,
         "character": 199965,
         "pet": 1868,
-        "draws": 107
+        "draws": 104
        },
        "east": {
-        "total": 385579,
+        "total": 385869,
         "character": 199965,
         "pet": 1868,
-        "draws": 93
+        "draws": 95
        }
       }
      }
@@ -13776,43 +13756,43 @@
      "ok": true,
      "detail": [
       "星願物語 Stage 6.4 星芽村 測試報告",
-      "時間 2026/11/28 16:32:47",
+      "時間 2026/11/28 17:18:12",
       "網址參數 ?map=village&art=full&quality=high&g=male",
       "裝置 Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6 Safari/605.1.15",
-      "模式 HQ（高畫質）：畫質 高畫質（來源：網址指定）、模型 HQ／載入 868 ms",
+      "模式 HQ（高畫質）：畫質 高畫質（來源：網址指定）、模型 HQ／載入 1222 ms",
       "陰影（實際）：一般柔化陰影 PCF 1024｜陰影貼圖 1024×1024，PCF，取樣品質 中",
       "解析度（實際）：要求上限 1.25x、實際 1x、framebuffer 390×844、Hardware Scaling 1、裝置 DPR 2｜動態解析度 已介入（第 2 級／1.25→1x）",
       "抗鋸齒（實際）：MSAA 要求 4x、後製管線 4x、渲染目標 無法讀取x、裝置上限 8x → 實際生效 4x｜HDR 關、後製管線 開",
       "村莊 V1.3 佔位網格 5、三角形 15512、文字標籤 13；建築 8、NPC 站位 9、出生／復活點 24、傳送門 4（開放 1）",
       "碰撞 圓形 40、矩形 10；鏡頭避障 開",
-      "目前畫面 Draw Calls 93、三角形 385579",
-      "全村整合 art=full：loaded，載入 1116 ms"
+      "目前畫面 Draw Calls 95、三角形 385869",
+      "全村整合 art=full：loaded，載入 1351 ms"
      ]
     },
     "繪製次數 ≤ 160（全村整合、high 畫質、任何位置）": {
      "ok": true,
      "detail": {
       "arrival": {
-       "drawCalls": 103,
-       "triangles": 400455,
+       "drawCalls": 101,
+       "triangles": 398433,
        "casters": {
-        "active": 36,
+        "active": 34,
         "total": 56,
-        "triangles": 61365
+        "triangles": 59365
        }
       },
       "spawn": {
        "drawCalls": 103,
-       "triangles": 439094,
+       "triangles": 431492,
        "casters": {
         "active": 49,
         "total": 56,
-        "triangles": 108329
+        "triangles": 100727
        }
       },
       "plaza_north": {
-       "drawCalls": 107,
-       "triangles": 423167,
+       "drawCalls": 104,
+       "triangles": 420877,
        "casters": {
         "active": 35,
         "total": 56,
@@ -13820,8 +13800,8 @@
        }
       },
       "east": {
-       "drawCalls": 93,
-       "triangles": 385579,
+       "drawCalls": 95,
+       "triangles": 385869,
        "casters": {
         "active": 21,
         "total": 56,
@@ -13833,10 +13813,10 @@
     "移動規則：一般行走走上石階到高台（不跳躍）": {
      "ok": true,
      "detail": {
-      "x": -5.204748896376258e-16,
+      "x": -5.510910596163096e-16,
       "y": 2,
-      "z": 23.500000000000103,
-      "yaw": -6.123233995454427e-17
+      "z": 24.00000000000011,
+      "yaw": -6.123233995667142e-17
      }
     },
     "NPC 互動：9 個互動點都能靠近後按下（NPC 對話：名稱、職責；佈告欄：委託介面）": {
@@ -14139,7 +14119,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 58.859,
+         "t": 72.046,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -14153,7 +14133,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 58.859,
+         "t": 72.046,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -14261,7 +14241,7 @@
        "lod": 0,
        "paused": false,
        "blinkTargets": 0,
-       "nextAct": -6.8
+       "nextAct": -9.5
       },
       "far": {
        "anim": "Static",
@@ -14270,7 +14250,7 @@
        "lod": 1,
        "paused": false,
        "blinkTargets": 0,
-       "nextAct": -7.2
+       "nextAct": -9.9
       }
      }
     },
@@ -14343,8 +14323,8 @@
     "寵物在角色耳朵旁（停著時水平距離 0.15～0.6 m、高度在頭部附近 0.6～1.3 m）": {
      "ok": true,
      "detail": {
-      "earDist": 0.3709571094096616,
-      "earUp": 0.8248440281102115
+      "earDist": 0.3717119072045085,
+      "earUp": 0.8461206262264431
      }
     },
     "寵物不貼住、不穿透角色：跑步與快速轉身後，與頭部／身體的最小間距 ≥ 2 cm（含 B 端間距保護）": {
@@ -14355,7 +14335,7 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -26.9,
+      "minRawGapCm": -27.1,
       "minGapCm": 2,
       "corrections": 4,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
@@ -14366,7 +14346,7 @@
      "detail": [
       "  寵物商人洛恩：網格 1、三角形 9602",
       "玩家角色：Claude A 正式初心者 C1.0-B5b（c10b5b）｜novice_c10b5b_male_hq.glb（男、HQ）｜三角面 199965、網格 27（可繪製 26、骨架網格 26）、骨骼 17｜動作 Attack／Death／Hurt／Idle／Jump／Run｜陰影 柔和腳底陰影（A 預設）｜本幀 Draw Calls：主畫面 26、陰影貼圖 0｜來源 Claude A feature/render-stage7-world@1c858d10／art-novice-c10b5b（唯讀，未修改）",
-      "寵物：鳥・完成體（A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供））｜高度 0.22 m、三角面 1868、網格 6｜本幀 Draw Calls：主畫面 6｜與角色頭部／身體最小間距 2 cm（修正前 -26.9 cm，間距保護修正 4 次）"
+      "寵物：鳥・完成體（A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供））｜高度 0.22 m、三角面 1868、網格 6｜本幀 Draw Calls：主畫面 6｜與角色頭部／身體最小間距 2 cm（修正前 -27.1 cm，間距保護修正 4 次）"
      ]
     },
     "星願之泉星晶動畫（旋轉＋上下浮動）持續播放": {
@@ -14376,7 +14356,7 @@
        {
         "name": "WishFountain_crystal",
         "ry": 0,
-        "y": 0.018745556473731995
+        "y": 0.05566072091460228
        },
        {
         "name": "Portal_fx",
@@ -14386,14 +14366,14 @@
        {
         "name": "Portal_rune",
         "ry": 0,
-        "y": 0.0405750535428524
+        "y": 0.012939837761223316
        }
       ],
       "a2": [
        {
         "name": "WishFountain_crystal",
         "ry": 0,
-        "y": -0.05639229714870453
+        "y": 0.03551552817225456
        },
        {
         "name": "Portal_fx",
@@ -14403,7 +14383,7 @@
        {
         "name": "Portal_rune",
         "ry": 0,
-        "y": -0.03832210972905159
+        "y": 0.04843347519636154
        }
       ]
      }
@@ -14499,7 +14479,7 @@
     "art": {
      "on": true,
      "status": "loaded",
-     "loadMs": 1116,
+     "loadMs": 1351,
      "parts": {
       "環境": {
        "meshes": 7,
@@ -14711,56 +14691,56 @@
       "model": "pet_merchant67_hq"
      }
     },
-    "merchantStatic": {
-     "w1": {
-      "x": -4.132981069542964,
-      "z": -9.9778989511219,
-      "yaw": -2.7488935718910694,
-      "walking": false,
-      "station": 0,
-      "bearing": 202.5,
-      "anim": "Static",
-      "facing": -2.7488935718910694,
+    "merchantWalk": {
+     "start": {
+      "x": -5.446424204758949,
+      "z": -9.326117272574685,
+      "yaw": -1.0422268747258026,
+      "walking": true,
+      "station": -1,
+      "bearing": 210.28479878310156,
+      "anim": "Walk",
+      "facing": -1.0422268747258026,
       "lod": 1,
       "paused": false,
-      "walkRate": 1
+      "walkRate": 0.9999274275773767
      },
-     "w2": {
-      "x": -4.132981069542964,
-      "z": -9.9778989511219,
-      "yaw": -2.7488935718910694,
-      "walking": false,
-      "station": 0,
-      "bearing": 202.5,
-      "anim": "Static",
-      "facing": -2.7488935718910694,
+     "steady": {
+      "x": -6.478670409189158,
+      "z": -8.640997033276703,
+      "yaw": -0.9274490969480246,
+      "walking": true,
+      "station": -1,
+      "bearing": 216.8610810316586,
+      "anim": "Walk",
+      "facing": -0.9274490969480246,
       "lod": 1,
       "paused": false,
-      "walkRate": 0.2
+      "walkRate": 0.9999946776020454
      }
     },
     "perf": {
      "arrival": {
-      "drawCalls": 103,
-      "triangles": 400455,
+      "drawCalls": 101,
+      "triangles": 398433,
       "casters": {
-       "active": 36,
+       "active": 34,
        "total": 56,
-       "triangles": 61365
+       "triangles": 59365
       }
      },
      "spawn": {
       "drawCalls": 103,
-      "triangles": 439094,
+      "triangles": 431492,
       "casters": {
        "active": 49,
        "total": 56,
-       "triangles": 108329
+       "triangles": 100727
       }
      },
      "plaza_north": {
-      "drawCalls": 107,
-      "triangles": 423167,
+      "drawCalls": 104,
+      "triangles": 420877,
       "casters": {
        "active": 35,
        "total": 56,
@@ -14768,8 +14748,8 @@
       }
      },
      "east": {
-      "drawCalls": 93,
-      "triangles": 385579,
+      "drawCalls": 95,
+      "triangles": 385869,
       "casters": {
        "active": 21,
        "total": 56,
@@ -14779,8 +14759,8 @@
     },
     "breakdown": {
      "arrival": {
-      "activeMeshes": 98,
-      "activeTriangles": 400455,
+      "activeMeshes": 95,
+      "activeTriangles": 398433,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -14807,7 +14787,7 @@
         "triangles": 199965
        },
        "__root__": {
-        "meshes": 15,
+        "meshes": 13,
         "triangles": 0
        },
        "Env": {
@@ -14859,8 +14839,8 @@
         "triangles": 2000
        },
        "洛恩": {
-        "meshes": 2,
-        "triangles": 290
+        "meshes": 1,
+        "triangles": 268
        },
        "NPC": {
         "meshes": 1,
@@ -14870,7 +14850,7 @@
      },
      "spawn": {
       "activeMeshes": 86,
-      "activeTriangles": 439094,
+      "activeTriangles": 431492,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -14935,8 +14915,8 @@
       }
      },
      "plaza_north": {
-      "activeMeshes": 98,
-      "activeTriangles": 423167,
+      "activeMeshes": 93,
+      "activeTriangles": 420877,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -14959,7 +14939,7 @@
         "triangles": 199965
        },
        "__root__": {
-        "meshes": 18,
+        "meshes": 16,
         "triangles": 0
        },
        "Env": {
@@ -15002,14 +14982,6 @@
         "meshes": 7,
         "triangles": 10507
        },
-       "pet": {
-        "meshes": 1,
-        "triangles": 2000
-       },
-       "洛恩": {
-        "meshes": 2,
-        "triangles": 290
-       },
        "NPC": {
         "meshes": 1,
         "triangles": 1977
@@ -15017,8 +14989,8 @@
       }
      },
      "east": {
-      "activeMeshes": 91,
-      "activeTriangles": 385579,
+      "activeMeshes": 95,
+      "activeTriangles": 385869,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -15037,7 +15009,7 @@
         "triangles": 199965
        },
        "__root__": {
-        "meshes": 15,
+        "meshes": 17,
         "triangles": 0
        },
        "Env": {
@@ -15083,6 +15055,10 @@
        "pet": {
         "meshes": 1,
         "triangles": 2000
+       },
+       "洛恩": {
+        "meshes": 2,
+        "triangles": 290
        },
        "NPC": {
         "meshes": 1,
@@ -15271,41 +15247,41 @@
       "duplicates": []
      }
     },
-    "avgTriangles": 412074,
+    "avgTriangles": 409168,
     "triangleSplit": {
-     "total": 412074,
-     "scene": 210241,
+     "total": 409168,
+     "scene": 207335,
      "character": 199965,
      "pet": 1868,
      "perView": {
       "arrival": {
-       "total": 400455,
+       "total": 398433,
        "character": 199965,
        "pet": 1868,
-       "draws": 103
+       "draws": 101
       },
       "spawn": {
-       "total": 439094,
+       "total": 431492,
        "character": 199965,
        "pet": 1868,
        "draws": 103
       },
       "plaza_north": {
-       "total": 423167,
+       "total": 420877,
        "character": 199965,
        "pet": 1868,
-       "draws": 107
+       "draws": 104
       },
       "east": {
-       "total": 385579,
+       "total": 385869,
        "character": 199965,
        "pet": 1868,
-       "draws": 93
+       "draws": 95
       }
      }
     },
     "totalWithCharacter": {
-     "avg": 412074,
+     "avg": 409168,
      "budget": 250000,
      "over": true
     },
@@ -15504,7 +15480,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 58.859,
+        "t": 72.046,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -15518,7 +15494,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 58.859,
+        "t": 72.046,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -15549,7 +15525,7 @@
       "dialog": "西方傳送門未開放這座傳送門目前處於休眠狀態，尚未開放。\n      關閉"
      }
     ],
-    "fpsSoftware": 105,
+    "fpsSoftware": 106,
     "lod": {
      "near": {
       "anim": "Static",
@@ -15558,7 +15534,7 @@
       "lod": 0,
       "paused": false,
       "blinkTargets": 0,
-      "nextAct": -6.8
+      "nextAct": -9.5
      },
      "far": {
       "anim": "Static",
@@ -15567,7 +15543,7 @@
       "lod": 1,
       "paused": false,
       "blinkTargets": 0,
-      "nextAct": -7.2
+      "nextAct": -9.9
      }
     },
     "character": {
@@ -15597,12 +15573,12 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -23,
+      "minRawGapCm": -23.5,
       "minGapCm": 2,
-      "corrections": 51,
+      "corrections": 43,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
      },
-     "loadMs": 478
+     "loadMs": 631
     },
     "characterActions": {
      "attackButton": "Attack",
@@ -15615,8 +15591,8 @@
     },
     "pet": {
      "still": {
-      "horizontal": 0.3709571094096616,
-      "height": 0.8248440281102115
+      "horizontal": 0.3717119072045085,
+      "height": 0.8461206262264431
      },
      "pet": {
       "id": "bird4",
@@ -15624,7 +15600,7 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -26.9,
+      "minRawGapCm": -27.1,
       "minGapCm": 2,
       "corrections": 4,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
@@ -15635,7 +15611,7 @@
       {
        "name": "WishFountain_crystal",
        "ry": 0,
-       "y": 0.018745556473731995
+       "y": 0.05566072091460228
       },
       {
        "name": "Portal_fx",
@@ -15645,14 +15621,14 @@
       {
        "name": "Portal_rune",
        "ry": 0,
-       "y": 0.0405750535428524
+       "y": 0.012939837761223316
       }
      ],
      "a2": [
       {
        "name": "WishFountain_crystal",
        "ry": 0,
-       "y": -0.05639229714870453
+       "y": 0.03551552817225456
       },
       {
        "name": "Portal_fx",
@@ -15662,7 +15638,7 @@
       {
        "name": "Portal_rune",
        "ry": 0,
-       "y": -0.03832210972905159
+       "y": 0.04843347519636154
       }
      ]
     },
@@ -15849,7 +15825,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 34.6
+        "nextAct": 26.9
        },
        "knight": {
         "anim": "Static",
@@ -15858,7 +15834,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 22.4
+        "nextAct": 26.4
        },
        "smith": {
         "anim": "Static",
@@ -15867,7 +15843,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 32.1
+        "nextAct": 27.2
        },
        "mage": {
         "anim": "Static",
@@ -15876,7 +15852,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 25.9
+        "nextAct": 31.4
        },
        "church": {
         "anim": "Static",
@@ -15885,7 +15861,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 22.3
+        "nextAct": 33.1
        },
        "circus": {
         "anim": "Static",
@@ -15894,7 +15870,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 25.1
+        "nextAct": 27.8
        },
        "warehouse": {
         "anim": "Static",
@@ -15903,7 +15879,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 23.3
+        "nextAct": 36.4
        },
        "guild": {
         "anim": "Static",
@@ -15912,7 +15888,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 36.4
+        "nextAct": 26.4
        }
       }
      }
@@ -16035,34 +16011,34 @@
       "guild": 0
      }
     },
-    "洛恩靜態站姿：不巡走、不播動作（3 秒內位置與面向不變）": {
+    "Stage 6.7 洛恩巡走：繞噴泉播放 Walk，播放速度跟隨實際移動速度（穩定步行 0.25～1.25 倍）": {
      "ok": true,
      "detail": {
-      "w1": {
-       "x": -4.132981069542964,
-       "z": -9.9778989511219,
-       "yaw": -2.7488935718910694,
-       "walking": false,
-       "station": 0,
-       "bearing": 202.5,
-       "anim": "Static",
-       "facing": -2.7488935718910694,
-       "lod": 1,
-       "paused": false,
-       "walkRate": 1
-      },
-      "w2": {
-       "x": -4.132981069542964,
-       "z": -9.9778989511219,
-       "yaw": -2.7488935718910694,
-       "walking": false,
-       "station": 0,
-       "bearing": 202.5,
-       "anim": "Static",
-       "facing": -2.7488935718910694,
+      "start": {
+       "x": -4.133785939943937,
+       "z": -9.977565524852334,
+       "yaw": -1.1780165784295058,
+       "walking": true,
+       "station": -1,
+       "bearing": 202.50462185954734,
+       "anim": "Walk",
+       "facing": -1.1780165784295058,
        "lod": 1,
        "paused": false,
        "walkRate": 0.2
+      },
+      "steady": {
+       "x": -4.608451385137917,
+       "z": -9.767403740545408,
+       "yaw": -1.1299462034295054,
+       "walking": true,
+       "station": -1,
+       "bearing": 205.2588514666586,
+       "anim": "Walk",
+       "facing": -1.1299462034295054,
+       "lod": 1,
+       "paused": false,
+       "walkRate": 0.747950312985753
       }
      }
     },
@@ -16277,7 +16253,7 @@
       "spawn": {
        "active": 25,
        "total": 53,
-       "triangles": 43494
+       "triangles": 40494
       },
       "plaza_north": {
        "active": 15,
@@ -16294,8 +16270,8 @@
     "村莊場景平均每幀三角面 ≤ 100000（不含玩家角色與寵物；含陰影貼圖繪製）": {
      "ok": true,
      "detail": {
-      "total": 133356,
-      "scene": 91533,
+      "total": 132083,
+      "scene": 90260,
       "character": 39955,
       "pet": 1868,
       "perView": {
@@ -16306,22 +16282,22 @@
         "draws": 82
        },
        "spawn": {
-        "total": 148736,
+        "total": 145736,
         "character": 39955,
         "pet": 1868,
         "draws": 84
        },
        "plaza_north": {
-        "total": 142063,
+        "total": 139681,
         "character": 39955,
         "pet": 1868,
-        "draws": 85
+        "draws": 81
        },
        "east": {
-        "total": 119740,
+        "total": 120030,
         "character": 39955,
         "pet": 1868,
-        "draws": 75
+        "draws": 77
        }
       }
      }
@@ -16330,17 +16306,17 @@
      "ok": true,
      "detail": [
       "星願物語 Stage 6.4 星芽村 測試報告",
-      "時間 2026/11/28 16:34:31",
+      "時間 2026/11/28 17:20:17",
       "網址參數 ?map=village&art=full&quality=medium&g=female",
       "裝置 Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6 Safari/605.1.15",
-      "模式 Lite 中畫質：畫質 中畫質（來源：網址指定）、模型 Lite／載入 325 ms",
+      "模式 Lite 中畫質：畫質 中畫質（來源：網址指定）、模型 Lite／載入 414 ms",
       "陰影（實際）：一般柔化陰影 PCF 1024｜陰影貼圖 1024×1024，PCF，取樣品質 中",
       "解析度（實際）：要求上限 1.25x、實際 1x、framebuffer 390×844、Hardware Scaling 1、裝置 DPR 2｜動態解析度 已介入（第 2 級／1.25→1x）",
       "抗鋸齒（實際）：MSAA 要求 2x、後製管線 2x、渲染目標 無法讀取x、裝置上限 8x → 實際生效 2x｜HDR 關、後製管線 開",
       "村莊 V1.3 佔位網格 5、三角形 12648、文字標籤 13；建築 8、NPC 站位 9、出生／復活點 24、傳送門 4（開放 1）",
       "碰撞 圓形 40、矩形 10；鏡頭避障 開",
-      "目前畫面 Draw Calls 75、三角形 119740",
-      "全村整合 art=full：loaded，載入 2936 ms"
+      "目前畫面 Draw Calls 77、三角形 120030",
+      "全村整合 art=full：loaded，載入 3732 ms"
      ]
     },
     "繪製次數 ≤ 120（全村整合、medium 畫質、任何位置）": {
@@ -16357,16 +16333,16 @@
       },
       "spawn": {
        "drawCalls": 84,
-       "triangles": 148736,
+       "triangles": 145736,
        "casters": {
         "active": 25,
         "total": 53,
-        "triangles": 43494
+        "triangles": 40494
        }
       },
       "plaza_north": {
-       "drawCalls": 85,
-       "triangles": 142063,
+       "drawCalls": 81,
+       "triangles": 139681,
        "casters": {
         "active": 15,
         "total": 53,
@@ -16374,8 +16350,8 @@
        }
       },
       "east": {
-       "drawCalls": 75,
-       "triangles": 119740,
+       "drawCalls": 77,
+       "triangles": 120030,
        "casters": {
         "active": 10,
         "total": 53,
@@ -16387,10 +16363,10 @@
     "移動規則：一般行走走上石階到高台（不跳躍）": {
      "ok": true,
      "detail": {
-      "x": -5.951783443856136e-16,
+      "x": -6.0038309328199e-16,
       "y": 2,
-      "z": 24.720000000000006,
-      "yaw": -6.123233995727493e-17
+      "z": 24.804999999999993,
+      "yaw": -6.123233995729457e-17
      }
     },
     "NPC 互動：9 個互動點都能靠近後按下（NPC 對話：名稱、職責；佈告欄：委託介面）": {
@@ -16693,7 +16669,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 35.11,
+         "t": 41.912,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -16707,7 +16683,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 35.11,
+         "t": 41.912,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -16815,7 +16791,7 @@
        "lod": 0,
        "paused": false,
        "blinkTargets": 0,
-       "nextAct": -11.9
+       "nextAct": -9.3
       },
       "far": {
        "anim": "Static",
@@ -16824,7 +16800,7 @@
        "lod": 1,
        "paused": false,
        "blinkTargets": 0,
-       "nextAct": -12.2
+       "nextAct": -9.6
       }
      }
     },
@@ -16864,8 +16840,8 @@
      "detail": {
       "run": [
        "Run",
-       5.000000000000023,
-       2.0746887966805074
+       4.999999999999982,
+       2.0746887966804906
       ],
       "idle": "Idle"
      }
@@ -16897,8 +16873,8 @@
     "寵物在角色耳朵旁（停著時水平距離 0.15～0.6 m、高度在頭部附近 0.6～1.3 m）": {
      "ok": true,
      "detail": {
-      "earDist": 0.3669716413058804,
-      "earUp": 0.8585538079868463
+      "earDist": 0.36717518529916815,
+      "earUp": 0.8340123357520284
      }
     },
     "寵物不貼住、不穿透角色：跑步與快速轉身後，與頭部／身體的最小間距 ≥ 2 cm（含 B 端間距保護）": {
@@ -16909,9 +16885,9 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -30.2,
+      "minRawGapCm": -28.7,
       "minGapCm": 2,
-      "corrections": 4,
+      "corrections": 3,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
      }
     },
@@ -16920,7 +16896,7 @@
      "detail": [
       "  寵物商人洛恩：網格 1、三角形 5000",
       "玩家角色：Claude A 正式初心者 C1.0-B5b（c10b5b）｜novice_c10b5b_female_lite.glb（女、Lite）｜三角面 39955、網格 27（可繪製 26、骨架網格 26）、骨骼 17｜動作 Attack／Death／Hurt／Idle／Jump／Run｜陰影 柔和腳底陰影（A 預設）｜本幀 Draw Calls：主畫面 26、陰影貼圖 0｜來源 Claude A feature/render-stage7-world@1c858d10／art-novice-c10b5b（唯讀，未修改）",
-      "寵物：鳥・完成體（A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供））｜高度 0.22 m、三角面 1868、網格 6｜本幀 Draw Calls：主畫面 6｜與角色頭部／身體最小間距 2 cm（修正前 -30.2 cm，間距保護修正 4 次）"
+      "寵物：鳥・完成體（A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供））｜高度 0.22 m、三角面 1868、網格 6｜本幀 Draw Calls：主畫面 6｜與角色頭部／身體最小間距 2 cm（修正前 -28.7 cm，間距保護修正 3 次）"
      ]
     },
     "星願之泉星晶動畫（旋轉＋上下浮動）持續播放": {
@@ -16930,7 +16906,7 @@
        {
         "name": "WishFountain_crystal",
         "ry": 0,
-        "y": -0.05787152424454689
+        "y": 0.009259588085114956
        },
        {
         "name": "Portal_fx",
@@ -16940,14 +16916,14 @@
        {
         "name": "Portal_rune",
         "ry": 0,
-        "y": 0.04075584560632706
+        "y": 0.04978150874376297
        }
       ],
       "a2": [
        {
         "name": "WishFountain_crystal",
         "ry": 0,
-        "y": 0.008624833077192307
+        "y": -0.058071013540029526
        },
        {
         "name": "Portal_fx",
@@ -16957,7 +16933,7 @@
        {
         "name": "Portal_rune",
         "ry": 0,
-        "y": -0.04918206110596657
+        "y": -0.031271547079086304
        }
       ]
      }
@@ -17041,7 +17017,7 @@
     "art": {
      "on": true,
      "status": "loaded",
-     "loadMs": 2936,
+     "loadMs": 3732,
      "parts": {
       "環境": {
        "meshes": 2,
@@ -17253,32 +17229,32 @@
       "model": "pet_merchant67_lite"
      }
     },
-    "merchantStatic": {
-     "w1": {
-      "x": -4.132981069542964,
-      "z": -9.9778989511219,
-      "yaw": -2.7488935718910694,
-      "walking": false,
-      "station": 0,
-      "bearing": 202.5,
-      "anim": "Static",
-      "facing": -2.7488935718910694,
-      "lod": 1,
-      "paused": false,
-      "walkRate": 1
-     },
-     "w2": {
-      "x": -4.132981069542964,
-      "z": -9.9778989511219,
-      "yaw": -2.7488935718910694,
-      "walking": false,
-      "station": 0,
-      "bearing": 202.5,
-      "anim": "Static",
-      "facing": -2.7488935718910694,
+    "merchantWalk": {
+     "start": {
+      "x": -4.133785939943937,
+      "z": -9.977565524852334,
+      "yaw": -1.1780165784295058,
+      "walking": true,
+      "station": -1,
+      "bearing": 202.50462185954734,
+      "anim": "Walk",
+      "facing": -1.1780165784295058,
       "lod": 1,
       "paused": false,
       "walkRate": 0.2
+     },
+     "steady": {
+      "x": -4.608451385137917,
+      "z": -9.767403740545408,
+      "yaw": -1.1299462034295054,
+      "walking": true,
+      "station": -1,
+      "bearing": 205.2588514666586,
+      "anim": "Walk",
+      "facing": -1.1299462034295054,
+      "lod": 1,
+      "paused": false,
+      "walkRate": 0.747950312985753
      }
     },
     "perf": {
@@ -17293,16 +17269,16 @@
      },
      "spawn": {
       "drawCalls": 84,
-      "triangles": 148736,
+      "triangles": 145736,
       "casters": {
        "active": 25,
        "total": 53,
-       "triangles": 43494
+       "triangles": 40494
       }
      },
      "plaza_north": {
-      "drawCalls": 85,
-      "triangles": 142063,
+      "drawCalls": 81,
+      "triangles": 139681,
       "casters": {
        "active": 15,
        "total": 53,
@@ -17310,8 +17286,8 @@
       }
      },
      "east": {
-      "drawCalls": 75,
-      "triangles": 119740,
+      "drawCalls": 77,
+      "triangles": 120030,
       "casters": {
        "active": 10,
        "total": 53,
@@ -17412,7 +17388,7 @@
      },
      "spawn": {
       "activeMeshes": 78,
-      "activeTriangles": 148736,
+      "activeTriangles": 145736,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -17477,8 +17453,8 @@
       }
      },
      "plaza_north": {
-      "activeMeshes": 91,
-      "activeTriangles": 142063,
+      "activeMeshes": 85,
+      "activeTriangles": 139681,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -17501,7 +17477,7 @@
         "triangles": 39955
        },
        "__root__": {
-        "meshes": 18,
+        "meshes": 16,
         "triangles": 0
        },
        "Env": {
@@ -17521,8 +17497,8 @@
         "triangles": 9232
        },
        "WishFountain": {
-        "meshes": 7,
-        "triangles": 10460
+        "meshes": 6,
+        "triangles": 10368
        },
        "Platform": {
         "meshes": 3,
@@ -17544,14 +17520,6 @@
         "meshes": 6,
         "triangles": 4819
        },
-       "pet": {
-        "meshes": 1,
-        "triangles": 2000
-       },
-       "洛恩": {
-        "meshes": 2,
-        "triangles": 290
-       },
        "NPC": {
         "meshes": 1,
         "triangles": 1977
@@ -17559,8 +17527,8 @@
       }
      },
      "east": {
-      "activeMeshes": 83,
-      "activeTriangles": 119740,
+      "activeMeshes": 87,
+      "activeTriangles": 120030,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -17579,7 +17547,7 @@
         "triangles": 39955
        },
        "__root__": {
-        "meshes": 15,
+        "meshes": 17,
         "triangles": 0
        },
        "Env": {
@@ -17625,6 +17593,10 @@
        "pet": {
         "meshes": 1,
         "triangles": 2000
+       },
+       "洛恩": {
+        "meshes": 2,
+        "triangles": 290
        },
        "NPC": {
         "meshes": 1,
@@ -17813,10 +17785,10 @@
       "duplicates": []
      }
     },
-    "avgTriangles": 133356,
+    "avgTriangles": 132083,
     "triangleSplit": {
-     "total": 133356,
-     "scene": 91533,
+     "total": 132083,
+     "scene": 90260,
      "character": 39955,
      "pet": 1868,
      "perView": {
@@ -17827,27 +17799,27 @@
        "draws": 82
       },
       "spawn": {
-       "total": 148736,
+       "total": 145736,
        "character": 39955,
        "pet": 1868,
        "draws": 84
       },
       "plaza_north": {
-       "total": 142063,
+       "total": 139681,
        "character": 39955,
        "pet": 1868,
-       "draws": 85
+       "draws": 81
       },
       "east": {
-       "total": 119740,
+       "total": 120030,
        "character": 39955,
        "pet": 1868,
-       "draws": 75
+       "draws": 77
       }
      }
     },
     "totalWithCharacter": {
-     "avg": 133356,
+     "avg": 132083,
      "budget": 100000,
      "over": true
     },
@@ -18046,7 +18018,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 35.11,
+        "t": 41.912,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -18060,7 +18032,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 35.11,
+        "t": 41.912,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -18091,7 +18063,7 @@
       "dialog": "西方傳送門未開放這座傳送門目前處於休眠狀態，尚未開放。\n      關閉"
      }
     ],
-    "fpsSoftware": 85,
+    "fpsSoftware": 83,
     "lod": {
      "near": {
       "anim": "Static",
@@ -18100,7 +18072,7 @@
       "lod": 0,
       "paused": false,
       "blinkTargets": 0,
-      "nextAct": -11.9
+      "nextAct": -9.3
      },
      "far": {
       "anim": "Static",
@@ -18109,7 +18081,7 @@
       "lod": 1,
       "paused": false,
       "blinkTargets": 0,
-      "nextAct": -12.2
+      "nextAct": -9.6
      }
     },
     "character": {
@@ -18139,12 +18111,12 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -23.9,
+      "minRawGapCm": -23.4,
       "minGapCm": 2,
-      "corrections": 18,
+      "corrections": 15,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
      },
-     "loadMs": 225
+     "loadMs": 303
     },
     "characterActions": {
      "attackButton": "Attack",
@@ -18157,8 +18129,8 @@
     },
     "pet": {
      "still": {
-      "horizontal": 0.3669716413058804,
-      "height": 0.8585538079868463
+      "horizontal": 0.36717518529916815,
+      "height": 0.8340123357520284
      },
      "pet": {
       "id": "bird4",
@@ -18166,9 +18138,9 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -30.2,
+      "minRawGapCm": -28.7,
       "minGapCm": 2,
-      "corrections": 4,
+      "corrections": 3,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
      }
     },
@@ -18177,7 +18149,7 @@
       {
        "name": "WishFountain_crystal",
        "ry": 0,
-       "y": -0.05787152424454689
+       "y": 0.009259588085114956
       },
       {
        "name": "Portal_fx",
@@ -18187,14 +18159,14 @@
       {
        "name": "Portal_rune",
        "ry": 0,
-       "y": 0.04075584560632706
+       "y": 0.04978150874376297
       }
      ],
      "a2": [
       {
        "name": "WishFountain_crystal",
        "ry": 0,
-       "y": 0.008624833077192307
+       "y": -0.058071013540029526
       },
       {
        "name": "Portal_fx",
@@ -18204,7 +18176,7 @@
       {
        "name": "Portal_rune",
        "ry": 0,
-       "y": -0.04918206110596657
+       "y": -0.031271547079086304
       }
      ]
     },
@@ -18391,7 +18363,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 26.1
+        "nextAct": 32.8
        },
        "knight": {
         "anim": "Static",
@@ -18400,7 +18372,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 33.6
+        "nextAct": 29.1
        },
        "smith": {
         "anim": "Static",
@@ -18409,7 +18381,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 24.4
+        "nextAct": 30.4
        },
        "mage": {
         "anim": "Static",
@@ -18418,7 +18390,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 35.2
+        "nextAct": 25.1
        },
        "church": {
         "anim": "Static",
@@ -18427,7 +18399,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 33.1
+        "nextAct": 23.2
        },
        "circus": {
         "anim": "Static",
@@ -18436,7 +18408,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 29.6
+        "nextAct": 36.9
        },
        "warehouse": {
         "anim": "Static",
@@ -18445,7 +18417,7 @@
         "lod": 1,
         "paused": false,
         "blinkTargets": 0,
-        "nextAct": 34.8
+        "nextAct": 28.5
        },
        "guild": {
         "anim": "Static",
@@ -18577,34 +18549,34 @@
       "guild": 0
      }
     },
-    "洛恩靜態站姿：不巡走、不播動作（3 秒內位置與面向不變）": {
+    "Stage 6.7 洛恩巡走：繞噴泉播放 Walk，播放速度跟隨實際移動速度（穩定步行 0.25～1.25 倍）": {
      "ok": true,
      "detail": {
-      "w1": {
-       "x": -4.132981069542964,
-       "z": -9.9778989511219,
-       "yaw": -2.7488935718910694,
-       "walking": false,
-       "station": 0,
-       "bearing": 202.5,
-       "anim": "Static",
-       "facing": -2.7488935718910694,
-       "lod": 1,
-       "paused": false,
-       "walkRate": 1
-      },
-      "w2": {
-       "x": -4.132981069542964,
-       "z": -9.9778989511219,
-       "yaw": -2.7488935718910694,
-       "walking": false,
-       "station": 0,
-       "bearing": 202.5,
-       "anim": "Static",
-       "facing": -2.7488935718910694,
+      "start": {
+       "x": -4.136852287060855,
+       "z": -9.97629456035854,
+       "yaw": -1.177709234679506,
+       "walking": true,
+       "station": -1,
+       "bearing": 202.52223135928216,
+       "anim": "Walk",
+       "facing": -1.177709234679506,
        "lod": 1,
        "paused": false,
        "walkRate": 0.2
+      },
+      "steady": {
+       "x": -4.658207126942354,
+       "z": -9.74377269657413,
+       "yaw": -1.1248459846795063,
+       "walking": true,
+       "station": -1,
+       "bearing": 205.55107247562705,
+       "anim": "Walk",
+       "facing": -1.1248459846795063,
+       "lod": 1,
+       "paused": false,
+       "walkRate": 0.790321834744199
       }
      }
     },
@@ -18810,8 +18782,8 @@
     "村莊場景平均每幀三角面 ≤ 100000（不含玩家角色與寵物；含陰影貼圖繪製）": {
      "ok": true,
      "detail": {
-      "total": 100916,
-      "scene": 58667,
+      "total": 100393,
+      "scene": 58144,
       "character": 40381,
       "pet": 1868,
       "perView": {
@@ -18828,16 +18800,16 @@
         "draws": 65
        },
        "plaza_north": {
-        "total": 98351,
+        "total": 95969,
         "character": 40381,
         "pet": 1868,
-        "draws": 73
+        "draws": 69
        },
        "east": {
-        "total": 99666,
+        "total": 99956,
         "character": 40381,
         "pet": 1868,
-        "draws": 68
+        "draws": 70
        }
       }
      }
@@ -18846,17 +18818,17 @@
      "ok": true,
      "detail": [
       "星願物語 Stage 6.4 星芽村 測試報告",
-      "時間 2026/11/28 16:35:39",
+      "時間 2026/11/28 17:21:39",
       "網址參數 ?map=village&art=full&quality=low&g=male",
       "裝置 Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6 Safari/605.1.15",
-      "模式 Lite 低畫質：畫質 低畫質（來源：網址指定）、模型 Lite／載入 289 ms",
+      "模式 Lite 低畫質：畫質 低畫質（來源：網址指定）、模型 Lite／載入 349 ms",
       "陰影（實際）：柔和腳底陰影（不使用陰影貼圖）｜陰影貼圖 不使用陰影貼圖",
       "解析度（實際）：要求上限 1x、實際 1x、framebuffer 390×844、Hardware Scaling 1、裝置 DPR 2｜動態解析度 未介入（階梯 1x）",
       "抗鋸齒（實際）：MSAA 要求 1x、沒有後製管線、畫布 MSAA 關、裝置上限 8x → 實際生效 1x｜HDR 關、後製管線 關",
       "村莊 V1.3 佔位網格 5、三角形 12648、文字標籤 13；建築 8、NPC 站位 9、出生／復活點 24、傳送門 4（開放 1）",
       "碰撞 圓形 40、矩形 10；鏡頭避障 開",
-      "目前畫面 Draw Calls 68、三角形 99666",
-      "全村整合 art=full：loaded，載入 2539 ms"
+      "目前畫面 Draw Calls 70、三角形 99956",
+      "全村整合 art=full：loaded，載入 3132 ms"
      ]
     },
     "繪製次數 ≤ 100（全村整合、low 畫質、任何位置）": {
@@ -18877,12 +18849,12 @@
        "casters": {
         "active": 0,
         "total": 0,
-        "triangles": 62499
+        "triangles": 59499
        }
       },
       "plaza_north": {
-       "drawCalls": 73,
-       "triangles": 98351,
+       "drawCalls": 69,
+       "triangles": 95969,
        "casters": {
         "active": 0,
         "total": 0,
@@ -18890,8 +18862,8 @@
        }
       },
       "east": {
-       "drawCalls": 68,
-       "triangles": 99666,
+       "drawCalls": 70,
+       "triangles": 99956,
        "casters": {
         "active": 0,
         "total": 0,
@@ -18903,10 +18875,10 @@
     "移動規則：一般行走走上石階到高台（不跳躍）": {
      "ok": true,
      "detail": {
-      "x": -5.49254089417588e-16,
+      "x": -5.89055110389877e-16,
       "y": 2,
-      "z": 23.97000000000001,
-      "yaw": -6.12323399566104e-17
+      "z": 24.619999999999997,
+      "yaw": -6.123233995724497e-17
      }
     },
     "NPC 互動：9 個互動點都能靠近後按下（NPC 對話：名稱、職責；佈告欄：委託介面）": {
@@ -19209,7 +19181,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 29.968,
+         "t": 37.435,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -19223,7 +19195,7 @@
        "triggerR": 2.6,
        "log": [
         {
-         "t": 29.968,
+         "t": 37.435,
          "map": "starsprout",
          "x": 5.3884459162483544e-15,
          "z": -42.5
@@ -19331,7 +19303,7 @@
        "lod": 0,
        "paused": false,
        "blinkTargets": 0,
-       "nextAct": 1.3
+       "nextAct": -14.3
       },
       "far": {
        "anim": "Static",
@@ -19340,7 +19312,7 @@
        "lod": 1,
        "paused": false,
        "blinkTargets": 0,
-       "nextAct": 1.1
+       "nextAct": -14.6
       }
      }
     },
@@ -19380,8 +19352,8 @@
      "detail": {
       "run": [
        "Run",
-       4.999999999999993,
-       2.2123893805309707
+       5.000000000000023,
+       2.212389380530984
       ],
       "idle": "Idle"
      }
@@ -19413,8 +19385,8 @@
     "寵物在角色耳朵旁（停著時水平距離 0.15～0.6 m、高度在頭部附近 0.6～1.3 m）": {
      "ok": true,
      "detail": {
-      "earDist": 0.36893898806461334,
-      "earUp": 0.8460440236828524
+      "earDist": 0.3681590266523091,
+      "earUp": 0.8237962381212574
      }
     },
     "寵物不貼住、不穿透角色：跑步與快速轉身後，與頭部／身體的最小間距 ≥ 2 cm（含 B 端間距保護）": {
@@ -19425,9 +19397,9 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -22,
+      "minRawGapCm": -21.5,
       "minGapCm": 2,
-      "corrections": 6,
+      "corrections": 3,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
      }
     },
@@ -19436,7 +19408,7 @@
      "detail": [
       "  寵物商人洛恩：網格 1、三角形 5000",
       "玩家角色：Claude A 正式初心者 C1.0-B5b（c10b5b）｜novice_c10b5b_male_lite.glb（男、Lite）｜三角面 40381、網格 27（可繪製 26、骨架網格 26）、骨骼 17｜動作 Attack／Death／Hurt／Idle／Jump／Run｜陰影 柔和腳底陰影（A 預設）｜本幀 Draw Calls：主畫面 26、陰影貼圖 0｜來源 Claude A feature/render-stage7-world@1c858d10／art-novice-c10b5b（唯讀，未修改）",
-      "寵物：鳥・完成體（A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供））｜高度 0.22 m、三角面 1868、網格 6｜本幀 Draw Calls：主畫面 6｜與角色頭部／身體最小間距 2 cm（修正前 -22 cm，間距保護修正 6 次）"
+      "寵物：鳥・完成體（A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供））｜高度 0.22 m、三角面 1868、網格 6｜本幀 Draw Calls：主畫面 6｜與角色頭部／身體最小間距 2 cm（修正前 -21.5 cm，間距保護修正 3 次）"
      ]
     },
     "星願之泉星晶動畫（旋轉＋上下浮動）持續播放": {
@@ -19446,7 +19418,7 @@
        {
         "name": "WishFountain_crystal",
         "ry": 0,
-        "y": 0.05895262956619263
+        "y": -0.05996252968907356
        },
        {
         "name": "Portal_fx",
@@ -19456,14 +19428,14 @@
        {
         "name": "Portal_rune",
         "ry": 0,
-        "y": -0.04349105432629585
+        "y": 0.02712167240679264
        }
       ],
       "a2": [
        {
         "name": "WishFountain_crystal",
         "ry": 0,
-        "y": -0.032151542603969574
+        "y": 0.027634715661406517
        },
        {
         "name": "Portal_fx",
@@ -19473,7 +19445,7 @@
        {
         "name": "Portal_rune",
         "ry": 0,
-        "y": 0.010757573880255222
+        "y": -0.04861203208565712
        }
       ]
      }
@@ -19557,7 +19529,7 @@
     "art": {
      "on": true,
      "status": "loaded",
-     "loadMs": 2539,
+     "loadMs": 3132,
      "parts": {
       "環境": {
        "meshes": 2,
@@ -19769,32 +19741,32 @@
       "model": "pet_merchant67_lite"
      }
     },
-    "merchantStatic": {
-     "w1": {
-      "x": -4.132981069542964,
-      "z": -9.9778989511219,
-      "yaw": -2.7488935718910694,
-      "walking": false,
-      "station": 0,
-      "bearing": 202.5,
-      "anim": "Static",
-      "facing": -2.7488935718910694,
-      "lod": 1,
-      "paused": false,
-      "walkRate": 1
-     },
-     "w2": {
-      "x": -4.132981069542964,
-      "z": -9.9778989511219,
-      "yaw": -2.7488935718910694,
-      "walking": false,
-      "station": 0,
-      "bearing": 202.5,
-      "anim": "Static",
-      "facing": -2.7488935718910694,
+    "merchantWalk": {
+     "start": {
+      "x": -4.136852287060855,
+      "z": -9.97629456035854,
+      "yaw": -1.177709234679506,
+      "walking": true,
+      "station": -1,
+      "bearing": 202.52223135928216,
+      "anim": "Walk",
+      "facing": -1.177709234679506,
       "lod": 1,
       "paused": false,
       "walkRate": 0.2
+     },
+     "steady": {
+      "x": -4.658207126942354,
+      "z": -9.74377269657413,
+      "yaw": -1.1248459846795063,
+      "walking": true,
+      "station": -1,
+      "bearing": 205.55107247562705,
+      "anim": "Walk",
+      "facing": -1.1248459846795063,
+      "lod": 1,
+      "paused": false,
+      "walkRate": 0.790321834744199
      }
     },
     "perf": {
@@ -19813,12 +19785,12 @@
       "casters": {
        "active": 0,
        "total": 0,
-       "triangles": 62499
+       "triangles": 59499
       }
      },
      "plaza_north": {
-      "drawCalls": 73,
-      "triangles": 98351,
+      "drawCalls": 69,
+      "triangles": 95969,
       "casters": {
        "active": 0,
        "total": 0,
@@ -19826,8 +19798,8 @@
       }
      },
      "east": {
-      "drawCalls": 68,
-      "triangles": 99666,
+      "drawCalls": 70,
+      "triangles": 99956,
       "casters": {
        "active": 0,
        "total": 0,
@@ -20001,8 +19973,8 @@
       }
      },
      "plaza_north": {
-      "activeMeshes": 92,
-      "activeTriangles": 98351,
+      "activeMeshes": 86,
+      "activeTriangles": 95969,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -20029,7 +20001,7 @@
         "triangles": 40381
        },
        "__root__": {
-        "meshes": 18,
+        "meshes": 16,
         "triangles": 0
        },
        "Env": {
@@ -20049,8 +20021,8 @@
         "triangles": 1868
        },
        "WishFountain": {
-        "meshes": 7,
-        "triangles": 10460
+        "meshes": 6,
+        "triangles": 10368
        },
        "Platform": {
         "meshes": 3,
@@ -20072,14 +20044,6 @@
         "meshes": 6,
         "triangles": 4819
        },
-       "pet": {
-        "meshes": 1,
-        "triangles": 2000
-       },
-       "洛恩": {
-        "meshes": 2,
-        "triangles": 290
-       },
        "NPC": {
         "meshes": 1,
         "triangles": 1977
@@ -20087,8 +20051,8 @@
       }
      },
      "east": {
-      "activeMeshes": 84,
-      "activeTriangles": 99666,
+      "activeMeshes": 88,
+      "activeTriangles": 99956,
       "groups": {
        "Grey-box/系統 PH_skyDome": {
         "meshes": 1,
@@ -20111,7 +20075,7 @@
         "triangles": 40381
        },
        "__root__": {
-        "meshes": 15,
+        "meshes": 17,
         "triangles": 0
        },
        "Env": {
@@ -20157,6 +20121,10 @@
        "pet": {
         "meshes": 1,
         "triangles": 2000
+       },
+       "洛恩": {
+        "meshes": 2,
+        "triangles": 290
        },
        "NPC": {
         "meshes": 1,
@@ -20344,10 +20312,10 @@
       "duplicates": []
      }
     },
-    "avgTriangles": 100916,
+    "avgTriangles": 100393,
     "triangleSplit": {
-     "total": 100916,
-     "scene": 58667,
+     "total": 100393,
+     "scene": 58144,
      "character": 40381,
      "pet": 1868,
      "perView": {
@@ -20364,21 +20332,21 @@
        "draws": 65
       },
       "plaza_north": {
-       "total": 98351,
+       "total": 95969,
        "character": 40381,
        "pet": 1868,
-       "draws": 73
+       "draws": 69
       },
       "east": {
-       "total": 99666,
+       "total": 99956,
        "character": 40381,
        "pet": 1868,
-       "draws": 68
+       "draws": 70
       }
      }
     },
     "totalWithCharacter": {
-     "avg": 100916,
+     "avg": 100393,
      "budget": 100000,
      "over": true
     },
@@ -20577,7 +20545,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 29.968,
+        "t": 37.435,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -20591,7 +20559,7 @@
       "triggerR": 2.6,
       "log": [
        {
-        "t": 29.968,
+        "t": 37.435,
         "map": "starsprout",
         "x": 5.3884459162483544e-15,
         "z": -42.5
@@ -20622,7 +20590,7 @@
       "dialog": "西方傳送門未開放這座傳送門目前處於休眠狀態，尚未開放。\n      關閉"
      }
     ],
-    "fpsSoftware": 68,
+    "fpsSoftware": 65,
     "lod": {
      "near": {
       "anim": "Static",
@@ -20631,7 +20599,7 @@
       "lod": 0,
       "paused": false,
       "blinkTargets": 0,
-      "nextAct": 1.3
+      "nextAct": -14.3
      },
      "far": {
       "anim": "Static",
@@ -20640,7 +20608,7 @@
       "lod": 1,
       "paused": false,
       "blinkTargets": 0,
-      "nextAct": 1.1
+      "nextAct": -14.6
      }
     },
     "character": {
@@ -20670,12 +20638,12 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -22.8,
+      "minRawGapCm": -23.7,
       "minGapCm": 2,
-      "corrections": 17,
+      "corrections": 10,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
      },
-     "loadMs": 699
+     "loadMs": 872
     },
     "characterActions": {
      "attackButton": "Attack",
@@ -20688,8 +20656,8 @@
     },
     "pet": {
      "still": {
-      "horizontal": 0.36893898806461334,
-      "height": 0.8460440236828524
+      "horizontal": 0.3681590266523091,
+      "height": 0.8237962381212574
      },
      "pet": {
       "id": "bird4",
@@ -20697,9 +20665,9 @@
       "size": 0.22,
       "triangles": 1868,
       "meshes": 6,
-      "minRawGapCm": -22,
+      "minRawGapCm": -21.5,
       "minGapCm": 2,
-      "corrections": 6,
+      "corrections": 3,
       "model": "A 的 PetFollower 程式預留外觀（正式寵物模型尚未提供）"
      }
     },
@@ -20708,7 +20676,7 @@
       {
        "name": "WishFountain_crystal",
        "ry": 0,
-       "y": 0.05895262956619263
+       "y": -0.05996252968907356
       },
       {
        "name": "Portal_fx",
@@ -20718,14 +20686,14 @@
       {
        "name": "Portal_rune",
        "ry": 0,
-       "y": -0.04349105432629585
+       "y": 0.02712167240679264
       }
      ],
      "a2": [
       {
        "name": "WishFountain_crystal",
        "ry": 0,
-       "y": -0.032151542603969574
+       "y": 0.027634715661406517
       },
       {
        "name": "Portal_fx",
@@ -20735,7 +20703,7 @@
       {
        "name": "Portal_rune",
        "ry": 0,
-       "y": 0.010757573880255222
+       "y": -0.04861203208565712
       }
      ]
     },
@@ -20790,5 +20758,5 @@
    "ok": true
   }
  ],
- "finishedAt": "2026-11-28T16:36:23.058Z"
+ "finishedAt": "2026-11-28T17:22:29.656Z"
 }
