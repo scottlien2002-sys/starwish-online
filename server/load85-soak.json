@@ -1,0 +1,70 @@
+{
+  "note": "CI／本機伺服器數據，不是 iPhone 實機結果（iPhone 畫面效能由實機測試填寫）",
+  "limits": {
+    "tickAvgMs": 10,
+    "tickMaxMs": 50,
+    "maxCorrectionCm": 200,
+    "positionMaxCm": 5
+  },
+  "env": {
+    "node": "v22.23.5",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "cores": 4,
+    "memGB": 15.3,
+    "ci": true
+  },
+  "crashed": false,
+  "scenarios": [
+    {
+      "players": 24,
+      "durationS": 300,
+      "joinMs": 1137,
+      "onlineAtStart": 24,
+      "onlineAtEnd": 24,
+      "notOnline": [],
+      "laggedBots": 5,
+      "server": {
+        "cpuPctAvg": 3.8,
+        "cpuPctMax": 9.2,
+        "rssMBMax": 154,
+        "rssGrowthMB": -27.3,
+        "heapGrowthMB": -12.8,
+        "heapMBMax": 38,
+        "tickAvgMs": 0.859,
+        "tickMaxMs": 3.883,
+        "bytesOutPerSecAvg": 419782,
+        "bytesInPerSecAvg": 27803,
+        "msgsOutPerSecAvg": 522,
+        "bytesOutPerPlayerPerSec": 17491
+      },
+      "clients": {
+        "cmdsOk": 666,
+        "cmdErrors": {
+          "out_of_range": 473,
+          "bad_target": 137,
+          "busy": 155,
+          "down": 32
+        },
+        "castsSeen": 666,
+        "displacements": 81,
+        "reconnects": 148,
+        "drops": 148,
+        "maxCorrectionCm": 161,
+        "snapCorrections": 0,
+        "duplicateEvents": 0,
+        "positionPairs": 296,
+        "positionMaxCm": 0
+      },
+      "junk": {
+        "sent": 2933,
+        "reopened": 58
+      },
+      "finalStats": {
+        "badMessages": 2933,
+        "kicked": 57
+      },
+      "samples": 299,
+      "pass": true
+    }
+  ]
+}

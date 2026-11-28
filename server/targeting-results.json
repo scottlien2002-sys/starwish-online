@@ -1,0 +1,240 @@
+{
+  "note": "Stage 8.6 指定目標測試設定（目標類型、MP、失效處理待 Claude A 正式規格）",
+  "attackValidation": {
+    "errors": {
+      "none": "need_target",
+      "player": "wrong_target_type",
+      "both": "bad_target",
+      "missing": "bad_target",
+      "far": "out_of_range",
+      "dead": "bad_target",
+      "badTp": "bad_target"
+    },
+    "rejectedCounters": {
+      "need_target": 1,
+      "wrong_target_type": 1,
+      "bad_target": 2,
+      "out_of_range": 1,
+      "busy": 1
+    }
+  },
+  "support": {
+    "errors": {
+      "monster": "wrong_target_type",
+      "none": "need_target",
+      "otherMap": "target_not_here",
+      "missing": "target_not_here",
+      "far": "out_of_range",
+      "down": "target_dead",
+      "guardOther": "wrong_target_type",
+      "noMp": "no_mp"
+    },
+    "heal": {
+      "k": "heal",
+      "c": 1,
+      "p": 1,
+      "t": 2,
+      "n": 30,
+      "hp": 80,
+      "q": 2
+    },
+    "mhGuarded": 5,
+    "base": 8,
+    "guarded": 5
+  },
+  "meteor": {
+    "hits": [
+      {
+        "t": 1,
+        "d": 48,
+        "ms": 0,
+        "cr": 0
+      },
+      {
+        "t": 2,
+        "d": 48,
+        "ms": 0,
+        "cr": 0
+      }
+    ],
+    "hp0": {
+      "T": 60,
+      "N": 60,
+      "F": 60
+    },
+    "hp1": {
+      "T": 12,
+      "N": 12,
+      "F": 60
+    },
+    "flightMs": 1259,
+    "expectedMs": 1307,
+    "watcherSame": true
+  },
+  "targetLost": {
+    "beforeRelease": {
+      "kinds": [
+        "cast",
+        "cancel",
+        "end"
+      ],
+      "cancel": {
+        "k": "cancel",
+        "c": 1,
+        "p": 1,
+        "why": "target_lost",
+        "q": 2
+      }
+    },
+    "boltDbg": {
+      "T": 3,
+      "N": 4,
+      "kr": {
+        "applied": true,
+        "killed": true
+      },
+      "alive": false,
+      "castT": 3
+    },
+    "boltAfterRelease": {
+      "kinds": [
+        "cast",
+        "end",
+        "hit"
+      ],
+      "hits": [
+        {
+          "k": "hit",
+          "c": 2,
+          "h": "bolt",
+          "p": 1,
+          "t": 3,
+          "d": 0,
+          "cr": 0,
+          "ms": 1,
+          "hp": 0,
+          "kl": 0,
+          "q": 6
+        }
+      ],
+      "fizzled": 1
+    },
+    "meteorAfterRelease": {
+      "hits": [
+        {
+          "k": "hit",
+          "c": 3,
+          "h": "meteor",
+          "p": 1,
+          "t": 2,
+          "d": 48,
+          "cr": 0,
+          "ms": 0,
+          "hp": 12,
+          "kl": 0,
+          "q": 8
+        },
+        {
+          "k": "hit",
+          "c": 3,
+          "h": "meteor",
+          "p": 1,
+          "t": 4,
+          "d": 48,
+          "cr": 0,
+          "ms": 0,
+          "hp": 12,
+          "kl": 0,
+          "q": 9
+        },
+        {
+          "k": "hit",
+          "c": 3,
+          "h": "meteor",
+          "p": 1,
+          "t": 6,
+          "d": 48,
+          "cr": 0,
+          "ms": 0,
+          "hp": 12,
+          "kl": 0,
+          "q": 10
+        }
+      ]
+    },
+    "heal_offline": [
+      "cast",
+      "cancel:target_offline",
+      "end"
+    ],
+    "heal_down": [
+      "cast",
+      "cancel:target_dead",
+      "end"
+    ]
+  },
+  "multi": {
+    "casts": [
+      1,
+      2,
+      3
+    ],
+    "hits": [
+      {
+        "c": 2,
+        "h": "bolt",
+        "t": 1,
+        "d": 26,
+        "ms": 0,
+        "kl": 0,
+        "hp": 34
+      },
+      {
+        "c": 2,
+        "h": "bolt",
+        "t": 2,
+        "d": 26,
+        "ms": 0,
+        "kl": 0,
+        "hp": 34
+      },
+      {
+        "c": 3,
+        "h": "bolt",
+        "t": 1,
+        "d": 26,
+        "ms": 0,
+        "kl": 0,
+        "hp": 8
+      },
+      {
+        "c": 3,
+        "h": "bolt",
+        "t": 2,
+        "d": 39,
+        "ms": 0,
+        "kl": 1,
+        "hp": 0
+      },
+      {
+        "c": 1,
+        "h": "meteor",
+        "t": 1,
+        "d": 48,
+        "ms": 0,
+        "kl": 1,
+        "hp": 0
+      }
+    ],
+    "ledgerBad": 0,
+    "killHits": 2,
+    "deaths": 2,
+    "cancels": 0,
+    "Thp": 0
+  },
+  "rules": {
+    "latencySlack": 0.75,
+    "impactSlack": 0.6,
+    "cooldownSlack": 0.05
+  }
+}
