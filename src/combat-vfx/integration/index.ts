@@ -10,4 +10,5 @@ export { VfxBudget, type VfxOwner, type VfxPriority } from "../core/budget.ts";
 export { CLASS_KITS, classKit, clipName, comboTemplate, chargeTemplate, projectileTemplate, aoeTemplate, buffTemplate, dashTemplate, validateSkillDef, FX_KEY_LIST, SFX_KEY_LIST, TBD } from "../core/classKits.ts";
 export { CLASS_VFX } from "../core/classes.ts";
 export { type DamageStyle } from "../fx/DamageNumbers.ts";
-export { JUNKYARD_ATTACK_FX, ELEMENT_PALETTE, attackFxFor, scaledTimes, type MonsterAttackFxDef, type MonsterElementFx } from "../core/monsterFx.ts";
+export { JUNKYARD_ATTACK_FX, ELEMENT_PALETTE, attackFxFor, scaledTimes, type MonsterAttackFxDef, type MonsterElementFx,
+  BOSS_SKILL_FX, skillTimeline, inCone, coneApex, type BossConeSkillDef, type BossSkillEvent, type BossSkillEventKind, type BossSkillStart } from "../core/monsterFx.ts";

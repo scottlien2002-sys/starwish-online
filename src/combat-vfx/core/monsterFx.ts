@@ -81,3 +81,82 @@ export function scaledTimes(def: MonsterAttackFxDef, rate = 1): { windupAt: numb
     telegraph: def.telegraph ? { from: def.telegraph.from / r, until: def.telegraph.until / r } : null,
   };
 }
+
+// ======================================================================= Boss 第二種攻擊（V1.1，獨立開發）
+/**
+ * M014 廢棄機甲王「魔導核心噴射」（動作 AttackCoreBlast，GLB M014_ScrapMechKing_Rig_V1_1，extras.monster.bossAttack2）。
+ * 時間來自動作檔；扇形半徑／角度、命中次數只是「預警美術的建議值」— 正式傷害、距離、冷卻、施放頻率由 A 決定，
+ * 伺服器（D）可以在開始事件裡帶入 A 的正式值覆蓋（BossSkillStart.radius / angleDeg）。
+ */
+export interface BossConeSkillDef {
+  id: string;
+  monster: string;
+  clip: string;
+  element: MonsterElementFx;
+  /** 蓄力（核心發光＋扇形預警）開始／結束＝噴射開始 */
+  chargeFrom: number;
+  releaseAt: number;
+  /** 噴射結束（命中時窗 releaseAt～jetEnd） */
+  jetEnd: number;
+  clipEnd: number;
+  /** 建議的命中事件時間（多段）；正式段數與傷害由 A 決定 */
+  hitTicks: number[];
+  /** 核心位置：Chest 骨的區域座標（公尺）；沒有骨骼節點時用 coreFallback（相對怪物原點：上方、前方） */
+  coreSocket: { bone: string; localOffset: [number, number, number] };
+  coreFallback: { up: number; forward: number };
+  /** 建議扇形：頂點在怪物前方 apexForward 公尺的地面 */
+  cone: { apexForward: number; radius: number; angleDeg: number };
+  /** 噴射往下的角度（度，依動畫胸口朝向量測） */
+  jetPitchDownDeg: number;
+  sfx: { charge: SfxKey; release: SfxKey; hit: SfxKey };
+  shake: number;
+}
+
+export const BOSS_SKILL_FX: Record<string, BossConeSkillDef> = {
+  M014_CoreBlast: {
+    id: "M014_CoreBlast", monster: "M014", clip: "AttackCoreBlast", element: "fire",
+    chargeFrom: 0.20, releaseAt: 1.60, jetEnd: 2.30, clipEnd: 3.0, hitTicks: [1.65, 1.90, 2.15],
+    coreSocket: { bone: "Chest", localOffset: [0.0, 0.476, 1.048] }, coreFallback: { up: 2.35, forward: 1.24 },
+    cone: { apexForward: 1.24, radius: 9.0, angleDeg: 50 }, jetPitchDownDeg: 11.8,
+    sfx: { charge: "charge", release: "release", hit: "explosion" }, shake: 0.35,
+  },
+};
+
+/**
+ * 多人同步用的事件表（給 D）：伺服器只需要在 Boss 開始施放時廣播一次
+ *   BossSkillStart { monsterId, skill: "M014_CoreBlast", startTime (伺服器時間), origin {x,z}, yaw, rate, radius?, angleDeg? }
+ * 每個客戶端用 skillTimeline() 算出同樣的時間點播放動作、預警、噴射；命中結果（誰被打到、傷害）由伺服器在
+ * 各個 hit 時間點判定後另外送出（扇形判定可用 inCone()，數值用 A 的正式值）。
+ */
+export type BossSkillEventKind = "chargeStart" | "telegraphStart" | "release" | "hit" | "jetEnd" | "telegraphEnd" | "end";
+export interface BossSkillEvent { t: number; kind: BossSkillEventKind; index?: number }
+export interface BossSkillStart {
+  monsterId: string; skill: string; startTime: number; origin: { x: number; z: number }; yaw: number; rate?: number;
+  radius?: number; angleDeg?: number;
+}
+
+export function skillTimeline(def: BossConeSkillDef, rate = 1): BossSkillEvent[] {
+  const r = rate > 0 ? rate : 1;
+  const ev: BossSkillEvent[] = [
+    { t: def.chargeFrom / r, kind: "chargeStart" }, { t: def.chargeFrom / r, kind: "telegraphStart" },
+    { t: def.releaseAt / r, kind: "telegraphEnd" }, { t: def.releaseAt / r, kind: "release" },
+    ...def.hitTicks.map((h, i) => ({ t: h / r, kind: "hit" as const, index: i })),
+    { t: def.jetEnd / r, kind: "jetEnd" }, { t: def.clipEnd / r, kind: "end" },
+  ];
+  return ev.sort((a, b) => a.t - b.t);
+}
+
+/** 扇形判定（XZ 平面）：給伺服器或客戶端預測使用；radius／angleDeg 請用 A 的正式值 */
+export function inCone(p: { x: number; z: number }, apex: { x: number; z: number }, yaw: number, radius: number, angleDeg: number): boolean {
+  const dx = p.x - apex.x, dz = p.z - apex.z; const d = Math.hypot(dx, dz);
+  if (d > radius) return false;
+  if (d < 1e-6) return true;
+  const fx = Math.sin(yaw), fz = Math.cos(yaw);
+  const cos = (dx * fx + dz * fz) / d;
+  return cos >= Math.cos((angleDeg * Math.PI) / 360);
+}
+
+/** 扇形頂點（地面）：怪物原點往前 apexForward */
+export function coneApex(def: BossConeSkillDef, origin: { x: number; z: number }, yaw: number): { x: number; z: number } {
+  return { x: origin.x + Math.sin(yaw) * def.cone.apexForward, z: origin.z + Math.cos(yaw) * def.cone.apexForward };
+}

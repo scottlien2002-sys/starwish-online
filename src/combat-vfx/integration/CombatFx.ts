@@ -33,7 +33,7 @@ import { ScreenFx } from "../fx/ScreenFx.ts";
 import { CameraFx } from "../fx/CameraFx.ts";
 import { CombatAudio } from "../fx/CombatAudio.ts";
 import { PALETTES } from "../fx/palette.ts";
-import { ELEMENT_PALETTE, scaledTimes, type MonsterAttackFxDef } from "../core/monsterFx.ts";
+import { ELEMENT_PALETTE, scaledTimes, coneApex, skillTimeline, type MonsterAttackFxDef, type BossConeSkillDef, type BossSkillEvent } from "../core/monsterFx.ts";
 
 export interface CombatFxConfig {
   scene: Scene;
@@ -133,6 +133,13 @@ const FOLLOW_FX = new Set<FxKey>(["magicCircle", "whirlRing", "chargeAura", "gro
 const GROUND_FX = new Set<FxKey>(["shockwave", "dustRing", "groundCrack", "debris", "lightPillar", "chargeRings"]);
 const IMPACT_FX = new Set<FxKey>(["areaBlast", "shockwave", "dustRing", "starBurst"]);
 
+interface BossSkillRun {
+  def: BossConeSkillDef;
+  src: { position(): Vector3; yaw(): number };
+  o: { rate?: number; startedAgo?: number; radius?: number; angleDeg?: number; core?: () => Vector3; selfInside?: () => boolean; onEvent?: (e: BossSkillEvent) => void };
+  cancelled: boolean;
+}
+
 interface MonsterAttackRun {
   def: MonsterAttackFxDef;
   src: { position(): Vector3; yaw(): number };
@@ -168,6 +175,8 @@ export class CombatFx {
   private hasGround = false;
   /** 統計：重要戰鬥特效（不省略）的次數 */
   private essentialCount = 0;
+  /** Boss 技能排程（bossSkill） */
+  private readonly bossEvents: { at: number; e: BossSkillEvent; run: BossSkillRun }[] = [];
   /** 怪物攻擊特效排程（monsterAttack）：時間到了在 updateVisuals 產生 */
   private readonly monsterEvents: { at: number; kind: "windup" | "telegraph" | "hit"; atk: MonsterAttackRun }[] = [];
 
@@ -470,6 +479,40 @@ export class CombatFx {
     return { cancel: () => { atk.cancelled = true; } };
   }
 
+  /**
+   * 扇形範圍提示（重要戰鬥特效）：Boss 前方噴射等。本地玩家在扇形內（或邊緣 margin 內）時一定顯示；Boss 預警一律顯示。
+   * apex＝扇形頂點（地面）、yaw＝朝向。
+   */
+  zoneCone(kind: "bossWarning" | "danger", apex: Vector3, yaw: number, radius: number, angleDeg: number,
+    o: { owner?: VfxOwner; duration?: number; margin?: number } = {}): boolean {
+    const owner = o.owner ?? "other";
+    const g = this.groundPoint(apex.x, apex.z);
+    const dx = this.listener.x - g.x, dz = this.listener.z - g.z, d = Math.hypot(dx, dz);
+    const within = d <= radius + (o.margin ?? 3) &&
+      (d < 1e-3 || (dx * Math.sin(yaw) + dz * Math.cos(yaw)) / d >= Math.cos(Math.min(Math.PI, ((angleDeg / 2 + 15) * Math.PI) / 180)));
+    const essential = within || kind === "bossWarning";
+    if (!essential && this.cullRemote(owner, g)) return false;
+    if (essential) this.essentialCount++;
+    this.vfx.coneWarning(g, yaw, radius, angleDeg, { owner, palette: "rose", duration: o.duration ?? 1.2, essential, distance: d });
+    return true;
+  }
+
+  /**
+   * Boss 第二種攻擊（M014「魔導核心噴射」，配方 BOSS_SKILL_FX）：在 Boss 開始播放 AttackCoreBlast 的同一格呼叫
+   * （多人：收到伺服器 BossSkillStart 時呼叫，startedAgo＝目前伺服器時間 − startTime，晚到的部分會自動補齊）。
+   * 依動作檔時間產生：核心蓄力光 → 扇形預警（蓄力期間，到噴射時填滿）→ 噴射火焰 → 每個 hit 時間點的命中閃光（只有畫面）。
+   * core：胸口核心的世界座標（建議傳 Chest 骨上的掛點；沒有就用配方的 coreFallback）。onEvent：給 A／D 的時間點回呼。
+   */
+  bossSkill(def: BossConeSkillDef, src: { position(): Vector3; yaw(): number },
+    o: { rate?: number; startedAgo?: number; radius?: number; angleDeg?: number; core?: () => Vector3; selfInside?: () => boolean;
+      onEvent?: (e: BossSkillEvent) => void } = {}): { cancel(): void; events: BossSkillEvent[] } {
+    const run: BossSkillRun = { def, src, o, cancelled: false };
+    const events = skillTimeline(def, o.rate ?? 1);
+    const t0 = this.now - (o.startedAgo ?? 0);
+    for (const e of events) this.bossEvents.push({ at: t0 + e.t, e, run });
+    return { cancel: () => { run.cancelled = true; }, events };
+  }
+
   /** 怪物受傷（沒有傷害數字的輕微受擊，例如其他玩家打的） */
   monsterHurt(at: Vector3, owner: VfxOwner = "other", palette: Palette = "steel"): void {
     if (!this.cullRemote(owner, at)) this.vfx.spawn("hitFlash", at, { owner, palette, scale: 0.7, distance: Vector3.Distance(at, this.listener) });
@@ -562,6 +605,14 @@ export class CombatFx {
         if (this.now + 1e-6 < e.at) continue;
         this.monsterEvents.splice(i, 1);
         this.runMonsterEvent(e.kind, e.atk, this.now - e.at);
+      }
+    }
+    if (this.bossEvents.length) {
+      const due = this.bossEvents.filter((b) => b.run.cancelled || this.now + 1e-6 >= b.at);
+      if (due.length) {
+        for (const b of due) this.bossEvents.splice(this.bossEvents.indexOf(b), 1);
+        due.sort((a, b) => a.at - b.at);
+        for (const b of due) if (!b.run.cancelled) this.runBossEvent(b.e, b.run, this.now - b.at);
       }
     }
     for (const st of this.actors.values()) {
@@ -663,6 +714,7 @@ export class CombatFx {
     this.playing.length = 0;
     this.deferred.length = 0;
     this.monsterEvents.length = 0;
+    this.bossEvents.length = 0;
     for (const st of this.actors.values()) st.trail?.dispose();
     this.actors.clear();
     this.vfx.dispose();
@@ -672,6 +724,46 @@ export class CombatFx {
   }
 
   // ------------------------------------------------------------------ 內部
+
+  private runBossEvent(e: BossSkillEvent, r: BossSkillRun, late: number): void {
+    const d = r.def; const pal = ELEMENT_PALETTE[d.element];
+    const pos = r.src.position(); const yaw = r.src.yaw();
+    const apex2 = coneApex(d, pos, yaw); const apex = this.groundPoint(apex2.x, apex2.z);
+    const radius = r.o.radius ?? d.cone.radius; const angle = r.o.angleDeg ?? d.cone.angleDeg;
+    const core = r.o.core?.() ?? pos.add(new Vector3(Math.sin(yaw) * d.coreFallback.forward, d.coreFallback.up, Math.cos(yaw) * d.coreFallback.forward));
+    const self = !!r.o.selfInside?.();
+    const rate = r.o.rate && r.o.rate > 0 ? r.o.rate : 1;
+    r.o.onEvent?.(e);
+    switch (e.kind) {
+      case "chargeStart": {
+        const dur = Math.max(0.1, (d.releaseAt - d.chargeFrom) / rate - late);
+        this.spawnFor("other", "chargeAura", core, { palette: pal, scale: 1.6, duration: dur, essential: true });
+        this.spawnFor("other", "chargeRings", core, { palette: pal, scale: 1.2, duration: dur, essential: true });
+        if (this.audio && Vector3.Distance(core, this.listener) < this.remoteCullDistance) this.audio.play(d.sfx.charge, 0.6, this.panOf(core));
+        break;
+      }
+      case "telegraphStart":
+        this.zoneCone("bossWarning", apex, yaw, radius, angle, { owner: "other", duration: Math.max(0.1, (d.releaseAt - d.chargeFrom) / rate - late) });
+        break;
+      case "release": {
+        const dur = Math.max(0.1, (d.jetEnd - d.releaseAt) / rate - late);
+        this.essentialCount++;
+        this.vfx.flameJet(core, yaw, (d.jetPitchDownDeg * Math.PI) / 180, radius, angle, { owner: "other", palette: pal, duration: dur, essential: true,
+          distance: Vector3.Distance(core, this.listener) });
+        this.audio?.play(d.sfx.release, 0.8, this.panOf(core));
+        break;
+      }
+      case "hit": {
+        // 只有畫面：在扇形中段地面放命中閃光；本地玩家在扇形內（由遊戲／伺服器判定後透過 selfInside 告知）才震動
+        const mid = this.groundPoint(apex.x + Math.sin(yaw) * radius * 0.55, apex.z + Math.cos(yaw) * radius * 0.55);
+        this.spawnFor("other", "areaBlast", mid, { palette: pal, scale: 1.2, essential: true });
+        if (self) { this.shake.shake(d.shake); this.audio?.play(d.sfx.hit); }
+        break;
+      }
+      default:
+        break;
+    }
+  }
 
   private runMonsterEvent(kind: "windup" | "telegraph" | "hit", a: MonsterAttackRun, late: number): void {
     const d = a.def; const pal = ELEMENT_PALETTE[d.element];
