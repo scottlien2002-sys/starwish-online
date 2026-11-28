@@ -84,7 +84,7 @@ for (const name of browsers) {
           const r = Math.max(2.4, h * 2.8 + (e.key.startsWith("M014") ? 3 : 0));
           for (const c of clips) {
             for (const [fi, f] of [0, 0.33, 0.66, 1].entries()) {
-              await page.evaluate(([n, t, rr, hh, hv]) => { window.__mshow.view(-Math.PI / 2 + 0.75, 1.25, rr, hh * 0.5 + hv * 0.5); window.__mshow.setFx(false); window.__mshow.pose(n, t); window.__mshow.render(); }, [c.name, c.duration * f, r, h, hover]);
+              await page.evaluate(([n, t, rr, hh, hv]) => { window.__mshow.view(Math.PI / 2 - 0.75, 1.25, rr, hh * 0.5 + hv * 0.5); window.__mshow.setFx(false); window.__mshow.pose(n, t); window.__mshow.render(); }, [c.name, c.duration * f, r, h, hover]);
               await shot(`${e.key}_${c.name}_${fi}`);
             }
           }
@@ -127,7 +127,7 @@ for (const name of browsers) {
     // 特效關鍵格截圖
     if (name === "chromium") {
       for (const [clip, times] of [["Attack", [0.1, 0.6, 1.0, 1.3, 1.37, 1.5, 2.0, 2.6]], ["AttackCoreBlast", [0.1, 0.8, 1.4, 1.62, 1.75, 2.0, 2.3, 2.9]]]) {
-        await page.evaluate(([c]) => { window.__mshow.view(-Math.PI / 2 + 0.55, 1.05, 16, 2.0); window.__mshow.setClip(c); }, [clip]);
+        await page.evaluate(([c]) => { window.__mshow.view(Math.PI / 2 - 0.9, 0.95, 18, 1.5); window.__mshow.setClip(c); }, [clip]);
         let tt = 0;
         for (const tm of times) {
           await page.evaluate(([dt]) => { let n = Math.round(dt * 60); while (n-- > 0) window.__mshow.step(1 / 60); window.__mshow.render(); }, [tm - tt]);

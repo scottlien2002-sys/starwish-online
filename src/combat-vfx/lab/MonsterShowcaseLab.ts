@@ -96,7 +96,7 @@ export async function startMonsterShowcaseLab(canvas: HTMLCanvasElement, hudRoot
   hemi.groundColor = new Color3(0.3, 0.28, 0.36);
   const sun = new DirectionalLight("sun", new Vector3(-0.4, -1, 0.6), scene);
   sun.intensity = 1.15;
-  const cam = new ArcRotateCamera("cam", -Math.PI / 2 + 0.6, 1.2, 5, new Vector3(0, 0.6, 0), scene);
+  const cam = new ArcRotateCamera("cam", Math.PI / 2 - 0.6, 1.2, 5, new Vector3(0, 0.6, 0), scene);
   cam.attachControl(canvas, true);
   cam.lowerRadiusLimit = 0.5;
   cam.wheelDeltaPercentage = 0.02;
@@ -121,6 +121,7 @@ export async function startMonsterShowcaseLab(canvas: HTMLCanvasElement, hudRoot
   axis.color = new Color3(1, 0.85, 0.3);
   let ring: LinesMesh | null = null;
 
+  // 鏡頭預設在怪物正前方偏右（Babylon 中 glTF 的 +Z＝怪物正前方，alpha＝π/2 在 +Z 那一側）
   const fx = new CombatFx({ scene, camera: cam, hudRoot, tier, env: "dark", audio: qs.get("mute") !== "1" });
   fx.setGround(() => 0);
 
