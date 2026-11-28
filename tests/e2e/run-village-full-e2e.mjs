@@ -418,7 +418,9 @@ for (const name of browsers) {
         const after = await V(() => window.__starwishVillage.charState());
         const pet = after.stats?.pet;
         run.results.pet = { still: { horizontal: earDist, height: earUp }, pet };
-        check("寵物在角色耳朵旁（停著時水平距離 0.15～0.6 m、高度在頭部附近 0.6～1.3 m）", still.pet?.visible && earDist !== null && earDist > 0.15 && earDist < 0.6 && earUp > 0.6 && earUp < 1.3, { earDist, earUp });
+        // Stage 7.1 寵物規則（A 的 PetFollower）：寵物中心＝頭部外緣（半寬約 0.32 m）＋可見間距 15～25 cm＋寵物半徑，
+        // 量的是離角色腳底中心的水平距離 → 約 0.6～0.85 m。B 的分支沿用 Stage 6 的舊跟隨程式（貼耳朵 0.6 m 內），整合後改用 7.1 規則
+        check("寵物在角色頭部側邊（停著時水平距離 0.45～0.95 m＝頭部外緣＋間距 15～25 cm、高度在頭部附近 0.6～1.3 m）", still.pet?.visible && earDist !== null && earDist > 0.45 && earDist < 0.95 && earUp > 0.6 && earUp < 1.3, { earDist, earUp });
         check("寵物不貼住、不穿透角色：跑步與快速轉身後，與頭部／身體的最小間距 ≥ 2 cm（含 B 端間距保護）", pet && pet.minGapCm !== null && pet.minGapCm >= 1.9, pet);
         const rep1 = await V(() => window.__starwishVillage.report());
         check("效能報告列出玩家角色與寵物的模型版本、三角面、Draw Calls", /玩家角色：Claude A 正式初心者 C1\.0-B5b/.test(rep1) && /novice_c10b5b_/.test(rep1) && /寵物：/.test(rep1) && /Draw Calls：主畫面/.test(rep1), rep1.split("\n").filter((l) => /玩家角色|寵物/.test(l)));
