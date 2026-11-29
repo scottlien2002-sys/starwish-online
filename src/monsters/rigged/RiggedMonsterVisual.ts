@@ -24,6 +24,7 @@ import {
   type Skeleton,
   StandardMaterial,
   TransformNode,
+  Vector3,
 } from "@babylonjs/core";
 import { GLTFFileLoader, GLTFLoaderAnimationStartMode } from "@babylonjs/loaders/glTF";
 import type { MonsterEffect, MonsterFace, MonsterPose, MonsterState } from "../anim/types.ts";
@@ -226,6 +227,15 @@ export class RiggedMonsterVisual implements IMonsterVisual {
   private castShadow = true;
   /** 測試用：手動跳格次數 */
   manualSteps = 0;
+  /** Stage 8.7：標準 7 段以外的動作（依 GLB 動作名稱） */
+  private readonly extraGroups = new Map<string, AnimationGroup>();
+  /**
+   * Stage 8.7：由伺服器時間驅動的動作（Boss 技能；playFrom）。播放期間不被狀態機的 attack／idle／move 重新開始，
+   * 播完回到待機。t＝這段動作目前的秒數（動作檔時間）
+   */
+  private ext: { name: string; g: AnimationGroup; t: number; len: number; rate: number; fps: number } | null = null;
+  /** 測試用：playFrom 次數與最後一次的起點 */
+  readonly extStats = { starts: 0, lastName: "", lastFrom: 0, ignoredStateRestarts: 0 };
 
   constructor(opts: RiggedVisualOptions) {
     this.opts = opts;
@@ -266,6 +276,9 @@ export class RiggedMonsterVisual implements IMonsterVisual {
       const k = RIG_CLIP_KEYS.find((kk) => this.spec.clips[kk] === src.name);
       if (!k) {
         g.stop();
+        // Stage 8.7：標準 7 段以外的動作（例如 M014 V1.1 的 AttackCoreBlast）：只給 playFrom 用
+        g.loopAnimation = false;
+        this.extraGroups.set(src.name, g);
         return;
       }
       g.stop();
@@ -320,6 +333,14 @@ export class RiggedMonsterVisual implements IMonsterVisual {
 
   onStateEnter(state: MonsterState): void {
     this.state = state;
+    // Boss 技能動作由伺服器時間決定：播放中不讓 attack／idle／move／hit 從頭重播（重連、快照晚到時）；死亡、重生才中斷
+    if (this.ext) {
+      if (state === "death" || state === "dead" || state === "respawn") this.endExt(false);
+      else {
+        this.extStats.ignoredStateRestarts++;
+        return;
+      }
+    }
     const f = this.spec.fades;
     switch (state) {
       case "idle":
@@ -396,6 +417,14 @@ export class RiggedMonsterVisual implements IMonsterVisual {
   }
 
   update(dt: number): void {
+    if (this.ext) {
+      const e = this.ext;
+      e.t += dt * e.rate;
+      if (this.animMode === "manual") this.extFrame(e);
+      if (e.t >= e.len) this.endExt(true);
+      this.updateBar();
+      return;
+    }
     if (this.hurtT > 0) {
       this.hurtT -= dt;
       if (this.hurtT <= 0) {
@@ -418,6 +447,69 @@ export class RiggedMonsterVisual implements IMonsterVisual {
       if (this.animMode === "manual") this.stepGroup(k, g, blending);
     }
     this.updateBar();
+  }
+
+  /**
+   * Stage 8.7：從動作的第 timeSec 秒開始播放（不從頭）。給伺服器同步的 Boss 技能用：
+   * 晚加入、斷線重連時，動作接在「已經過的時間 × 倍率」，和伺服器的命中時間一致。
+   * name＝GLB 動作名稱（Attack、AttackCoreBlast…）。回傳 false＝這隻沒有這段動作。
+   */
+  playFrom(name: string, timeSec: number, rate = 1): boolean {
+    const k = RIG_CLIP_KEYS.find((kk) => this.spec.clips[kk] === name);
+    const g = (k ? this.groups.get(k) : undefined) ?? this.extraGroups.get(name);
+    if (!g) return false;
+    const fps = g.targetedAnimations[0]?.animation.framePerSecond ?? 60;
+    const len = (g.to - g.from) / fps;
+    const t = Math.max(0, Math.min(len, timeSec));
+    for (const gg of this.groups.values()) if (gg !== g) gg.stop();
+    for (const gg of this.extraGroups.values()) if (gg !== g) gg.stop();
+    this.ext?.g.stop();
+    g.stop();
+    g.reset();
+    g.start(false, rate, g.from, g.to, false);
+    g.weight = -1;
+    this.ext = { name, g, t, len, rate, fps };
+    this.extFrame(this.ext);
+    if (this.animMode === "manual") g.pause();
+    this.hurtT = 0;
+    this.extStats.starts++;
+    this.extStats.lastName = name;
+    this.extStats.lastFrom = Math.round(t * 1000) / 1000;
+    return true;
+  }
+
+  /** 目前的伺服器同步動作（測試用）：名稱、動作檔秒數（由 Babylon 實際播放位置換算） */
+  extState(): { name: string; t: number; frameT: number; len: number } | null {
+    const e = this.ext;
+    if (!e) return null;
+    const mf = e.g.animatables[0]?.masterFrame;
+    return { name: e.name, t: Math.round(e.t * 1000) / 1000, frameT: mf === undefined ? -1 : Math.round(((mf - e.g.from) / e.fps) * 1000) / 1000, len: e.len };
+  }
+
+  private extFrame(e: { g: AnimationGroup; t: number; len: number; fps: number }): void {
+    (e.g.goToFrame as (frame: number) => AnimationGroup).call(e.g, e.g.from + Math.min(e.t, e.len) * e.fps);
+  }
+
+  private endExt(backToIdle: boolean): void {
+    const e = this.ext;
+    if (!e) return;
+    this.ext = null;
+    e.g.stop();
+    if (backToIdle) {
+      this.clip = "attack"; // 讓待機從頭淡入
+      this.loco = "idle";
+      if (this.state === "idle" || this.state === "move") this.updateLocomotion(true);
+      else this.play("idle", this.spec.fades.normal, 1);
+    }
+  }
+
+  /** 骨頭上的掛點世界座標（例如 M014 胸口核心：Chest＋(0, 0.476, 1.048)）；沒有這根骨頭回傳 null */
+  boneWorld(bone: string, offset: readonly [number, number, number] = [0, 0, 0]): Vector3 | null {
+    const b = this.skeleton?.bones.find((x) => x.name === bone || x.name.startsWith(`${bone}#`) || x.name.split("#")[0] === bone);
+    const node = b?.getTransformNode() ?? null;
+    if (!node) return null;
+    node.computeWorldMatrix(true);
+    return Vector3.TransformCoordinates(new Vector3(offset[0], offset[1], offset[2]), node.getWorldMatrix());
   }
 
   /** 手動模式：跳到這個片段目前應該在的格 */
@@ -520,6 +612,11 @@ export class RiggedMonsterVisual implements IMonsterVisual {
   }
 
   dispose(): void {
+    this.ext = null;
+    for (const g of this.extraGroups.values()) {
+      g.stop();
+      g.dispose();
+    }
     for (const g of this.groups.values()) {
       g.stop();
       g.dispose();

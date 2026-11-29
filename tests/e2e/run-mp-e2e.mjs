@@ -608,6 +608,13 @@ try {
         await sleep(500);
       }
       check("Stage 8.7：旋風斬（self_area）不選目標也能施放（伺服器接受）", rW.ok && (await waitOk(A, "skillsOk", okW)), { rW, last: (await field(A)).lastReject });
+      // RC2：技能列冷卻遮罩照伺服器（cast.cd）；馬上再按一次會被伺服器以冷卻拒絕或本機遮罩仍在
+      const fiW = await finfo(A);
+      const barW = (fiW.mp.skillBar ?? []).find((b) => b.id === "whirlwind");
+      const fW = fiW.mp.field;
+      mp87.cooldown = { barW, cdFromServer: fW.cdFromServer, cdMissing: fW.cdMissing, serverYawUsed: fW.serverYawUsed, bar: fiW.mp.skillBar };
+      check("Stage 8.7 RC2：技能冷卻遮罩用伺服器的冷卻（cast.cd；長度＝伺服器值、施放後遮罩出現）", fW.cdFromServer >= 1 && fW.cdMissing === 0 && !!barW && barW.total > 0, mp87.cooldown);
+      check("Stage 8.7 RC2：自己的施放方向用伺服器的 cast.y", fW.serverYawUsed >= 1, mp87.cooldown);
       await sleep(2200);
     });
     const pick2 = await play(A, () => {

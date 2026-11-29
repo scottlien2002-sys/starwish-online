@@ -54,6 +54,10 @@ export interface FieldHost {
   selfCast?(def: SkillDef, clip: ClipTiming, rate: number, c: number, targetNid: number): boolean;
   /** 自己的施放結束（end）或被伺服器中斷（cancel，cancelled＝true） */
   selfCastEnd?(c: number, cancelled: boolean): void;
+  /** Stage 8.7R：伺服器決定的施放方向（cast.y，弧度）→ 本人轉向 */
+  faceYaw?(yaw: number): void;
+  /** Stage 8.7：Boss 施放被伺服器取消（bcancel） */
+  bossCancel?(bc: number): void;
 }
 
 const ITEM_LABEL: Record<string, string> = { seed: "種子", egg: "孵化蛋", birdEgg: "鳥蛋", monsterMaterial: "怪物材料", shopFeed: "商店飼料", gold: "金幣" };
@@ -114,7 +118,27 @@ export class MpFieldCombat {
   readonly audio: CombatAudio | null;
   private readonly ownsFx: boolean;
   /** 統計（測試介面） */
-  readonly stats = { attacksSent: 0, attacksOk: 0, attacksRejected: 0, skillsSent: 0, skillsOk: 0, hitsShown: 0, castsShown: 0, remoteCastsShown: 0, picksSent: 0, picksOk: 0, picksRejected: 0, monsterHitsTaken: 0, damageDealt: 0, lastReject: "", displacementsShown: 0, duplicateEventsIgnored: 0, castsCancelled: 0, ownNumbers: 0 };
+  readonly stats = { attacksSent: 0, attacksOk: 0, attacksRejected: 0, skillsSent: 0, skillsOk: 0, hitsShown: 0, castsShown: 0, remoteCastsShown: 0, picksSent: 0, picksOk: 0, picksRejected: 0, monsterHitsTaken: 0, damageDealt: 0, lastReject: "", displacementsShown: 0, duplicateEventsIgnored: 0, castsCancelled: 0, ownNumbers: 0, duplicateDeathsIgnored: 0, duplicateExpIgnored: 0, cdFromServer: 0, cdMissing: 0, serverYawUsed: 0 };
+  /** 死亡／經驗去重（m＋l、sm＋sl；只保留最近 256 筆） */
+  private readonly onceKeys = new Set<string>();
+  private onceKey(k: string): boolean {
+    if (this.onceKeys.has(k)) return false;
+    this.onceKeys.add(k);
+    if (this.onceKeys.size > 256) this.onceKeys.delete(this.onceKeys.values().next().value!);
+    return true;
+  }
+  /**
+   * Stage 8.7 技能列冷卻遮罩：自己的 cast 事件帶的 cd（伺服器的冷卻長度，毫秒，從 st 起算）。
+   * 值＝冷卻結束的伺服器時間（毫秒）。伺服器沒送 cd 時不記錄（不自己假造冷卻時間）
+   */
+  readonly cooldownUntil = new Map<string, { until: number; total: number }>();
+  /** 剩餘冷卻（秒）與總長；沒有伺服器資料時回傳 null */
+  cooldown(skill: string): { left: number; total: number } | null {
+    const c = this.cooldownUntil.get(skill);
+    if (!c) return null;
+    const left = Math.max(0, (c.until - this.client.serverNow()) / 1000);
+    return { left, total: c.total / 1000 };
+  }
   /** Stage 8.7：星隕外觀落點（x,z）與當時目標位置（tx,tz）；測試用來確認外觀落點＝伺服器判定位置 */
   /** 星隕外觀統計（d＝這裡的簡化畫面；a＝A 的 CombatFx） */
   /** Stage 8.7 診斷：最近的施放（自己／其他玩家、有沒有時間軸、誰畫、處理了幾個畫面事件） */
@@ -393,6 +417,15 @@ export class MpFieldCombat {
         const clip = def ? this.clips[def.clip] : undefined;
         const self = e.p === me;
         const tl = def && clip ? new SkillTimeline(def, clip, e.r / 1000) : null;
+        if (self) {
+          if (typeof e.cd === "number" && e.cd > 0) {
+            this.cooldownUntil.set(e.s, { until: e.st + e.cd, total: e.cd });
+            this.stats.cdFromServer++;
+          } else if (e.s !== "attack") this.stats.cdMissing++;
+          // Stage 8.7R：方向由伺服器決定（cast.y）→ 自己的角色也轉向伺服器的方向，所有人看到的一致
+          this.host.faceYaw?.(e.y / 1000);
+          this.stats.serverYawUsed++;
+        }
         // Stage 8.7：自己的施放交給 A（C 的 CombatFx＋n75 技能動作）；A 接手時這裡只保留施放資料（命中時找特效用）
         const viaHost = !!(self && def && clip && this.host.selfCast?.(def, clip, e.r / 1000, e.c, e.t));
         let trail: WeaponTrail | null = null;
@@ -480,6 +513,11 @@ export class MpFieldCombat {
         return;
       }
       case "die": {
+        // Stage 8.7R：同一隻怪的同一條命（m＋l）只處理一次死亡（重連補送、q 重設後也不重播）
+        if (e.l !== undefined && !this.onceKey(`d${e.m}:${e.l}`)) {
+          this.stats.duplicateDeathsIgnored++;
+          return;
+        }
         const mc = this.byNid.get(e.m);
         if (mc && e.by === me) this.host.toast(`擊敗${mc.instance.definition.name}！`, 1200);
         // Stage 8.7：怪物死亡特效（C 的塵環＋星光碎片；與單人相同）。伺服器 die 事件只會到一次（去重）
@@ -490,6 +528,10 @@ export class MpFieldCombat {
         return;
       }
       case "exp":
+        if (e.sm !== undefined && e.sl !== undefined && e.p === me && !this.onceKey(`x${e.sm}:${e.sl}`)) {
+          this.stats.duplicateExpIgnored++;
+          return;
+        }
         if (e.p === me) this.host.toast(`經驗 +${e.n}${this.client.self && e.lv > this.client.self.level ? `・升級！Lv.${e.lv}` : ""}`, 1300);
         return;
       case "loot":
@@ -504,6 +546,10 @@ export class MpFieldCombat {
         return;
       }
       case "down":
+        return;
+      case "bcancel":
+        // Stage 8.7：Boss 施放取消 → C 的 BossCastSync 0.18 秒淡出（A 的整合程式處理）
+        this.host.bossCancel?.(e.bc);
         return;
       case "cancel": {
         // Stage 8.6：伺服器取消施放（目標在放出前失效等）→ 停止這次施放的畫面，不播命中

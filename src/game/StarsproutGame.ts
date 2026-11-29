@@ -59,6 +59,7 @@ import { WorldPanel } from "../ui/WorldPanel.ts";
 import { MODEL_LOD_LABEL, pickModelLod } from "./modelLod.ts";
 import { expToNext, gainExp } from "../core/progression.ts";
 import { FieldCombatFx } from "./fieldCombatFx.ts";
+import { MpBossSync } from "./bossSyncBridge.ts";
 import { skillById, type SkillDef } from "../combat-vfx/core/skills.ts";
 import type { ClipTiming as CfxClipTiming, SkillFxHandle } from "../combat-vfx/integration/index.ts";
 import { contactShadowQuality, renderExperimentsFromSearch } from "../render/renderExperiments.ts";
@@ -635,6 +636,7 @@ class StarsproutGame {
         if (map === "starsprout" || !this.ws) return;
         this.leaving = true;
         this.mpCastEnd(-1, true);
+        this.bossSync = null;
         this.fx?.dispose();
         this.ws.travelTo({ map, x: me.x, z: me.z, yaw: me.yaw }, this.isDownNow ? null : this.combat.hp);
       });
@@ -663,6 +665,11 @@ class StarsproutGame {
           // Stage 8.7：自己的施放由伺服器 cast 事件開始 → A 用 C 的 CombatFx 播完整特效與 n75 技能動作（命中、傷害仍等伺服器 hit 事件）
           selfCast: (def, clip, rate, c, targetNid) => this.mpCastStart(def, clip, rate, c, targetNid),
           selfCastEnd: (c, cancelled) => this.mpCastEnd(c, cancelled),
+          // Stage 8.7R：方向由伺服器決定（cast.y）
+          faceYaw: (y) => {
+            this.yaw = y;
+          },
+          bossCancel: (bc) => this.bossSync?.cancel(bc),
           rightDir: () => {
             const d = this.camera.camera.getDirection(Vector3.Right());
             return { x: d.x, z: d.z };
@@ -671,6 +678,18 @@ class StarsproutGame {
         this.gender,
       );
       mp.onCommand((id, ok, err) => this.mpField?.onCommandResult(id, ok, err));
+      // Stage 8.7 RC2：Boss 範圍技能的伺服器同步畫面（C 的 BossCastSync＋A 的 playFrom）。目前地圖沒有 Boss，接好待用
+      if (this.fx) {
+        const f = this.mpField;
+        this.bossSync = new MpBossSync(
+          this.fx.fx,
+          (nid) => {
+            const mc = f.monsterOf(nid);
+            return mc ? { x: () => mc.instance.currentPosition.x, z: () => mc.instance.currentPosition.z, yaw: () => mc.instance.yaw, visual: mc.visual } : null;
+          },
+          (x, z) => this.terrain.surface(x, z),
+        );
+      }
       mp.perf = this.perf;
       this.hud.toast("多人戰鬥（Stage 8.2 測試）：怪物、傷害、經驗、掉落都由伺服器判定", 4000);
     }
@@ -774,6 +793,7 @@ class StarsproutGame {
     this.downT = down && !deathClip ? Math.min(1, this.downT + dt / 0.4) : 0;
     root.rotation.x = this.downT > 0 ? -(Math.PI / 2) * 0.92 * (1 - Math.pow(1 - this.downT, 3)) : 0;
     if (this.downT > 0) root.position.y += 0.18 * this.downT;
+    if (this.bossSync && this.mpField) this.bossSync.update(this.mpField.client.bossCastsActive());
     if (this.fx) this.camera.shakeOffset = this.fx.updateVisuals(dt);
 
     this.camera.update(dt, this.pos, this.input.consumeCamera());
@@ -1495,6 +1515,7 @@ class StarsproutGame {
 
   // ---------------- Stage 8.7：多人技能（Target Lock → D 的伺服器驗證 → 伺服器 cast 事件 → C 的 CombatFx） ----------------
   /** 自己正在播的多人施放（伺服器 cast 事件開始；命中、傷害、MP、冷卻都由伺服器決定） */
+  private bossSync: MpBossSync | null = null;
   private mpCast: { c: number; def: SkillDef; handle: SkillFxHandle | null; t: number; dur: number; targetNid: number } | null = null;
   /** 自己的投射物外觀：星隕在飛行中追同一個目標（伺服器以命中當下的目標位置判定）；目標死亡後不再追（落在最後位置），重生的怪物不算原目標 */
   private readonly mpShots: { vis: { alive: boolean; pos: Vector3; steer(to: Vector3, k: number): void; dispose(burst?: boolean): void }; targetNid: number; origNid: number; sky: boolean; life: number }[] = [];
@@ -1682,17 +1703,30 @@ class StarsproutGame {
     });
   }
 
+  /** 技能列狀態（測試用）：每格的冷卻遮罩比例與剩餘秒數 */
+  skillBarState(): { id: string; mask: number; left: number; total: number }[] {
+    return this.skillBtns.map((b) => {
+      const m = /scaleY\(([\d.]+)\)/.exec(b.cd.style.transform);
+      const sc = this.mpField ? this.mpField.cooldown(b.id) : null;
+      return { id: b.id, mask: m ? Number(m[1]) : 0, left: Math.round((this.mpField ? sc?.left ?? 0 : this.skills?.cooldownLeft(b.id) ?? 0) * 100) / 100, total: this.mpField ? sc?.total ?? 0 : FieldSkills.list().find((d) => d.id === b.id)?.cooldown ?? 0 };
+    });
+  }
+
   private updateSkillBar(): void {
     this.skillBarT += 1;
     if (this.skillBarT % 4) return;
-    const busy = this.skills!.busy;
+    // Stage 8.7 RC2：多人的冷卻遮罩、施放中都照伺服器（cast 事件的 cd；沒送 cd 的伺服器就不畫遮罩，不自己假造）
+    const mpf = this.mpField;
+    const busy = mpf ? !!this.mpCast : this.skills!.busy;
     for (const b of this.skillBtns) {
       const def = FieldSkills.list().find((d) => d.id === b.id)!;
-      const left = this.skills!.cooldownLeft(b.id);
+      const sc = mpf ? mpf.cooldown(b.id) : null;
+      const left = mpf ? (sc?.left ?? 0) : this.skills!.cooldownLeft(b.id);
+      const total = mpf ? (sc?.total ?? 0) : def.cooldown;
       const v = `${busy ? 1 : 0}|${Math.ceil(left * 10)}`;
       if (v === b.last) continue;
       b.last = v;
-      b.cd.style.transform = `scaleY(${def.cooldown > 0 ? Math.min(1, left / def.cooldown) : 0})`;
+      b.cd.style.transform = `scaleY(${total > 0 ? Math.min(1, left / total) : 0})`;
       b.el.style.opacity = busy ? "0.7" : "1";
     }
   }
@@ -2054,7 +2088,7 @@ class StarsproutGame {
           drops: self.dropCount,
           picked: self.picked,
           loot: self.loot.drops.length,
-          mp: self.ws?.mp ? { state: self.ws.mp.client.state, pid: self.ws.mp.client.pid, room: self.ws.mp.client.room, down: self.ws.mp.client.down, stats: { ...self.ws.mp.client.stats }, server: { ...self.ws.mp.client.server }, remotes: self.ws.mp.remoteInfo(), field: self.mpField?.info() ?? null, look: self.look ? { weapon: self.look.weapon?.kind ?? null, hairTinted: self.look.hairTinted } : null } : null,
+          mp: self.ws?.mp ? { state: self.ws.mp.client.state, pid: self.ws.mp.client.pid, room: self.ws.mp.client.room, down: self.ws.mp.client.down, stats: { ...self.ws.mp.client.stats }, server: { ...self.ws.mp.client.server }, remotes: self.ws.mp.remoteInfo(), field: self.mpField?.info() ?? null, bossSync: self.bossSync?.info() ?? null, skillBar: self.skillBarState(), look: self.look ? { weapon: self.look.weapon?.kind ?? null, hairTinted: self.look.hairTinted } : null } : null,
           monsters: self.monsters.map((m) => {
             const v = m.visual instanceof RiggedMonsterVisual ? m.visual : null;
             return {

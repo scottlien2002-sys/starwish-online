@@ -18,7 +18,9 @@ export type FxKey =
   // 六職業共用架構預留（展示方向，非正式技能）：騎士光盾／盾擊／突刺、鐵匠鍛造火花、祭司治療／增益、小丑道具
   | "lightShield" | "shieldBash" | "thrustLine" | "forgeSparks" | "healAura" | "buffOrbit" | "propBurst";
 export type SfxKey = "swish" | "swishHeavy" | "staffSwing" | "hit" | "hitHeavy" | "crit" | "cast" | "bolt" | "magicHit" | "explosion" | "groundImpact" | "charge" | "release" | "jump" | "land" | "whirl" | "shieldBash" | "heal";
-export type Palette = "steel" | "azure" | "star" | "gold" | "rose";
+export type Palette = "steel" | "azure" | "star" | "gold" | "rose"
+  // 怪物屬性（Lv11 起，星廢垃圾場）：水 tide、火 ember、木 leaf、光 radiant、暗 umbra — 只是顏色，不含任何屬性規則
+  | "tide" | "ember" | "leaf" | "radiant" | "umbra";
 
 export type HitShape =
   | { type: "cone"; radius: number; angleDeg: number }

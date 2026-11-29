@@ -291,6 +291,31 @@ export const M007_CROWN_HAMMER_RABBIT: RiggedMonsterSpec = Object.freeze({
   heightM: 2.7,
 });
 
+/**
+ * M014 廢棄機甲王 Rig V1.1（Lv.20 BOSS，火；16 關節；C 的 M008～M014 交付 §2、§10、§15）。2026-11-29 使用者指定正式採用 V1.1。
+ * 標準 7 段＋第 8 段 AttackCoreBlast（魔導核心噴射；由伺服器 boss 事件驅動，用 RiggedMonsterVisual.playFrom）。
+ * 尺寸、碰撞半徑是 C 的建議值；正式能力值、兩招的傷害／冷卻／範圍由 A／D 另外決定（這裡不設定）。
+ * 星廢垃圾場正式地圖（B）交接前不放進任何地圖的出生表（FIELD_RIGGED_SPAWNS 不含它）。
+ */
+export const M014_SCRAP_MECH_KING_V11: RiggedMonsterSpec = Object.freeze({
+  modelId: "m014_scrap_mech_king_v1_1",
+  monsterId: "scrap_mech_king",
+  label: "M014 廢棄機甲王 Rig V1.1",
+  files: { hq: "monsters/m014/M014_ScrapMechKing_Rig_V1_1_HQ.glb", lite: "monsters/m014/M014_ScrapMechKing_Rig_V1_1_Lite.glb" },
+  clips: STD_CLIPS,
+  expect: { joints: 16, durations: { idle: 3.6, move: 1.4, run: 0.96, attack: 2.6, hurt: 0.7, death: 2.6, respawn: 2.0 } },
+  locomotion: { moveNativeMps: 1.2, runNativeMps: 2.6, runThresholdMps: 1.9, hysteresisMps: 0.1, stopMps: 0.05, ratioMin: 0.6, ratioMax: 1.5 },
+  attackHitTime: 1.35,
+  ...RIG_COMMON,
+  deathHold: 2.0,
+  bodyRadius: 2.0,
+  hpBarHeight: 4.85,
+  heightM: 4.5,
+});
+
+/** M014 V1.1 的額外動作與胸口核心掛點（GLB extras.monster.bossAttack2.coreSocket） */
+export const M014_EXTRA = Object.freeze({ coreBlastClip: "AttackCoreBlast", coreBone: "Chest", coreOffset: [0, 0.476, 1.048] as const });
+
 /** 接口測試替身（灰色方塊；只用在 ?lab=rigged 與自動測試） */
 export const RIG_CONTRACT_FIXTURE: RiggedMonsterSpec = Object.freeze({
   ...M004_WINDFEATHER_FOX,
@@ -301,7 +326,7 @@ export const RIG_CONTRACT_FIXTURE: RiggedMonsterSpec = Object.freeze({
   fixture: true,
 });
 
-export const RIGGED_MONSTERS: readonly RiggedMonsterSpec[] = [M002_MOSS_HORN_BEAST, M003_CLOUD_FLUFF_BIRD, M004_WINDFEATHER_FOX, M005_NEBULA_SHEEP, M006_CARROT_KING, M007_CROWN_HAMMER_RABBIT, RIG_CONTRACT_FIXTURE];
+export const RIGGED_MONSTERS: readonly RiggedMonsterSpec[] = [M002_MOSS_HORN_BEAST, M003_CLOUD_FLUFF_BIRD, M004_WINDFEATHER_FOX, M005_NEBULA_SHEEP, M006_CARROT_KING, M007_CROWN_HAMMER_RABBIT, M014_SCRAP_MECH_KING_V11, RIG_CONTRACT_FIXTURE];
 
 /**
  * 星芽原野的骨骼動畫怪物出生區（區域編號對應 maps/starsprout/layout.ts 的 ZONES）。

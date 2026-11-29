@@ -27,7 +27,7 @@ const SFX_REC: Record<SfxKey, true> = {
   swish: true, swishHeavy: true, staffSwing: true, hit: true, hitHeavy: true, crit: true, cast: true, bolt: true, magicHit: true, explosion: true,
   groundImpact: true, charge: true, release: true, jump: true, land: true, whirl: true, shieldBash: true, heal: true,
 };
-const PAL_REC: Record<Palette, true> = { steel: true, azure: true, star: true, gold: true, rose: true };
+const PAL_REC: Record<Palette, true> = { steel: true, azure: true, star: true, gold: true, rose: true, tide: true, ember: true, leaf: true, radiant: true, umbra: true };
 const CLASS_REC: Record<ClassId, true> = { novice: true, swordsman: true, knight: true, blacksmith: true, mage: true, priest: true, clown: true };
 export const FX_KEY_LIST = Object.freeze(Object.keys(FX_REC) as FxKey[]);
 export const SFX_KEY_LIST = Object.freeze(Object.keys(SFX_REC) as SfxKey[]);

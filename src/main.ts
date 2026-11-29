@@ -186,6 +186,30 @@ function main(): void {
         });
       return;
     }
+    // ?lab=monsters：怪物展示測試頁（Claude C；星廢垃圾場 M008～M014、M014 V1.1 集中驗收）&m=M008&q=hq|lite&clip=Idle&fx=0&manual=1
+    if (lab === "monsters") {
+      document.body.classList.add("lab-mode");
+      void import("./combat-vfx/lab/MonsterShowcaseLab.ts")
+        .then((m) => m.startMonsterShowcaseLab(canvas, hudRoot))
+        .then(() => hideBoot())
+        .catch((err: unknown) => {
+          console.error(err);
+          fail(`怪物展示測試頁載入失敗：${err instanceof Error ? err.message : String(err)}`);
+        });
+      return;
+    }
+    // ?lab=bosssync：Boss 伺服器同步獨立測試（Claude A；M014 V1.1＋C 的 BossCastSync，模擬 D 的 boss 事件）&manual=1&q=hq|lite
+    if (lab === "bosssync") {
+      document.body.classList.add("lab-mode");
+      void import("./lab/BossSyncLab.ts")
+        .then((m) => m.startBossSyncLab(canvas, hudRoot))
+        .then(() => hideBoot())
+        .catch((err: unknown) => {
+          console.error(err);
+          fail(`Boss 同步測試頁載入失敗：${err instanceof Error ? err.message : String(err)}`);
+        });
+      return;
+    }
     if (lab === "rigged") {
       document.body.classList.add("lab-mode");
       void import("./lab/RiggedMonsterLab.ts")

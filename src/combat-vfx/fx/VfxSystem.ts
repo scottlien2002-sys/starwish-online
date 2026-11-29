@@ -27,6 +27,7 @@ import {
   TransformNode,
   Quaternion,
   Vector3,
+  VertexData,
 } from "@babylonjs/core";
 import type { FxKey, Palette } from "../core/skills.ts";
 import { VFX_QUALITY, type VfxQualityConfig, type VfxTier, particleCount } from "../core/quality.ts";
@@ -74,6 +75,11 @@ interface MeshFx {
   /** 地形傾斜（斜坡上的平面地面特效貼著坡面）：mesh 與各層的父節點；位置仍以世界座標計算 */
   tilt?: TransformNode;
   tiltOn?: boolean;
+  /** 所屬群組（一次施放）：取消施放時整組淡出（fadeGroup） */
+  group: number;
+  /** 淡出開始時間（f.t）與長度；undefined＝沒有在淡出 */
+  fadeAt?: number;
+  fadeDur?: number;
 }
 
 interface PsFx {
@@ -83,6 +89,7 @@ interface PsFx {
   freeAt: number;
   handle: number;
   busy: boolean;
+  group: number;
 }
 
 export interface Projectile {
@@ -220,7 +227,7 @@ export class VfxSystem {
       const b = build();
       b.mesh.isPickable = false;
       for (const l of b.layers ?? []) l.isPickable = false;
-      f = { key, mesh: b.mesh, layers: b.layers ?? [], t: 0, dur: 1, handle: 0, offset: Vector3.Zero(), baseScale: 1, spin: 0, n: 0, tick: () => {} };
+      f = { key, mesh: b.mesh, layers: b.layers ?? [], t: 0, dur: 1, handle: 0, offset: Vector3.Zero(), baseScale: 1, spin: 0, n: 0, tick: () => {}, group: 0 };
       this.glowAll(f);
       this.stats.pooledMeshes++;
     }
@@ -235,7 +242,34 @@ export class VfxSystem {
     return f;
   }
 
+  /**
+   * 目前產生特效所屬的群組（CombatFx 在處理某一次施放的事件時設定，處理完設回 0）。
+   * 取消施放時用 fadeGroup(group) 讓這次施放已經出現的施法圈、蓄力光、地面圈淡出。0＝不屬於任何施放。
+   */
+  currentGroup = 0;
+
+  /**
+   * 取消施放（Stage 8.7 規格）：群組內作用中的網格特效在 seconds 秒內淡出（預設 0.18 秒，0.15～0.2），
+   * 持續發射中的粒子停止發射（已噴出的粒子照原本壽命自然消失，最多約 0.5 秒）。回傳受影響的特效數。
+   */
+  fadeGroup(group: number, seconds = 0.18): number {
+    if (!group) return 0;
+    const sec = Math.min(0.2, Math.max(0.15, seconds));
+    let n = 0;
+    for (const f of this.active) {
+      if (f.group !== group || f.fadeAt !== undefined) continue;
+      f.fadeAt = f.t; f.fadeDur = sec; n++;
+    }
+    for (const f of this.psActive) {
+      if (f.group !== group) continue;
+      if (f.ps.isStarted()) f.ps.stop();
+      f.stopAt = Math.min(f.stopAt, this.time); n++;
+    }
+    return n;
+  }
+
   private startMesh(f: MeshFx, dur: number, handle: number, tick: MeshFx["tick"]): void {
+    f.group = this.currentGroup; f.fadeAt = undefined; f.fadeDur = undefined;
     f.dur = dur;
     f.handle = handle;
     f.tick = tick;
@@ -335,7 +369,7 @@ export class VfxSystem {
       const ps = new ParticleSystem(`ps_${key}_${pool.length}`, Math.max(cap, 8), this.scene);
       ps.updateSpeed = 1 / 60;
       ps.preventAutoStart = true;
-      f = { key, ps, stopAt: 0, freeAt: 0, handle: 0, busy: false };
+      f = { key, ps, stopAt: 0, freeAt: 0, handle: 0, busy: false, group: 0 };
       pool.push(f);
       this.stats.pooledSystems++;
     }
@@ -405,6 +439,7 @@ export class VfxSystem {
     f.stopAt = this.time + (o.duration ?? 0.05);
     f.freeAt = this.time + (o.duration ?? 0.05) + o.life[1] + 0.05;
     f.handle = g.handle;
+    f.group = this.currentGroup;
     this.psActive.push(f);
     this.stats.spawned++;
   }
@@ -919,6 +954,90 @@ export class VfxSystem {
   }
 
   /** 命中特效（戰鬥結算後由呼叫端觸發） */
+
+  // ------------------------------------------------------------------ Boss 扇形預警、核心噴射（M014 第二種攻擊）
+
+  /** 水平扇形網格（頂點在原點、朝 +Z、半徑 1）。UV 讓 glowDisc 的亮心落在弧邊：越往外越亮（危險往外擴散） */
+  private sectorMesh(name: string, angleDeg: number): Mesh {
+    const segA = Math.max(8, Math.round(angleDeg / 4)), segR = 6, half = (angleDeg * Math.PI) / 360;
+    const pos: number[] = [], uv: number[] = [], nrm: number[] = [], idx: number[] = [];
+    for (let i = 0; i <= segR; i++) {
+      const r = i / segR;
+      for (let j = 0; j <= segA; j++) {
+        const a = -half + (2 * half * j) / segA;
+        pos.push(Math.sin(a) * r, 0, Math.cos(a) * r); nrm.push(0, 1, 0);
+        const k = 0.5 * (1 - r);                                       // r=1 -> texture centre (bright)
+        uv.push(0.5 + k * Math.sin(a * 2), 0.5 + k * Math.cos(a * 2));
+      }
+    }
+    const w = segA + 1;
+    for (let i = 0; i < segR; i++) for (let j = 0; j < segA; j++) {
+      const a = i * w + j, b = a + 1, c = a + w, d = c + 1;
+      idx.push(a, c, b, b, c, d);
+    }
+    const m = new Mesh(name, this.scene);
+    const vd = new VertexData(); vd.positions = pos; vd.indices = idx; vd.normals = nrm; vd.uvs = uv; vd.applyToMesh(m);
+    m.isPickable = false;
+    return m;
+  }
+
+  /**
+   * 扇形危險範圍（Boss 前方噴射預警）：底色扇形＋從頂點往外推進的「蓄力進度」扇形，到 duration 結束剛好填滿＝命中。
+   * at＝扇形頂點（地面）、yaw＝朝向、radius 公尺、angleDeg 全角。
+   */
+  coneWarning(at: Vector3, yaw: number, radius: number, angleDeg: number, opt: SpawnOptions = {}): void {
+    const g = this.budget.request({ owner: opt.owner ?? "self", priority: "primary", particles: 0, distance: opt.distance, essential: opt.essential });
+    if (!g.allowed) return;
+    const pal = PALETTES[opt.palette ?? "rose"];
+    const ang = Math.round(Math.max(10, Math.min(180, angleDeg)));
+    const f = this.takeMesh(`cone${ang}`, () => ({ mesh: this.sectorMesh("fxCone", ang), layers: [this.sectorMesh("fxConeFill", ang), this.sectorMesh("fxConeEdge", ang)] }));
+    // 加算混合在亮地面上容易洗成白色：顏色先壓暗，維持看得出紅色範圍
+    this.paint(f.mesh, "glowDisc", pal.main.scale(0.5));
+    this.paint(f.layers[0]!, "glowDisc", new Color3(pal.p2.r, pal.p2.g, pal.p2.b).scale(0.55));
+    this.paint(f.layers[1]!, "glowDisc", pal.main.scale(0.8));
+    const y0 = this.groundY(at.x, at.z) + 0.04;
+    f.follow = undefined;
+    f.mesh.position.set(at.x, y0, at.z);
+    f.mesh.rotation.set(0, yaw, 0);
+    f.baseScale = radius;
+    this.startMesh(f, opt.duration ?? 1.2, g.handle, (ff, u) => {
+      const fade = Math.min(1, u * 8) * Math.min(1, (1 - u) * 20);
+      const blink = 0.75 + 0.25 * Math.sin(u * Math.PI * (6 + 10 * u));    // 越接近命中閃得越快
+      ff.mesh.scaling.set(ff.baseScale, 1, ff.baseScale);
+      ff.mesh.visibility = 0.45 * fade * blink;
+      const fill = ff.layers[0]!;
+      fill.position.copyFrom(ff.mesh.position).addInPlaceFromFloats(0, 0.01, 0);
+      fill.rotation.copyFrom(ff.mesh.rotation);
+      const p = Math.max(0.02, u);
+      fill.scaling.set(ff.baseScale * p, 1, ff.baseScale * p);
+      fill.visibility = 0.4 * fade;
+      const edge = ff.layers[1]!;
+      edge.position.copyFrom(ff.mesh.position).addInPlaceFromFloats(0, 0.02, 0);
+      edge.rotation.copyFrom(ff.mesh.rotation);
+      edge.scaling.set(ff.baseScale * 1.02, 1, ff.baseScale * 1.02);
+      edge.visibility = 0.35 * fade * blink;
+    });
+  }
+
+  /** 核心噴射：從 from 往 yaw 方向（往下 pitchDown 弧度）噴出扇形火焰粒子，持續 duration 秒，射程 range 公尺 */
+  flameJet(from: Vector3, yaw: number, pitchDown: number, range: number, angleDeg: number, opt: SpawnOptions = {}): void {
+    const pal = PALETTES[opt.palette ?? "ember"];
+    const dur = opt.duration ?? 0.7;
+    const half = (angleDeg * Math.PI) / 360 * 0.8;
+    const dir = (a: number, p: number) => new Vector3(Math.sin(yaw + a) * Math.cos(p), -Math.sin(p), Math.cos(yaw + a) * Math.cos(p));
+    const d1 = dir(-half, pitchDown + 0.06), d2 = dir(half, pitchDown - 0.06);
+    const life: [number, number] = [0.5, 0.62];
+    const speed = range / 0.5;
+    const common = { owner: opt.owner, distance: opt.distance, essential: opt.essential };
+    this.burst("flameJet", from, { ...common, count: 260, tex: "flare", pal, life, size: [0.6, 1.0], sizeEnd: 2.2, power: [speed * 0.8, speed * 1.05],
+      emitter: (ps) => ps.createPointEmitter(d1, d2), rate: 440, duration: dur, spin: 2 });
+    this.burst("flameSmoke", from, { ...common, count: 90, tex: "smoke", pal, life: [0.6, 0.9], size: [0.5, 0.9], sizeEnd: 2.0, power: [speed * 0.45, speed * 0.6],
+      emitter: (ps) => ps.createPointEmitter(d1, d2), rate: 100, duration: dur, priority: "secondary", blend: ParticleSystem.BLENDMODE_STANDARD });
+    this.burst("flameSparks", from, { ...common, count: 80, tex: "spark", pal, life: [0.25, 0.45], size: [0.08, 0.18], power: [speed, speed * 1.3],
+      emitter: (ps) => ps.createPointEmitter(d1, d2), rate: 110, duration: dur, stretched: true, priority: "secondary" });
+    this.spawn("chargeFlash", from, { ...opt, palette: opt.palette ?? "ember", scale: 1.4 });
+  }
+
   hitFx(at: Vector3, keys: readonly FxKey[], crit: boolean, opt: SpawnOptions = {}): void {
     for (const k of keys) {
       if (k === "areaBlast" || k === "shockwave" || k === "dustRing" || k === "groundCrack" || k === "debris") this.spawn(k, new Vector3(at.x, 0, at.z), opt);
@@ -1003,6 +1122,7 @@ export class VfxSystem {
       trail.handle = tg.handle;
       trail.stopAt = Infinity;
       trail.freeAt = Infinity;
+      trail.group = 0;               // 投射物歸遊戲管理（落點、追蹤），取消施放不收掉已發射的投射物
       this.psActive.push(trail);
     }
     const self = this;
@@ -1079,9 +1199,16 @@ export class VfxSystem {
       const u = Math.min(1, f.t / f.dur);
       if (f.follow) f.mesh.position.copyFrom(f.follow.getAbsolutePosition()).addInPlace(f.offset);
       f.tick(f, u, dt);
+      let faded = false;
+      if (f.fadeAt !== undefined) {
+        const k = Math.max(0, 1 - (f.t - f.fadeAt) / (f.fadeDur ?? 0.18));
+        f.mesh.visibility *= k;
+        for (const l of f.layers) l.visibility *= k;
+        faded = k <= 0;
+      }
       if (f.tiltOn && f.follow) this.applyTilt(f);
       this.floor(f);
-      if (u >= 1) {
+      if (u >= 1 || faded) {
         f.mesh.setEnabled(false);
         for (const l of f.layers) l.setEnabled(false);
         this.untilt(f);
@@ -1116,9 +1243,18 @@ export class VfxSystem {
   }
 
   /** 除錯：目前作用中的網格特效狀態（E2E 用） */
-  debugActive(): { key: string; enabled: boolean; pos: number[]; scale: number; vis: number; layers: number }[] {
+  /** 除錯：作用中的粒子特效（E2E 用：噴射、粒子何時開始／停止） */
+  debugParticles(): { key: string; started: boolean; emitting: boolean; count: number; group: number }[] {
+    return this.psActive.map((f) => ({ key: f.key, started: f.ps.isStarted(), emitting: f.ps.isStarted() && this.time < f.stopAt, count: f.ps.getActiveCount(), group: f.group }));
+  }
+
+  debugActive(): { key: string; enabled: boolean; pos: number[]; scale: number; vis: number; layers: number; group: number; fading: boolean; rotY: number; baseScale: number }[] {
     return this.active.map((f) => ({
       key: f.key,
+      rotY: Math.round(f.mesh.rotation.y * 1000) / 1000,
+      baseScale: Math.round((f.baseScale ?? 0) * 1000) / 1000,
+      group: f.group,
+      fading: f.fadeAt !== undefined,
       enabled: f.mesh.isEnabled(),
       pos: [f.mesh.position.x, f.mesh.position.y, f.mesh.position.z].map((v) => Math.round(v * 100) / 100),
       scale: Math.round(f.mesh.scaling.x * 100) / 100,
