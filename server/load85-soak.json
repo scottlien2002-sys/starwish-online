@@ -1,0 +1,106 @@
+{
+  "note": "CI／本機伺服器數據，不是 iPhone 實機結果（iPhone 畫面效能由實機測試填寫）",
+  "limits": {
+    "tickAvgMs": 10,
+    "tickMaxMs": 50,
+    "maxCorrectionCm": 200,
+    "positionMaxCm": 5
+  },
+  "env": {
+    "node": "v22.23.5",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "cores": 4,
+    "memGB": 15.3,
+    "ci": true
+  },
+  "crashed": false,
+  "scenarios": [
+    {
+      "players": 24,
+      "durationS": 300,
+      "joinMs": 1141,
+      "onlineAtStart": 24,
+      "onlineAtEnd": 24,
+      "notOnline": [],
+      "laggedBots": 5,
+      "server": {
+        "cpuPctAvg": 4.1,
+        "cpuPctMax": 12.3,
+        "rssMBMax": 157,
+        "rssGrowthMB": -4.6,
+        "heapGrowthMB": -3.2,
+        "heapMBMax": 40,
+        "tickAvgMs": 0.881,
+        "tickMaxMs": 4.064,
+        "bytesOutPerSecAvg": 506411,
+        "bytesInPerSecAvg": 24272,
+        "msgsOutPerSecAvg": 527,
+        "bytesOutPerPlayerPerSec": 21100
+      },
+      "clients": {
+        "cmdsOk": 1850,
+        "cmdErrors": {
+          "no_combat_here": 190,
+          "out_of_range": 423,
+          "busy": 326,
+          "target_dead": 152,
+          "down": 27
+        },
+        "castsSeen": 1849,
+        "displacements": 1173,
+        "reconnects": 148,
+        "drops": 148,
+        "maxCorrectionCm": 108,
+        "snapCorrections": 0,
+        "duplicateEvents": 0,
+        "positionPairs": 386,
+        "positionMaxCm": 0,
+        "positionMovingAtStop": [
+          {
+            "lastDisp": {
+              "s": "whirlwind",
+              "md": 1517
+            },
+            "dispEndsInMs": -147,
+            "lastSkillMsAgo": 1671
+          },
+          {
+            "lastDisp": {
+              "s": "whirlwind",
+              "md": 1517
+            },
+            "dispEndsInMs": -248,
+            "lastSkillMsAgo": 1787
+          }
+        ],
+        "positionPairsSettled": 40,
+        "positionMaxCmSettled": 0,
+        "positionSettleMs": 797,
+        "positionUnsettled": 0,
+        "positionDiag": []
+      },
+      "junk": {
+        "sent": 2934,
+        "reopened": 58
+      },
+      "boss": null,
+      "slowTicks": [],
+      "loopDelayMs": {
+        "p50": 10.1,
+        "p99": 11.5,
+        "max": 15
+      },
+      "gcRecent": {
+        "count": 200,
+        "maxMs": 1.15,
+        "totalMs": 88.7
+      },
+      "finalStats": {
+        "badMessages": 2934,
+        "kicked": 57
+      },
+      "samples": 299,
+      "pass": true
+    }
+  ]
+}
