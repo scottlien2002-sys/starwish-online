@@ -1,0 +1,131 @@
+{
+  "label": "patched",
+  "expect": "clean",
+  "leak1_oldSceneContainersAfter8Switches": 1,
+  "leak2_textureObjectsLeftAfterRemoving6": 0,
+  "gpuTexturesLeftAfterAssetDispose": 1,
+  "keepOneSafe": {
+    "n": 6,
+    "remainingTextures": 3,
+    "remainingValid": true,
+    "containerTexturesValid": true,
+    "renderOk": true
+  },
+  "errors": [],
+  "raw": {
+    "share": {
+      "n": 6,
+      "proper": false,
+      "before": {
+        "meshes": 0,
+        "materials": 0,
+        "textures": 0,
+        "gpuTextures": 0,
+        "geometries": 0,
+        "skeletons": 0,
+        "animationGroups": 0,
+        "transforms": 0
+      },
+      "afterContainer": {
+        "meshes": 0,
+        "materials": 0,
+        "textures": 2,
+        "gpuTextures": 5,
+        "geometries": 0,
+        "skeletons": 0,
+        "animationGroups": 0,
+        "transforms": 0
+      },
+      "withN": {
+        "meshes": 12,
+        "materials": 7,
+        "textures": 26,
+        "gpuTextures": 11,
+        "geometries": 1,
+        "skeletons": 6,
+        "animationGroups": 42,
+        "transforms": 210
+      },
+      "afterDispose": {
+        "meshes": 0,
+        "materials": 1,
+        "textures": 2,
+        "gpuTextures": 5,
+        "geometries": 1,
+        "skeletons": 0,
+        "animationGroups": 0,
+        "transforms": 0
+      },
+      "afterAsset": {
+        "meshes": 0,
+        "materials": 0,
+        "textures": 1,
+        "gpuTextures": 1,
+        "geometries": 0,
+        "skeletons": 0,
+        "animationGroups": 0,
+        "transforms": 0
+      },
+      "glbFetches": 0,
+      "texDetail": [
+        {
+          "name": "M004_WindfeatherFox_Mat (Base Color)",
+          "cls": "Texture",
+          "sharedGpu": true
+        },
+        {
+          "name": "M004_WindfeatherFox_Mat (Metallic Roughness)",
+          "cls": "Texture",
+          "sharedGpu": true
+        },
+        {
+          "name": "M004_WindfeatherFox_Mat (Normal)",
+          "cls": "Texture",
+          "sharedGpu": true
+        }
+      ],
+      "sceneOnly": [
+        {
+          "name": "data:EnvironmentBRDFTexture0",
+          "cls": "Texture"
+        },
+        {
+          "name": "",
+          "cls": "Texture"
+        },
+        {
+          "name": "",
+          "cls": "Texture"
+        },
+        {
+          "name": "",
+          "cls": "Texture"
+        },
+        {
+          "name": "",
+          "cls": "Texture"
+        },
+        {
+          "name": "",
+          "cls": "Texture"
+        },
+        {
+          "name": "",
+          "cls": "Texture"
+        },
+        {
+          "name": "",
+          "cls": "Texture"
+        }
+      ]
+    },
+    "map8": {
+      "n": 8,
+      "fix": false,
+      "gcAvailable": true,
+      "containersStillAlive": 1,
+      "heapStartMb": 24.5,
+      "heapEndMb": 24.5
+    }
+  }
+}

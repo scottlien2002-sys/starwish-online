@@ -1,0 +1,11 @@
+A 的分支 integration/stage88-playable @ 2484dc40
+  ✓ [unpatched] reproduces_leak1
+  ✓ [unpatched] reproduces_leak2
+  [info] unpatched：換地圖 8 次留下 8 個舊場景模型；移除 6 隻留下 18 個貼圖物件；資產釋放後多 4 張 GPU 貼圖；剩下那隻貼圖有效 true
+patching file src/monsters/rigged/RiggedMonsterVisual.ts
+  ✓ [patched] leak1_fixed
+  ✓ [patched] leak2_fixed
+  ✓ [patched] gpu_back_to_start
+  ✓ [patched] shared_textures_still_valid
+  ✓ [patched] no_page_errors
+  [info] patched：換地圖 8 次留下 1 個舊場景模型；移除 6 隻留下 0 個貼圖物件；資產釋放後多 1 張 GPU 貼圖；剩下那隻貼圖有效 true
