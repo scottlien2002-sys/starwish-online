@@ -82,6 +82,8 @@ test("寵物特效：只用現有特效；孵化／進化在光爆那一刻換�
 test("怪物 HQ／Lite：iPhone 暫定一律 Lite；網址參數優先；桌機高畫質 HQ", () => {
   assert.equal(resolveMonsterLod({ quality: "high", isIOS: true }).lod, "lite");
   assert.equal(resolveMonsterLod({ quality: "high", isIOS: true, override: "hq" }).lod, "hq");
+  assert.equal(resolveMonsterLod({ quality: "high", isIOS: true, family: "junkyard" }).lod, "hq", "垃圾場 Lite 會減面，iPhone 用 HQ");
+  assert.equal(resolveMonsterLod({ quality: "low", isIOS: true, family: "junkyard", override: "lite" }).lod, "lite");
   assert.equal(resolveMonsterLod({ quality: "high", isIOS: false }).lod, "hq");
   assert.equal(resolveMonsterLod({ quality: "medium", isIOS: false }).lod, "lite");
   assert.ok(detectIOS("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)", 5));
