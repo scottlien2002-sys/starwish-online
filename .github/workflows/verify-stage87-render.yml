@@ -53,6 +53,9 @@ jobs:
             echo "mode=remote" >> "$GITHUB_OUTPUT"
           fi
           echo "server=$SERVER" >> "$GITHUB_OUTPUT"
+          # SITE＝已公開的網址（公開部署後的實際網址驗證）：瀏覽器直接開公開網址（真正的 Pages 來源），不攔截
+          SITE=$(grep '^SITE=' verify-target.txt | cut -d= -f2- | tr -d '[:space:]')
+          if [ -n "$SITE" ]; then echo "site=$SITE" >> "$GITHUB_OUTPUT"; echo "spoof=" >> "$GITHUB_OUTPUT"; else echo "site=" >> "$GITHUB_OUTPUT"; echo "spoof=https://scottlien2002-sys.github.io/starwish-online/preview-stage75-novice" >> "$GITHUB_OUTPUT"; fi
           echo "server: $SERVER"
           for i in $(seq 1 18); do curl -sf --max-time 30 "$SERVER/health" -o /tmp/health.json && break; echo "waiting for server wake-up ($i)"; sleep 10; done
           cat /tmp/health.json || true
@@ -78,7 +81,8 @@ jobs:
           MP_E2E_N75: "1"
           MP_E2E_TAG: rc2_
           MP_E2E_REMOTE_SERVER: ${{ steps.target.outputs.server }}
-          MP_E2E_SPOOF_SITE: https://scottlien2002-sys.github.io/starwish-online/preview-stage75-novice
+          MP_E2E_SPOOF_SITE: ${{ steps.target.outputs.spoof }}
+          MP_E2E_SITE: ${{ steps.target.outputs.site }}
         run: node tests/e2e/run-mp-e2e.mjs dist chromium
       - name: RC2 frontend x server — same flow (WebKit; remote only — local self-test cannot reach loopback from a Pages origin in WebKit)
         id: rc2webkit
@@ -88,7 +92,8 @@ jobs:
           MP_E2E_N75: "1"
           MP_E2E_TAG: rc2wk_
           MP_E2E_REMOTE_SERVER: ${{ steps.target.outputs.server }}
-          MP_E2E_SPOOF_SITE: https://scottlien2002-sys.github.io/starwish-online/preview-stage75-novice
+          MP_E2E_SPOOF_SITE: ${{ steps.target.outputs.spoof }}
+          MP_E2E_SITE: ${{ steps.target.outputs.site }}
         run: node tests/e2e/run-mp-e2e.mjs dist webkit
       - name: RC2 skipped-scenario retry (Chromium, second run — skipped items stay skipped, never counted as passed)
         id: rc2retry
@@ -98,7 +103,8 @@ jobs:
           MP_E2E_N75: "1"
           MP_E2E_TAG: rc2r_
           MP_E2E_REMOTE_SERVER: ${{ steps.target.outputs.server }}
-          MP_E2E_SPOOF_SITE: https://scottlien2002-sys.github.io/starwish-online/preview-stage75-novice
+          MP_E2E_SPOOF_SITE: ${{ steps.target.outputs.spoof }}
+          MP_E2E_SITE: ${{ steps.target.outputs.site }}
         run: node tests/e2e/run-mp-e2e.mjs dist chromium
       - name: Old multiplayer preview compatibility (/preview-mp84/ x server; read only)
         id: compat
@@ -120,7 +126,7 @@ jobs:
           rm -rf /tmp/res/mp-e2e/video
           cp /tmp/health.json /tmp/probe.json /tmp/metrics.json /tmp/res/ 2>/dev/null || true
           tail -50 /tmp/local-server.log > /tmp/res/local-server-tail.txt 2>/dev/null || true
-          echo "{\"commit\":\"${GITHUB_SHA}\",\"mode\":\"${{ steps.target.outputs.mode }}\",\"server\":\"${{ steps.target.outputs.server }}\",\"rc2Chromium\":\"${{ steps.rc2chromium.outcome }}\",\"rc2Webkit\":\"${{ steps.rc2webkit.outcome }}\",\"rc2Retry\":\"${{ steps.rc2retry.outcome }}\",\"compat\":\"${{ steps.compat.outcome }}\"}" > /tmp/res/outcomes.json
+          echo "{\"commit\":\"${GITHUB_SHA}\",\"mode\":\"${{ steps.target.outputs.mode }}\",\"server\":\"${{ steps.target.outputs.server }}\",\"site\":\"${{ steps.target.outputs.site }}\",\"rc2Chromium\":\"${{ steps.rc2chromium.outcome }}\",\"rc2Webkit\":\"${{ steps.rc2webkit.outcome }}\",\"rc2Retry\":\"${{ steps.rc2retry.outcome }}\",\"compat\":\"${{ steps.compat.outcome }}\"}" > /tmp/res/outcomes.json
           cd /tmp/res
           git init -q -b r && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "stage87 rc2 verify ${GITHUB_SHA::7}"
