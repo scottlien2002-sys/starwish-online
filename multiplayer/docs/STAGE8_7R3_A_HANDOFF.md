@@ -66,7 +66,21 @@
 2. 壓力測試的結果多了 `reach` 欄位（打不到的次數）。原野與測試平地應該都是 0。
 3. A 整合 B 的垃圾場程式之後，伺服器改從 `src/maps/junkyard/` 讀取，不需要 `MP_JUNKYARD_SRC`。
 
-## 7. 持續追蹤（不標成已修復）
+## 7. E2E 腳本的修正（`tests/e2e/run-mp-e2e.mjs`）
+
+慢速 CI 上合作戰很長，A 或 B 可能被打倒回村。斷線、重連檢查前，原本只把 B 帶回原野，現在 A 也一起帶回。判定條件沒有改。
+`results.samples.downedByServer` 會記錄誰在哪一步被送回村莊。
+
+## 8. A 的 Stage 8.8 需求（下一輪）
+
+已讀 `Starwish_Stage8_8_Version_and_DuplicateLogin_Request_A_to_D.md`：
+- 版本資訊（`build`）；
+- 重複登入測試收入 D 的測試套件；
+- PostgreSQL 的 epoch 鎖確認。
+
+**這一輪沒有做**，等使用者下達下一階段指令後，在新分支處理。
+
+## 9. 持續追蹤（不標成已修復）
 
 - 重連後看不到角色恢復
 - 245 ms 偶發延遲
