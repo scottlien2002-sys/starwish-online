@@ -1,0 +1,85 @@
+# Claude D 尚未由 A 整合的程式：集中交接清單（Stage 8.6 → 8.7R）
+
+作者：Claude D　更新：2026-11-29（Stage 8.7R）
+用途：A 一次整合 D 的多人連線成果，避免重複合併或漏掉。
+
+## 1. 結論：只需要合併一個 commit
+
+D 的分支是一條直線，後一版都包含前一版：
+
+```
+8.6 8f0137c ─ 8.6R 391423d ─ e83af27 ─ 12400350 ─ 8.7 bed5598 … 561aba6 ─ 8.7R 67d8422 …（最新見 §5）
+```
+
+- A 的候選分支 `integration/stage87-mp-combat`（`cef2294`）已經包含到 **8.6R `391423d`**，包括 8.6、8.5B、mp81／mp82 遷移。
+- **還沒整合的是 `391423d` 之後的全部 commit。** 請 A 直接合併 8.7R 分支最新的 commit 一次即可；8.7、8.6R 的文件 commit 都已經包含在裡面，不要再單獨合併或 cherry-pick。
+- 合併後，`integration/multiplayer-stage8-6r`、`integration/multiplayer-stage8-7` 兩個分支不用再處理。
+
+## 2. 尚未整合的 commit（依時間順序）
+
+| 階段 | commit | 內容 | 依賴 |
+|---|---|---|---|
+| 8.6R 文件 | `e83af27`、`12400350` | 8.6R 報告：最終 CI 結果、備份分支名稱 | 8.6R `391423d` |
+| 8.7 | `bed5598` | 垃圾場測試場景 jytest；M008～M014（測試參數）；屬性介面；M013 精英；M014 Boss 範圍技能；慢 tick 追蹤；E2E 重連追蹤；C 資料比對 | 8.6R |
+| 8.7 | `48fd410` | 晚加入測試修正 | `bed5598` |
+| 8.7 | `f0d8086` | `cast.cd`（技能冷卻，給 A 的技能列） | `bed5598` |
+| 8.7 | `03f2086` | E2E `ensureBInField` 換頁期間容錯；Boss 取消原因統計 | `bed5598` |
+| 8.7 文件 | `561aba6` | 8.7 報告與交接 | — |
+| 8.7R | `67d8422` | M014 V1.1 正式採用；方向改由伺服器決定；死亡、經驗帶「第幾條命」；內部累積監控；穩定性測試；Boss 混合測試；重連追查；`MpWorld` 連線狀態修正 | 8.7 |
+| 8.7R | `928f93fc` | 壓力測試改用正確的洩漏檢查（離線後歸零）；重複請求紀錄清除過期項目（`server/RequestLedger.ts`） | `67d8422` |
+| 8.7R 文件 | 之後的 commit | 8.7R 報告、A 增量交接、本清單 | — |
+
+## 3. 會和 A 分支同時改到的檔案
+
+以 A 的 `cef2294` 試合併 D 的 8.7R `67d8422`。只在本機測試，沒有推送：
+
+| 檔案 | 結果 | 處理 |
+|---|---|---|
+| `.github/workflows/multiplayer-stage8.yml` | **衝突 1 處**，在 Target Lock 一致性步驟 | 保留 A 的 `if [ "${GITHUB_REF_NAME#integration/stage87-}" … ]` 分支判斷；把 D 新增的「Stage 8.7 junkyard data compatibility」步驟接在後面。D 另外新增的步驟（reconnect visibility、junkyard、stability job）不衝突 |
+| `src/net/MpWorld.ts` | 自動合併 | D 改了三處：`serverMap`／`onMap` 過濾 jytest；遠端 `link` 不依賴模型是否載入；`alphaLink` 欄位 |
+| `tests/e2e/run-mp-e2e.mjs` | 自動合併 | D 改了重連檢查：等「這一次」的重連，加上追蹤紀錄；`ensureBInField` 換頁容錯 |
+
+試合併後（照上表解決衝突）的檢查結果：
+
+| 檢查 | 結果 |
+|---|---|
+| 遊戲型別檢查 | 通過 |
+| 伺服器型別檢查 | 通過 |
+| 遊戲 `npm test` | 491/491 通過 |
+| 伺服器 unit | 16 通過（`928f93fc` 後 17） |
+| targeting | 9 通過 |
+| junkyard | 11 通過 |
+| combat-sync | 2 通過 |
+| Target Lock 一致性（A `cef2294`） | 通過 |
+| C 資料一致性 | 271 項通過 |
+
+`928f93fc` 只改 D 自己的檔案（`RequestLedger.ts`、`load-stage85.ts`、`unit.test.ts`），A 沒有改過，不會增加衝突。
+
+E2E 沒有在試合併上跑，請 A 合併後在候選分支的 CI 確認。
+
+## 4. 整合順序建議
+
+1. **先合併 D（8.7R 最新 commit）**，照 §3 解決 workflow 衝突。
+2. 跑 A 候選分支的 CI：多人 E2E 預設流程、n75 流程、WebKit。
+3. 接遊戲畫面（A 排程），細節見 8.7 交接 §2：
+   - 怪物等級、屬性、階級：`monsters().level/element/rank`
+   - Boss 預警：`bossCastsActive()` 搭配 C 的 `monsterAttack()`／`bossSkill()`，收到 `bcancel` 時呼叫 `cancel()`
+   - 技能冷卻遮罩：`cast.cd`
+   - 目標錯誤提示：維持現狀（已經和 A 的文字相同）
+4. C 的特效分支（`feature/combat-vfx-m014-coreblast`、`feature/combat-vfx-cast-cancel`）由 A 依 C 的文件整合。D 的伺服器不依賴 C 的特效程式，只讀 C 的動作資料，CI 會比對。
+5. **Render 正式伺服器：** 公開網址要開多人時，需要更新到合併後的版本。協定新增的事件和欄位都是選填，舊客戶端不受影響。**D 不自行部署，由 A 排程後通知 D 執行。**
+
+## 5. 8.7R 最新 commit、CI、備份
+
+- 最新程式 commit：`928f93fc`，CI `46217603768` 全部通過。之後只有文件 commit。
+- 請 A 合併 `integration/multiplayer-stage8-7r` 的最新 commit。
+- 備份：`backup/multiplayer-stage8-7r-<最新 sha>`。
+- 測試細節：`claude/Starwish_Stage8_7R_Stability_Report_ClaudeD.md` §7。
+
+## 6. 不需要 A 整合的東西
+
+| 分支 | 用途 |
+|---|---|
+| `backup/*` | 備份 |
+| `results/mp85-*`、`results/mp87r-*` | CI 測試結果 |
+| 測試場景 jytest | 正式伺服器不開放（要 `MP_DEV=1` 加 `MP_JUNKYARD_TEST=1`）。B 的正式垃圾場地圖完成後，由 D 換成正式地形 |
