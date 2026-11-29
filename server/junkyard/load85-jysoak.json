@@ -1,0 +1,110 @@
+{
+  "note": "CI／本機伺服器數據，不是 iPhone 實機結果（iPhone 畫面效能由實機測試填寫）",
+  "limits": {
+    "tickAvgMs": 10,
+    "tickMaxMs": 50,
+    "maxCorrectionCm": 200,
+    "positionMaxCm": 5
+  },
+  "env": {
+    "node": "v22.23.5",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "cores": 4,
+    "memGB": 15.6,
+    "ci": true
+  },
+  "crashed": false,
+  "scenarios": [
+    {
+      "players": 24,
+      "durationS": 180,
+      "joinMs": 628,
+      "onlineAtStart": 24,
+      "onlineAtEnd": 24,
+      "notOnline": [],
+      "laggedBots": 5,
+      "server": {
+        "cpuPctAvg": 2.3,
+        "cpuPctMax": 8.2,
+        "rssMBMax": 158,
+        "rssGrowthMB": -22.8,
+        "heapGrowthMB": -8.9,
+        "heapMBMax": 40,
+        "tickAvgMs": 0.426,
+        "tickMaxMs": 3.926,
+        "bytesOutPerSecAvg": 386544,
+        "bytesInPerSecAvg": 24307,
+        "msgsOutPerSecAvg": 533,
+        "bytesOutPerPlayerPerSec": 16106
+      },
+      "clients": {
+        "cmdsOk": 1384,
+        "cmdErrors": {
+          "out_of_range": 99,
+          "busy": 376,
+          "down": 749,
+          "target_dead": 96
+        },
+        "castsSeen": 1384,
+        "displacements": 644,
+        "reconnects": 88,
+        "drops": 88,
+        "maxCorrectionCm": 100,
+        "snapCorrections": 0,
+        "duplicateEvents": 0,
+        "positionPairs": 484,
+        "positionMaxCm": 0,
+        "positionMovingAtStop": [],
+        "positionPairsSettled": 0,
+        "positionMaxCmSettled": 0,
+        "positionSettleMs": 0,
+        "positionUnsettled": 0,
+        "positionDiag": []
+      },
+      "junk": {
+        "sent": 1761,
+        "reopened": 35
+      },
+      "boss": {
+        "server": {
+          "room": "jytest-1",
+          "started": 34,
+          "ended": 32,
+          "cancelled": 1,
+          "hitTicks": 52,
+          "playersHit": 45,
+          "bySkill": {
+            "M014_Slam": 23,
+            "M014_CoreBlast": 11
+          },
+          "cancelWhy": {
+            "dead": 1
+          }
+        },
+        "clientsSum": {
+          "startsNew": 855,
+          "bossHitsOnMe": 45,
+          "dupBossHits": 0
+        },
+        "ok": true
+      },
+      "slowTicks": [],
+      "loopDelayMs": {
+        "p50": 10.1,
+        "p99": 11.5,
+        "max": 13.4
+      },
+      "gcRecent": {
+        "count": 169,
+        "maxMs": 5.63,
+        "totalMs": 72.7
+      },
+      "finalStats": {
+        "badMessages": 1761,
+        "kicked": 34
+      },
+      "samples": 179,
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "note": "CI／本機伺服器數據，不是 iPhone 實機結果（iPhone 畫面效能由實機測試填寫）",
+  "limits": {
+    "tickAvgMs": 10,
+    "tickMaxMs": 50,
+    "maxCorrectionCm": 200,
+    "positionMaxCm": 5
+  },
+  "env": {
+    "node": "v22.23.5",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "cores": 4,
+    "memGB": 15.6,
+    "ci": true
+  },
+  "crashed": false,
+  "scenarios": [
+    {
+      "players": 20,
+      "durationS": 20,
+      "joinMs": 1170,
+      "onlineAtStart": 20,
+      "onlineAtEnd": 20,
+      "notOnline": [],
+      "laggedBots": 4,
+      "server": {
+        "cpuPctAvg": 5.9,
+        "cpuPctMax": 11.9,
+        "rssMBMax": 148,
+        "rssGrowthMB": 3.5,
+        "heapGrowthMB": 5.5,
+        "heapMBMax": 36,
+        "tickAvgMs": 0.908,
+        "tickMaxMs": 3.695,
+        "bytesOutPerSecAvg": 375033,
+        "bytesInPerSecAvg": 21268,
+        "msgsOutPerSecAvg": 432,
+        "bytesOutPerPlayerPerSec": 18752
+      },
+      "clients": {
+        "cmdsOk": 93,
+        "cmdErrors": {
+          "no_combat_here": 13,
+          "out_of_range": 16,
+          "busy": 9
+        },
+        "castsSeen": 93,
+        "displacements": 48,
+        "reconnects": 8,
+        "drops": 8,
+        "maxCorrectionCm": 50,
+        "snapCorrections": 0,
+        "duplicateEvents": 0,
+        "positionPairs": 252,
+        "positionMaxCm": 0,
+        "positionMovingAtStop": [],
+        "positionPairsSettled": 0,
+        "positionMaxCmSettled": 0,
+        "positionSettleMs": 0,
+        "positionUnsettled": 0,
+        "positionDiag": []
+      },
+      "junk": {
+        "sent": 195,
+        "reopened": 4
+      },
+      "boss": null,
+      "slowTicks": [],
+      "loopDelayMs": {
+        "p50": 10.1,
+        "p99": 11.5,
+        "max": 14.1
+      },
+      "gcRecent": {
+        "count": 22,
+        "maxMs": 0.92,
+        "totalMs": 10.9
+      },
+      "finalStats": {
+        "badMessages": 195,
+        "kicked": 3
+      },
+      "samples": 19,
+      "pass": true
+    }
+  ]
+}

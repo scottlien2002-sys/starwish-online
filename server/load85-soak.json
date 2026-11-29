@@ -1,0 +1,89 @@
+{
+  "note": "CI／本機伺服器數據，不是 iPhone 實機結果（iPhone 畫面效能由實機測試填寫）",
+  "limits": {
+    "tickAvgMs": 10,
+    "tickMaxMs": 50,
+    "maxCorrectionCm": 200,
+    "positionMaxCm": 5
+  },
+  "env": {
+    "node": "v22.23.5",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "cores": 4,
+    "memGB": 15.6,
+    "ci": true
+  },
+  "crashed": false,
+  "scenarios": [
+    {
+      "players": 24,
+      "durationS": 300,
+      "joinMs": 1240,
+      "onlineAtStart": 24,
+      "onlineAtEnd": 24,
+      "notOnline": [],
+      "laggedBots": 5,
+      "server": {
+        "cpuPctAvg": 3.3,
+        "cpuPctMax": 13,
+        "rssMBMax": 154,
+        "rssGrowthMB": -5.5,
+        "heapGrowthMB": -3.7,
+        "heapMBMax": 42,
+        "tickAvgMs": 0.826,
+        "tickMaxMs": 3.469,
+        "bytesOutPerSecAvg": 485522,
+        "bytesInPerSecAvg": 24413,
+        "msgsOutPerSecAvg": 526,
+        "bytesOutPerPlayerPerSec": 20230
+      },
+      "clients": {
+        "cmdsOk": 1828,
+        "cmdErrors": {
+          "out_of_range": 340,
+          "busy": 305,
+          "target_dead": 114,
+          "no_combat_here": 212,
+          "down": 26
+        },
+        "castsSeen": 1827,
+        "displacements": 1081,
+        "reconnects": 148,
+        "drops": 148,
+        "maxCorrectionCm": 51,
+        "snapCorrections": 0,
+        "duplicateEvents": 0,
+        "positionPairs": 392,
+        "positionMaxCm": 0,
+        "positionMovingAtStop": [],
+        "positionPairsSettled": 0,
+        "positionMaxCmSettled": 0,
+        "positionSettleMs": 0,
+        "positionUnsettled": 0,
+        "positionDiag": []
+      },
+      "junk": {
+        "sent": 2935,
+        "reopened": 58
+      },
+      "boss": null,
+      "slowTicks": [],
+      "loopDelayMs": {
+        "p50": 10.1,
+        "p99": 11.5,
+        "max": 15.6
+      },
+      "gcRecent": {
+        "count": 200,
+        "maxMs": 1.44,
+        "totalMs": 77.1
+      },
+      "finalStats": {
+        "badMessages": 2935,
+        "kicked": 57
+      },
+      "samples": 299,
+      "pass": true
+    }
+  ]
+}
