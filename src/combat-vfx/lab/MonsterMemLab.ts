@@ -46,8 +46,9 @@ export async function startMonsterMemLab(canvas: HTMLCanvasElement): Promise<voi
     const m = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
     return m ? Math.round((m.usedJSHeapSize / 1e6) * 10) / 10 : null;
   };
-  const counts = (s: Scene) => ({ meshes: s.meshes.length, materials: s.materials.length, textures: s.textures.length, geometries: s.geometries.length,
-    skeletons: s.skeletons.length, animationGroups: s.animationGroups.length, transforms: s.transformNodes.length });
+  // textures＝場景裡的 Texture 物件數；gpuTextures＝引擎實際持有的 GPU 貼圖數（共用的只算一次）
+  const counts = (s: Scene) => ({ meshes: s.meshes.length, materials: s.materials.length, textures: s.textures.length, gpuTextures: engine.getLoadedTexturesCache().length,
+    geometries: s.geometries.length, skeletons: s.skeletons.length, animationGroups: s.animationGroups.length, transforms: s.transformNodes.length });
 
   async function lodCompare() {
     const out: Record<string, unknown>[] = [];
@@ -76,7 +77,19 @@ export async function startMonsterMemLab(canvas: HTMLCanvasElement): Promise<voi
     return out;
   }
 
-  async function share(n = 6) {
+  /**
+   * 建議的釋放方式：A 的 RiggedMonsterVisual 每隻會複製材質（閃白、淡出互不影響），Babylon 複製材質時也會複製貼圖物件
+   * （GPU 貼圖仍共用、但引用次數 +1）。A 的 dispose() 只釋放材質、沒有釋放這些複製出來的貼圖物件 → GPU 貼圖的引用次數降不回 0。
+   * 建議：釋放材質時一起釋放「不屬於共用容器」的貼圖（共用容器的原始貼圖不能動）。
+   */
+  function disposeProper(v: RiggedMonsterVisual, container: AssetContainer): void {
+    const own = new Set<import("@babylonjs/core").BaseTexture>();
+    for (const m of v.root.getChildMeshes(false)) for (const t of m.material?.getActiveTextures() ?? []) if (!container.textures.includes(t as never)) own.add(t);
+    v.dispose();
+    for (const t of own) t.dispose();
+  }
+
+  async function share(n = 6, proper = false) {
     const s = mkScene();
     const before = counts(s);
     const fetches0 = performance.getEntriesByType("resource").filter((e) => e.name.includes("M004_WindfeatherFox_Rig_V1_1_Lite.glb")).length;
@@ -92,13 +105,13 @@ export async function startMonsterMemLab(canvas: HTMLCanvasElement): Promise<voi
     s.render();
     const withN = counts(s);
     const fetches = performance.getEntriesByType("resource").filter((e) => e.name.includes("M004_WindfeatherFox_Rig_V1_1_Lite.glb")).length - fetches0;
-    for (const v of vis) v.dispose();
+    for (const v of vis) proper ? disposeProper(v, asset.container) : v.dispose();
     s.render();
     const afterDispose = counts(s);
     asset.dispose();
     const afterAsset = counts(s);
     s.dispose();
-    return { n, before, afterContainer, withN, afterDispose, afterAsset, glbFetches: fetches };
+    return { n, proper, before, afterContainer, withN, afterDispose, afterAsset, glbFetches: fetches };
   }
 
   async function mapSwitch(n = 4, fix = false) {

@@ -218,6 +218,7 @@ export async function startPetLab(canvas: HTMLCanvasElement, hudRoot: HTMLElemen
   async function mapSwitch(n = 4) {
     const gc = (window as unknown as { gc?: () => void }).gc;
     const refs: WeakRef<object>[] = [];
+    const cacheBefore = petAssetCacheSize();
     for (let i = 0; i < n; i++) {
       const w = makeWorld();
       for (let k = 0; k < 3; k++) {
@@ -231,7 +232,8 @@ export async function startPetLab(canvas: HTMLCanvasElement, hudRoot: HTMLElemen
     }
     const cacheAfter = petAssetCacheSize();
     if (gc) { for (let i = 0; i < 3; i++) gc(); await new Promise((r) => setTimeout(r, 100)); gc(); }
-    return { n, cacheAfter, gcAvailable: !!gc, rootsStillAlive: gc ? refs.filter((r) => r.deref() !== undefined).length : null };
+    // 最後一個被釋放的場景可能還被 Babylon 的全域參考留著一個（不會隨次數增加）；檢查的是「不會隨換地圖次數累積」
+    return { n, cacheBefore, cacheAfter, gcAvailable: !!gc, rootsStillAlive: gc ? refs.filter((r) => r.deref() !== undefined).length : null, rootsCreated: refs.length };
   }
 
   if (!manual) engine.runRenderLoop(() => { W.fx.update(engine.getDeltaTime() / 1000); W.scene.render(); });

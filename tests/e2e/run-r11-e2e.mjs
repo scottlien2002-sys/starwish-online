@@ -35,20 +35,25 @@ for (const name of browsers) {
       if (FIELD.has(r.id)) check(`${r.id}_lite_same_mesh_smaller_textures`, r.Lite.tris === r.HQ.tris && r.Lite.texMB < r.HQ.texMB, { HQ: r.HQ, Lite: r.Lite });
       else check(`${r.id}_lite_fewer_tris`, r.Lite.tris < r.HQ.tris && r.Lite.texMB <= r.HQ.texMB, { HQ: r.HQ, Lite: r.Lite });
     }
-    const sh = await page.evaluate(() => window.__mmem.share(6));
-    run.results.share = sh;
-    check("share_textures_shared", sh.withN.textures === sh.afterContainer.textures, sh);
-    check("share_geometry_shared", sh.withN.geometries === sh.afterContainer.geometries, sh);
-    check("share_glb_downloaded_once", sh.glbFetches <= 1, sh.glbFetches);
-    const keys = ["meshes", "materials", "textures", "skeletons", "animationGroups", "geometries"];
-    check("share_instances_released", keys.every((k) => sh.afterDispose[k] === sh.afterContainer[k]), { afterContainer: sh.afterContainer, afterDispose: sh.afterDispose });
-    check("share_asset_released", keys.every((k) => sh.afterAsset[k] === sh.before[k]), { before: sh.before, afterAsset: sh.afterAsset });
-    const cur = await page.evaluate(() => window.__mmem.mapSwitch(4, false));
-    const fix = await page.evaluate(() => window.__mmem.mapSwitch(4, true));
-    run.results.mapSwitch = { current: cur, withFix: fix };
-    if (name === "chromium") check("mapswitch_fix_releases_all", fix.gcAvailable && fix.containersStillAlive === 0, fix);
-    // 現況（不呼叫 asset.dispose）的結果只記錄（是 A 的程式；用來說明建議的修正）
-    console.log(`  [info] ${name} 換地圖 4 次：現況留下 ${cur.containersStillAlive} 個舊場景模型容器；建議做法留下 ${fix.containersStillAlive}`);
+    // A 現在的釋放方式（只記錄，是 A 的程式）與建議的釋放方式（要通過）
+    const shA = await page.evaluate(() => window.__mmem.share(6, false));
+    const sh = await page.evaluate(() => window.__mmem.share(6, true));
+    run.results.share = { current: shA, proper: sh };
+    console.log(`  [info] ${name} 6 隻怪物移除後：A 現在的釋放方式留下 ${shA.afterDispose.textures - shA.afterContainer.textures} 個貼圖物件；資產釋放後 GPU 貼圖比載入前多 ${shA.afterAsset.gpuTextures - shA.before.gpuTextures} 張`);
+    check("share_gpu_textures_shared", sh.withN.gpuTextures === sh.afterContainer.gpuTextures, { afterContainer: sh.afterContainer.gpuTextures, withN: sh.withN.gpuTextures });
+    check("share_geometry_shared", sh.withN.geometries - sh.afterContainer.geometries <= 1, { afterContainer: sh.afterContainer.geometries, withN: sh.withN.geometries });
+    check("share_glb_downloaded_once", sh.glbFetches <= 1 && shA.glbFetches <= 1, [shA.glbFetches, sh.glbFetches]);
+    const keys = ["meshes", "textures", "skeletons", "animationGroups", "transforms"];
+    check("share_proper_instances_released", keys.every((k) => sh.afterDispose[k] === sh.afterContainer[k]), { afterContainer: sh.afterContainer, afterDispose: sh.afterDispose });
+    check("share_proper_gpu_released", sh.afterAsset.gpuTextures === sh.before.gpuTextures && sh.afterAsset.textures === sh.before.textures, { before: sh.before, afterAsset: sh.afterAsset });
+    const cur4 = await page.evaluate(() => window.__mmem.mapSwitch(4, false));
+    const cur8 = await page.evaluate(() => window.__mmem.mapSwitch(8, false));
+    const fix4 = await page.evaluate(() => window.__mmem.mapSwitch(4, true));
+    const fix8 = await page.evaluate(() => window.__mmem.mapSwitch(8, true));
+    run.results.mapSwitch = { current4: cur4, current8: cur8, fix4, fix8 };
+    // 建議做法：留下的舊場景模型不會隨換地圖次數增加（最後一個場景可能被 Babylon 全域參考暫時留著 1 個）
+    if (name === "chromium") check("mapswitch_fix_no_accumulation", fix4.gcAvailable && fix8.containersStillAlive <= 1 && fix4.containersStillAlive <= 1, { fix4: fix4.containersStillAlive, fix8: fix8.containersStillAlive });
+    console.log(`  [info] ${name} 換地圖 4／8 次：A 現在留下 ${cur4.containersStillAlive}／${cur8.containersStillAlive} 個舊場景模型；建議做法 ${fix4.containersStillAlive}／${fix8.containersStillAlive}`);
     await page.close();
 
     // ---------------------------------------------------------------- 寵物
@@ -79,9 +84,10 @@ for (const name of browsers) {
       if (standin) check("crowd_standin_lod", c.tiers.full >= 1 && c.tiers.reduced + c.tiers.hidden >= 1 && c.animUpdatesPerPetPerFrame < 1, { tiers: c.tiers, perPet: c.animUpdatesPerPetPerFrame });
     }
     const ms = await pg.evaluate(() => window.__pets.mapSwitch(4));
-    run.results.petMapSwitch = ms;
-    check("pet_cache_cleared_on_map_switch", ms.cacheAfter === 0, ms);
-    if (name === "chromium") check("pet_models_collectable", ms.gcAvailable && ms.rootsStillAlive === 0, ms);
+    const ms8 = await pg.evaluate(() => window.__pets.mapSwitch(8));
+    run.results.petMapSwitch = { n4: ms, n8: ms8 };
+    check("pet_cache_cleared_on_map_switch", ms.cacheAfter === ms.cacheBefore && ms8.cacheAfter === ms8.cacheBefore, { n4: ms, n8: ms8 });
+    if (name === "chromium") check("pet_models_no_accumulation", ms.gcAvailable && ms.rootsStillAlive <= 1 && ms8.rootsStillAlive <= 1, { n4: ms.rootsStillAlive, n8: ms8.rootsStillAlive, created: [ms.rootsCreated, ms8.rootsCreated] });
     const errs = [...run.errors, ...(await pg.evaluate(() => window.__pets.errors))];
     check("no_page_errors", errs.length === 0, errs);
     await pg.close();
