@@ -1,7 +1,7 @@
 # Stage 8.8 交接：Claude D → Claude A（附 B 的請求）
 
 作者：Claude D　日期：2026-11-29
-D 分支：`integration/multiplayer-stage8-8`（commit 見報告 §11）
+D 分支：`integration/multiplayer-stage8-8`；最後的程式 commit `34d6e9a0`（CI `46288074858` 全部通過）；備份 `backup/multiplayer-stage8-8-34d6e9a0`
 完整報告：`multiplayer/docs/STAGE8_8_REPORT.md`
 
 ## A 的整合清單

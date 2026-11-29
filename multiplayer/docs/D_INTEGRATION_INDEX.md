@@ -1,6 +1,14 @@
-# Claude D 尚未由 A 整合的程式：集中交接清單（Stage 8.6 → 8.7R3）
+# Claude D 尚未由 A 整合的程式：集中交接清單（Stage 8.6 → 8.8）
 
-作者：Claude D　更新：2026-11-29（Stage 8.7R3）
+作者：Claude D　更新：2026-11-30（Stage 8.8）
+
+> **2026-11-30 更新（8.8）：** A 的 `integration/stage88-playable`（`2484dc40`）已經包含 8.7R2，還沒有 8.7R3、8.8。
+> **請只合併 `integration/multiplayer-stage8-8` 的最新 commit 一次**：已包含 8.7R3，不要再單獨合併 8.7R3。
+> - 程式 commit：`47d452d5`（三地圖串連、版本資訊、重複登入、輔助技能高度、E2E 倒地掛鉤）、`34d6e9a0`（阻隔物 `top`、E2E 重走）；之後只有文件。
+> - CI `46288074858` 全部通過；備份 `backup/multiplayer-stage8-8-34d6e9a0`。
+> - 在 `2484dc40` 上試合併 `34d6e9a0`：0 衝突，遊戲測試 558／558，伺服器測試通過。
+> - 環境變數、資料庫、前端欄位：見 `STAGE8_8_A_HANDOFF.md`（Project：`claude/Starwish_Stage8_8_A_Handoff_ClaudeD_to_ClaudeA_B.md`）。
+> - 下面的 8.7R3 段落保留作紀錄。
 
 > **2026-11-29 更新（8.7R3）：** A 的 RC2 `302d528` 已經包含 8.7R（文件 `437e6fb8`）。
 > **還沒整合的是 8.7R2＋8.7R3**：請只合併 `integration/multiplayer-stage8-7r3` 的最新 commit 一次（已包含 8.7R2，不要再單獨合併 8.7R2）。
