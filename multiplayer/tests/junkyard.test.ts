@@ -533,6 +533,7 @@ test("晚加入與斷線重連：Boss 技能進行中才進場的玩家、施放
     const e = await bossStart(srv, near, "M014_CoreBlast", [rc]);
     const t0 = performance.now();
     rc.c.dropConnection();
+    await sleep(450); // 技能已經進行一段時間才進場
     late = new JyBot(srv, "lateJoin");
     await online(late);
     await untilT(() => late!.of("boss", (x) => x.bc === e.bc).length > 0, 3000, "late join gets boss");
@@ -546,7 +547,7 @@ test("晚加入與斷線重連：Boss 技能進行中才進場的玩家、施放
     results.lateJoin = { lateStartedAgoS: lateView?.startedAgoS, elapsedS: +elapsed.toFixed(3), sameStart: lb.st === e.st, lateBhit: late.of("bhit", (x) => x.bc === e.bc).map((x) => x.i), lateEnd: late.of("bend", (x) => x.bc === e.bc).length, rcStarts: rc.of("boss", (x) => x.bc === e.bc).length, rcStartedAgoS: rcView?.startedAgoS ?? null, rcStats: rc.c.bossStats, rcMh: rcKeys };
     assert.ok(lateView, "晚加入的玩家看得到進行中的預警");
     assert.equal(lb.st, e.st, "同一個開始時間");
-    assert.ok(lateView!.startedAgoS > 0.05 && Math.abs(lateView!.startedAgoS - elapsed) < 0.6, `已經過的時間 ${lateView!.startedAgoS} s ≈ ${elapsed.toFixed(2)} s`);
+    assert.ok(lateView!.startedAgoS >= 0.4 && Math.abs(lateView!.startedAgoS - elapsed) < 0.3, `已經過的時間 ${lateView!.startedAgoS} s ≈ ${elapsed.toFixed(2)} s`);
     assert.equal(late.of("bend", (x) => x.bc === e.bc).length, 1, "晚加入的玩家也收到結束");
     assert.equal(rc.c.bossStats.startsNew >= 1, true);
     assert.equal(new Set(rcKeys).size, rcKeys.length, "重連的玩家命中不重複");
