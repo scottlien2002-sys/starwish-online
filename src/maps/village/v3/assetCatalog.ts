@@ -22,6 +22,8 @@ export type V3Priority = "P1" | "P2" | "P3";
 export type V3Fit = "height" | "footprint" | "box";
 
 export interface V3Placement {
+  /** 2026-11-29：依附建築（門口道具）；該建築的正式 V3 模型也已交付時才擺放（P3 舊建築本來就有自己的道具） */
+  attach?: BuildingId;
   x: number;
   z: number;
   /** 底面高度（公尺） */
@@ -96,6 +98,26 @@ const r3 = (v: number): number => Math.round(v * 1000) / 1000;
 const rad = (d: number): number => (d * Math.PI) / 180;
 /** 面向噴泉（廣場中心）的 yaw */
 export const faceCenterYaw = (x: number, z: number): number => r3(Math.atan2(-x, -z));
+/**
+ * 建築門口道具的位置：以建築正面（朝噴泉那一面）的中點為基準。
+ * off＝沿正面的橫向偏移（+＝面向建築時的右手邊）；inset＝往建築內縮（在建築碰撞箱內，玩家不會撞到或穿過）；y＝離建築地面的高度。
+ * 2026-11-29：先依門寬算出預設位置；建築正式模型到貨後依實際門面微調（BUILDING_SLOT_TWEAK）。
+ */
+export const DOOR_W: Readonly<Record<BuildingId, number>> = { sword: 2.0, knight: 2.2, mage: 1.8, church: 2.0, circus: 2.4, smith: 1.8, guild: 1.8, warehouse: 2.4 };
+/** 門高（使用者 2026-11-29 核准；vision_spec.json doors） */
+export const DOOR_H: Readonly<Record<BuildingId, number>> = { sword: 3.0, knight: 3.2, mage: 2.8, church: 3.0, circus: 2.8, smith: 2.6, guild: 2.6, warehouse: 2.8 };
+export const BUILDING_SLOT_TWEAK: Partial<Record<BuildingId, { inset?: number; lateral?: number }>> = {};
+function bldSlot(id: BuildingId, off: number, inset: number, y = 0, tag = ""): V3Placement {
+  const b = BUILDINGS.find((x) => x.id === id)!;
+  const tw = BUILDING_SLOT_TWEAK[id];
+  const t = rad(b.bearing);
+  const r = b.front + inset + (tw?.inset ?? 0);
+  // 面向建築（背對噴泉）時的右手邊＝方位角 +90°
+  const lx = Math.cos(t), lz = -Math.sin(t);
+  const o = off * (1 + (tw?.lateral ?? 0));
+  return { attach: id, x: r3(r * Math.sin(t) + lx * o), z: r3(r * Math.cos(t) + lz * o), y: r3(b.floor + y), yaw: r3(t + Math.PI), tag: `${id}${tag}` };
+}
+
 /** 背向噴泉（朝外）的 yaw */
 const faceOutYaw = (x: number, z: number): number => r3(Math.atan2(x, z));
 const at = (bearing: number, r: number, y = 0, yaw?: number, tag?: string, size?: V3Placement["size"]): V3Placement => {
@@ -193,7 +215,7 @@ const buildingAssets: V3Asset[] = BUILDINGS.map((b): V3Asset => {
 const forgeYaw = faceCenterYaw(FORGE.x, FORGE.z);
 const landmarkAssets: V3Asset[] = [
   {
-    id: "VL-LM01", name: "星願之泉（石造本體）", category: "landmark", status: "tripo", priority: "P1",
+    id: "VL-LM01", name: "星願之泉（本體）", category: "landmark", status: "tripo", priority: "P1",
     stem: "vl_lm01_fountain", raw: "Starwish_Village_LM01_WishFountain_RAW.glb",
     size: { w: 14, d: 14, h: 4.6 }, fit: "footprint",
     facing: "圓形對稱；模型 +Z 對齊北方（南側羅盤方向）",
@@ -293,7 +315,7 @@ const portalAssets: V3Asset[] = [
     facing: "入口（兩根前柱之間，寬 7 m）＝模型正面 +Z，朝向村莊中心；後拱在 −Z",
     placements: PORTALS.map((p) => ({ x: r3(p.x), z: r3(p.z), y: p.floor, yaw: faceCenterYaw(p.x, p.z), tag: p.id })),
     collision: `沿用四根石柱圓形碰撞 r 0.45（離中心 ${PORTAL_R + 0.6} m，方位 ±50°、±130°）；圓台可走上（不可加高台階）`,
-    budget: { hq: 4000, lite: 1500, far: 900 }, tex: { hq: [1024, 512], lite: [512, 0], far: 256 },
+    budget: { hq: 3700, lite: 1400, far: 900 }, tex: { hq: [1024, 512], lite: [512, 0], far: 256 },
     split: ["圓台＋外環石＋金環＋八芒星刻紋＋四根短石柱（柱頂藍水晶星）＋後方米白石尖頂拱門（拱內留空，光面由程式做；拱頂金框藍星、兩側藍旗）（同一個 GLB；2026-11-29 依願景圖）", "未開放門的封印環另見 VL-PT02"],
     fx: ["開放：符文發光、旋轉光環、光柱（沿用 P3 Portal_fx／Portal_rune 程式網格）", "未開放：符文改暗紫、無光柱"],
     tripo: ["圓台半徑 4 m、頂面高 0.06 m（可直接走上，不能做台階）", "石柱 2.2 m 以下半徑 ≤ 0.4 m（碰撞 0.45）", "入口寬 7 m 不可有任何擋路物；後拱頂高約 5.7 m", "四座共用同一個模型（南開放、北東西封印），開放與否由程式改顏色"],
@@ -399,9 +421,9 @@ const boundaryAssets: V3Asset[] = [
     facing: "長邊沿 X；正面 +Z 朝村莊內側（矮石牆在前、樹籬在後）",
     placements: Array.from({ length: HEDGE_N }, (_, k) => at(((k + 0.5) * 360) / HEDGE_N, HEDGE_R, 0, undefined, `wall${k}`)),
     collision: "沒有實體碰撞：可行走範圍 r 50 由 layout.ts 限制（牆段在 r 50.5～51.9，原樹籬位置）",
-    budget: { hq: 220, lite: 90 }, tex: { hq: [512, 0], lite: [256, 0] },
+    budget: { hq: 190, lite: 80 }, tex: { hq: [512, 0], lite: [256, 0] },
     split: ["一段牆：前方米白矮石牆（高約 0.7 m、圓潤壓頂石）＋後方樹籬（高約 1.3 m）＋石牆上垂掛的藤蔓與小花（同一個 GLB）"], fx: [],
-    tripo: [`長約 ${hedgeLen} m、厚 1.4 m、總高 1.35 m；兩端切平可無縫相接（80 段排成半徑 51.2 m 的圓）`, "矮石牆是開放、溫馨的新手村感覺：米白圓石、不做城牆垛口", "面數很低（220 面）：80 段實例化，只有 1 次繪製", "外側（背面）也要有樹籬葉子（鏡頭會從外圍緩坡看到）"],
+    tripo: [`長約 ${hedgeLen} m、厚 1.4 m、總高 1.35 m；兩端切平可無縫相接（80 段排成半徑 51.2 m 的圓）`, "矮石牆是開放、溫馨的新手村感覺：米白圓石、不做城牆垛口", "面數很低（190 面）：80 段實例化，只有 1 次繪製", "外側（背面）也要有樹籬葉子（鏡頭會從外圍緩坡看到）"],
     replaces: { part: "env", carve: { meshes: ["Env_props"], regions: [{ type: "ring", r0: 50.45, r1: 51.95, y0: -0.3, y1: 1.6 }] } },
     shadow: false,
   },
@@ -486,9 +508,9 @@ const vegetationAssets: V3Asset[] = [
     facing: "無方向（遊戲隨機轉向）；原點在樹幹底部中心",
     placements: treePl("round"),
     collision: "無（全部在可行走範圍 r 50 外）",
-    budget: { hq: 560, lite: 180, far: 100 }, tex: { hq: [512, 0], lite: [256, 0], far: 128 },
+    budget: { hq: 540, lite: 175, far: 100 }, tex: { hq: [512, 0], lite: [256, 0], far: 128 },
     split: ["樹幹＋多層圓潤葉團（同一個 GLB）"], fx: ["樹冠微風擺動（頂點動畫，可選）"],
-    tripo: ["日系圓潤葉團、偏暖綠，葉團底部略暗", "面數極低（560 面）：實例化", "高度以 4.75 m 為基準，遊戲依位置縮放 0.85～1.7 倍", "2026-11-29：約 1/5 位置改種櫻花樹 VL-VG07（同一輪廓與尺寸）"],
+    tripo: ["日系圓潤葉團、偏暖綠，葉團底部略暗", "面數極低（540 面）：實例化", "高度以 4.75 m 為基準，遊戲依位置縮放 0.85～1.7 倍", "2026-11-29：約 1/5 位置改種櫻花樹 VL-VG07（同一輪廓與尺寸）"],
     replaces: { part: "env", carve: { meshes: ["Env_props"], regions: [{ type: "trees", kind: "round", variant: "plain" }] } },
     shadow: true, farDistance: 40,
     note: `Lite 畫質只放 ${TREE_SPOTS_LITE.filter((t) => t.kind === "round").length} 棵（同 P3 Lite 的數量）`,
@@ -500,10 +522,10 @@ const vegetationAssets: V3Asset[] = [
     facing: "無方向（遊戲隨機轉向）；原點在樹幹底部中心",
     placements: treePl("cherry"),
     collision: "無（全部在可行走範圍 r 50 外；使用原圓頂樹位置，不新增位置）",
-    budget: { hq: 560, lite: 180, far: 100 }, tex: { hq: [512, 0], lite: [256, 0], far: 128 },
+    budget: { hq: 540, lite: 175, far: 100 }, tex: { hq: [512, 0], lite: [256, 0], far: 128 },
     split: ["樹幹＋多層圓潤粉紅花團（同一個 GLB；可重複使用的單一模型）"],
     fx: ["不加即時花瓣粒子（使用者要求不大量增加粒子）；樹冠微風擺動（頂點動畫，可選）"],
-    tripo: ["日系精緻奇幻櫻花樹：深褐彎曲樹幹、圓潤蓬鬆的粉紅花團（淺粉到桃粉漸層），花團間少量嫩綠葉", "輪廓與圓頂闊葉樹相同大小（寬 3.2、高 4.75 m），面數 560", "花瓣不做成散落薄片或透明貼圖，用實心花團表現"],
+    tripo: ["日系精緻奇幻櫻花樹：深褐彎曲樹幹、圓潤蓬鬆的粉紅花團（淺粉到桃粉漸層），花團間少量嫩綠葉", "輪廓與圓頂闊葉樹相同大小（寬 3.2、高 4.75 m），面數 540", "花瓣不做成散落薄片或透明貼圖，用實心花團表現"],
     replaces: { part: "env", carve: { meshes: ["Env_props"], regions: [{ type: "trees", kind: "round", variant: "cherry" }] } },
     shadow: true, farDistance: 40,
     note: "2026-11-29 使用者核准新增；位置＝外圍圓頂樹中約 1/5（避開四座傳送門方位 ±15°），HQ 與 Lite 規則相同",
@@ -515,7 +537,7 @@ const vegetationAssets: V3Asset[] = [
     facing: "無方向（遊戲隨機轉向）；原點在樹幹底部中心",
     placements: treePl("pine"),
     collision: "無（全部在可行走範圍外）",
-    budget: { hq: 450, lite: 150, far: 90 }, tex: { hq: [512, 0], lite: [256, 0], far: 128 },
+    budget: { hq: 440, lite: 150, far: 90 }, tex: { hq: [512, 0], lite: [256, 0], far: 128 },
     split: ["樹幹＋三層針葉"], fx: [],
     tripo: ["三層圓錐針葉，邊緣略圓（不要寫實尖刺）", "高度以 4.3 m 為基準"],
     replaces: { part: "env", carve: { meshes: ["Env_props"], regions: [{ type: "trees", kind: "pine" }] } },
@@ -551,9 +573,11 @@ const vegetationAssets: V3Asset[] = [
     id: "VL-VG05", name: "門口花盆（共用）", category: "vegetation", status: "tripo", priority: "P3",
     stem: "vl_vg05_flowerpot", raw: "Starwish_Village_VG05_FlowerPot_RAW.glb",
     size: { w: 0.5, d: 0.5, h: 0.6 }, fit: "height",
-    facing: "無方向", placements: [], countNote: "約 6 個（劍士、騎士、教堂門口各 2）；建築正式模型若已含花盆則不放",
+    facing: "無方向",
+    placements: (["sword", "knight", "church"] as const).flatMap((id) => [-1, 1].map((sd) => bldSlot(id, sd * (DOOR_W[id] / 2 + 0.55), 0.35, 0, `_pot${sd}`))),
+    countNote: "6 個（劍士、騎士、教堂門口兩側）；該建築正式模型到貨後才擺放，若模型已含花盆則刪除該處",
     collision: "無（在建築碰撞箱內）",
-    budget: { hq: 300, lite: 120 }, tex: { hq: [256, 0], lite: [128, 0] },
+    budget: { hq: 220, lite: 90 }, tex: { hq: [256, 0], lite: [128, 0] },
     split: ["陶盆＋葉＋花"], fx: [], tripo: ["赤陶花盆、粉紅／黃小花"],
     replaces: {}, shadow: false,
   },
@@ -606,7 +630,7 @@ const streetAssets: V3Asset[] = [
     facing: "座面朝前＝正面 +Z，朝噴泉；椅背在 −Z",
     placements: benches.map((c) => ({ x: r3(c.x), z: r3(c.z), y: 0, yaw: faceCenterYaw(c.x, c.z), tag: "bench" })),
     collision: "沿用圓形碰撞 r 0.55",
-    budget: { hq: 500, lite: 200 }, tex: { hq: [512, 0], lite: [256, 0] },
+    budget: { hq: 450, lite: 180 }, tex: { hq: [512, 0], lite: [256, 0] },
     split: ["石腳＋木座板＋木椅背＋鐵扶手＋椅背金星"], fx: [],
     tripo: ["長 1.6 m、座高 0.45 m"],
     replaces: { part: "plaza", carve: { meshes: plazaMeshes, regions: benches.map((c) => ({ type: "box" as const, x: c.x, z: c.z, hw: 0.9, hd: 0.35, rot: Math.atan2(c.x, c.z), y0: -0.1, y1: 1.1 })) } },
@@ -616,8 +640,9 @@ const streetAssets: V3Asset[] = [
     id: "VL-PR04", name: "建築壁掛提燈（共用）", category: "street", status: "tripo", priority: "P3",
     stem: "vl_pr04_walllantern", raw: "Starwish_Village_PR04_WallLantern_RAW.glb",
     size: { w: 0.3, d: 0.4, h: 0.6 }, fit: "height", facing: "燈罩朝 +Z（背面貼牆）",
-    placements: [], countNote: "12 個（劍士 2、騎士 2、法師 2、教堂 1、鐵匠 1、倉庫 2、商會 2）；建築正式模型若已含壁燈則不放",
-    collision: "無", budget: { hq: 200, lite: 100 }, tex: { hq: [256, 0], lite: [128, 0] },
+    placements: ([["sword", 2], ["knight", 2], ["mage", 2], ["church", 1], ["smith", 1], ["warehouse", 2], ["guild", 2]] as const).flatMap(([id, n]) => (n === 1 ? [1] : [-1, 1]).map((sd) => bldSlot(id, sd * (DOOR_W[id] / 2 + 0.4), 0.18, DOOR_H[id] - 0.45, `_lantern${sd}`))),
+    countNote: "12 個（劍士 2、騎士 2、法師 2、教堂 1、鐵匠 1、倉庫 2、商會 2；門兩側、離建築地面約 2.2～2.5 m）；該建築正式模型到貨後才擺放，若模型已含壁燈則刪除該處",
+    collision: "無", budget: { hq: 160, lite: 70 }, tex: { hq: [256, 0], lite: [128, 0] },
     split: ["鐵板＋支臂＋燈帽＋發光燈罩"], fx: ["燈罩自發光（程式）"], tripo: ["燈罩不要透明"],
     replaces: {}, shadow: false,
   },
@@ -634,15 +659,27 @@ const streetAssets: V3Asset[] = [
 
 // ---------------- 貨物與市集 ----------------
 const cargoAssets: V3Asset[] = [
-  { id: "VL-CG01", name: "木桶", en: "Barrel", size: { w: 0.7, d: 0.7, h: 0.8 }, budget: { hq: 250, lite: 120 }, count: "約 5 個（倉庫門前 2、鐵匠門右 2、商會 1）" },
-  { id: "VL-CG02", name: "木箱", en: "Crate", size: { w: 0.6, d: 0.6, h: 0.6 }, budget: { hq: 150, lite: 70 }, count: "約 8 個（倉庫 4、商會 4；可疊放）" },
-  { id: "VL-CG03", name: "麻袋", en: "Sack", size: { w: 0.6, d: 0.55, h: 0.55 }, budget: { hq: 200, lite: 90 }, count: "約 5 個（倉庫 3、商會 2）" },
-  { id: "VL-CG04", name: "藥水箱（開口木箱＋三瓶藥水）", en: "PotionCrate", size: { w: 0.8, d: 0.6, h: 0.6 }, budget: { hq: 300, lite: 140 }, count: "1 個（商會門前）" },
+  {
+    id: "VL-CG01", name: "木桶", en: "Barrel", size: { w: 0.7, d: 0.7, h: 0.8 }, budget: { hq: 160, lite: 70 }, count: "5 個（倉庫門前 2、鐵匠門右 2、商會 1）",
+    slots: [bldSlot("warehouse", -2.3, 0.5, 0, "_b1"), bldSlot("warehouse", -3.1, 0.55, 0, "_b2"), bldSlot("smith", 2.0, 0.5, 0, "_b1"), bldSlot("smith", 2.8, 0.55, 0, "_b2"), bldSlot("guild", -2.0, 0.5, 0, "_b1")],
+  },
+  {
+    id: "VL-CG02", name: "木箱", en: "Crate", size: { w: 0.6, d: 0.6, h: 0.6 }, budget: { hq: 100, lite: 50 }, count: "8 個（倉庫 4、商會 4；含疊放）",
+    slots: [bldSlot("warehouse", 2.3, 0.45, 0, "_c1"), bldSlot("warehouse", 3.0, 0.45, 0, "_c2"), bldSlot("warehouse", 2.65, 0.45, 0.6, "_c3"), bldSlot("warehouse", 3.7, 0.5, 0, "_c4"), bldSlot("guild", 2.0, 0.45, 0, "_c1"), bldSlot("guild", 2.7, 0.45, 0, "_c2"), bldSlot("guild", 2.35, 0.45, 0.6, "_c3"), bldSlot("guild", -2.8, 0.45, 0, "_c4")],
+  },
+  {
+    id: "VL-CG03", name: "麻袋", en: "Sack", size: { w: 0.6, d: 0.55, h: 0.55 }, budget: { hq: 120, lite: 60 }, count: "5 個（倉庫 3、商會 2）",
+    slots: [bldSlot("warehouse", -2.2, 0.45, 0.8, "_s1"), bldSlot("warehouse", -3.9, 0.5, 0, "_s2"), bldSlot("warehouse", 4.4, 0.5, 0, "_s3"), bldSlot("guild", 3.4, 0.5, 0, "_s1"), bldSlot("guild", -3.4, 0.5, 0, "_s2")],
+  },
+  {
+    id: "VL-CG04", name: "藥水箱（開口木箱＋三瓶藥水）", en: "PotionCrate", size: { w: 0.8, d: 0.6, h: 0.6 }, budget: { hq: 220, lite: 100 }, count: "1 個（商會門前左側）",
+    slots: [bldSlot("guild", -1.6, 0.45, 0, "_potion")],
+  },
 ].map(
   (c): V3Asset => ({
     id: c.id, name: c.name, category: "cargo", status: "tripo", priority: "P3",
     stem: `vl_${c.id.replace("VL-", "").toLowerCase()}_${c.en.toLowerCase()}`, raw: `Starwish_Village_${c.id.replace("VL-", "")}_${c.en}_RAW.glb`,
-    size: c.size, fit: "height", facing: "正面 +Z（有標誌的一面）", placements: [], countNote: `${c.count}；位置在建築碰撞箱內，隨建築正式模型交付時一起配置`,
+    size: c.size, fit: "height", facing: "正面 +Z（有標誌的一面），朝廣場", placements: c.slots, countNote: `${c.count}；在建築碰撞箱內的門口位置，該建築正式模型到貨後才擺放（依實際門面微調）`,
     collision: "無（在建築碰撞箱內）", budget: c.budget, tex: { hq: [256, 0], lite: [128, 0] },
     split: [], fx: c.id === "VL-CG04" ? ["藥水瓶微發光"] : [], tripo: ["小道具面數要低；共用模型、遊戲端實例化"], replaces: {}, shadow: false,
   }),

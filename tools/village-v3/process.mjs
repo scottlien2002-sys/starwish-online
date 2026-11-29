@@ -175,5 +175,7 @@ for (const f of raws) {
   manifest.assets[stem] = { ...(manifest.assets[stem] ?? {}), files: levels };
 }
 writeFileSync(manPath, JSON.stringify(manifest, null, 1) + "\n");
-writeFileSync(join("art", "village-v3", "process-report.json"), JSON.stringify(report, null, 2) + "\n");
+// --report=<路徑>：測試時把報告寫到別處（避免覆蓋正式處理紀錄）
+const repArg = process.argv.find((a) => a.startsWith("--report="));
+writeFileSync(repArg ? repArg.slice(9) : join("art", "village-v3", "process-report.json"), JSON.stringify(report, null, 2) + "\n");
 if (report.unknownRaw.length) console.warn("檔名不在資產目錄內（未處理）：", report.unknownRaw.join(", "));

@@ -33,6 +33,8 @@ export interface V3Manifest {
 }
 export interface V3Report {
   manifest: string[];
+  /** 已交付但暫不擺放（門口道具等依附建築尚未交付） */
+  deferred: { id: string; reason: string }[];
   loaded: { id: string; file: string; tris: number; ms: number; lod: boolean }[];
   placed: { id: string; count: number; size: number[]; scale: number[] }[];
   hiddenMeshes: number;
@@ -95,7 +97,7 @@ export async function loadVillageV3(
   scene: Scene,
   opts: { baseUrl: string; lite: boolean; shadows: ShadowGenerator | null; p3: Map<string, AbstractMesh[]>; statics: AbstractMesh[]; onProgress?: (msg: string) => void },
 ): Promise<V3Report> {
-  const rep: V3Report = { manifest: [], loaded: [], placed: [], hiddenMeshes: 0, carved: {}, failed: [] };
+  const rep: V3Report = { manifest: [], loaded: [], placed: [], hiddenMeshes: 0, carved: {}, failed: [], deferred: [] };
   if (typeof location !== "undefined" && new URLSearchParams(location.search).get("v3") === "0") return rep;
   let man: V3Manifest;
   try {
@@ -127,9 +129,15 @@ export async function loadVillageV3(
     rep.loaded.push({ id: a.id, file, tris: Math.round(c.meshes.reduce((s, m) => s + m.getTotalIndices() / 3, 0)), ms: Math.round(performance.now() - t0), lod: false });
     return c;
   };
+  /** 依附建築是否也在 manifest（＝該建築正式模型已交付） */
+  const attachReady = (b: string): boolean => V3_ASSETS.some((x) => x.category === "building" && x.placements.some((p) => p.tag === b) && !!man.assets[x.stem]);
   for (const a of V3_ASSETS) {
     const ent = man.assets[a.stem];
     if (!ent) continue;
+    if (!v3PlacementsFor(a, opts.lite).some((pl) => !pl.attach || attachReady(pl.attach))) {
+      rep.deferred.push({ id: a.id, reason: "依附的建築尚未交付正式模型" });
+      continue;
+    }
     try {
       const level = ent.files.includes(q) ? q : ent.files.includes("hq") ? "hq" : "lite";
       const c = await loadFile(a, level);
@@ -155,7 +163,8 @@ export async function loadVillageV3(
       const bd = proto.max.z - proto.min.z;
       const cx = (proto.min.x + proto.max.x) / 2;
       const cz = (proto.min.z + proto.max.z) / 2;
-      const pls = v3PlacementsFor(a, opts.lite);
+      // 門口道具：依附的建築也已交付正式模型才擺放（否則與 P3 建築原有的道具重複）
+      const pls = v3PlacementsFor(a, opts.lite).filter((pl) => !pl.attach || attachReady(pl.attach));
       let first = true;
       let sc = { x: 1, y: 1, z: 1 };
       pls.forEach((pl, k) => {

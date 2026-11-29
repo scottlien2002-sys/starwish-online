@@ -87,7 +87,7 @@ test("V3：取代範圍不碰到 NPC 站位、出生點與互動（挖除只發�
   }
   // 出生點與 NPC 仍可站立（碰撞沒有改變）
   for (const s of RESPAWN_SLOTS) assert.ok(standable(s.x, s.z));
-  for (const a of V3_ASSETS.filter((x) => x.category === "street")) for (const p of a.placements) assert.equal(groundHeight(p.x, p.z), 0);
+  for (const a of V3_ASSETS.filter((x) => x.category === "street")) for (const p of a.placements) if (!p.attach) assert.equal(groundHeight(p.x, p.z), 0);
 });
 
 test("V3：三角形挖除與尺寸貼合（純計算）", () => {

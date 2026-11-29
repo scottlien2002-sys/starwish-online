@@ -270,7 +270,10 @@ export async function loadVillageArtFull(scene: Scene, lite: boolean, shadows: S
   // 2026-11-29 星芽村 V3：已交付的正式 Tripo 資產（manifest 空白＝沒有任何資產，P3 美術原樣保留）
   let v3: V3Report | null = null;
   await step("v3", async () => {
-    v3 = await loadVillageV3(scene, { baseUrl: `${import.meta.env.BASE_URL}models/village-v3/`, lite, shadows, p3, statics, onProgress });
+    // &v3base=<相對路徑>：只供匯入測試（替代模型放在建置輸出的測試資料夾，不進 Pages 正式路徑）
+    const v3base = new URLSearchParams(location.search).get("v3base");
+    const v3Url = v3base && /^[\w\-/]+\/$/.test(v3base) ? `${import.meta.env.BASE_URL}${v3base}` : `${import.meta.env.BASE_URL}models/village-v3/`;
+    v3 = await loadVillageV3(scene, { baseUrl: v3Url, lite, shadows, p3, statics, onProgress });
     for (const f of v3.failed) errors.push(`v3 ${f.id}: ${f.error}`);
     if (v3.placed.length) stat("V3 正式資產", statics.filter((m) => m.name.startsWith("v3_")));
   });

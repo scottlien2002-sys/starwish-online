@@ -37,6 +37,14 @@ jobs:
         run: |
           npx playwright install --with-deps chromium webkit >/dev/null
           node tests/e2e/run-village-full-e2e.mjs dist chromium,webkit "$PWD/out/integration"
+      - name: "Village V3 import architecture (39 stand-in GLBs: scale, origin, facing, LOD, budgets; not final art) + delivered GLBs"
+        if: always()
+        run: |
+          # 處理工具的相依套件只在這一步暫時安裝（不寫入 package.json，不影響其他工作流程）
+          npm install --no-save --no-audit --no-fund @gltf-transform/core@4.5.1 @gltf-transform/extensions@4.5.1 @gltf-transform/functions@4.5.1 meshoptimizer@1.3.0 sharp@0.35.5 >/dev/null
+          node --experimental-strip-types tests/e2e/run-village-v3-import.mts dist "$PWD/out/integration/v3import"
+          node --experimental-strip-types tests/e2e/run-village-v3-import.mts dist "$PWD/out/integration/v3import-real" --real
+          rm -rf dist/v3import
       - name: Push results to art branch (normal push, no force)
         if: always()
         env:

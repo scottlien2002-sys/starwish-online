@@ -1126,6 +1126,26 @@ class VillagePage {
       shotOrtho: (half: number, cx?: number, cz?: number) => shotOrtho(this, half, cx, cz),
       /** 2026-11-29 星芽村 V3：正式資產匯入報告（manifest 空白時 placed 為空） */
       v3: () => this.full?.v3 ?? null,
+      /** 2026-11-29 V3 匯入驗收：某資產第 k 個擺放的世界包圍盒（中心、尺寸）與擺放點、朝向、LOD 層數 */
+      v3Probe: (stem: string, k = 0) => {
+        const place = this.scene.getTransformNodeByName(`v3_${stem}_${k}`);
+        if (!place) return null;
+        const ms = place.getChildMeshes(false).filter((m) => m.getTotalVertices() > 0 && m.isEnabled());
+        if (!ms.length) return null;
+        let min = [Infinity, Infinity, Infinity];
+        let max = [-Infinity, -Infinity, -Infinity];
+        for (const m of ms) {
+          m.computeWorldMatrix(true);
+          const bb = m.getBoundingInfo().boundingBox;
+          min = [Math.min(min[0]!, bb.minimumWorld.x), Math.min(min[1]!, bb.minimumWorld.y), Math.min(min[2]!, bb.minimumWorld.z)];
+          max = [Math.max(max[0]!, bb.maximumWorld.x), Math.max(max[1]!, bb.maximumWorld.y), Math.max(max[2]!, bb.maximumWorld.z)];
+        }
+        const src = ms[0]!;
+        const lods = "getLODLevels" in src ? (src as unknown as { getLODLevels(): unknown[] }).getLODLevels().length : 0;
+        const nose = ms.find((m) => m.name.includes("nose"));
+        const noseC = nose ? nose.getBoundingInfo().boundingBox.centerWorld : null;
+        return { place: [place.position.x, place.position.y, place.position.z], yaw: place.rotation.y, min, max, meshes: ms.length, lods, nose: noseC ? [noseC.x, noseC.y, noseC.z] : null, art: (place.metadata as { swArt?: string } | null)?.swArt ?? null };
+      },
       /** 2026-11-29 共用卡通材質：套用數量、即時開關（對照圖用） */
       perfNow: () => ({ draws: this.perf.drawCalls, tris: Math.round(this.scene.getActiveIndices() / 3), materials: this.scene.materials.length, textures: this.scene.textures.length, meshes: this.scene.getActiveMeshes().length }),
       toon: (on?: boolean) => {
