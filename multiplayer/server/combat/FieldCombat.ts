@@ -33,6 +33,11 @@ import type { ServerPlayer, SkillDisplacement } from "../Room.ts";
 import { COMBAT_TEST_RULES as R, SKILL_DISPLACEMENT_TEST as DISP } from "./rules.ts";
 import { PLAYER_RADIUS } from "../../../src/maps/starsprout/route.ts";
 import { loadCombatData, type CombatData } from "./data.ts";
+import { applyElement, NEUTRAL_ELEMENT_RULES, type ElementId, type ElementRules } from "./elements.ts";
+import { JY_ANIM, JY_SPAWNS, jyAnimOf, jyDefinition, jySpec } from "../junkyard/junkyardTest.ts";
+import { riggedProfile } from "../../../src/monsters/rigged/riggedProfile.ts";
+import { BossDirector, bossContains, type BossCast } from "../junkyard/bossDirector.ts";
+import type { MonMeta } from "../../shared/protocol.ts";
 import { BASIC_ATTACK_TARGET_TYPE, MP_TEST, SUPPORT_SKILLS_TEST, needsEnemy, supportBase, targetingOf, type SkillTargeting, type SupportSkillTest, type TargetError, type TargetRef } from "./targeting.ts";
 
 /** 玩家基礎能力值（Claude A 測試設定；寵物加成在 Stage 8.4 移到伺服器前一律不採用客戶端數值） */
@@ -52,6 +57,19 @@ export interface ServerMonster {
   /** 最近一次死亡的位置（星隕落在目標最後位置） */
   lastDeathX?: number;
   lastDeathZ?: number;
+  /** Stage 8.7：屬性（垃圾場測試表；星芽原野怪物＝none）、階級、垃圾場編號（M008…） */
+  element: ElementId;
+  rank: "normal" | "elite" | "boss";
+  code?: string;
+  /** Stage 8.7：上一格的位置（測試場景用來限制怪物不穿過岩石與邊界） */
+  prevX?: number;
+  prevZ?: number;
+}
+
+/** Stage 8.7：戰鬥房間的設定（星芽原野＝預設；junkyard_test＝星廢垃圾場獨立測試場景） */
+export interface FieldCombatOptions {
+  plan?: "starsprout" | "junkyard_test";
+  elements?: ElementRules;
 }
 
 export interface LootEntity {
@@ -185,8 +203,15 @@ export class FieldCombat {
 
   /** 戰鬥亂數種子（測試失敗時記錄，方便重現） */
   readonly seed: number;
-  constructor(host: CombatHost, store: CharacterStore, seed: number = Date.now() >>> 0) {
+  /** Stage 8.7 */
+  readonly plan: "starsprout" | "junkyard_test";
+  readonly elements: ElementRules;
+  readonly boss = new BossDirector();
+
+  constructor(host: CombatHost, store: CharacterStore, seed: number = Date.now() >>> 0, opts: FieldCombatOptions = {}) {
     this.seed = seed;
+    this.plan = opts.plan ?? "starsprout";
+    this.elements = opts.elements ?? NEUTRAL_ELEMENT_RULES;
     this.host = host;
     this.store = store;
     this.data = loadCombatData();
@@ -201,10 +226,22 @@ export class FieldCombat {
     const add = (ctl: MonsterController): void => {
       const p = ctl.instance.currentPosition;
       p.y = host.ground(p.x, p.z);
-      const m: ServerMonster = { nid: nid++, ctl, threat: new Map(), dmgBy: new Map(), lastSent: null, deaths: 0, settledDeath: 0, life: 0, aliveSeen: ctl.instance.isAlive };
+      const code = this.plan === "junkyard_test" ? JY_ANIM.find((a) => a.monsterId === ctl.instance.definition.monsterId)?.code : undefined;
+      const m: ServerMonster = { nid: nid++, ctl, threat: new Map(), dmgBy: new Map(), lastSent: null, deaths: 0, settledDeath: 0, life: 0, aliveSeen: ctl.instance.isAlive, element: code ? jyAnimOf(code).element : "none", rank: ctl.instance.definition.rank ?? "normal", ...(code ? { code } : {}) };
       this.monsters.push(m);
       this.byNid.set(m.nid, m);
     };
+    if (this.plan === "junkyard_test") {
+      // Stage 8.7：星廢垃圾場獨立測試場景——M008～M014 用測試參數（不加進 A 的正式怪物定義），動作資料是 C 的交付值
+      reg.addDefinitions(JY_ANIM.map(jyDefinition));
+      for (const a of JY_ANIM) reg.addProfile(riggedProfile(jySpec(a)));
+      const jyFactory = new MonsterFactory(reg);
+      for (const sp of JY_SPAWNS) {
+        const a = jyAnimOf(sp.code);
+        add(jyFactory.create(a.monsterId, { x: sp.x, y: 0, z: sp.z }, { visual: false, brain: { seed: Math.round(sp.x * 31 + sp.z * 17) } }));
+      }
+      return;
+    }
     for (const p of zoneSpawnPoints(z1.x, z1.z, z1.r, FIELD_TEST.boboCount)) {
       add(boboFactory.create("star_dew_bobo", { x: p.x, y: 0, z: p.z }, { visual: false, animationProfileId: BOBO_PROFILE_IDS.v38r }));
     }
@@ -624,7 +661,9 @@ export class FieldCombat {
       const miss = !h.spec?.forceCrit && this.rng.next() > R.hitRate;
       const crit = !miss && (!!h.spec?.forceCrit || this.rng.next() < R.critRate);
       const mult = h.spec?.mult ?? 1;
-      const dmg = miss ? 0 : Math.max(1, Math.round(t.attackDamage * mult * (crit ? R.critMult : 1)));
+      // Stage 8.7：屬性判定（預設規則倍率 1.0＝不改變傷害；玩家目前沒有屬性）
+      const er = this.elements.resolve(p.cs.element ?? "none", m.element);
+      const dmg = miss ? 0 : applyElement(Math.max(1, Math.round(t.attackDamage * mult * (crit ? R.critMult : 1))), er);
       const inst = m.ctl.instance;
       let killed = false;
       if (dmg > 0) {
@@ -642,7 +681,7 @@ export class FieldCombat {
         this.hitAudit.push({ c: h.castId, h: h.hitId, t: m.nid, at: +nowS.toFixed(3), px: +p.x.toFixed(2), pz: +p.z.toFixed(2), mx: +mq.x.toFixed(2), mz: +mq.z.toFixed(2), d: dmg, ms: miss ? 1 : 0 });
         if (this.hitAudit.length > 128) this.hitAudit.shift();
       }
-      this.emit({ k: "hit", c: h.castId, h: h.hitId, p: p.pid, t: m.nid, d: dmg, cr: crit ? 1 : 0, ms: miss ? 1 : 0, ...(miss ? { mr: 1 as const } : {}), hp: inst.currentHp, kl: killed ? 1 : 0 });
+      this.emit({ k: "hit", c: h.castId, h: h.hitId, p: p.pid, t: m.nid, d: dmg, cr: crit ? 1 : 0, ms: miss ? 1 : 0, ...(miss ? { mr: 1 as const } : {}), hp: inst.currentHp, kl: killed ? 1 : 0, ...(!miss && er.rel !== 0 ? { el: er.rel } : {}) });
       // 普通攻擊的輕微擊退（與單機 Stage 7.4 相同規則；位置由伺服器決定，客戶端用插值顯示）
       if (!h.skill && dmg > 0 && !killed) this.knock(m, p, nowS);
       if (killed) {
@@ -735,6 +774,12 @@ export class FieldCombat {
     let best = -1;
     for (const [pid, d] of m.dmgBy) if (d > best) [best, top] = [d, pid];
     const owner = this.host.get(top);
+    // Stage 8.7：測試場景不掉落道具、金幣（測試資料不進正式背包）；擊殺、經驗結算照常（經驗不存檔）
+    if (this.plan === "junkyard_test") {
+      m.threat.clear();
+      m.dmgBy.clear();
+      return;
+    }
     const items: { defId: string; qty: number }[] = rollDrops(this.rng, this.data.petTuning).map((k) => ({ defId: String(k), qty: 1 }));
     const gold = rollGold(this.data.economy, def.monsterId, this.rng.next());
     if (gold > 0) items.push({ defId: "gold", qty: gold });
@@ -833,15 +878,30 @@ export class FieldCombat {
           if (d < bd) [bd, target] = [d, c];
         }
       }
+      const px = inst.currentPosition.x;
+      const pz = inst.currentPosition.z;
       const frame = m.ctl.update(dt, nowS, target ? { id: String(target.pid), x: target.x, z: target.z, alive: true } : null);
+      // Stage 8.7 測試場景：怪物移動也不能穿過岩石與場景邊界（星芽原野維持原本行為）
+      if (this.plan === "junkyard_test") {
+        const tq = this.host.terrainQuery?.();
+        const q = inst.currentPosition;
+        if (tq && (q.x !== px || q.z !== pz) && inst.isAlive) {
+          const r = tq.clampMove({ x: px, z: pz }, { x: q.x, z: q.z }, Math.min(1, inst.definition.bodyRadius ?? 0.5));
+          q.x = r.x;
+          q.z = r.z;
+        }
+      }
       inst.currentPosition.y = this.host.ground(inst.currentPosition.x, inst.currentPosition.z);
-      if (frame.effects.includes("attackImpact") && inst.claimAttackImpact() !== null) this.monsterImpact(m, nowS);
+      // Boss（M014）的攻擊由 BossDirector 結算（範圍技能），不走一般單體攻擊
+      if (frame.effects.includes("attackImpact") && inst.claimAttackImpact() !== null && m.rank !== "boss") this.monsterImpact(m, nowS);
       // 死亡動畫結束、重生後：清掉仇恨
       if (inst.currentState === "respawn") {
         m.threat.clear();
         m.dmgBy.clear();
       }
     }
+    // 2b. Stage 8.7：Boss 範圍技能
+    if (this.plan === "junkyard_test") this.bossTick(nowS);
     // 3. 怪物彼此保持距離（與單機版相同的處理）
     const alive = this.monsters.filter((m) => m.ctl.instance.isAlive).map((m) => m.ctl.instance.currentPosition);
     separate(alive, 1.0);
@@ -862,19 +922,26 @@ export class FieldCombat {
     if (!p || p.down || p.cs.hp <= 0) return;
     const d = Math.hypot(inst.currentPosition.x - p.x, inst.currentPosition.z - p.z);
     if (d > inst.definition.attackRange + R.impactSlack + R.latencySlack) return;
-    const t = this.tuning(p);
     const blocked = this.rng.next() < R.playerBlockRate;
+    this.damagePlayer(m, p, inst.definition.attack, blocked, nowS);
+  }
+
+  /** 怪物對玩家造成傷害（一般攻擊、Boss 範圍技能共用）：受傷倍率、增益、屬性、倒地 */
+  private damagePlayer(m: ServerMonster, p: ServerPlayer, base: number, blocked: boolean, nowS: number, boss?: { bc: number; hi: number }): number {
+    const t = this.tuning(p);
     // Stage 8.6：增益（守護：受到傷害倍率；伺服器結算，到期自動失效）
     let buffMul = 1;
     for (const [id, b] of p.cs.buffs) {
       if (b.until <= nowS) p.cs.buffs.delete(id);
       else buffMul *= b.damageTakenMul;
     }
-    const dmg = blocked ? 0 : Math.max(1, Math.floor(inst.definition.attack * t.damageTakenMul * buffMul));
+    // Stage 8.7：屬性（怪物屬性 vs 玩家屬性；預設規則倍率 1.0）
+    const er = this.elements.resolve(m.element, p.cs.element ?? "none");
+    const dmg = blocked ? 0 : applyElement(Math.max(1, Math.floor(base * t.damageTakenMul * buffMul)), er);
     p.cs.hp = Math.max(0, p.cs.hp - dmg);
     p.cs.statsDirty = true;
     this.counters.monsterHits++;
-    this.emit({ k: "mh", m: m.nid, p: p.pid, d: dmg, b: blocked ? 1 : 0, hp: p.cs.hp });
+    this.emit({ k: "mh", m: m.nid, p: p.pid, d: dmg, b: blocked ? 1 : 0, hp: p.cs.hp, ...(boss ? { bc: boss.bc, hi: boss.hi } : {}), ...(!blocked && er.rel !== 0 ? { el: er.rel } : {}) });
     if (dmg > 0 && p.cs.hp > 0) {
       p.act = ANIM.Hurt;
       p.actSeq++;
@@ -884,11 +951,59 @@ export class FieldCombat {
       p.cs.downAt = nowS;
       p.queue.length = 0;
       p.state.speed = 0;
+      p.disp = null;
       this.counters.playersDowned++;
       this.emit({ k: "down", p: p.pid });
       for (const mm of this.monsters) mm.threat.delete(p.pid);
     }
+    return dmg;
   }
+
+  /** Stage 8.7：Boss 範圍技能（開始、到時間的命中、取消、結束） */
+  private bossTick(nowS: number): void {
+    const nowMs = Date.now();
+    for (const m of this.monsters) {
+      if (m.rank !== "boss" || !m.code) continue;
+      const inst = m.ctl.instance;
+      if (this.boss.observe(m.nid, inst.currentState, inst.attackId, inst.isAlive)) {
+        const c = this.boss.start(m.nid, inst.attackId, { x: inst.currentPosition.x, z: inst.currentPosition.z }, inst.yaw, 1, nowS, nowMs, this.forceBossSkill ?? undefined);
+        this.emit(c.startEvent);
+      }
+    }
+    // 到時間的命中：用「當下」的玩家伺服器位置判定
+    for (const [c, i] of this.boss.due(nowS)) {
+      const m = this.byNid.get(c.nid);
+      if (!m) continue;
+      const pids: number[] = [];
+      for (const p of this.host.players()) {
+        if (!p.connected || p.down || p.cs.hp <= 0) continue;
+        if (!bossContains(c, { x: p.x, z: p.z }, PLAYER_RADIUS)) continue;
+        pids.push(p.pid);
+        const blocked = c.def.blockable && this.rng.next() < R.playerBlockRate;
+        this.damagePlayer(m, p, c.def.damage, blocked, nowS, { bc: c.b, hi: i });
+        this.addThreat(m, p.pid, 1);
+      }
+      this.boss.noteHit(c, i, pids);
+      this.emit({ k: "bhit", bc: c.b, m: c.nid, i, n: pids.length });
+    }
+    for (const e of this.boss.finish(nowS)) this.emit(e);
+    // 取消：Boss 死亡、攻擊被中斷（離開攻擊狀態或換了攻擊序號）、脫戰重置
+    for (const c of this.boss.activeCasts()) {
+      const inst = this.byNid.get(c.nid)?.ctl.instance;
+      if (!inst) continue;
+      const left = !inst.isAlive || inst.attackId !== c.attackId || inst.currentState !== "attack";
+      if (!left) continue;
+      // 命中全部結算完才離開攻擊狀態（收招最後一格與伺服器 tick 對齊誤差）＝正常結束，不是取消
+      if (inst.isAlive && c.nextHit >= c.def.hits.length) {
+        this.emit(this.boss.endNow(c));
+        continue;
+      }
+      const why = !inst.isAlive ? "dead" : inst.attackId !== c.attackId || inst.currentTarget ? "interrupted" : "reset";
+      this.emit(this.boss.cancel(c, why));
+    }
+  }
+  /** 測試用：指定下一次 Boss 技能（null＝照測試輪替） */
+  forceBossSkill: "M014_Slam" | "M014_CoreBlast" | null = null;
 
   /** 房間內戰鬥事件序號（Stage 8.5：用戶端用來去重） */
   private evSeq = 0;
@@ -921,8 +1036,17 @@ export class FieldCombat {
     for (const m of this.monsters) m.lastSent = this.tuple(m);
   }
 
-  meta(): [number, string, string, number][] {
-    return this.monsters.map((m) => [m.nid, m.ctl.instance.instanceId, m.ctl.instance.definition.monsterId, m.ctl.instance.definition.maxHp]);
+  meta(): MonMeta[] {
+    // Stage 8.7：垃圾場怪物多送等級、屬性、階級（星芽原野維持 4 個欄位，舊客戶端不受影響）
+    return this.monsters.map((m): MonMeta => {
+      const d = m.ctl.instance.definition;
+      return m.code ? [m.nid, m.ctl.instance.instanceId, d.monsterId, d.maxHp, d.level, m.element, m.rank] : [m.nid, m.ctl.instance.instanceId, d.monsterId, d.maxHp];
+    });
+  }
+
+  /** Stage 8.7：完整同步時要補送的事件（未撿的掉落物＋進行中的 Boss 範圍技能；晚加入、重連的玩家用開始時間補上已經過的時間） */
+  fullSyncEvents(): CombatEvent[] {
+    return [...[...this.loot.values()].filter((e) => !e.claimed).map((e) => this.lootEvent(e)), ...this.boss.activeCasts().map((c) => c.startEvent)];
   }
 
   /** 玩家離開房間：清掉仇恨（掉落物保留給原主到歸屬時間結束） */

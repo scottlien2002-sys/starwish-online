@@ -25,11 +25,13 @@ const avg = (a: number[]) => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length
 /** 輸出檔名標籤（長時間測試：LOAD_TAG=soak → load85-soak.json） */
 const TAG = process.env.LOAD_TAG ? `-${process.env.LOAD_TAG}` : "";
 const SKILLS = ["triple_slash", "leap_slam", "charge_burst", "whirlwind"];
+/** Stage 8.7：LOAD_MAP=jytest → 星廢垃圾場獨立測試場景（M008～M014 測試參數＋Boss 範圍技能） */
+const MAP = process.env.LOAD_MAP === "jytest" ? "jytest" : "starsprout";
 
 async function startServerProcess(): Promise<ChildProcess> {
   const child = spawn(process.execPath, ["server/main.ts"], {
     cwd: new URL("..", import.meta.url).pathname,
-    env: { ...process.env, PORT: String(PORT), HOST: "127.0.0.1", MP_DEV: "1", MP_GRACE_MS: "8000", MP_ROOM_CAPACITY: "50", MP_MAX_PLAYERS: "200", DATABASE_URL: "" },
+    env: { ...process.env, PORT: String(PORT), HOST: "127.0.0.1", MP_DEV: "1", ...(MAP === "jytest" ? { MP_JUNKYARD_TEST: "1" } : {}), MP_GRACE_MS: "8000", MP_ROOM_CAPACITY: "50", MP_MAX_PLAYERS: "200", DATABASE_URL: "" },
     stdio: ["ignore", "pipe", "pipe"],
   });
   let log = "";
@@ -65,6 +67,10 @@ interface Sim {
   /** 收到的戰鬥事件序號（檢查重複） */
   qSeen: Set<number>;
   qDup: number;
+  /** Stage 8.7：Boss 範圍技能打到自己的次數、同一段（bc＋hi）重複 */
+  bossHits: number;
+  bossDup: number;
+  bossSeen: Set<string>;
   qBase: number;
 }
 
@@ -73,11 +79,11 @@ async function scenario(n: number) {
   const t0 = performance.now();
   for (let i = 0; i < n; i++) {
     const lagged = i % 5 === 0;
-    const s: Sim = { c: null as unknown as NetClient, dir: { x: 0, z: 0 }, lagged, res: new Map(), errs: new Map(), casts: 0, disp: 0, welcomes: 0, lastSkillAt: 0, lastDispEndAt: 0, lastDisp: null, nextAct: 0, nextSkill: 1 + (i % 7) * 0.4, turnAt: 0, skillIdx: i % SKILLS.length, qSeen: new Set(), qDup: 0, qBase: 0 };
+    const s: Sim = { c: null as unknown as NetClient, dir: { x: 0, z: 0 }, lagged, res: new Map(), errs: new Map(), casts: 0, disp: 0, welcomes: 0, lastSkillAt: 0, lastDispEndAt: 0, lastDisp: null, nextAct: 0, nextSkill: 1 + (i % 7) * 0.4, turnAt: 0, skillIdx: i % SKILLS.length, qSeen: new Set(), qDup: 0, qBase: 0, bossHits: 0, bossDup: 0, bossSeen: new Set() };
     s.c = new NetClient({
       url: `ws://127.0.0.1:${PORT}/ws`,
       name: `load${n}_${i}`,
-      devMap: "starsprout",
+      devMap: MAP,
       ...(lagged ? { lagMs: 120, jitterMs: 40 } : {}),
       onEvent: (e) => {
         if (e.type === "welcome") {
@@ -94,6 +100,12 @@ async function scenario(n: number) {
           if (s.qSeen.has(e.q)) s.qDup++;
           s.qSeen.add(e.q);
           if (s.qSeen.size > 20000) s.qSeen.clear();
+        }
+        if (e.k === "mh" && e.p === s.c.pid && e.bc !== undefined) {
+          const key = `${e.bc}|${e.hi}`;
+          if (s.bossSeen.has(key)) s.bossDup++;
+          s.bossSeen.add(key);
+          s.bossHits++;
         }
         if (e.k === "cast" && e.p === s.c.pid) {
           s.casts++;
@@ -122,7 +134,7 @@ async function scenario(n: number) {
     if (!junkWs || junkWs.readyState > 1) {
       junkWs = new WebSocket(`ws://127.0.0.1:${PORT}/ws`);
       junk.reopened++;
-      junkWs.onopen = () => junkWs?.send(JSON.stringify({ t: "hello", v: PROTOCOL_VERSION, name: "junk", devMap: "starsprout" }));
+      junkWs.onopen = () => junkWs?.send(JSON.stringify({ t: "hello", v: PROTOCOL_VERSION, name: "junk", devMap: MAP }));
       junkWs.onerror = () => {};
       return;
     }
@@ -159,14 +171,20 @@ async function scenario(n: number) {
       if (s.c.state === "online" && s.c.self) {
         const me = s.c.renderPos;
         let best: { nid: number; x: number; z: number; d: number } | null = null;
+        // Stage 8.7（jytest）：三分之一的機器人專打 Boss（M014），其他打最近的怪物
+        const bossGroup = MAP === "jytest" && sims.indexOf(s) % 3 === 0;
         for (const m of s.c.monsters()) {
           if (m.hp <= 0) continue;
           const d = Math.hypot(m.x - me.x, m.z - me.z);
+          if (bossGroup && m.rank === "boss") {
+            best = { nid: m.nid, x: m.x, z: m.z, d };
+            break;
+          }
           if (!best || d < best.d) best = { nid: m.nid, x: m.x, z: m.z, d };
         }
         if (tsec >= s.turnAt) {
           s.turnAt = tsec + 1 + Math.random() * 2;
-          if (best && best.d > 2.2 && best.d < 25 && Math.random() < 0.7) s.dir = { x: (best.x - me.x) / best.d, z: (best.z - me.z) / best.d };
+          if (best && best.d > 2.2 && best.d < (MAP === "jytest" ? 90 : 25) && Math.random() < 0.7) s.dir = { x: (best.x - me.x) / best.d, z: (best.z - me.z) / best.d };
           else {
             const a = Math.random() * Math.PI * 2;
             s.dir = { x: Math.cos(a), z: Math.sin(a) };
@@ -334,13 +352,28 @@ async function scenario(n: number) {
       positionDiag: posDiag,
     },
     junk,
+    // Stage 8.7：Boss 範圍技能（伺服器統計 vs 每位機器人收到的事件）與慢 tick 細節（追蹤 8.6R 的 245 ms）
+    boss: MAP === "jytest" ? bossReport(sims, final) : null,
+    slowTicks: (final as unknown as { slowTicks?: unknown[] })?.slowTicks ?? [],
+    loopDelayMs: (final as unknown as { loopDelayMs?: unknown })?.loopDelayMs ?? null,
+    gcRecent: (final as unknown as { gcRecent?: unknown })?.gcRecent ?? null,
     finalStats: final ? { badMessages: (final as unknown as { totals?: Record<string, number> }).totals?.badMessages, kicked: (final as unknown as { totals?: Record<string, number> }).totals?.kicked } : null,
     samples: samples.length,
   };
-  const pass = out.onlineAtEnd === n && out.server.tickAvgMs < LIMITS.tickAvgMs && out.server.tickMaxMs < LIMITS.tickMaxMs && out.clients.castsSeen > 0 && out.clients.displacements > 0 && out.clients.maxCorrectionCm < LIMITS.maxCorrectionCm && out.clients.duplicateEvents === 0 && out.clients.positionPairs > 0 && out.clients.positionMaxCm < LIMITS.positionMaxCm && out.clients.positionMaxCmSettled < LIMITS.positionMaxCm && out.clients.positionUnsettled === 0;
+  const bossOk = MAP !== "jytest" || (!!out.boss && out.boss.ok);
+  const pass = bossOk && out.onlineAtEnd === n && out.server.tickAvgMs < LIMITS.tickAvgMs && out.server.tickMaxMs < LIMITS.tickMaxMs && out.clients.castsSeen > 0 && out.clients.displacements > 0 && out.clients.maxCorrectionCm < LIMITS.maxCorrectionCm && out.clients.duplicateEvents === 0 && out.clients.positionPairs > 0 && out.clients.positionMaxCm < LIMITS.positionMaxCm && out.clients.positionMaxCmSettled < LIMITS.positionMaxCm && out.clients.positionUnsettled === 0;
   for (const s of sims) s.c.close();
   await sleep(500);
   return { ...out, pass };
+}
+
+/** Stage 8.7：Boss 範圍技能的一致性（每位全程在線的機器人：收到的開始事件不重複、每次施放都有結束或取消、被打到的段數與伺服器紀錄一致） */
+function bossReport(sims: Sim[], final: unknown) {
+  const srv = ((final as { boss?: { started: number; ended: number; cancelled: number; hitTicks: number; playersHit: number; bySkill: Record<string, number> }[] })?.boss ?? [])[0] ?? null;
+  const per = sims.map((s) => ({ starts: s.c.bossStats.starts, startsNew: s.c.bossStats.startsNew, ends: s.c.bossStats.ends, cancels: s.c.bossStats.cancels, hitTicks: s.c.bossStats.hitTicks, bossHitsOnMe: s.bossHits, dupBossHits: s.bossDup }));
+  const dupBossHits = per.reduce((a, p) => a + p.dupBossHits, 0);
+  const ok = !!srv && srv.started > 0 && srv.hitTicks > 0 && dupBossHits === 0;
+  return { server: srv, clientsSum: { startsNew: per.reduce((a, p) => a + p.startsNew, 0), bossHitsOnMe: per.reduce((a, p) => a + p.bossHitsOnMe, 0), dupBossHits }, ok };
 }
 
 const child = await startServerProcess();

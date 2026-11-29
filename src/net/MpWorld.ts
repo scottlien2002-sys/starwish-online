@@ -10,7 +10,9 @@
 import { Color3, Matrix, Vector3, type AbstractMesh, type Scene } from "@babylonjs/core";
 import { NetClient, type NetEvent, type RemotePlayer } from "../../multiplayer/client/NetClient.ts";
 import { ANIM } from "../../multiplayer/shared/protocol.ts";
-import type { ActKind, AppearanceWire, Gender, MapId } from "../../multiplayer/shared/protocol.ts";
+import type { ActKind, AppearanceWire, Gender, GameMapId } from "../../multiplayer/shared/protocol.ts";
+/** 遊戲畫面只有村莊與原野（Stage 8.7 的 jytest 是伺服器測試場景，不會交給遊戲畫面） */
+type MapId = GameMapId;
 import { NoviceAvatar, type NoviceLod } from "../characters/NoviceAvatar.ts";
 import { NOVICE_VERSION } from "../game/noviceVersion.ts";
 import { applyNoviceLook, type AppliedLook } from "./mpAppearance.ts";
@@ -182,7 +184,8 @@ export class MpWorld {
 
   /** 伺服器目前的地圖與位置（換頁後以伺服器為準） */
   get serverMap(): MapId {
-    return this.client.map!.id;
+    const id = this.client.map!.id;
+    return id === "jytest" ? "starsprout" : id;
   }
   get spawn(): { x: number; z: number; yaw: number } {
     return { x: this.client.local.x, z: this.client.local.z, yaw: this.client.local.yaw };
@@ -253,7 +256,7 @@ export class MpWorld {
     if (e.type === "map") {
       for (const r of this.remotes.values()) this.disposeRemote(r);
       this.remotes.clear();
-      this.mapHandler?.(e.map, this.spawn);
+      if (e.map !== "jytest") this.mapHandler?.(e.map, this.spawn);
     } else if (e.type === "error" && e.code === "replaced") {
       this.toast("此角色已在其他分頁或裝置登入，這裡已中斷連線");
     } else if (e.type === "resynced") {

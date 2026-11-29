@@ -8,7 +8,7 @@
  *   4. 產生快照：只送有變動的玩家；新加入或要求重新同步的玩家送完整狀態
  */
 import { INPUT_BUDGET_MAX_S, INPUT_QUEUE_MAX_STEPS, MOVE_SPEED, STEP } from "../shared/constants.ts";
-import { ANIM, toCm, toMrad, type CombatEvent, type MonTuple, type ActKind, type AnimCode, type AppearanceWire, type Gender, type InputMsg, type MapId, type PlayerMeta, type PlayerTuple, type ServerMsg } from "../shared/protocol.ts";
+import { ANIM, toCm, toMrad, type CombatEvent, type MonTuple, type MonMeta, type ActKind, type AnimCode, type AppearanceWire, type Gender, type InputMsg, type MapId, type PlayerMeta, type PlayerTuple, type ServerMsg } from "../shared/protocol.ts";
 import { getMap, type MapAuthority, type PortalRule } from "../shared/maps.ts";
 import { stepMove, type MoveState } from "../shared/sim.ts";
 import type { PlayerView, RoomSystem, RoomView } from "./extensions.ts";
@@ -56,6 +56,8 @@ export interface PlayerCombatState {
   maxMp: number;
   /** Stage 8.6：增益（id → 到期時間、受到傷害倍率、施放者） */
   readonly buffs: Map<string, { until: number; damageTakenMul: number; from: number }>;
+  /** Stage 8.7：攻擊／防禦屬性（目前玩家沒有屬性；只有自動測試會設定，客戶端不能送） */
+  element?: import("./combat/elements.ts").ElementId;
 }
 
 export function newCombatState(): PlayerCombatState {
@@ -453,7 +455,7 @@ export class Room implements RoomView {
     const ev = cb ? cb.takeEvents() : [];
     const monChanged = cb ? cb.monsterUpdates(false) : [];
     let monAll: MonTuple[] | null = null;
-    let monMeta: [number, string, string, number][] | null = null;
+    let monMeta: MonMeta[] | null = null;
     let lootAll: CombatEvent[] | null = null;
     for (const p of this.byPid.values()) {
       if (!p.connected) continue;
@@ -464,9 +466,11 @@ export class Room implements RoomView {
         if (full) {
           monAll ??= cb.monsterUpdates(true);
           monMeta ??= cb.meta();
-          lootAll ??= [...cb.loot.values()].filter((e) => !e.claimed).map((e) => cb.lootEvent(e));
+          // Stage 8.7：完整同步＝未撿的掉落物＋進行中的 Boss 範圍技能（晚加入、重連的玩家也看得到危險範圍）
+          lootAll ??= cb.fullSyncEvents();
           mon = monAll;
-          evs = [...lootAll, ...ev.filter((e) => e.k !== "loot")];
+          const fullBoss = new Set(lootAll.flatMap((e) => (e.k === "boss" ? [e.bc] : [])));
+          evs = [...lootAll, ...ev.filter((e) => e.k !== "loot" && !(e.k === "boss" && fullBoss.has(e.bc)))];
         } else if (monChanged.length) mon = monChanged;
       }
       const ps = full || p.cs.statsDirty ? cb?.statsOf(p) ?? statsOf(p) : undefined;

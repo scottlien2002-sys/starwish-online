@@ -486,6 +486,9 @@ try {
   await ensureBInField("before-reconnect");
   await B.page.waitForFunction(() => window.__mpWorld?.client?.state === "online", null, { timeout: 60000 });
   // ---------- 斷線重連（B） ----------
+  // Stage 8.7：記下斷線前的重連次數 → 只等「這一次」的重連（8.6R 的重連不可見追蹤）
+  const rb0 = await B.page.evaluate(() => window.__mpWorld.client.stats.reconnects);
+  const tDrop = Date.now();
   await B.page.evaluate(() => window.__mpWorld.client.dropConnection());
   let sawOff = false;
   for (let k = 0; k < 30 && !sawOff; k++) {
@@ -494,13 +497,33 @@ try {
     if (r && r.link === 0) sawOff = true;
   }
   check("B 斷線時 A 看到 B 標示斷線中", sawOff);
-  await B.page.waitForFunction(() => window.__mpWorld.client.state === "online" && window.__mpWorld.client.stats.reconnects >= 1, null, { timeout: 30000 });
+  await B.page.waitForFunction((n) => window.__mpWorld.client.state === "online" && window.__mpWorld.client.stats.reconnects > n, rb0, { timeout: 30000 });
+  const tOnline = Date.now();
+  const bClient = () => B.page.evaluate(() => { const c = window.__mpWorld.client; return { state: c.state, reconnects: c.stats.reconnects, resyncMs: c.stats.lastResyncMs, awaitingResync: c.awaitingResync, wsReady: c.ws ? c.ws.readyState : null, noReconnect: c.noReconnect, snapsPerSec: c.stats.snapsPerSec, pid: c.pid, room: c.stats.room }; }).catch((e) => ({ err: String(e) }));
+  // 判定時間點與 8.6R 相同：重連完成後 600 ms
   await sleep(600);
   fb = await finfo(B);
   fa = await finfo(A);
   const back = fa.mp.remotes.find((r) => r.id === fb.mp.pid);
+  const atCheck = await bClient();
+  // 只做追蹤（不影響判定）：失敗時再觀察最多 5 秒，看 B 會不會自己恢復、伺服器怎麼看 B
+  let seenBackMs = back?.link === 1 ? 600 : null;
+  let resyncedMs = atCheck.awaitingResync === false ? 600 : null;
+  let server = null;
+  if (seenBackMs === null) {
+    server = await metrics().then((m) => ({ player: (m.players_detail ?? []).find((x) => x.pid === fb?.mp?.pid) ?? null, totals: { resumed: m.totals?.resumed, replaced: m.totals?.replaced, graceExpired: m.totals?.graceExpired } })).catch((e) => ({ err: String(e) }));
+    for (let k = 0; k < 50 && (seenBackMs === null || resyncedMs === null); k++) {
+      await sleep(100);
+      const st = await bClient();
+      if (resyncedMs === null && st.awaitingResync === false) resyncedMs = Date.now() - tOnline;
+      const r = await A.page.evaluate((pid) => window.__mpWorld.remoteInfo().find((x) => x.id === pid), fb.mp.pid).catch(() => null);
+      if (seenBackMs === null && r?.link === 1) seenBackMs = Date.now() - tOnline;
+    }
+  }
+  const reconnTrace = { rb0, dropToOnlineMs: tOnline - tDrop, resyncedMs, seenBackMs, bClientAtCheck: atCheck, bClientAfter: seenBackMs !== null && seenBackMs <= 600 ? null : await bClient(), server };
+  results.samples.reconnectTrace = reconnTrace;
   // Stage 8.6R：失敗時記錄兩邊的地圖、B 是否倒地、A 看到的遠端清單（區分「同步問題」與「B 剛好被打倒回村」）
-  check("B 自動重連、同一角色、A 看到 B 恢復", back?.link === 1 && fb.mp.stats.reconnects >= 1, { reconnects: fb.mp.stats.reconnects, resyncMs: fb.mp.stats.lastResyncMs, mapA: fa?.mp?.stats?.map, mapB: fb?.mp?.stats?.map, roomA: fa?.mp?.stats?.room, roomB: fb?.mp?.stats?.room, bDown: fb?.mp?.down ?? null, back: back ?? null, remotesOfA: (fa?.mp?.remotes ?? []).map((r) => ({ id: r.id, link: r.link })), bPid: fb?.mp?.pid });
+  check("B 自動重連、同一角色、A 看到 B 恢復", back?.link === 1 && fb.mp.stats.reconnects >= 1, { reconnects: fb.mp.stats.reconnects, resyncMs: fb.mp.stats.lastResyncMs, mapA: fa?.mp?.stats?.map, mapB: fb?.mp?.stats?.map, roomA: fa?.mp?.stats?.room, roomB: fb?.mp?.stats?.room, bDown: fb?.mp?.down ?? null, back: back ?? null, remotesOfA: (fa?.mp?.remotes ?? []).map((r) => ({ id: r.id, link: r.link })), bPid: fb?.mp?.pid, trace: reconnTrace });
 
   // ---------- 從原野營地傳送陣走回星芽村（B）；A 用倒地復活回村 ----------
   const toCamp = async (p) => {

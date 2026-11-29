@@ -13,6 +13,7 @@ import { propColliders, propExclusions } from "../../src/maps/starsprout/props.t
 import { buildVegetation, VEG_HQ } from "../../src/maps/starsprout/vegetation.ts";
 import { VILLAGE_SOUTH_PORTAL, FIELD_CAMP_PORTAL } from "../../src/game/worldPortals.ts";
 import type { MapId } from "./protocol.ts";
+import { JY_ARENA, jyWalkable } from "./junkyardArena.ts";
 
 export interface SpawnPoint {
   x: number;
@@ -83,13 +84,33 @@ function starsproutAuthority(given?: { terrain: StarsproutTerrain; colliders: re
   };
 }
 
+/** Stage 8.7：星廢垃圾場獨立測試場景（只在伺服器開啟 junkyardTest＋dev 時可進入；沒有傳送陣） */
+function junkyardTestAuthority(): MapAuthority {
+  const colliders: readonly Collider[] = JY_ARENA.rocks.map((r) => ({ x: r.x, z: r.z, r: r.r, kind: "rock" }));
+  const terrain = { walkable: jyWalkable, surface: () => 0 } as unknown as StarsproutTerrain;
+  const insideCollider = (x: number, z: number): boolean => colliders.some((c) => Math.hypot(x - c.x, z - c.z) < c.r + PLAYER_RADIUS * 0.9);
+  return {
+    id: "jytest",
+    resolve: (x0, z0, x1, z1) => resolveMove(terrain, colliders, PLAYER_RADIUS, x0, z0, x1, z1),
+    legal: (x, z) => jyWalkable(x, z) && !insideCollider(x, z),
+    ground: () => 0,
+    spawn: (i) => {
+      const k = ((i % 6) + 6) % 6;
+      const s = JY_ARENA.playerSpawn;
+      return { x: s.x + ((k % 3) - 1) * 0.8, z: s.z + Math.floor(k / 3) * 0.8, yaw: s.yaw };
+    },
+    portals: [],
+    terrainQuery: new FieldTerrainQuery({ walkable: jyWalkable }, colliders),
+  };
+}
+
 const cache = new Map<MapId, MapAuthority>();
 
 /** 取得地圖權威資料（原野地形第一次建立約 0.3 秒，之後重用） */
 export function getMap(id: MapId): MapAuthority {
   let m = cache.get(id);
   if (!m) {
-    m = id === "village" ? villageAuthority() : starsproutAuthority();
+    m = id === "village" ? villageAuthority() : id === "jytest" ? junkyardTestAuthority() : starsproutAuthority();
     cache.set(id, m);
   }
   return m;
@@ -103,5 +124,5 @@ export function registerStarsprout(terrain: StarsproutTerrain, colliders: readon
   cache.set("starsprout", starsproutAuthority({ terrain, colliders }));
 }
 
-export const MAP_IDS: readonly MapId[] = ["village", "starsprout"];
-export const isMapId = (v: unknown): v is MapId => v === "village" || v === "starsprout";
+export const MAP_IDS: readonly MapId[] = ["village", "starsprout", "jytest"];
+export const isMapId = (v: unknown): v is MapId => v === "village" || v === "starsprout" || v === "jytest";
