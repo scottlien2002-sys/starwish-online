@@ -1,12 +1,13 @@
 name: Village P3 full integration (E2E + screenshots)
 
 # 星芽村全村整合候選（Claude B）：只在 feature/render-village-integration 與 Stage 6.3 效能優化分支 feature/render-village-perf63 執行。
+# 2026-11-29：dev/village-v3-art（星芽村 V3 美術升級：資產目錄、GLB 匯入準備、小地圖資料）也執行；結果推到 art-village-v3-e2e。
 # 2026-11-28：dev/village-npc010（商會掌櫃 NPC010 正式模型＋全部 NPC 靜態站姿）也執行；dev/ 分支不觸發任何部署，結果推到 art-village-npc010-e2e。
 # 型別檢查 → 單元測試 → 建置 → 全村整合端對端測試（Chromium＋WebKit、iPhone 直向）→ 截圖與報告推到 art-village-integration 分支（一般 push，不 force）。
 # 獨立預覽網址由既有的 CI & Deploy 部署到 /preview-village-integration/（只替換自己的資料夾，不影響正式遊戲）。
 on:
   push:
-    branches: [feature/render-village-integration, feature/render-village-perf63, feature/render-village-final64, feature/render-village-char65, feature/render-village-art66, feature/render-village-npc67, dev/village-npc010]
+    branches: [feature/render-village-integration, feature/render-village-perf63, feature/render-village-final64, feature/render-village-char65, feature/render-village-art66, feature/render-village-npc67, dev/village-npc010, dev/village-v3-art]
   workflow_dispatch:
 
 permissions:
@@ -36,11 +37,19 @@ jobs:
         run: |
           npx playwright install --with-deps chromium webkit >/dev/null
           node tests/e2e/run-village-full-e2e.mjs dist chromium,webkit "$PWD/out/integration"
+      - name: "Village V3 import architecture (39 stand-in GLBs: scale, origin, facing, LOD, budgets; not final art) + delivered GLBs"
+        if: always()
+        run: |
+          # 處理工具的相依套件只在這一步暫時安裝（不寫入 package.json，不影響其他工作流程）
+          npm install --no-save --no-audit --no-fund @gltf-transform/core@4.5.1 @gltf-transform/extensions@4.5.1 @gltf-transform/functions@4.5.1 meshoptimizer@1.3.0 sharp@0.35.5 >/dev/null
+          node --experimental-strip-types tests/e2e/run-village-v3-import.mts dist "$PWD/out/integration/v3import"
+          node --experimental-strip-types tests/e2e/run-village-v3-import.mts dist "$PWD/out/integration/v3import-real" --real
+          rm -rf dist/v3import
       - name: Push results to art branch (normal push, no force)
         if: always()
         env:
           # 效能優化分支的結果另存，不覆蓋 art-village-integration
-          ART_BRANCH: ${{ github.ref_name == 'dev/village-npc010' && 'art-village-npc010-e2e' || github.ref_name == 'feature/render-village-perf63' && 'art-village-perf63' || github.ref_name == 'feature/render-village-final64' && 'art-village-final64' || github.ref_name == 'feature/render-village-char65' && 'art-village-char65' || github.ref_name == 'feature/render-village-art66' && 'art-village-art66-e2e' || github.ref_name == 'feature/render-village-npc67' && 'art-village-npc67-e2e' || 'art-village-integration' }}
+          ART_BRANCH: ${{ github.ref_name == 'dev/village-v3-art' && 'art-village-v3-e2e' || github.ref_name == 'dev/village-npc010' && 'art-village-npc010-e2e' || github.ref_name == 'feature/render-village-perf63' && 'art-village-perf63' || github.ref_name == 'feature/render-village-final64' && 'art-village-final64' || github.ref_name == 'feature/render-village-char65' && 'art-village-char65' || github.ref_name == 'feature/render-village-art66' && 'art-village-art66-e2e' || github.ref_name == 'feature/render-village-npc67' && 'art-village-npc67-e2e' || 'art-village-integration' }}
         run: |
           mkdir -p out/integration
           echo "{\"commit\":\"${GITHUB_SHA}\",\"run\":\"${GITHUB_RUN_ID}\",\"builtAt\":\"$(date -u +%FT%TZ)\"}" > out/integration/build.json

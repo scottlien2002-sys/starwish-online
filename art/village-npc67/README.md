@@ -15,3 +15,13 @@
 - 原檔 `source/NPC010_Merchant.glb`（Claude C 轉交、使用者 Tripo 交付；未修改）。
 - `node art/village-npc67/tools/static010.mjs` → `npc_guild67_{hq,lite,far}.glb`：面向 +X → +Z；頭頂（頭髮）1.36 m；腳底＝身體中央最低點 y 0；HQ 9,673 面＋底色 1024＋法線 512、Lite 5,000 面＋512、遠距 2,000 面＋256；沒有骨架、沒有動作。
 - 使用者決定：所有村莊人物 NPC 暫時靜態站姿（`src/maps/village/npcMode.ts`；`&npcanim=1` 恢復 6.7 動作對照）。
+
+## 2026-11-29：NPC010 商會掌櫃 綁骨版（日常動作）
+
+- 原檔 `source/NPC010_Merchant_Rigged.glb`（使用者交付 `male_scholar_3d_model.glb`；Tripo 骨架 78 根＋動作 fold_arms／greet_01／agree／greet_02；未修改）。
+- `node art/village-npc67/tools/rig010.mjs` → `npc_guild67_{hq,lite,far}.glb`（取代 11-28 靜態版；`static010.mjs` 保留紀錄）：
+  - 原檔已面向 +Z、腳底 y 0 → 只在 Armature 根節點等比縮放 1.385 倍（頭頂 1.36 m）；
+  - 動作：fold_arms→Idle、agree→Talk、greet_02→Act；greet_01 是往前走約 2 m 的位移動作，原地會走出去再跳回 → 不放進遊戲檔（原檔保留）；
+  - 動作瘦身：移除等於靜止值的位移／縮放通道、多餘關鍵影格（HQ／Lite 誤差 4e-4，遠距 1e-3 並停用手指與臉部骨骼）、旋轉存 16 位元正規化整數；
+  - HQ 9,673 面＋底色 1024＋法線 512（929 KB）、Lite 4,995 面＋512（599 KB）、遠距 1,999 面＋256（262 KB）；不帶金屬粗糙度貼圖。
+- 檢查（`glbread.py` 獨立讀回蒙皮，已支援交錯頂點、正規化整數、節點縮放）：與原檔動作差 ≤ 7 mm；Idle／Talk 循環接縫 ≤ 2 mm；各動作腳底最低 −13～−4 mm。

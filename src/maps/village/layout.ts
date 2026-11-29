@@ -240,6 +240,41 @@ export interface BoxCollider {
   y1: number;
 }
 
+/**
+ * 2026-11-29 星芽村 V3（使用者確認）：星願商會周邊的市集攤位、木製推車、路標。
+ * 位置離道路、NPC（4 m）、出生點、傳送門、建築至少 1.6 m 淨空（tests/unit/village-v3.test.ts 檢查）。
+ * 正式 GLB 交付前不啟用碰撞（避免出現看不見的牆）；交付並整合後把 V3_MARKET_ACTIVE 改為 true。
+ */
+export const V3_MARKET_ACTIVE = false;
+/** 攤位與推車：中心、旋轉矩形（rot＝本地 +Z 的方位角，與建築碰撞相同定義）、模型正面 yaw */
+export const V3_MARKET_BOXES: readonly { id: string; x: number; z: number; hw: number; hd: number; rot: number; yaw: number; h: number }[] = [
+  // 商會後方、南路東側的小市集：兩座攤位面向南路（西），一座斜對小廣場
+  { id: "stall1", x: 11, z: -37.8, hw: 1.35, hd: 0.95, rot: -Math.PI / 2, yaw: -Math.PI / 2, h: 2.6 },
+  { id: "stall2", x: 11, z: -41.6, hw: 1.35, hd: 0.95, rot: -Math.PI / 2, yaw: -Math.PI / 2, h: 2.6 },
+  { id: "stall3", x: 15.2, z: -35.2, hw: 1.35, hd: 0.95, rot: Math.atan2(-1, -1), yaw: Math.atan2(-1, -1), h: 2.6 },
+  // 商會東側（與馬戲團之間）：卸貨中的推車，車把朝北
+  { id: "cart1", x: 21, z: -31.5, hw: 0.75, hd: 1.25, rot: 0, yaw: 0, h: 1.3 },
+];
+/** 路標：南路與環形廣場交界（商會、佈告欄旁）、市集入口（南路東側、南門北邊） */
+export const V3_SIGNPOSTS: readonly { id: string; x: number; z: number; r: number; yaw: number }[] = [
+  { id: "sign1", x: 12.5, z: -20.5, r: 0.25, yaw: Math.atan2(-12.5, 20.5) },
+  { id: "sign2", x: 4.5, z: -33.8, r: 0.25, yaw: -Math.PI / 2 },
+];
+
+/**
+ * 2026-11-29 星芽村 V3（使用者核准）：童話風車，倉庫外側（西南，方位 216°、r 42）。
+ * 不擋主路、建築入口、傳送門、NPC、出生點；葉片（半徑 4.6 m、最低點離地 2.4 m）不碰建築與邊界牆（tests/unit/village-v3.test.ts）。
+ * 正式 GLB 交付前不啟用碰撞；整合後把 V3_WINDMILL_ACTIVE 改為 true。
+ */
+export const V3_WINDMILL_ACTIVE = false;
+export const V3_WINDMILL = (() => {
+  const p = polar(216, 42);
+  const yaw = Math.atan2(-p.x, -p.z); // 正面朝噴泉
+  const hubFwd = 2.1;
+  const hubY = 7.0;
+  return { id: "windmill", x: Math.round(p.x * 1000) / 1000, z: Math.round(p.z * 1000) / 1000, r: 2.3, yaw: Math.round(yaw * 1000) / 1000, hubFwd, hubY, bladeR: 4.6, hubX: Math.round((p.x + Math.sin(yaw) * hubFwd) * 1000) / 1000, hubZ: Math.round((p.z + Math.cos(yaw) * hubFwd) * 1000) / 1000 };
+})();
+
 /** 傳送門石柱：在圓台外圈，方位（相對朝村莊方向）±50°、±130°；朝村莊的入口留 7 m 寬 */
 export function portalPillars(p: PortalDef): { x: number; z: number }[] {
   const inward = (p.bearing + 180) % 360;
@@ -261,6 +296,8 @@ export const CIRCLE_COLLIDERS: readonly CircleCollider[] = (() => {
   c.push({ kind: "gatePost", x: -SOUTH_GATE.halfW, z: SOUTH_GATE.z, r: 0.6 }, { kind: "gatePost", x: SOUTH_GATE.halfW, z: SOUTH_GATE.z, r: 0.6 });
   // 傳送門石柱
   for (const p of PORTALS) for (const s of portalPillars(p)) c.push({ kind: `portalStone:${p.id}`, x: s.x, z: s.z, r: 0.45 });
+  if (V3_MARKET_ACTIVE) for (const g of V3_SIGNPOSTS) c.push({ kind: `signpost:${g.id}`, x: g.x, z: g.z, r: g.r });
+  if (V3_WINDMILL_ACTIVE) c.push({ kind: "windmill", x: V3_WINDMILL.x, z: V3_WINDMILL.z, r: V3_WINDMILL.r });
   return c;
 })();
 
@@ -272,6 +309,7 @@ export const BOX_COLLIDERS: readonly BoxCollider[] = (() => {
   }
   out.push({ kind: "forge", x: FORGE.x, z: FORGE.z, hw: FORGE.w / 2, hd: FORGE.d / 2, rot: FORGE.rot, y0: -0.5, y1: 2.2 });
   out.push({ kind: "board", x: BOARD.x, z: BOARD.z, hw: BOARD.w / 2, hd: BOARD.d / 2, rot: BOARD.rot, y0: -0.5, y1: 3.5 });
+  if (V3_MARKET_ACTIVE) for (const m of V3_MARKET_BOXES) out.push({ kind: `market:${m.id}`, x: m.x, z: m.z, hw: m.hw, hd: m.hd, rot: m.rot, y0: -0.5, y1: m.h });
   return out;
 })();
 
