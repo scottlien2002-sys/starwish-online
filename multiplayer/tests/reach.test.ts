@@ -124,3 +124,16 @@ test("Stage 8.7R3 星芽原野既有戰鬥不受影響：營地附近 9 m 內的
   // 原野營地周圍是平緩草地：打不到的比例要很低（只有真的被石柱／地形擋住的才擋）
   assert.ok(blocked / (pairs * 2) < 0.05, `原野抽樣打不到的比例 ${(blocked / (pairs * 2) * 100).toFixed(2)}%（${JSON.stringify(by)}）`);
 });
+
+test("Stage 8.8 阻隔物高度（預留）：有 top 時，視線從上面越過就不擋；沒有 top 照舊一定擋", () => {
+  const low: Occluder = { kind: "box", x: 0, z: 0, hx: 0.3, hz: 3, rot: 0, id: "low", top: 0.5 };
+  const tall: Occluder = { kind: "box", x: 0, z: 0, hx: 0.3, hz: 3, rot: 0, id: "tall" };
+  const lowCircle: Occluder = { kind: "circle", x: 0, z: 0, r: 0.8, id: "lowc", top: 0.4 };
+  // 視線：眼睛 1.2 m → 身體 0.9 m，都高於 0.5 m
+  assert.equal(reach({ ground: () => 0, occluders: [low] }, { x: -2, z: 0 }, { x: 2, z: 0 }, "ranged").ok, true, "矮牆（0.5 m）不擋");
+  assert.equal(reach({ ground: () => 0, occluders: [lowCircle] }, { x: -3, z: 0 }, { x: 3, z: 0 }, "ranged").ok, true, "矮的圓形物件不擋");
+  assert.equal(reach({ ground: () => 0, occluders: [tall] }, { x: -2, z: 0 }, { x: 2, z: 0 }, "ranged").ok, false, "沒有高度＝當成高的，照舊擋");
+  assert.equal(reach({ ground: () => 0, occluders: [{ ...low, top: 2.0 }] }, { x: -2, z: 0 }, { x: 2, z: 0 }, "ranged").ok, false, "高 2 m 的牆擋住");
+  // 不帶 line 呼叫（舊用法）行為不變
+  assert.equal(wallBetween([low], { x: -2, z: 0 }, { x: 2, z: 0 })?.id, "low");
+});

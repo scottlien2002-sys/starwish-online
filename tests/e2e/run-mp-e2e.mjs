@@ -431,7 +431,14 @@ try {
     if (who === "B") ((results.samples.bDownedByServer ??= [])).push({ when, monsterHits: fldB.monsterHitsTaken });
     P.recording = false;
     await waitVillage(P);
-    await toSouth(P);
+    // Stage 8.8：CI 畫面只有 1～2 FPS 時，一次 300 秒走不到南門（CI 46276674433：B 停在半路）。
+    // 還在村莊就從目前位置重新規劃、繼續走（最多 3 次）；換頁中（null）先等它載完
+    for (let k = 0; k < 3; k++) {
+      await toSouth(P);
+      const map = await P.page.evaluate(() => window.__starwishWorld?.map ?? null).catch(() => null);
+      if (map !== "village" || !(await vinfo(P).catch(() => null))) break;
+      ((results.samples.walkRetries ??= [])).push({ who, when, attempt: k + 1 });
+    }
     await waitField(P);
     let f = await finfo(P);
     for (let i = 0; i < 40 && !f; i++) {

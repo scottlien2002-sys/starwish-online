@@ -102,9 +102,11 @@ export async function loadOfficialJunkyard(dir: string = officialJunkyardDir()):
   const circle = jy.colliders.filter((c) => c.kind !== "box").length;
   // 視線阻隔（Stage 8.7R3）：廠房、地標、牆面（矩形）與大型圓形（吊車、熔爐、反應爐、垃圾堆…）；細管支架、小水晶不擋
   const occluders: Occluder[] = [];
-  for (const c of jy.colliders as readonly { kind: string; id?: string; x: number; z: number; r?: number; hx?: number; hz?: number; rot?: number }[]) {
-    if (c.kind === "box") occluders.push({ kind: "box", x: c.x, z: c.z, hx: c.hx!, hz: c.hz!, rot: c.rot ?? 0, id: c.id });
-    else if ((c.r ?? 0) >= 0.6) occluders.push({ kind: "circle", x: c.x, z: c.z, r: c.r!, id: c.id });
+  // Stage 8.8：B 之後若在碰撞資料加上 top（頂部絕對高度），矮的物件就不擋視線；目前沒有 → 全部當成高的
+  for (const c of jy.colliders as readonly { kind: string; id?: string; x: number; z: number; r?: number; hx?: number; hz?: number; rot?: number; top?: number }[]) {
+    const top = typeof c.top === "number" && Number.isFinite(c.top) ? { top: c.top } : {};
+    if (c.kind === "box") occluders.push({ kind: "box", x: c.x, z: c.z, hx: c.hx!, hz: c.hz!, rot: c.rot ?? 0, id: c.id, ...top });
+    else if ((c.r ?? 0) >= 0.6) occluders.push({ kind: "circle", x: c.x, z: c.z, r: c.r!, id: c.id, ...top });
   }
   const authority: MapAuthority = {
     id: "junkyard",

@@ -14,9 +14,14 @@
  * ⚠ 容許值與高度是測試參數（provisional），正式值由 A 定案。
  */
 
+/**
+ * 阻隔物。top（選填，Stage 8.8 預留）：頂部的絕對高度（公尺）。
+ * - 沒有 top：當成「高到一定會擋住」（目前 B 的碰撞資料都沒有高度）
+ * - 有 top：攻擊視線在穿過它的那一段高於 top＋0.1 m 時不算擋住（例如矮的輸送帶、矮牆）
+ */
 export type Occluder =
-  | { kind: "circle"; x: number; z: number; r: number; id?: string }
-  | { kind: "box"; x: number; z: number; hx: number; hz: number; rot: number; id?: string };
+  | { kind: "circle"; x: number; z: number; r: number; id?: string; top?: number }
+  | { kind: "box"; x: number; z: number; hx: number; hz: number; rot: number; id?: string; top?: number };
 
 /**
  * 攻擊類別：
@@ -83,8 +88,17 @@ export function sameFloor(w: ReachWorld, a: XZ, b: XZ, rules: ReachRules = REACH
   return true;
 }
 
-/** 直線（線段 a→b）是否穿過阻隔物；兩端點本身在阻隔物裡（例如怪物貼著牆）時不算這個阻隔物 */
-export function wallBetween(occ: readonly Occluder[] | undefined, a: XZ, b: XZ): Occluder | null {
+/**
+ * 直線（線段 a→b）是否穿過阻隔物；兩端點本身在阻隔物裡（例如怪物貼著牆）時不算這個阻隔物。
+ * line（選填）：視線兩端的高度 [a, b]；阻隔物有 top 時，用它判斷視線是不是從上面越過。
+ */
+export function wallBetween(occ: readonly Occluder[] | undefined, a: XZ, b: XZ, line?: [number, number]): Occluder | null {
+  const over = (o: Occluder, t0: number, t1: number): boolean => {
+    if (o.top === undefined || !line) return false;
+    // 穿過阻隔物那一段（參數 t0～t1）的視線最低點
+    const lo = Math.min(line[0] + (line[1] - line[0]) * t0, line[0] + (line[1] - line[0]) * t1);
+    return lo > o.top + 0.1;
+  };
   if (!occ || occ.length === 0) return null;
   const minX = Math.min(a.x, b.x);
   const maxX = Math.max(a.x, b.x);
@@ -95,7 +109,12 @@ export function wallBetween(occ: readonly Occluder[] | undefined, a: XZ, b: XZ):
     if (o.x + bound < minX || o.x - bound > maxX || o.z + bound < minZ || o.z - bound > maxZ) continue;
     if (o.kind === "circle") {
       if (Math.hypot(a.x - o.x, a.z - o.z) < o.r || Math.hypot(b.x - o.x, b.z - o.z) < o.r) continue;
-      if (segPointDist(a, b, o) < o.r) return o;
+      if (segPointDist(a, b, o) < o.r) {
+        const tc = segParam(a, b, o);
+        const L = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+        const half = o.r / L;
+        if (!over(o, Math.max(0, tc - half), Math.min(1, tc + half))) return o;
+      }
     } else {
       const co = Math.cos(o.rot);
       const si = Math.sin(o.rot);
@@ -104,7 +123,8 @@ export function wallBetween(occ: readonly Occluder[] | undefined, a: XZ, b: XZ):
       const inA = Math.abs(la.x) < o.hx && Math.abs(la.z) < o.hz;
       const inB = Math.abs(lb.x) < o.hx && Math.abs(lb.z) < o.hz;
       if (inA || inB) continue;
-      if (segHitsAabb(la, lb, o.hx, o.hz)) return o;
+      const span = segAabbSpan(la, lb, o.hx, o.hz);
+      if (span && !over(o, span[0], span[1])) return o;
     }
   }
   return null;
@@ -118,8 +138,15 @@ function segPointDist(a: XZ, b: XZ, p: XZ): number {
   return Math.hypot(a.x + vx * t - p.x, a.z + vz * t - p.z);
 }
 
-/** 線段與軸對齊矩形 [-hx,hx]×[-hz,hz]（slab 測試） */
-function segHitsAabb(a: XZ, b: XZ, hx: number, hz: number): boolean {
+function segParam(a: XZ, b: XZ, p: XZ): number {
+  const vx = b.x - a.x;
+  const vz = b.z - a.z;
+  const L2 = vx * vx + vz * vz;
+  return L2 > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * vx + (p.z - a.z) * vz) / L2)) : 0;
+}
+
+/** 線段與軸對齊矩形 [-hx,hx]×[-hz,hz] 相交的參數區間（slab 測試）；不相交＝null */
+function segAabbSpan(a: XZ, b: XZ, hx: number, hz: number): [number, number] | null {
   let t0 = 0;
   let t1 = 1;
   const dx = b.x - a.x;
@@ -129,7 +156,7 @@ function segHitsAabb(a: XZ, b: XZ, hx: number, hz: number): boolean {
     [a.z, dz, hz],
   ] as const) {
     if (Math.abs(d) < 1e-12) {
-      if (p < -h || p > h) return false;
+      if (p < -h || p > h) return null;
       continue;
     }
     let u0 = (-h - p) / d;
@@ -137,9 +164,9 @@ function segHitsAabb(a: XZ, b: XZ, hx: number, hz: number): boolean {
     if (u0 > u1) [u0, u1] = [u1, u0];
     t0 = Math.max(t0, u0);
     t1 = Math.min(t1, u1);
-    if (t0 > t1) return false;
+    if (t0 > t1) return null;
   }
-  return true;
+  return [t0, t1];
 }
 
 /** 地形是否擋住 a 的眼睛到 b 的身體中心 */
@@ -166,7 +193,8 @@ export function reach(w: ReachWorld, a: XZ, b: XZ, kind: ReachKind, rules: Reach
   if (!same && dh > rules.floorTolerance[kind]) return { ok: false, why: "height", dh, sameFloor: false };
   if (rules.terrainLos[kind] && terrainBlocks(w, a, b, rules)) return { ok: false, why: "los_terrain", dh, sameFloor: same };
   if (rules.wallLos[kind]) {
-    const o = wallBetween(w.occluders, a, b);
+    const line: [number, number] = [w.ground(a.x, a.z) + rules.eyeHeight, w.ground(b.x, b.z) + rules.targetHeight];
+    const o = wallBetween(w.occluders, a, b, line);
     if (o) return { ok: false, why: "los_wall", dh, sameFloor: same, ...(o.id ? { by: o.id } : {}) };
   }
   return { ok: true, dh, sameFloor: same };
