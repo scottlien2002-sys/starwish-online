@@ -71,6 +71,14 @@ interface Sim {
   bossHits: number;
   bossDup: number;
   bossSeen: Set<string>;
+  /** Stage 8.7R：整段測試的重複檢查（命中 c|h|t、死亡 m|l、自己的經驗 m|l） */
+  hitKeys: Set<string>;
+  dupHits: number;
+  dieKeys: Set<string>;
+  dupDies: number;
+  expKeys: Set<string>;
+  dupExp: number;
+  expGained: number;
   qBase: number;
 }
 
@@ -79,7 +87,7 @@ async function scenario(n: number) {
   const t0 = performance.now();
   for (let i = 0; i < n; i++) {
     const lagged = i % 5 === 0;
-    const s: Sim = { c: null as unknown as NetClient, dir: { x: 0, z: 0 }, lagged, res: new Map(), errs: new Map(), casts: 0, disp: 0, welcomes: 0, lastSkillAt: 0, lastDispEndAt: 0, lastDisp: null, nextAct: 0, nextSkill: 1 + (i % 7) * 0.4, turnAt: 0, skillIdx: i % SKILLS.length, qSeen: new Set(), qDup: 0, qBase: 0, bossHits: 0, bossDup: 0, bossSeen: new Set() };
+    const s: Sim = { c: null as unknown as NetClient, dir: { x: 0, z: 0 }, lagged, res: new Map(), errs: new Map(), casts: 0, disp: 0, welcomes: 0, lastSkillAt: 0, lastDispEndAt: 0, lastDisp: null, nextAct: 0, nextSkill: 1 + (i % 7) * 0.4, turnAt: 0, skillIdx: i % SKILLS.length, qSeen: new Set(), qDup: 0, qBase: 0, bossHits: 0, bossDup: 0, bossSeen: new Set(), hitKeys: new Set(), dupHits: 0, dieKeys: new Set(), dupDies: 0, expKeys: new Set(), dupExp: 0, expGained: 0 };
     s.c = new NetClient({
       url: `ws://127.0.0.1:${PORT}/ws`,
       name: `load${n}_${i}`,
@@ -100,6 +108,20 @@ async function scenario(n: number) {
           if (s.qSeen.has(e.q)) s.qDup++;
           s.qSeen.add(e.q);
           if (s.qSeen.size > 20000) s.qSeen.clear();
+        }
+        if (e.k === "hit") {
+          const k = `${e.c}|${e.h}|${e.t}`;
+          if (s.hitKeys.has(k)) s.dupHits++;
+          else s.hitKeys.add(k);
+        } else if (e.k === "die" && e.l !== undefined) {
+          const k = `${e.m}|${e.l}`;
+          if (s.dieKeys.has(k)) s.dupDies++;
+          else s.dieKeys.add(k);
+        } else if (e.k === "exp" && e.p === s.c.pid && e.sm !== undefined) {
+          const k = `${e.sm}|${e.sl}`;
+          if (s.expKeys.has(k)) s.dupExp++;
+          else s.expKeys.add(k);
+          s.expGained += e.n;
         }
         if (e.k === "mh" && e.p === s.c.pid && e.bc !== undefined) {
           const key = `${e.bc}|${e.hi}`;
@@ -354,6 +376,9 @@ async function scenario(n: number) {
     junk,
     // Stage 8.7：Boss 範圍技能（伺服器統計 vs 每位機器人收到的事件）與慢 tick 細節（追蹤 8.6R 的 245 ms）
     boss: MAP === "jytest" ? bossReport(sims, final) : null,
+    // Stage 8.7R：重複傷害／死亡／經驗（整段測試、每位機器人）與伺服器內部累積（第一筆 vs 最後一筆取樣）
+    duplicates: { hits: sum((s) => s.dupHits), dies: sum((s) => s.dupDies), exp: sum((s) => s.dupExp), hitsSeen: sum((s) => s.hitKeys.size), diesSeen: sum((s) => s.dieKeys.size), expEvents: sum((s) => s.expKeys.size) },
+    internal: { first: internalOf(samples[0]), last: internalOf(final), killsSettled: combatOf(final)?.killsSettled ?? null, duplicateKillsBlocked: combatOf(final)?.duplicateKillsBlocked ?? null, duplicateHitsBlocked: combatOf(final)?.duplicateHitsBlocked ?? null },
     slowTicks: (final as unknown as { slowTicks?: unknown[] })?.slowTicks ?? [],
     loopDelayMs: (final as unknown as { loopDelayMs?: unknown })?.loopDelayMs ?? null,
     gcRecent: (final as unknown as { gcRecent?: unknown })?.gcRecent ?? null,
@@ -361,10 +386,28 @@ async function scenario(n: number) {
     samples: samples.length,
   };
   const bossOk = MAP !== "jytest" || (!!out.boss && out.boss.ok);
-  const pass = bossOk && out.onlineAtEnd === n && out.server.tickAvgMs < LIMITS.tickAvgMs && out.server.tickMaxMs < LIMITS.tickMaxMs && out.clients.castsSeen > 0 && out.clients.displacements > 0 && out.clients.maxCorrectionCm < LIMITS.maxCorrectionCm && out.clients.duplicateEvents === 0 && out.clients.positionPairs > 0 && out.clients.positionMaxCm < LIMITS.positionMaxCm && out.clients.positionMaxCmSettled < LIMITS.positionMaxCm && out.clients.positionUnsettled === 0;
+  const dupOk = out.duplicates.hits === 0 && out.duplicates.dies === 0 && out.duplicates.exp === 0 && (out.internal.duplicateKillsBlocked ?? 0) === 0;
+  const internalOk = internalBounded(out.internal.last, n);
+  const pass = bossOk && dupOk && internalOk && out.onlineAtEnd === n && out.server.tickAvgMs < LIMITS.tickAvgMs && out.server.tickMaxMs < LIMITS.tickMaxMs && out.clients.castsSeen > 0 && out.clients.displacements > 0 && out.clients.maxCorrectionCm < LIMITS.maxCorrectionCm && out.clients.duplicateEvents === 0 && out.clients.positionPairs > 0 && out.clients.positionMaxCm < LIMITS.positionMaxCm && out.clients.positionMaxCmSettled < LIMITS.positionMaxCm && out.clients.positionUnsettled === 0;
   for (const s of sims) s.c.close();
   await sleep(500);
   return { ...out, pass };
+}
+
+/** Stage 8.7R：伺服器內部累積（/metrics 的 combat[0].internal＋internal） */
+function combatOf(m: unknown): Record<string, number> | null {
+  return ((m as { combat?: Record<string, number>[] })?.combat ?? [])[0] ?? null;
+}
+function internalOf(m: unknown): Record<string, number> | null {
+  if (!m) return null;
+  const c = (combatOf(m) as unknown as { internal?: Record<string, number> })?.internal ?? {};
+  const g = (m as { internal?: Record<string, number> }).internal ?? {};
+  return { ...c, ...Object.fromEntries(Object.entries(g).map(([k, v]) => [`srv_${k}`, v])) };
+}
+/** 上限（測試設定）：待結算命中／鎖定／去重紀錄只跟「進行中的施放」有關，不能隨時間累積；事件佇列每 tick 清空 */
+function internalBounded(i: Record<string, number> | null, n: number): boolean {
+  if (!i) return false;
+  return (i.pending ?? 0) <= n * 12 && (i.locks ?? 0) <= n * 3 && (i.resolvedCasts ?? 0) <= n * 3 && (i.events ?? 0) <= 2000 && (i.bossLog ?? 0) <= 32 && (i.hitAudit ?? 0) <= 128 && (i.srv_slowTicks ?? 0) <= 20 && (i.srv_gcLog ?? 0) <= 200 && (i.srv_live ?? 0) <= n + 2;
 }
 
 /** Stage 8.7：Boss 範圍技能的一致性（每位全程在線的機器人：收到的開始事件不重複、每次施放都有結束或取消、被打到的段數與伺服器紀錄一致） */

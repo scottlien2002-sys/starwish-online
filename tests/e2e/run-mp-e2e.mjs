@@ -515,7 +515,10 @@ try {
   let seenBackMs = back?.link === 1 ? 600 : null;
   let resyncedMs = atCheck.awaitingResync === false ? 600 : null;
   let server = null;
+  let aView = null;
   if (seenBackMs === null) {
+    // A 端：B 最新一筆快照（時間、link）、A 的伺服器時鐘、插值時間、畫面 FPS、每秒快照數 → 分辨「伺服器沒送」還是「A 處理太慢、畫面落後」
+    aView = await A.page.evaluate((pid) => { const c = window.__mpWorld.client; const b = c.remoteBuf.get(pid); const l = b?.latest; const now = c.serverNow(); return { latest: l ? { t: l.t, link: l.link, ageMs: Math.round(now - l.t) } : null, samples: b?.count ?? 0, interpLagMs: 100, clockOff: c.clockOff ? [...c.clockOff].slice(-5).map((x) => Math.round(x)) : null, fps: c.stats.fps, snapsPerSec: c.stats.snapsPerSec, rtt: c.stats.rttMs }; }, fb.mp.pid).catch((e) => ({ err: String(e) }));
     server = await metrics().then((m) => ({ player: (m.players_detail ?? []).find((x) => x.pid === fb?.mp?.pid) ?? null, totals: { resumed: m.totals?.resumed, replaced: m.totals?.replaced, graceExpired: m.totals?.graceExpired } })).catch((e) => ({ err: String(e) }));
     for (let k = 0; k < 50 && (seenBackMs === null || resyncedMs === null); k++) {
       await sleep(100);
@@ -525,7 +528,7 @@ try {
       if (seenBackMs === null && r?.link === 1) seenBackMs = Date.now() - tOnline;
     }
   }
-  const reconnTrace = { rb0, dropToOnlineMs: tOnline - tDrop, resyncedMs, seenBackMs, bClientAtCheck: atCheck, bClientAfter: seenBackMs !== null && seenBackMs <= 600 ? null : await bClient(), server };
+  const reconnTrace = { rb0, dropToOnlineMs: tOnline - tDrop, resyncedMs, seenBackMs, bClientAtCheck: atCheck, bClientAfter: seenBackMs !== null && seenBackMs <= 600 ? null : await bClient(), aView, server };
   results.samples.reconnectTrace = reconnTrace;
   // Stage 8.6R：失敗時記錄兩邊的地圖、B 是否倒地、A 看到的遠端清單（區分「同步問題」與「B 剛好被打倒回村」）
   check("B 自動重連、同一角色、A 看到 B 恢復", back?.link === 1 && fb.mp.stats.reconnects >= 1, { reconnects: fb.mp.stats.reconnects, resyncMs: fb.mp.stats.lastResyncMs, mapA: fa?.mp?.stats?.map, mapB: fb?.mp?.stats?.map, roomA: fa?.mp?.stats?.room, roomB: fb?.mp?.stats?.room, bDown: fb?.mp?.down ?? null, back: back ?? null, remotesOfA: (fa?.mp?.remotes ?? []).map((r) => ({ id: r.id, link: r.link })), bPid: fb?.mp?.pid, trace: reconnTrace });

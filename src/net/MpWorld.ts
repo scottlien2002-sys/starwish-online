@@ -76,6 +76,8 @@ interface RemoteView {
   lastZ: number;
   speed: number;
   link: number;
+  /** 模型目前套用的透明度對應的連線狀態（-1＝還沒套用） */
+  alphaLink: number;
   dead: boolean;
 }
 
@@ -353,7 +355,7 @@ export class MpWorld {
     label.className = "mp-name";
     label.textContent = r.name;
     this.hudRoot.appendChild(label);
-    const v: RemoteView = { id: r.id, key, avatar: null, look: null, loading: true, label, lastActSeq: r.actSeq, lastX: r.x, lastZ: r.z, speed: 0, link: r.link, dead: false };
+    const v: RemoteView = { id: r.id, key, avatar: null, look: null, loading: true, label, lastActSeq: r.actSeq, lastX: r.x, lastZ: r.z, speed: 0, link: r.link, alphaLink: 1, dead: false };
     // Stage 8.4：其他玩家預設用 C 的合併渲染模型（C1.0-B5b Lite 合併，2 個 draw call＋遠距離 LOD）；&remote=lite 回到 8.2 的 Lite
     if (this.remoteMode === "remote") {
       void RemoteCombatAvatar.load(this.scene!, import.meta.env.BASE_URL, r.gender, r.ap)
@@ -435,12 +437,14 @@ export class MpWorld {
       );
       a.root.position.set(r.x, gy + h, r.z);
       a.root.rotation.y = r.yaw;
-      if (r.link !== v.link) {
-        v.link = r.link;
+      if (r.link !== v.alphaLink) {
+        v.alphaLink = r.link;
         setAlpha(a.root.getChildMeshes(), r.link ? 1 : 0.45);
       }
       v.dead = dead;
     }
+    // Stage 8.7R：連線狀態不依賴模型是否載入完成（8.6R 以前只有模型載入後才更新 link，重新建立模型期間會停在舊值）
+    v.link = r.link;
     if (a instanceof RemoteCombatAvatar && a.culled) {
       v.label.style.display = "none";
       return;

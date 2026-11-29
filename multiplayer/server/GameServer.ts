@@ -261,7 +261,9 @@ export class GameServer {
       tickHz: TICK_HZ,
       connections: this.conns.size,
       store: { kind: this.store.kind, realm: this.store.realm },
-      combat: [...this.rooms.values()].filter((r) => r.combat).map((r) => ({ room: r.key, monsters: r.combat!.monsters.length, alive: r.combat!.monsters.filter((m) => m.ctl.instance.isAlive).length, loot: r.combat!.loot.size, ...r.combat!.counters })),
+      combat: [...this.rooms.values()].filter((r) => r.combat).map((r) => ({ room: r.key, monsters: r.combat!.monsters.length, alive: r.combat!.monsters.filter((m) => m.ctl.instance.isAlive).length, loot: r.combat!.loot.size, ...r.combat!.counters, internal: r.combat!.internalSizes() })),
+      // Stage 8.7R：伺服器層的累積檢查（連線、房間、保留中的角色、請求紀錄、交易）
+      internal: { conns: this.conns.size, live: this.live.size, rooms: this.rooms.size, ledger: this.ledger.size, slowTicks: this.slowTicks.length, gcLog: this.gcLog.length },
       players: this.live.size,
       rooms: [...this.rooms.values()].map((r) => ({ key: r.key, map: r.map, players: r.size, connected: [...r.players()].filter((p) => p.connected).length, tick: r.tick })),
       // Stage 8.7：慢 tick 細節（階段耗時、GC）、事件迴圈延遲（毫秒）、Boss 範圍技能統計

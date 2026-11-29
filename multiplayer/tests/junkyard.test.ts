@@ -610,3 +610,107 @@ test("多人共同擊殺 Boss：四位玩家同時攻擊 M014，血量帳目一�
     await srv.stop();
   }
 });
+
+test("Stage 8.7R Boss 混合測試（40 秒）：多人同時攻擊 M014，期間有人斷線重連、有人被打倒後原地復活重新加入、有人離開伺服器、有新玩家加入 → 每段命中每人只結算一次、在線玩家收到的 Boss 命中＝伺服器紀錄、每次施放只有一個結局、Boss 死亡與經驗只結算一次、結束後伺服器沒有殘留", async () => {
+  const srv = await startServer({ junkyardTest: true, graceMs: 6000 });
+  const bots: JyBot[] = [0, 1, 2, 3].map((i) => new JyBot(srv, `mix${i}`));
+  const extra: JyBot[] = [];
+  try {
+    await online(...bots);
+    for (const b of bots) tank(srv, b);
+    const fragile = bots[3]!;
+    sp(srv, fragile).cs.maxHp = 60;
+    sp(srv, fragile).cs.hp = 60; // 會被 Boss 打倒的玩家
+    const boss = byCode(srv, bots[0]!, "M014")[0]!;
+    const inst = boss.ctl.instance;
+    const cb = cbOf(srv, bots[0]!);
+    cb.forceBossSkill = null; // 照測試輪替（重拳、重拳、噴射）
+    const ops = { drops: 0, downs: 0, revives: 0, leaves: 0, joins: 0, attacks: 0 };
+    const t0 = Date.now();
+    let left: JyBot | null = null;
+    let lowered = false;
+    while (Date.now() - t0 < 40000 && inst.isAlive) {
+      const el = Date.now() - t0;
+      const q = inst.currentPosition;
+      const all = [...bots, ...extra].filter((b) => b !== left);
+      await Promise.all(
+        all.map(async (b, i) => {
+          if (b.c.state !== "online" || !sp(srv, b)) return;
+          const p = sp(srv, b);
+          if (p.down) return;
+          const a = (i / Math.max(1, all.length)) * Math.PI * 2 + el / 4000;
+          const r = (inst.definition.bodyRadius ?? 2) + 0.6;
+          place(srv, b, q.x + Math.cos(a) * r, q.z + Math.sin(a) * r);
+          await sleep(30);
+          ops.attacks++;
+          await cmd(b, "atk", { t: boss.nid }).catch(() => null);
+        }),
+      );
+      // 混合事件
+      if (el > 6000 && ops.drops < 3 && el > ops.drops * 9000 + 6000) {
+        bots[1]!.c.dropConnection();
+        ops.drops++;
+      }
+      if (sp(srv, fragile)?.down && fragile.c.state === "online") {
+        ops.downs++;
+        await sleep(800);
+        const r = await cmd(fragile, "respawn").catch(() => null);
+        if (r?.ok) {
+          ops.revives++;
+          sp(srv, fragile).cs.maxHp = 60;
+          sp(srv, fragile).cs.hp = 60;
+        }
+      }
+      if (el > 15000 && !left) {
+        left = bots[2]!;
+        left.stop(); // 離開伺服器（保留時間到後角色離開房間）
+        ops.leaves++;
+      }
+      if (el > 20000 && extra.length === 0) {
+        const nb = new JyBot(srv, "mixLate");
+        extra.push(nb);
+        await online(nb);
+        tank(srv, nb);
+        ops.joins++;
+      }
+      if (el > 30000 && !lowered) {
+        lowered = true;
+        inst.receiveDamage(Math.max(0, inst.currentHp - 120), room(srv, bots[0]!).clock, "normal");
+      }
+      await sleep(550);
+    }
+    await untilT(() => !inst.isAlive, 15000, "boss down");
+    await sleep(3500); // 進行中的施放結束或取消
+    const log = cb.boss.log;
+    const present = [bots[0]!, bots[1]!, fragile, ...extra];
+    // 1) 每段命中每人只結算一次
+    const dupBoss = present.map((b) => {
+      const ks = b.of("mh", (e) => e.bc !== undefined && e.p === b.c.pid).map((e) => `${e.bc}|${e.hi}`);
+      return ks.length - new Set(ks).size;
+    });
+    // 2) 全程在線的 bots[0]：收到打到自己的 Boss 命中＝伺服器紀錄（同一施放、同一段）
+    const b0 = bots[0]!;
+    const srvHits0 = log.flatMap((l) => l.hits.filter((h) => h.pids.includes(b0.c.pid)).map((h) => `${l.b}|${h.i}`)).sort();
+    const cliHits0 = b0.of("mh", (e) => e.bc !== undefined && e.p === b0.c.pid).map((e) => `${e.bc}|${e.hi}`).sort();
+    // 3) 每次施放只有一個結局
+    const endings = log.map((l) => ({ b: l.b, ended: l.ended, bend: b0.of("bend", (e) => e.bc === l.b).length, bcancel: b0.of("bcancel", (e) => e.bc === l.b).length }));
+    // 4) 死亡與經驗只結算一次
+    const dies = b0.of("die", (e) => e.m === boss.nid);
+    const expBy = present.map((b) => b0.of("exp", (e) => e.p === b.c.pid && e.sm === boss.nid).length);
+    // 5) 伺服器沒有殘留
+    const internal = cb.internalSizes();
+    results.mixed = { ops, bossCasts: log.map((l) => `${l.skill}:${l.ended}`), dupBoss, srvHits0: srvHits0.length, cliHits0: cliHits0.length, endings: endings.filter((e) => e.bend + e.bcancel !== 1), dies: dies.length, expBy, internal, counters: { killsSettled: cb.counters.killsSettled, duplicateKillsBlocked: cb.counters.duplicateKillsBlocked, duplicateHitsBlocked: cb.counters.duplicateHitsBlocked } };
+    assert.ok(log.length >= 3, `至少 3 次 Boss 施放（${log.length}）`);
+    assert.ok(ops.drops >= 2 && ops.leaves === 1 && ops.joins === 1, `混合事件都有發生 ${JSON.stringify(ops)}`);
+    assert.deepEqual(dupBoss, present.map(() => 0), "每段命中每人只結算一次");
+    assert.deepEqual(cliHits0, srvHits0, "全程在線的玩家收到的 Boss 命中＝伺服器紀錄");
+    for (const e of endings) if (e.ended !== null) assert.equal(e.bend + e.bcancel, 1, `施放 ${e.b} 只有一個結局 ${JSON.stringify(e)}`);
+    assert.equal(dies.length, 1, "Boss 死亡只結算一次");
+    for (const n of expBy) assert.ok(n <= 1, "每人經驗最多一次");
+    assert.equal(cb.counters.duplicateKillsBlocked, 0);
+    assert.deepEqual({ pending: internal.pending, locks: internal.locks, resolvedCasts: internal.resolvedCasts }, { pending: 0, locks: 0, resolvedCasts: 0 }, "伺服器沒有殘留的待結算命中、鎖定、去重紀錄");
+  } finally {
+    for (const b of [...bots, ...extra]) b.stop();
+    await srv.stop();
+  }
+});

@@ -666,3 +666,37 @@ test("規則常數與目標類型（給 Claude A 對照）", () => {
   results.rules = { latencySlack: RULES.latencySlack, impactSlack: RULES.impactSlack, cooldownSlack: RULES.cooldownSlack };
   assert.deepEqual(DEMO_SKILL_TARGET_TYPE, { triple_slash: "enemy_front", staff_cast: "enemy_single", leap_slam: "enemy_front", whirlwind: "self_area", star_meteor: "enemy_area", charge_burst: "enemy_front" });
 });
+
+test("Stage 8.7R 方向由伺服器決定：有目標一律面向目標（客戶端送反方向也不採用）；沒有目標的旋風斬用伺服器記錄的朝向", async () => {
+  const srv = await startServer();
+  const a = new CombatBot(srv, "yawA");
+  try {
+    await a.online();
+    const p = sp(srv, a);
+    const cb = room(srv, a).combat!;
+    const [m] = bobos(srv, a);
+    const q = m!.ctl.instance.currentPosition;
+    placePlayer(srv, a, q.x + 1.4, q.z);
+    await sleep(150);
+    const toward = Math.atan2(q.x - p.x, q.z - p.z);
+    const r = await cmd(a, "sk", { s: "triple_slash", t: m!.nid, y: Math.round((toward + Math.PI) * 1000) });
+    assert.equal(r.ok, true, errWhy(r));
+    await untilT(() => a.ev.some((e) => e.k === "cast" && e.s === "triple_slash"), 2000, "cast");
+    const c = a.ev.find((e): e is Cast => e.k === "cast" && e.s === "triple_slash")!;
+    const d = Math.abs(Math.atan2(Math.sin(c.y / 1000 - toward), Math.cos(c.y / 1000 - toward)));
+    assert.ok(d < 0.05, `面向目標（差 ${d.toFixed(3)} rad），不是客戶端送的反方向`);
+    await waitIdle(srv, a, []);
+    const yaw0 = p.yaw;
+    const w = await cmd(a, "sk", { s: "whirlwind", y: Math.round((yaw0 + 2) * 1000) });
+    assert.equal(w.ok, true, errWhy(w));
+    await untilT(() => a.ev.some((e) => e.k === "cast" && e.s === "whirlwind"), 2000, "whirlwind");
+    const wc = a.ev.find((e): e is Cast => e.k === "cast" && e.s === "whirlwind")!;
+    const dw = Math.abs(Math.atan2(Math.sin(wc.y / 1000 - yaw0), Math.cos(wc.y / 1000 - yaw0)));
+    results.yaw = { meleeDiff: d, whirlwindDiff: dw, ignored: cb.counters.clientYawIgnored };
+    assert.ok(dw < 0.05, "旋風斬用伺服器的朝向");
+    assert.ok((cb.counters.clientYawIgnored ?? 0) >= 2, "伺服器記錄了不採用的客戶端方向");
+  } finally {
+    a.stop();
+    await srv.stop();
+  }
+});

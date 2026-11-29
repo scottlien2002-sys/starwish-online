@@ -61,7 +61,8 @@ const CLIP = { idle: "Idle", move: "Move", run: "Run", attack: "Attack", hurt: "
 
 for (const a of D.JY_ANIM) {
   for (const lod of ["lite", "hq"]) {
-    const j = glbJson(assetRef, `public/models/${a.files[lod]}`);
+    // M014 正式採用 V1.1（C 的 assets/monster-m014-coreblast）；其他六隻是 V1
+    const j = glbJson(a.code === "M014" ? coreRef : assetRef, `public/models/${a.files[lod]}`);
     const m = monsterExtras(j);
     if (!m) {
       errs.push(`${a.code} ${lod}：GLB 沒有 extras.monster`);
@@ -86,6 +87,13 @@ for (const a of D.JY_ANIM) {
       near("M014 重拳 命中", m.bossAttack?.hitTime, D.JY_M014_SLAM_CLIP.hitTime);
     }
   }
+}
+// M014 V1.1 的 7 組基本動作必須與 V1 完全相同（C 的交付規格）
+{
+  const v1 = monsterExtras(glbJson(assetRef, "public/models/monsters/m014/M014_ScrapMechKing_Rig_V1_Lite.glb"));
+  const v11 = monsterExtras(glbJson(coreRef, "public/models/monsters/m014/M014_ScrapMechKing_Rig_V1_1_Lite.glb"));
+  for (const n of Object.values(CLIP)) same(`M014 V1.1 ${n} 與 V1 相同`, v11?.clips?.[n], v1?.clips?.[n]);
+  same("M014 V1.1 重拳預警與 V1 相同", v11?.bossAttack, v1?.bossAttack);
 }
 // V1.1 魔導核心噴射
 {

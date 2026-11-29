@@ -135,6 +135,8 @@ export interface CombatCounters {
   /** Stage 8.6 指定目標：取消的施放、消失的投射物、輔助施放、治療、增益 */
   castsCancelled?: number;
   projectilesFizzled?: number;
+  /** Stage 8.7R：客戶端送的朝向與伺服器決定的朝向差超過 20°（伺服器不採用客戶端方向） */
+  clientYawIgnored?: number;
   /** Stage 8.6R：輔助效果生效時目標失效而落空 */
   supportFizzled?: number;
   /** Stage 8.6R：目標驗證失敗的細部原因 */
@@ -357,11 +359,14 @@ export class FieldCombat {
     if (!clip) return this.reject("no_clip");
     const t = this.tuning(p);
     const rate = skillRate(def.aspdScaled, t.attackSpeed);
+    // Stage 8.7R：方向由伺服器決定——有目標一律面向目標（伺服器位置）；沒有目標（旋風斬）用伺服器記錄的目前朝向。
+    // 客戶端送的 y 不採用（只有舊的位移測試 allowUntargetedSkills 模式沿用，正式伺服器不開）
     let yaw = p.yaw;
-    if (target && def.faceTarget) {
+    if (target) {
       const q = target.ctl.instance.currentPosition;
       yaw = Math.atan2(q.x - p.x, q.z - p.z);
-    } else if (yawMrad !== null && Number.isFinite(yawMrad)) yaw = yawMrad / 1000;
+    } else if (this.allowUntargetedSkills && yawMrad !== null && Number.isFinite(yawMrad)) yaw = yawMrad / 1000;
+    if (yawMrad !== null && Number.isFinite(yawMrad) && Math.abs(Math.atan2(Math.sin(yawMrad / 1000 - yaw), Math.cos(yawMrad / 1000 - yaw))) > 0.35) this.counters.clientYawIgnored = (this.counters.clientYawIgnored ?? 0) + 1;
     p.state.yaw = yaw;
     p.act = ANIM.Attack;
     p.actSeq++;
@@ -720,6 +725,19 @@ export class FieldCombat {
     const phase = ps.length === 0 ? "done" : proj.length && proj.every((h) => h.releaseAt! > nowS) ? "windup" : "released";
     return { phase, pending: ps.length, locked: this.locks.has(castId) };
   }
+  /** Stage 8.7R：長時間運作的累積檢查（每項都應該有上限或回到 0） */
+  internalSizes(): Record<string, number> {
+    let threat = 0;
+    let dmgBy = 0;
+    for (const m of this.monsters) {
+      threat += m.threat.size;
+      dmgBy += m.dmgBy.size;
+    }
+    let buffs = 0;
+    for (const p of this.host.players()) buffs += p.cs.buffs.size;
+    return { pending: this.pending.length, locks: this.locks.size, resolvedCasts: this.resolvedByCast.size, events: this.events.length, loot: this.loot.size, bossActive: this.boss.activeCasts().length, bossLog: this.boss.log.length, hitAudit: this.hitAudit.length, threat, dmgBy, buffs };
+  }
+
   /** Stage 8.6R 診斷：伺服器內部還留著的鎖定與待結算命中數（施放全部結束後應為 0） */
   internalState(): { locks: number; pending: number; resolvedKeys: number; casts: number } {
     return { locks: this.locks.size, pending: this.pending.length, resolvedKeys: [...this.resolvedByCast.values()].reduce((a, x) => a + x.size, 0), casts: this.resolvedByCast.size };
@@ -755,7 +773,7 @@ export class FieldCombat {
     const inst = m.ctl.instance;
     const def = inst.definition;
     const q = { x: inst.currentPosition.x, z: inst.currentPosition.z };
-    this.emit({ k: "die", m: m.nid, by: killer.pid });
+    this.emit({ k: "die", m: m.nid, by: killer.pid, l: m.life });
     // 經驗（測試設定：造成過傷害且在 30 m 內的玩家各得全額）
     const exp = def.experience ?? 0;
     for (const [pid] of m.dmgBy) {
@@ -767,7 +785,7 @@ export class FieldCombat {
       pl.cs.exp = prog.exp;
       pl.cs.progressDirty = true;
       pl.cs.statsDirty = true;
-      this.emit({ k: "exp", p: pid, n: exp, lv: pl.cs.level });
+      this.emit({ k: "exp", p: pid, n: exp, lv: pl.cs.level, sm: m.nid, sl: m.life });
     }
     // 掉落歸屬：傷害最高的玩家（測試設定：30 秒後任何人可撿）
     let top = killer.pid;
