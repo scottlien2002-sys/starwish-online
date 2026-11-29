@@ -2,7 +2,7 @@
 
 日期：2026-11-29
 對象：A 的 `integration/stage88-playable`（C 讀到的是 `2484dc4`，只讀、沒有修改）
-C 的分支：`feature/combat-vfx-r11-pets`
+C 的分支：`feature/combat-vfx-r11-pets` @ `1db47a2`（CI `46272356765` 全部通過）；備份 `backup/combat-vfx-integ-1db47a2`
 
 這份文件取代第 10、11 輪報告裡分散的交接清單，A 只要照這一份整合，不用再對照舊文件。
 
@@ -119,6 +119,13 @@ bash tests/e2e/a-memfix/run.sh integration/stage88-playable
 |---|---|
 | 原樣 | 重現兩個漏洞：舊場景模型 ≥ 4、留下的貼圖物件 > 0 |
 | 套用修正 | 舊場景模型 ≤ 1；留下的貼圖物件 0；GPU 貼圖回到載入前（允許 1 張 PBR 環境查表）；剩下那一隻的貼圖有效、能繪製；沒有頁面錯誤 |
+
+**CI 實測結果**（run `46272356765`，A 的 `2484dc4`，Chromium）：
+
+| | 換地圖 8 次留下的舊場景模型 | 移除 6 隻留下的貼圖物件 | 資產釋放後多出的 GPU 貼圖 | 剩下那一隻的貼圖 |
+|---|---|---|---|---|
+| 原樣 | 8 | 18 | 4 | 有效 |
+| 套用修正 | **1** | **0** | **1**（PBR 環境查表） | **有效，可繪製** |
 
 - C 的 CI 每次都會跑這一步，步驟名稱是 `A memory fix patch check`。
 - 結果放在 `results/combat-vfx-<run>/a-memfix/`。
