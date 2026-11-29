@@ -14,7 +14,7 @@ import { WebSocketServer, type WebSocket } from "ws";
 import { PerformanceObserver, monitorEventLoopDelay } from "node:perf_hooks";
 type IntervalHistogram = ReturnType<typeof monitorEventLoopDelay>;
 import { MAX_MESSAGE_BYTES, MOVE_SPEED, PROTOCOL_VERSION, RECONNECT_GRACE_MS, ROOM_CAPACITY, SNAPSHOT_HZ, STEP, TICK_HZ } from "../shared/constants.ts";
-import type { ClientMsg, ErrorMsg, Gender, HelloMsg, InvMsg, MapId, ServerMsg } from "../shared/protocol.ts";
+import { isDevMapId, type ClientMsg, type ErrorMsg, type Gender, type HelloMsg, type InvMsg, type MapId, type ServerMsg } from "../shared/protocol.ts";
 import { EQUIP_SLOTS } from "../../src/core/gameSave.ts";
 import { elementRulesOf } from "./combat/elements.ts";
 import { loadOfficialJunkyard, B_JUNKYARD_HASHES, type OfficialJunkyard } from "./junkyard/officialMap.ts";
@@ -25,7 +25,7 @@ import { TradeBook, parseSide, type TradeOffer } from "./trade.ts";
 import type { CharacterRecord } from "./persistence/Store.ts";
 import { parseAppearance } from "../../src/core/gameSave.ts";
 import { RESPAWN_SLOTS } from "../../src/maps/village/layout.ts";
-import { getMap, registerJytest } from "../shared/maps.ts";
+import { getMap, registerJunkyard } from "../shared/maps.ts";
 import { Room, ServerPlayer, cooldownsWire, rebaseCombatClock } from "./Room.ts";
 import { TokenBucket, originAllowed, parseClientMsg, protocolOk, sanitizeName } from "./security.ts";
 import { RequestLedger } from "./RequestLedger.ts";
@@ -44,6 +44,8 @@ export interface ServerOptions {
   junkyardTest?: boolean;
   /** Stage 8.7R2：jytest 用哪一份地圖。test＝80 m 測試平地（預設）；official＝B 的正式垃圾場（要 dev＋junkyardTest；MP_JUNKYARD_MAP=official） */
   junkyardMap?: "test" | "official";
+  /** Stage 8.7R3（只給自動測試）：垃圾場怪物 AI 的個別覆寫；正式伺服器不設定（＝JY_BEHAVIOR_OVERRIDES，目前是空的） */
+  jyOverrides?: Readonly<Record<string, import("./junkyard/junkyardTest.ts").JyBehaviorOverride>>;
   /** Stage 8.7 測試用：屬性規則（"test"＝測試相剋表；未設定＝倍率一律 1.0） */
   elementRules?: "neutral" | "test";
   port: number;
@@ -172,10 +174,10 @@ export class GameServer {
     getMap("starsprout");
     if (this.opts.junkyardTest && this.opts.dev && this.opts.junkyardMap === "official") {
       this.jyOfficial = await loadOfficialJunkyard();
-      registerJytest(this.jyOfficial.authority);
+      registerJunkyard(this.jyOfficial.authority);
       const h = this.jyOfficial.hashes;
       const same = h.heights === B_JUNKYARD_HASHES.heights && h.walk === B_JUNKYARD_HASHES.walk;
-      this.log(`[jytest] official junkyard map from ${this.jyOfficial.source} (${this.jyOfficial.buildMs} ms, ${this.jyOfficial.spawns.length} spawns, hashes ${h.heights}/${h.walk} ${same ? "= B" : "≠ B " + B_JUNKYARD_HASHES.heights + "/" + B_JUNKYARD_HASHES.walk})`);
+      this.log(`[junkyard] official junkyard map from ${this.jyOfficial.source} (${this.jyOfficial.buildMs} ms, ${this.jyOfficial.spawns.length} spawns, hashes ${h.heights}/${h.walk} ${same ? "= B" : "≠ B " + B_JUNKYARD_HASHES.heights + "/" + B_JUNKYARD_HASHES.walk})`);
     }
     if (this.opts.junkyardTest) getMap("jytest");
     this.startPerfWatch();
@@ -207,7 +209,7 @@ export class GameServer {
 
   async stop(): Promise<void> {
     this.stopping = true;
-    if (this.jyOfficial) registerJytest(null);
+    if (this.jyOfficial) registerJunkyard(null);
     this.gcObs?.disconnect();
     this.loopDelay?.disable();
     if (this.tickTimer) clearInterval(this.tickTimer);
@@ -284,7 +286,8 @@ export class GameServer {
       slowTickMs: SLOW_TICK_MS,
       loopDelayMs: this.loopDelay ? { p50: +(this.loopDelay.percentile(50) / 1e6).toFixed(1), p99: +(this.loopDelay.percentile(99) / 1e6).toFixed(1), max: +(this.loopDelay.max / 1e6).toFixed(1) } : null,
       gcRecent: { count: this.gcLog.length, maxMs: this.gcLog.reduce((a, g) => Math.max(a, g.ms), 0), totalMs: +this.gcLog.reduce((a, g) => a + g.ms, 0).toFixed(1) },
-      jytestMap: this.opts.junkyardTest ? (this.jyOfficial ? { kind: "official", hashes: this.jyOfficial.hashes, spawns: this.jyOfficial.spawns.length, colliders: this.jyOfficial.colliders } : { kind: "test" }) : null,
+      // Stage 8.7R3：正式垃圾場（地圖代碼 junkyard；只有開發模式）
+      junkyardMap: this.jyOfficial ? { loaded: true, parity: this.jyOfficial.parity, hashes: this.jyOfficial.hashes, spawns: this.jyOfficial.spawns.length, colliders: this.jyOfficial.colliders, occluders: this.jyOfficial.occluders } : { loaded: false },
       boss: [...this.rooms.values()].filter((r) => r.combat?.plan === "junkyard_test").map((r) => ({ room: r.key, ...r.combat!.boss.counters })),
       tick: { count: this.stats.ticks, avgMs: tw.length ? +(tw.reduce((a, b) => a + b, 0) / tw.length).toFixed(3) : 0, maxMs: tw.length ? +Math.max(...tw).toFixed(3) : 0 },
       netPerSec: this.rate.perSec,
@@ -302,8 +305,10 @@ export class GameServer {
     while (this.rooms.has(`${map}-${n}`)) n++;
     const r = new Room(`${map}-${n}`, map, this.opts.roomCapacity);
     r.systems.push(...this.systems);
-    if (map === "starsprout" || map === "jytest") {
-      r.combat = new FieldCombat(r, this.store, this.opts.combatSeed, { plan: map === "jytest" ? "junkyard_test" : "starsprout", elements: elementRulesOf(this.opts.elementRules), ...(map === "jytest" && this.jyOfficial ? { jySpawns: this.jyOfficial.spawns } : {}) });
+    if (map === "starsprout" || isDevMapId(map)) {
+      // jytest＝80 m 測試平地；junkyard＝B 的正式垃圾場（同一套測試怪物參數，出生點、活動區域由地圖決定）
+      const jy = map === "junkyard" ? this.jyOfficial : null;
+      r.combat = new FieldCombat(r, this.store, this.opts.combatSeed, { plan: isDevMapId(map) ? "junkyard_test" : "starsprout", elements: elementRulesOf(this.opts.elementRules), ...(jy ? { jySpawns: jy.spawns, jyAreas: jy.areas } : {}), ...(this.opts.jyOverrides ? { jyOverrides: this.opts.jyOverrides } : {}) });
       r.combat.onInventory = (p) => void this.sendInventory(p);
     }
     this.rooms.set(r.key, r);
@@ -516,8 +521,9 @@ export class GameServer {
       live.player.lockEpoch = lockEpoch;
     } else {
       // Stage 8.7：jytest 只在 dev＋junkyardTest 都開啟時可以進入；其他情況照存檔地圖（存檔不會是 jytest：測試場景不存位置）
-      const devOk = this.opts.dev && !!m.devMap && (m.devMap !== "jytest" || !!this.opts.junkyardTest);
-      const map: MapId = devOk ? m.devMap! : rec.map === "jytest" ? "village" : rec.map;
+      // Stage 8.7R3：junkyard（正式垃圾場）另外要求伺服器已載入 B 的地圖
+      const devOk = this.opts.dev && !!m.devMap && (m.devMap === "jytest" ? !!this.opts.junkyardTest : m.devMap === "junkyard" ? !!this.opts.junkyardTest && !!this.jyOfficial : true);
+      const map: MapId = devOk ? m.devMap! : isDevMapId(rec.map) ? "village" : rec.map;
       const sp = devOk && m.devMap !== rec.map ? this.spawnPoint(map, null, null, 0) : this.spawnPoint(map, rec.x, rec.z, rec.yaw);
       const player = new ServerPlayer({ pid: this.nextPid++, characterId: rec.id, name: rec.name, gender: rec.gender, appearance: rec.appearance, x: sp.x, z: sp.z, yaw: sp.yaw, version: rec.version, lockEpoch });
       // 戰鬥狀態從資料庫載入（等級、經驗、金幣）；生命在重新登入時回滿（測試設定）
@@ -707,9 +713,10 @@ export class GameServer {
     p.down = false;
     p.disp = null;
     // Stage 8.7：測試場景裡倒地 → 在場景出生點復活（不送回村莊，測試可以連續進行）
-    if (live.room.map === "jytest") {
-      this.transfer(p, live.room, { map: "jytest", x: NaN, z: NaN, yaw: 0 });
-      return { ok: true, data: { map: "jytest" } };
+    if (isDevMapId(live.room.map)) {
+      const map = live.room.map;
+      this.transfer(p, live.room, { map, x: NaN, z: NaN, yaw: 0 });
+      return { ok: true, data: { map } };
     }
     this.transfer(p, live.room, { map: "village", x: slot.x, z: slot.z, yaw: slot.yaw });
     return { ok: true, data: { map: "village" } };
@@ -731,8 +738,8 @@ export class GameServer {
   // ---------------- 存檔 ----------------
   private persist(live: Live, force = false, progressOnly = false): Promise<void> {
     if (this.stopping) return Promise.resolve();
-    // Stage 8.7：測試場景（jytest）的位置、經驗不寫入存檔
-    if (live.room.map === "jytest") {
+    // Stage 8.7：測試場景（jytest、junkyard）的位置、經驗不寫入存檔
+    if (isDevMapId(live.room.map)) {
       live.player.cs.progressDirty = false;
       return Promise.resolve();
     }

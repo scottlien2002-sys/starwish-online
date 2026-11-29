@@ -37,6 +37,18 @@ import { applyElement, NEUTRAL_ELEMENT_RULES, type ElementId, type ElementRules 
 import { JY_ANIM, JY_SPAWNS, jyAnimOf, jyDefinition, jySpec } from "../junkyard/junkyardTest.ts";
 import { riggedProfile } from "../../../src/monsters/rigged/riggedProfile.ts";
 import { BossDirector, bossContains, type BossCast } from "../junkyard/bossDirector.ts";
+import { reach as reachCheck, type Occluder, type ReachKind, type ReachResult, type ReachWorld, type ReachWhy } from "../../shared/reach.ts";
+
+/** Stage 8.7R3：沒有仇恨時，只檢查「偵測距離＋3 m」內的玩家（更遠的玩家 AI 本來就不會追；控制運算量，也不改變原野既有行為） */
+const ACQUIRE_MARGIN_M = 3;
+/** 回給客戶端的細部原因（Target Lock 的 data.why） */
+const reachWhy = (w: ReachWhy): string => (w === "height" ? "height_blocked" : "los_blocked");
+/** 施放時（指定目標）的判斷類別 */
+function castReachKind(def: { jumps?: boolean; events: readonly { kind: string }[] }, tg: { type: string }): ReachKind {
+  if (def.jumps) return "jump";
+  if (def.events.some((e) => e.kind === "projectile") || tg.type === "enemy_area") return "ranged";
+  return "melee";
+}
 import type { MonMeta } from "../../shared/protocol.ts";
 import { BASIC_ATTACK_TARGET_TYPE, MP_TEST, SUPPORT_SKILLS_TEST, needsEnemy, supportBase, targetingOf, type SkillTargeting, type SupportSkillTest, type TargetError, type TargetRef } from "./targeting.ts";
 
@@ -64,14 +76,22 @@ export interface ServerMonster {
   /** Stage 8.7：上一格的位置（測試場景用來限制怪物不穿過岩石與邊界） */
   prevX?: number;
   prevZ?: number;
+  /** Stage 8.7R3：地圖決定的活動區域（例如 Boss 戰鬥場）；怪物不能離開 */
+  area?: { x: number; z: number; r: number; why: string };
+  /** Stage 8.7R3：沒有仇恨時選目標的快取（每 0.5 秒重新檢查高度／視線） */
+  acq?: { at: number; pid: number };
 }
 
 /** Stage 8.7：戰鬥房間的設定（星芽原野＝預設；junkyard_test＝星廢垃圾場獨立測試場景） */
 export interface FieldCombatOptions {
   plan?: "starsprout" | "junkyard_test";
   elements?: ElementRules;
-  /** Stage 8.7R2：jytest 的怪物出生點（B 的正式垃圾場 60 點）；沒給就用 JY_SPAWNS（80 m 測試平地） */
+  /** Stage 8.7R2：垃圾場的怪物出生點（B 的正式垃圾場 60 點）；沒給就用 JY_SPAWNS（80 m 測試平地） */
   jySpawns?: readonly { code: string; x: number; z: number }[];
+  /** Stage 8.7R3：怪物 AI 的個別覆寫（測試用；預設＝JY_BEHAVIOR_OVERRIDES，目前是空的） */
+  jyOverrides?: Readonly<Record<string, import("../junkyard/junkyardTest.ts").JyBehaviorOverride>>;
+  /** Stage 8.7R3：與 jySpawns 一一對應的活動區域（地圖資料；null＝沒有限制） */
+  jyAreas?: readonly ({ x: number; z: number; r: number; why: string } | null)[];
 }
 
 export interface LootEntity {
@@ -139,6 +159,10 @@ export interface CombatCounters {
   projectilesFizzled?: number;
   /** Stage 8.7R：客戶端送的朝向與伺服器決定的朝向差超過 20°（伺服器不採用客戶端方向） */
   clientYawIgnored?: number;
+  /** Stage 8.7R3：因高度或視線打不到（施放、命中、怪物攻擊、Boss、選目標 × 原因） */
+  reachBlocked?: Record<string, number>;
+  /** Stage 8.7R3：怪物被拉回地圖活動區域的次數 */
+  areaClamped?: number;
   /** Stage 8.6R：輔助效果生效時目標失效而落空 */
   supportFizzled?: number;
   /** Stage 8.6R：目標驗證失敗的細部原因 */
@@ -161,6 +185,8 @@ export interface CombatHost {
   ground(x: number, z: number): number;
   /** Stage 8.4：地形判定（擊退不穿過障礙物）；沒有時不擊退 */
   terrainQuery?(): FieldTerrainQuery | undefined;
+  /** Stage 8.7R3：會擋住攻擊視線的碰撞物；沒有＝只看地形高度與地形視線 */
+  occluders?(): readonly Occluder[] | undefined;
 }
 
 /** 星隕落下距離：C 的畫面從目標上方 (−2.2, 9, −1.5) 落下（MpFieldCombat、A 的 fieldSkills 同一個值） */
@@ -237,12 +263,14 @@ export class FieldCombat {
     };
     if (this.plan === "junkyard_test") {
       // Stage 8.7：星廢垃圾場獨立測試場景——M008～M014 用測試參數（不加進 A 的正式怪物定義），動作資料是 C 的交付值
-      reg.addDefinitions(JY_ANIM.map(jyDefinition));
+      reg.addDefinitions(JY_ANIM.map((a) => jyDefinition(a, opts.jyOverrides)));
       for (const a of JY_ANIM) reg.addProfile(riggedProfile(jySpec(a)));
       const jyFactory = new MonsterFactory(reg);
-      for (const sp of opts.jySpawns ?? JY_SPAWNS) {
+      for (const [i, sp] of (opts.jySpawns ?? JY_SPAWNS).entries()) {
         const a = jyAnimOf(sp.code);
         add(jyFactory.create(a.monsterId, { x: sp.x, y: 0, z: sp.z }, { visual: false, brain: { seed: Math.round(sp.x * 31 + sp.z * 17) } }));
+        const area = opts.jyAreas?.[i];
+        if (area) this.monsters.at(-1)!.area = { ...area };
       }
       return;
     }
@@ -289,6 +317,60 @@ export class FieldCombat {
     return null;
   }
 
+  // ---------------- Stage 8.7R3：高度與視線 ----------------
+  private world(): ReachWorld {
+    return { ground: (x, z) => this.host.ground(x, z), occluders: this.host.occluders?.() };
+  }
+  private reachTo(p: ServerPlayer, q: { x: number; z: number }, kind: ReachKind): ReachResult {
+    const r = reachCheck(this.world(), { x: p.x, z: p.z }, q, kind);
+    if (!r.ok) this.noteReach("casts", r.why);
+    return r;
+  }
+  private noteReach(where: "casts" | "hits" | "monster" | "boss" | "acquire", why: string): void {
+    const c = (this.counters.reachBlocked ??= {});
+    const k = `${where}:${why}`;
+    c[k] = (c[k] ?? 0) + 1;
+  }
+  /** 命中判斷的起點與類別：範圍以目標為中心（星隕）＝落點；其他＝施放者目前位置 */
+  private hitOrigin(h: PendingHit, p: ServerPlayer): { x: number; z: number; kind: ReachKind } {
+    const caster = { x: p.x, z: p.z };
+    if (!h.skill) return { ...caster, kind: "melee" };
+    if (h.skill.jumps) return { ...caster, kind: "jump" };
+    if (h.skill.events.some((e) => e.kind === "projectile" && e.hit.id === h.hitId)) return { ...caster, kind: "ranged" };
+    const spec = h.spec;
+    if (spec && spec.shape.type === "circle" && spec.shape.center === "target") {
+      const t = h.targetNid ? this.byNid.get(h.targetNid) : undefined;
+      const dead = !!t && (!t.ctl.instance.isAlive || (h.targetLife !== undefined && t.life !== h.targetLife));
+      const c = !t ? caster : dead ? { x: t.lastDeathX ?? t.ctl.instance.currentPosition.x, z: t.lastDeathZ ?? t.ctl.instance.currentPosition.z } : t.ctl.instance.currentPosition;
+      return { x: c.x, z: c.z, kind: "area" };
+    }
+    return { ...caster, kind: spec?.single ? "melee" : "area" };
+  }
+  /** 沒有仇恨時找目標：由近到遠，選第一個打得到（同一層、沒被擋住）的玩家；偵測距離＋3 m 外照舊（交給 AI 的偵測距離判斷）。每 0.5 秒重新檢查 */
+  private acquire(m: ServerMonster, candidates: readonly ServerPlayer[], nowS: number): ServerPlayer | null {
+    if (candidates.length === 0) return null;
+    const inst = m.ctl.instance;
+    const cached = m.acq && nowS - m.acq.at < 0.5 ? candidates.find((c) => c.pid === m.acq!.pid) : undefined;
+    if (m.acq && nowS - m.acq.at < 0.5) return m.acq.pid === 0 ? null : (cached ?? null);
+    const sorted = [...candidates].map((c) => ({ c, d: Math.hypot(c.x - inst.currentPosition.x, c.z - inst.currentPosition.z) })).sort((a, b) => a.d - b.d);
+    let pick: ServerPlayer | null = null;
+    const checkM = inst.definition.aggroRange + ACQUIRE_MARGIN_M;
+    for (const { c, d } of sorted) {
+      if (d > checkM) {
+        pick = c;
+        break;
+      }
+      const rc = reachCheck(this.world(), inst.currentPosition, { x: c.x, z: c.z }, "monster");
+      if (rc.ok) {
+        pick = c;
+        break;
+      }
+      this.noteReach("acquire", rc.why);
+    }
+    m.acq = { at: nowS, pid: pick?.pid ?? 0 };
+    return pick;
+  }
+
   private distToBody(p: ServerPlayer, m: ServerMonster): number {
     const q = m.ctl.instance.currentPosition;
     return Math.hypot(q.x - p.x, q.z - p.z) - (m.ctl.instance.definition.bodyRadius ?? 0);
@@ -305,6 +387,9 @@ export class FieldCombat {
     if (!m) return this.rejectTarget("target_dead", "monster_missing");
     if (!m.ctl.instance.isAlive) return this.rejectTarget("target_dead", "monster_dead");
     if (this.distToBody(p, m) > R.attackRange + R.latencySlack) return this.rejectTarget("out_of_range", "out_of_range");
+    // Stage 8.7R3：高度與視線（伺服器地形）；擋住時照 Target Lock 回 out_of_range，細部原因在 why
+    const rc = this.reachTo(p, m.ctl.instance.currentPosition, "melee");
+    if (!rc.ok) return this.rejectTarget("out_of_range", reachWhy(rc.why));
     if (nowS < p.cs.nextAtk - R.cooldownSlack) return this.reject("cooldown");
     const t = this.tuning(p);
     const rate = attackPlaybackRate(t.attackSpeed);
@@ -350,6 +435,8 @@ export class FieldCombat {
         if (!m) return this.rejectTarget("target_dead", "monster_missing");
         if (!m.ctl.instance.isAlive) return this.rejectTarget("target_dead", "monster_dead");
         if (this.distToBody(p, m) > def.range + R.latencySlack) return this.rejectTarget("out_of_range", "out_of_range");
+        const rc = this.reachTo(p, m.ctl.instance.currentPosition, castReachKind(def, tg));
+        if (!rc.ok) return this.rejectTarget("out_of_range", reachWhy(rc.why));
         target = m;
       }
     } else return this.rejectTarget("invalid_target", "unsupported_target_type");
@@ -658,6 +745,17 @@ export class FieldCombat {
         this.counters.hitsOnDeadTarget = (this.counters.hitsOnDeadTarget ?? 0) + 1;
         continue;
       }
+      // Stage 8.7R3：命中時用「當下」的伺服器位置再判斷高度與視線（範圍技能從範圍中心判斷）
+      {
+        const o = this.hitOrigin(h, p);
+        const rc = reachCheck(this.world(), o, m.ctl.instance.currentPosition, o.kind);
+        if (!rc.ok) {
+          this.noteReach("hits", rc.why);
+          // 指定的目標才送「打不到」；範圍內其他怪物照「不在範圍」處理（不送事件）
+          if (m.nid === h.targetNid) this.emit({ k: "hit", c: h.castId, h: h.hitId, p: p.pid, t: m.nid, d: 0, cr: 0, ms: 1, mr: 3, bl: rc.why === "height" ? 1 : 2, hp: m.ctl.instance.currentHp, kl: 0 });
+          continue;
+        }
+      }
       // 普通攻擊、單體近戰技能：命中時再確認距離（目標跑掉就揮空，不改打別隻）
       const meleeSingle = !h.skill || (!!h.spec?.single && !h.skill.events.some((e) => e.kind === "projectile" && e.hit.id === h.hitId));
       const reach = h.skill ? h.skill.range : R.attackRange;
@@ -891,13 +989,7 @@ export class FieldCombat {
         if (c && t > bestT) [bestT, target] = [t, c];
       }
       // 沒有仇恨 → 最近的玩家（被動怪物是否追擊由 A 的 AI 判斷：Lv.1～4 只有被打過才反擊）
-      if (!target) {
-        let bd = Infinity;
-        for (const c of candidates) {
-          const d = Math.hypot(c.x - inst.currentPosition.x, c.z - inst.currentPosition.z);
-          if (d < bd) [bd, target] = [d, c];
-        }
-      }
+      if (!target) target = this.acquire(m, candidates, nowS);
       const px = inst.currentPosition.x;
       const pz = inst.currentPosition.z;
       const frame = m.ctl.update(dt, nowS, target ? { id: String(target.pid), x: target.x, z: target.z, alive: true } : null);
@@ -909,6 +1001,17 @@ export class FieldCombat {
           const r = tq.clampMove({ x: px, z: pz }, { x: q.x, z: q.z }, Math.min(1, inst.definition.bodyRadius ?? 0.5));
           q.x = r.x;
           q.z = r.z;
+        }
+      }
+      // Stage 8.7R3：地圖的活動區域（Boss 戰鬥場等）——怪物不能離開
+      if (m.area && inst.isAlive) {
+        const q = inst.currentPosition;
+        const lim = Math.max(0, m.area.r - (inst.definition.bodyRadius ?? 0));
+        const dd = Math.hypot(q.x - m.area.x, q.z - m.area.z);
+        if (dd > lim) {
+          q.x = m.area.x + ((q.x - m.area.x) / dd) * lim;
+          q.z = m.area.z + ((q.z - m.area.z) / dd) * lim;
+          this.counters.areaClamped = (this.counters.areaClamped ?? 0) + 1;
         }
       }
       inst.currentPosition.y = this.host.ground(inst.currentPosition.x, inst.currentPosition.z);
@@ -942,6 +1045,12 @@ export class FieldCombat {
     if (!p || p.down || p.cs.hp <= 0) return;
     const d = Math.hypot(inst.currentPosition.x - p.x, inst.currentPosition.z - p.z);
     if (d > inst.definition.attackRange + R.impactSlack + R.latencySlack) return;
+    // Stage 8.7R3：怪物也不能跨樓層、穿牆攻擊玩家
+    const rc = reachCheck(this.world(), inst.currentPosition, { x: p.x, z: p.z }, "monster");
+    if (!rc.ok) {
+      this.noteReach("monster", rc.why);
+      return;
+    }
     const blocked = this.rng.next() < R.playerBlockRate;
     this.damagePlayer(m, p, inst.definition.attack, blocked, nowS);
   }
@@ -998,6 +1107,12 @@ export class FieldCombat {
       for (const p of this.host.players()) {
         if (!p.connected || p.down || p.cs.hp <= 0) continue;
         if (!bossContains(c, { x: p.x, z: p.z }, PLAYER_RADIUS)) continue;
+        // Stage 8.7R3：Boss 範圍技能也看高度與視線（從 Boss 施放位置判斷）
+        const rc = reachCheck(this.world(), c.origin, { x: p.x, z: p.z }, "boss");
+        if (!rc.ok) {
+          this.noteReach("boss", rc.why);
+          continue;
+        }
         pids.push(p.pid);
         const blocked = c.def.blockable && this.rng.next() < R.playerBlockRate;
         this.damagePlayer(m, p, c.def.damage, blocked, nowS, { bc: c.b, hi: i });

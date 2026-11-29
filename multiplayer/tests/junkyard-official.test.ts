@@ -1,15 +1,15 @@
 /**
- * Stage 8.7R2：測試場景 jytest 換成 B 的正式垃圾場（地形、碰撞、抵達點、60 個怪物出生點）
+ * Stage 8.7R2／8.7R3：星廢垃圾場正式地圖（地圖代碼 junkyard＝B 已使用的代碼；地形、碰撞、抵達點、60 個怪物出生點）
  * 資料：B 的 src/maps/junkyard/（claude/Starwish_Junkyard_Server_Map_Handoff_ClaudeB_to_ClaudeD.md）
  * - 沒有 B 的檔案時整份測試標成 skip（不是通過）：本機用 MP_JUNKYARD_SRC 指到 B 分支的唯讀副本；CI 用 git worktree
- * - 怪物數值仍是測試參數；不開傳送門；地圖代碼仍是 jytest（正式代碼由 A 決定）
+ * - 怪物數值仍是測試參數；不開傳送門；只有開發模式（正式開放由 A 安排）；80 m 測試平地 jytest 保留
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, writeFileSync, mkdirSync } from "node:fs";
 import { Bot, sleep, startServer } from "./helpers.ts";
 import { getMap } from "../shared/maps.ts";
-import { loadOfficialJunkyard, officialJunkyardDir, B_JUNKYARD_HASHES } from "../server/junkyard/officialMap.ts";
+import { loadOfficialJunkyard, officialJunkyardDir, B_JUNKYARD_HASHES, B_JUNKYARD_PARITY } from "../server/junkyard/officialMap.ts";
 import { JY_SPAWNS } from "../server/junkyard/junkyardTest.ts";
 
 const dir = officialJunkyardDir();
@@ -32,6 +32,12 @@ const B_ZONES: Record<string, { monster: string; cap: number }> = {
 test("Stage 8.7R2 B 的正式垃圾場資料：雜湊與 B 文件相同；60 個出生點＝各區上限、都可站立；390 個碰撞", { skip }, async () => {
   const jy = await loadOfficialJunkyard(dir);
   assert.deepEqual(jy.hashes, { ...B_JUNKYARD_HASHES }, "地形雜湊要與 B 文件 §4 相同");
+  // B 的六個核對值（用伺服器實際使用的 resolve／legal／ground／spawn 計算）
+  if (jy.parity) {
+    const { counts, ...h } = jy.parity as Record<string, unknown> & { counts: unknown };
+    assert.deepEqual(h, { ...B_JUNKYARD_PARITY }, "B 的 parity（地形、可走、碰撞、出生、連結、行為抽樣）");
+    results.parity = { ...h, counts };
+  } else results.parity = "B 的模組沒有 junkyardParity（舊版）";
   assert.equal(jy.spawns.length, 60);
   assert.equal(jy.zones.length, 11);
   for (const [id, z] of Object.entries(B_ZONES)) {
@@ -49,17 +55,17 @@ test("Stage 8.7R2 B 的正式垃圾場資料：雜湊與 B 文件相同；60 個
   results.data = { hashes: jy.hashes, spawns: jy.spawns.length, zones: jy.zones, colliders: jy.colliders, arena: jy.arena, arrival: jy.arrival, buildMs: jy.buildMs };
 });
 
-test("Stage 8.7R2 伺服器使用正式垃圾場：抵達點、怪物出生在 B 的 60 點、移動不進入不可走區或碰撞；關閉後還原測試平地", { skip }, async () => {
+test("Stage 8.7R3 伺服器使用正式垃圾場（junkyard）：抵達點、怪物出生在 B 的 60 點、移動不進入不可走區或碰撞；關閉後取消登記", { skip }, async () => {
   const srv = await startServer({ junkyardTest: true, junkyardMap: "official" });
-  const a = new Bot(srv, { name: "jyOff", devMap: "jytest" } as never);
+  const a = new Bot(srv, { name: "jyOff", devMap: "junkyard" } as never);
   try {
     await a.online();
-    assert.equal(a.c.stats.map, "jytest");
+    assert.equal(a.c.stats.map, "junkyard");
     const jy = srv.jyOfficial!;
     assert.ok(jy, "伺服器載入了正式垃圾場");
-    const met = srv.metrics() as { jytestMap: { kind: string; hashes: unknown } };
-    assert.equal(met.jytestMap.kind, "official");
-    assert.deepEqual(met.jytestMap.hashes, { ...B_JUNKYARD_HASHES });
+    const met = srv.metrics() as { junkyardMap: { loaded: boolean; hashes: unknown } };
+    assert.equal(met.junkyardMap.loaded, true);
+    assert.deepEqual(met.junkyardMap.hashes, { ...B_JUNKYARD_HASHES });
 
     const p = srv.playerOf(a.c.characterId)!;
     assert.ok(Math.hypot(p.x - jy.arrival.x, p.z - jy.arrival.z) < 3, `玩家在 B 的抵達點附近（${p.x.toFixed(2)}, ${p.z.toFixed(2)}）`);
@@ -102,7 +108,7 @@ test("Stage 8.7R2 伺服器使用正式垃圾場：抵達點、怪物出生在 B
     a.stop();
     await srv.stop();
   }
-  // 伺服器停止後 jytest 還原成 80 m 測試平地（同一個程序裡的其他伺服器不受影響）
+  // 伺服器停止後取消登記；80 m 測試平地 jytest 一直都在
+  assert.throws(() => getMap("junkyard"), /尚未載入/);
   assert.ok(getMap("jytest").legal(0, 0), "測試平地中心可站立");
-  assert.equal(getMap("jytest").legal(0, -124), false, "測試平地沒有 (0, −124)");
 });

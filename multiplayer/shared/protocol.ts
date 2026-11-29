@@ -4,10 +4,18 @@
  * 原則：伺服器是最終權威。客戶端只送「輸入」（方向＋步數），從不送位置、速度、傷害、金幣、道具或能力值。
  * 位置以公分整數、朝向以千分之一弧度整數傳送，減少封包大小。
  */
-/** jytest＝Stage 8.7 星廢垃圾場獨立測試場景（只在伺服器開啟 junkyardTest＋dev 時可進入） */
-export type MapId = GameMapId | "jytest";
+/**
+ * 只在開發／測試伺服器存在的地圖（正式伺服器不開放；遊戲畫面不會收到）：
+ * - jytest：Stage 8.7 星廢垃圾場 80 m 獨立測試平地（junkyardTest＋dev）
+ * - junkyard：Stage 8.7R3 星廢垃圾場正式地圖（B 的地形與出生點；junkyardTest＋dev＋MP_JUNKYARD_MAP=official）。
+ *   地圖代碼沿用 B 已經使用的 "junkyard"；公開傳送門關閉，正式開放由 A 統一安排。
+ */
+export type DevMapId = "jytest" | "junkyard";
+export type MapId = GameMapId | DevMapId;
 /** 遊戲畫面（客戶端場景）有的地圖 */
 export type GameMapId = "village" | "starsprout";
+export const isGameMapId = (v: unknown): v is GameMapId => v === "village" || v === "starsprout";
+export const isDevMapId = (v: unknown): v is DevMapId => v === "jytest" || v === "junkyard";
 export type Gender = "male" | "female";
 
 /** 角色外觀（與單機版 gameSave.ts 的 Appearance 相同欄位；伺服器用 parseAppearance 驗證，不合法值回到預設） */
@@ -159,7 +167,7 @@ export type CombatEvent = CombatEventBody & { q?: number };
 type CombatEventBody =
   | { k: "cast"; c: number; p: number; s: string; t: number; /** Stage 8.6：指定的玩家目標（輔助技能） */ tp?: number; /** Stage 8.6R（A §6.5）：作用中心（公分；星隕＝施放時目標位置，命中時以目標當下位置判定；旋風斬＝自己） */ cx?: number; cz?: number; x: number; z: number; y: number; st: number; r: number; dur: number; /** Stage 8.5 技能位移：伺服器驗證後的終點（公分）與位移時間（毫秒）；沒有位移時不送 */ ex?: number; ez?: number; md?: number; /** Stage 8.7（A 的技能列冷卻遮罩）：這次施放的冷卻長度（毫秒，從 st 起算；伺服器的值） */ cd?: number }
   /** mr（Stage 8.6R，ms=1 時才有）：1＝命中擲骰未中、2＝投射物放出後目標失效而消失、3＝近戰出手時目標已跑出距離（揮空） */
-  | { k: "hit"; c: number; h: string; p: number; t: number; d: number; cr: 0 | 1; ms: 0 | 1; mr?: 1 | 2 | 3; hp: number; kl: 0 | 1; /** Stage 8.7：屬性關係（1 克制、-1 被克制；無關不送） */ el?: 1 | -1 }
+  | { k: "hit"; c: number; h: string; p: number; t: number; d: number; cr: 0 | 1; ms: 0 | 1; mr?: 1 | 2 | 3; /** Stage 8.7R3（選填，和 mr=3 一起送）：打不到的原因 1＝高度（不同樓層）、2＝視線被地形或牆擋住 */ bl?: 1 | 2; hp: number; kl: 0 | 1; /** Stage 8.7：屬性關係（1 克制、-1 被克制；無關不送） */ el?: 1 | -1 }
   | { k: "end"; c: number; p: number }
   /** Stage 8.6：施放被取消（目標在投射物放出／效果生效前失效、施放者離線或倒地）；why＝原因 */
   | { k: "cancel"; c: number; p: number; why: string }
