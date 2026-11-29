@@ -1,0 +1,2397 @@
+{
+  "browser": "webkit",
+  "checks": [
+    {
+      "name": "兩位玩家進入同一個星芽村房間",
+      "ok": true,
+      "detail": {
+        "room": "village-1"
+      }
+    },
+    {
+      "name": "A 看見 B 的 3D 角色（C1.0-B5b 合併渲染、女、粉紅髮色已套用、法杖）",
+      "ok": true,
+      "detail": {
+        "id": 5,
+        "name": "小願",
+        "loaded": true,
+        "state": "Idle",
+        "pos": [
+          6.2,
+          -10.8
+        ],
+        "yaw": -0.524,
+        "link": 1,
+        "parts": 0,
+        "file": "novice_c10b5b_female_remote.glb",
+        "weapon": "staff",
+        "hairTinted": 10888,
+        "lod": "near",
+        "hairColor": "#c0408a",
+        "gender": "female"
+      }
+    },
+    {
+      "name": "Stage 7.5 候選：B 看見 A 是新版 n75（Lite、多人共用網格／材質／貼圖）",
+      "ok": true,
+      "detail": {
+        "id": 4,
+        "name": "阿星",
+        "loaded": true,
+        "state": "Idle",
+        "pos": [
+          10.8,
+          -6.2
+        ],
+        "yaw": -1.047,
+        "link": 1,
+        "parts": 0,
+        "file": "novice_n75_male_lite.glb",
+        "weapon": null,
+        "hairTinted": 0,
+        "lod": "lite",
+        "hairColor": "#3a2a1a",
+        "gender": "male"
+      }
+    },
+    {
+      "name": "本地角色外觀以伺服器資料建立（B 是女性、法杖；不是 Tripo 零件）",
+      "ok": true,
+      "detail": {
+        "gender": "female",
+        "ap": {
+          "hair": "hair01",
+          "hairColor": "#c0408a",
+          "weapon": "staff"
+        },
+        "modular": false
+      }
+    },
+    {
+      "name": "一般移動沒有跳躍按鈕",
+      "ok": true
+    },
+    {
+      "name": "星芽村正式美術（Claude B Stage 6.7：Tripo NPC、N008 佈告欄、洛恩）載入完成",
+      "ok": true,
+      "detail": {
+        "art": "loaded"
+      }
+    },
+    {
+      "name": "B 看到 A 跑步（Run 動畫）",
+      "ok": true,
+      "detail": {
+        "states": [
+          "Idle",
+          "Run"
+        ]
+      }
+    },
+    {
+      "name": "遠端移動沒有瞬移（取樣間最大位移 < 5 m/s 對應距離的 2 倍）",
+      "ok": true,
+      "detail": {
+        "samples": 16,
+        "maxStepM": 0.716,
+        "maxApparentSpeed": 4.42,
+        "midState": "Run",
+        "midYaw": 1.571
+      }
+    },
+    {
+      "name": "A 停下後 B 看到 Idle",
+      "ok": true,
+      "detail": {
+        "state": "Idle"
+      }
+    },
+    {
+      "name": "B 看到 A 朝東跑（跑步中 yaw≈90°）且停下後朝向＝伺服器朝向",
+      "ok": true,
+      "detail": {
+        "lastRunYaw": 1.571,
+        "remoteYaw": 1.571,
+        "serverYaw": 1.571
+      }
+    },
+    {
+      "name": "B 畫面中 A 的位置＝伺服器權威位置（< 5 cm）",
+      "ok": true,
+      "detail": {
+        "errCm": 0
+      }
+    },
+    {
+      "name": "A 本地預測位置＝伺服器位置（< 5 cm）",
+      "ok": true,
+      "detail": {
+        "errCm": 0
+      }
+    },
+    {
+      "name": "N009 洛恩巡邏：兩位玩家看到的位置一致（< 0.5 m，伺服器時間）",
+      "ok": true,
+      "detail": {
+        "a": {
+          "x": 9.977898951121897,
+          "z": 4.1329810695429705,
+          "paused": false
+        },
+        "b": {
+          "x": 9.977898951121897,
+          "z": 4.1329810695429705,
+          "paused": true
+        },
+        "gapM": 0,
+        "server": {
+          "patrolT": 1795948601.844,
+          "at": 1795948601844,
+          "paused": false,
+          "tx": 0,
+          "tz": 0
+        }
+      }
+    },
+    {
+      "name": "A 走入南門自動到星芽原野（伺服器換房間）",
+      "ok": true,
+      "detail": {
+        "room": "starsprout-1"
+      }
+    },
+    {
+      "name": "留在村莊的 B 看不到已到原野的 A（不同地圖互不可見）",
+      "ok": true,
+      "detail": {
+        "remotes": []
+      }
+    },
+    {
+      "name": "Stage 7.5 候選：換地圖後 A 仍是 n75（同一玩家、骨骼掛點短劍）",
+      "ok": true,
+      "detail": {
+        "pid": 4,
+        "version": "n75"
+      }
+    },
+    {
+      "name": "A、B 都在星芽原野，互相看見",
+      "ok": true,
+      "detail": {
+        "room": "starsprout-1"
+      }
+    },
+    {
+      "name": "原野七種怪物 27 隻：兩支手機與伺服器一致",
+      "ok": true,
+      "detail": {
+        "A": {
+          "n": 27,
+          "kinds": {
+            "star_dew_bobo": 6,
+            "moss_horn_beast": 5,
+            "cloud_fluff_bird": 5,
+            "windfeather_fox": 4,
+            "nebula_sheep": 4,
+            "carrot_king": 2,
+            "crown_hammer_rabbit": 1
+          },
+          "detail": {
+            "on": true,
+            "near": 0,
+            "mid": 0,
+            "far": 0,
+            "hidden": 0,
+            "offscreen": 27
+          },
+          "m23": "v1.1",
+          "render": {
+            "near": 1,
+            "far": 0,
+            "culled": 0,
+            "remoteTriangles": 39955
+          }
+        },
+        "B": {
+          "n": 27,
+          "kinds": {
+            "star_dew_bobo": 6,
+            "moss_horn_beast": 5,
+            "cloud_fluff_bird": 5,
+            "windfeather_fox": 4,
+            "nebula_sheep": 4,
+            "carrot_king": 2,
+            "crown_hammer_rabbit": 1
+          },
+          "detail": {
+            "on": false,
+            "near": 0,
+            "mid": 0,
+            "far": 0,
+            "hidden": 0,
+            "offscreen": 0
+          },
+          "m23": "v1.0",
+          "render": {
+            "near": 0,
+            "far": 0,
+            "culled": 0,
+            "remoteTriangles": 0
+          }
+        },
+        "server": {
+          "starsprout-1": 27
+        }
+      }
+    },
+    {
+      "name": "M002／M003 候選版 V1.1 已載入（A）；&m23=v10 回退到 V1.0（B）",
+      "ok": false,
+      "detail": {
+        "A": [],
+        "B": []
+      }
+    },
+    {
+      "name": "A、B 合作把同一隻怪打倒（兩邊都看到 HP 0、死亡）",
+      "ok": true,
+      "detail": {
+        "mA": {
+          "x": -27.6,
+          "z": -57.95,
+          "hp": 0,
+          "maxHp": 60,
+          "state": "death",
+          "me": [
+            -26.86001216049798,
+            -58.230054487989044
+          ]
+        },
+        "mB": {
+          "x": -27.6,
+          "z": -57.95,
+          "hp": 0,
+          "maxHp": 60,
+          "state": "death",
+          "me": [
+            -30.48,
+            -56.62
+          ]
+        }
+      }
+    },
+    {
+      "name": "戰鬥中兩邊看到的怪物 HP 一致（同一份伺服器狀態；≥ 85% 取樣相同）",
+      "ok": true,
+      "detail": {
+        "same": 91,
+        "total": 91
+      }
+    },
+    {
+      "name": "A 的攻擊與 B 的技能都被伺服器接受、兩人都打出傷害（B 法杖用魔法彈）",
+      "ok": true,
+      "detail": {
+        "A": {
+          "sent": 0,
+          "ok": 0,
+          "rej": 0,
+          "dmg": 42
+        },
+        "B": {
+          "skills": 2,
+          "dmg": 26,
+          "last": "sk:busy"
+        }
+      }
+    },
+    {
+      "name": "傷害數字顯示伺服器結果（兩邊都有命中特效）",
+      "ok": true,
+      "detail": {
+        "A": 3,
+        "B": 3
+      }
+    },
+    {
+      "name": "其他玩家的技能特效依伺服器施放事件播放（A 看到 B 的施放）",
+      "ok": true,
+      "detail": {
+        "remoteCasts": 2,
+        "vfx": {
+          "meshFx": 1,
+          "particles": 28,
+          "projectiles": 1,
+          "spawned": 76,
+          "materials": 36,
+          "pooledMeshes": 44,
+          "pooledSystems": 42
+        }
+      }
+    },
+    {
+      "name": "其他玩家播 Claude C 的技能動作（A 看到 B 的魔法彈動作，不是普通攻擊）",
+      "ok": true,
+      "detail": {
+        "started": 2,
+        "missing": 0,
+        "sampledState": true
+      }
+    },
+    {
+      "name": "Stage 7.5 候選：A 本人播 C 的技能動作（伺服器施放事件驅動，三連斬）、技能被伺服器接受",
+      "ok": true,
+      "detail": {
+        "selfSkillStarts": 1,
+        "skillsOk": 1
+      }
+    },
+    {
+      "name": "Stage 7.5 候選：B 看到 A（n75 其他玩家）播技能動作",
+      "ok": true,
+      "detail": {
+        "started": 1,
+        "missing": 0
+      }
+    },
+    {
+      "name": "戰鬥特效共用 Claude A 的原野戰鬥表現（沒有第二套特效系統）、戰鬥音效已建立",
+      "ok": true,
+      "detail": {
+        "A": {
+          "shared": true,
+          "audio": {
+            "ready": true,
+            "played": 11
+          }
+        },
+        "B": {
+          "shared": true,
+          "audio": {
+            "ready": false,
+            "played": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "畫面分級不影響伺服器結果：A 開啟怪物距離分級、B 關閉，兩邊看到的血量一致",
+      "ok": true,
+      "detail": {
+        "A": {
+          "on": true,
+          "near": 3,
+          "mid": 0,
+          "far": 0,
+          "hidden": 0,
+          "offscreen": 24
+        },
+        "B": {
+          "on": false,
+          "near": 0,
+          "mid": 0,
+          "far": 0,
+          "hidden": 0,
+          "offscreen": 0
+        }
+      }
+    },
+    {
+      "name": "兩人都拿到經驗（伺服器結算，擊殺只結算一次）",
+      "ok": true,
+      "detail": {
+        "A": {
+          "hp": 100,
+          "maxHp": 100,
+          "level": 1,
+          "exp": 12,
+          "expNext": 100,
+          "gold": 105,
+          "down": false,
+          "mp": 40,
+          "maxMp": 40
+        },
+        "B": {
+          "hp": 100,
+          "maxHp": 100,
+          "level": 1,
+          "exp": 12,
+          "expNext": 100,
+          "gold": 100,
+          "down": false,
+          "mp": 40,
+          "maxMp": 40
+        }
+      }
+    },
+    {
+      "name": "掉落物由伺服器產生、撿取後兩邊畫面都消失（每件只入帳一次）",
+      "ok": true,
+      "detail": {
+        "spawned": 8,
+        "picked": 7,
+        "rejected": {},
+        "killsSettled": 3,
+        "duplicateKillsBlocked": 0,
+        "picksOk": {
+          "A": 2,
+          "B": 0
+        },
+        "gold": {
+          "A": 105,
+          "B": 100
+        },
+        "leftA": 0,
+        "leftB": 0,
+        "before": {
+          "spawned": 8,
+          "picked": 7
+        }
+      }
+    },
+    {
+      "name": "擊殺只結算一次（伺服器沒有重複結算）",
+      "ok": true,
+      "detail": {
+        "killsSettled": 3,
+        "dup": 0
+      }
+    },
+    {
+      "name": "撿到的金幣由伺服器入帳（起始 100 金幣以上）",
+      "ok": true,
+      "detail": {
+        "A": 105,
+        "B": 100
+      }
+    },
+    {
+      "name": "怪物重生同步（兩邊都看到滿血、位置一致 < 0.5 m）",
+      "ok": true,
+      "detail": {
+        "secs": 9.221,
+        "rA2": {
+          "x": -24.67,
+          "z": -57.36,
+          "hp": 60,
+          "maxHp": 60,
+          "state": "idle",
+          "me": [
+            -26.86,
+            -58.23
+          ]
+        },
+        "rB2": {
+          "x": -24.67,
+          "z": -57.36,
+          "hp": 60,
+          "maxHp": 60,
+          "state": "idle",
+          "me": [
+            -30.48,
+            -56.62
+          ]
+        }
+      }
+    },
+    {
+      "name": "客戶端不能自行宣告倒地（原野的 act 由伺服器忽略）",
+      "ok": true
+    },
+    {
+      "name": "B 斷線時 A 看到 B 標示斷線中",
+      "ok": true
+    },
+    {
+      "name": "B 自動重連、同一角色、A 看到 B 恢復",
+      "ok": true,
+      "detail": {
+        "reconnects": 1,
+        "resyncMs": 966,
+        "mapA": "starsprout",
+        "mapB": "starsprout",
+        "roomA": "starsprout-1",
+        "roomB": "starsprout-1",
+        "bDown": false,
+        "back": {
+          "id": 5,
+          "name": "小願",
+          "loaded": true,
+          "state": "Idle",
+          "pos": [
+            -30.48,
+            -56.62
+          ],
+          "yaw": 2.081,
+          "link": 1,
+          "parts": 0,
+          "file": "novice_c10b5b_female_remote.glb",
+          "weapon": "staff",
+          "hairTinted": 10888,
+          "lod": "near",
+          "hairColor": "#c0408a",
+          "gender": "female"
+        },
+        "remotesOfA": [
+          {
+            "id": 5,
+            "link": 1
+          }
+        ],
+        "bPid": 5,
+        "trace": {
+          "rb0": 0,
+          "dropToOnlineMs": 1276,
+          "resyncedMs": 600,
+          "seenBackMs": 600,
+          "bClientAtCheck": {
+            "state": "online",
+            "reconnects": 1,
+            "resyncMs": 966,
+            "awaitingResync": false,
+            "wsReady": 1,
+            "noReconnect": false,
+            "snapsPerSec": 14,
+            "pid": 5,
+            "room": "starsprout-1"
+          },
+          "bClientAfter": null,
+          "aView": null,
+          "server": null
+        }
+      }
+    },
+    {
+      "name": "Stage 8.7：多人沒有選目標時技能、普通攻擊都不送出（「請先選擇目標」；不自動打最近的怪）",
+      "ok": true,
+      "detail": {
+        "r0": {
+          "ok": false,
+          "reason": "no_target"
+        },
+        "sent": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "rejects": [
+          {
+            "what": "triple_slash",
+            "error": "no_target",
+            "t": 56.31800000000052
+          },
+          {
+            "what": "attack",
+            "error": "no_target",
+            "t": 56.31800000000052
+          }
+        ]
+      }
+    },
+    {
+      "name": "Stage 8.7：旋風斬（self_area）不選目標也能施放（伺服器接受）",
+      "ok": true,
+      "detail": {
+        "rW": {
+          "ok": true,
+          "skill": "whirlwind",
+          "targetId": null,
+          "rate": 1
+        },
+        "last": ""
+      }
+    },
+    {
+      "name": "Stage 8.7 RC2：技能冷卻遮罩用伺服器的冷卻（cast.cd；長度＝伺服器值、施放後遮罩出現）",
+      "ok": true,
+      "detail": {
+        "barW": {
+          "id": "whirlwind",
+          "mask": 0.9045,
+          "left": 1.71,
+          "total": 2
+        },
+        "cdFromServer": 2,
+        "cdMissing": 0,
+        "serverYawUsed": 2,
+        "bar": [
+          {
+            "id": "triple_slash",
+            "mask": 0,
+            "left": 0,
+            "total": 0.2
+          },
+          {
+            "id": "staff_cast",
+            "mask": 0,
+            "left": 0,
+            "total": 0
+          },
+          {
+            "id": "leap_slam",
+            "mask": 0,
+            "left": 0,
+            "total": 0
+          },
+          {
+            "id": "whirlwind",
+            "mask": 0.9045,
+            "left": 1.71,
+            "total": 2
+          },
+          {
+            "id": "star_meteor",
+            "mask": 0,
+            "left": 0,
+            "total": 0
+          },
+          {
+            "id": "charge_burst",
+            "mask": 0,
+            "left": 0,
+            "total": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "Stage 8.7 RC2：自己的施放方向用伺服器的 cast.y",
+      "ok": true,
+      "detail": {
+        "barW": {
+          "id": "whirlwind",
+          "mask": 0.9045,
+          "left": 1.71,
+          "total": 2
+        },
+        "cdFromServer": 2,
+        "cdMissing": 0,
+        "serverYawUsed": 2,
+        "bar": [
+          {
+            "id": "triple_slash",
+            "mask": 0,
+            "left": 0,
+            "total": 0.2
+          },
+          {
+            "id": "staff_cast",
+            "mask": 0,
+            "left": 0,
+            "total": 0
+          },
+          {
+            "id": "leap_slam",
+            "mask": 0,
+            "left": 0,
+            "total": 0
+          },
+          {
+            "id": "whirlwind",
+            "mask": 0.9045,
+            "left": 1.71,
+            "total": 2
+          },
+          {
+            "id": "star_meteor",
+            "mask": 0,
+            "left": 0,
+            "total": 0
+          },
+          {
+            "id": "charge_burst",
+            "mask": 0,
+            "left": 0,
+            "total": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "Stage 8.7：星隕外觀落在目標位置（施放者畫面；與伺服器命中當下的判定位置一致，≤ 1.2 m）",
+      "ok": true,
+      "detail": {
+        "rM": {
+          "ok": true,
+          "skill": "star_meteor",
+          "targetId": "star_dew_bobo#4",
+          "rate": 1
+        },
+        "lastB": {
+          "x": -30.27,
+          "z": -56.45,
+          "tx": -30.54,
+          "tz": -56.64,
+          "self": true,
+          "via": "d",
+          "t": 44.49
+        },
+        "offB": 0.3301514803843819,
+        "lastA": {
+          "x": -30.27,
+          "z": -56.45,
+          "tx": -30.54,
+          "tz": -56.64,
+          "self": false,
+          "via": "d",
+          "t": 61.22
+        },
+        "offA": 0.3301514803843819,
+        "skillsOk": [
+          2,
+          3
+        ],
+        "lastReject": "sk:busy",
+        "skyB": {
+          "launchedD": 1,
+          "nullD": 0,
+          "launchedA": 0,
+          "nullA": 0,
+          "diedEarly": 0
+        },
+        "skyA": {
+          "launchedD": 1,
+          "nullD": 0,
+          "launchedA": 0,
+          "nullA": 0,
+          "diedEarly": 0
+        },
+        "diagB": [
+          {
+            "c": 10,
+            "s": "staff_cast",
+            "self": true,
+            "tl": true,
+            "viaHost": false,
+            "ev": 7,
+            "proj": 1,
+            "ended": "end@0.70"
+          },
+          {
+            "c": 11,
+            "s": "staff_cast",
+            "self": true,
+            "tl": true,
+            "viaHost": false,
+            "ev": 7,
+            "proj": 1,
+            "ended": "end@0.80"
+          },
+          {
+            "c": 12,
+            "s": "triple_slash",
+            "self": false,
+            "tl": true,
+            "viaHost": false,
+            "ev": 13,
+            "proj": 1,
+            "ended": "end@0.70"
+          },
+          {
+            "c": 13,
+            "s": "whirlwind",
+            "self": false,
+            "tl": true,
+            "viaHost": false,
+            "ev": 6,
+            "proj": 0,
+            "ended": "end@1.20"
+          },
+          {
+            "c": 14,
+            "s": "star_meteor",
+            "self": true,
+            "tl": true,
+            "viaHost": false,
+            "ev": 6,
+            "proj": 1,
+            "ended": "end@1.00"
+          }
+        ],
+        "diagA": [
+          {
+            "c": 10,
+            "s": "staff_cast",
+            "self": false,
+            "tl": true,
+            "viaHost": false,
+            "ev": 7,
+            "proj": 1,
+            "ended": "end@1.00"
+          },
+          {
+            "c": 11,
+            "s": "staff_cast",
+            "self": false,
+            "tl": true,
+            "viaHost": false,
+            "ev": 7,
+            "proj": 1,
+            "ended": "end@0.90"
+          },
+          {
+            "c": 12,
+            "s": "triple_slash",
+            "self": true,
+            "tl": true,
+            "viaHost": true,
+            "ev": 0,
+            "proj": 0,
+            "ended": "end@0.90"
+          },
+          {
+            "c": 13,
+            "s": "whirlwind",
+            "self": true,
+            "tl": true,
+            "viaHost": true,
+            "ev": 0,
+            "proj": 0,
+            "ended": "end@1.30"
+          },
+          {
+            "c": 14,
+            "s": "star_meteor",
+            "self": false,
+            "tl": true,
+            "viaHost": false,
+            "ev": 6,
+            "proj": 1,
+            "ended": "end@1.20"
+          }
+        ],
+        "castsB": 3,
+        "remoteCastsA": 3
+      }
+    },
+    {
+      "name": "Stage 8.7：其他玩家看到的星隕也落在同一個目標上（≤ 1.5 m）",
+      "ok": true,
+      "detail": {
+        "rM": {
+          "ok": true,
+          "skill": "star_meteor",
+          "targetId": "star_dew_bobo#4",
+          "rate": 1
+        },
+        "lastB": {
+          "x": -30.27,
+          "z": -56.45,
+          "tx": -30.54,
+          "tz": -56.64,
+          "self": true,
+          "via": "d",
+          "t": 44.49
+        },
+        "offB": 0.3301514803843819,
+        "lastA": {
+          "x": -30.27,
+          "z": -56.45,
+          "tx": -30.54,
+          "tz": -56.64,
+          "self": false,
+          "via": "d",
+          "t": 61.22
+        },
+        "offA": 0.3301514803843819,
+        "skillsOk": [
+          2,
+          3
+        ],
+        "lastReject": "sk:busy",
+        "skyB": {
+          "launchedD": 1,
+          "nullD": 0,
+          "launchedA": 0,
+          "nullA": 0,
+          "diedEarly": 0
+        },
+        "skyA": {
+          "launchedD": 1,
+          "nullD": 0,
+          "launchedA": 0,
+          "nullA": 0,
+          "diedEarly": 0
+        },
+        "diagB": [
+          {
+            "c": 10,
+            "s": "staff_cast",
+            "self": true,
+            "tl": true,
+            "viaHost": false,
+            "ev": 7,
+            "proj": 1,
+            "ended": "end@0.70"
+          },
+          {
+            "c": 11,
+            "s": "staff_cast",
+            "self": true,
+            "tl": true,
+            "viaHost": false,
+            "ev": 7,
+            "proj": 1,
+            "ended": "end@0.80"
+          },
+          {
+            "c": 12,
+            "s": "triple_slash",
+            "self": false,
+            "tl": true,
+            "viaHost": false,
+            "ev": 13,
+            "proj": 1,
+            "ended": "end@0.70"
+          },
+          {
+            "c": 13,
+            "s": "whirlwind",
+            "self": false,
+            "tl": true,
+            "viaHost": false,
+            "ev": 6,
+            "proj": 0,
+            "ended": "end@1.20"
+          },
+          {
+            "c": 14,
+            "s": "star_meteor",
+            "self": true,
+            "tl": true,
+            "viaHost": false,
+            "ev": 6,
+            "proj": 1,
+            "ended": "end@1.00"
+          }
+        ],
+        "diagA": [
+          {
+            "c": 10,
+            "s": "staff_cast",
+            "self": false,
+            "tl": true,
+            "viaHost": false,
+            "ev": 7,
+            "proj": 1,
+            "ended": "end@1.00"
+          },
+          {
+            "c": 11,
+            "s": "staff_cast",
+            "self": false,
+            "tl": true,
+            "viaHost": false,
+            "ev": 7,
+            "proj": 1,
+            "ended": "end@0.90"
+          },
+          {
+            "c": 12,
+            "s": "triple_slash",
+            "self": true,
+            "tl": true,
+            "viaHost": true,
+            "ev": 0,
+            "proj": 0,
+            "ended": "end@0.90"
+          },
+          {
+            "c": 13,
+            "s": "whirlwind",
+            "self": true,
+            "tl": true,
+            "viaHost": true,
+            "ev": 0,
+            "proj": 0,
+            "ended": "end@1.30"
+          },
+          {
+            "c": 14,
+            "s": "star_meteor",
+            "self": false,
+            "tl": true,
+            "viaHost": false,
+            "ev": 6,
+            "proj": 1,
+            "ended": "end@1.20"
+          }
+        ],
+        "castsB": 3,
+        "remoteCastsA": 3
+      }
+    },
+    {
+      "name": "Stage 8.7：A、B 同時各打各的鎖定目標，兩隻都被伺服器扣血；目標不會自動換成別隻",
+      "ok": false,
+      "detail": {
+        "h10": 12,
+        "h20": 0,
+        "hA": {
+          "x": -25.132941176470588,
+          "z": -57.21019607843137,
+          "hp": 60,
+          "maxHp": 60,
+          "state": "move",
+          "me": [
+            -25.17,
+            -57.68
+          ]
+        },
+        "hB": {
+          "x": -32.95,
+          "z": -53.01,
+          "hp": 60,
+          "maxHp": 60,
+          "state": "idle",
+          "me": [
+            -25.17,
+            -57.68
+          ]
+        },
+        "idsA": [
+          "star_dew_bobo#5"
+        ],
+        "idsB": [
+          "star_dew_bobo#4"
+        ],
+        "v": [
+          60,
+          60,
+          60,
+          60
+        ]
+      }
+    },
+    {
+      "name": "Stage 8.7：兩邊看到兩隻怪物的血量差距在一次傷害內（同一份伺服器狀態）",
+      "ok": true,
+      "detail": [
+        60,
+        60,
+        60,
+        60
+      ]
+    },
+    {
+      "name": "Stage 8.7：傷害數字不重複（A 的命中數字次數＝伺服器自己的命中事件數；受傷數字另計）",
+      "ok": true,
+      "detail": {
+        "numbers": 9,
+        "hurt": 3,
+        "ownNumbers": 6,
+        "dup": 0
+      }
+    },
+    {
+      "name": "A、B 回到星芽村（走營地傳送陣，或途中被怪物打倒由伺服器復活回村）",
+      "ok": true,
+      "detail": {
+        "a": "village-1",
+        "b": "village-1",
+        "via": {
+          "A": "portal",
+          "B": "portal"
+        }
+      }
+    },
+    {
+      "name": "回村後等級／經驗／金幣沿用（伺服器保存）",
+      "ok": true,
+      "detail": {
+        "field": {
+          "hp": 76,
+          "maxHp": 100,
+          "level": 1,
+          "exp": 24,
+          "expNext": 100,
+          "gold": 113,
+          "down": false,
+          "mp": 40,
+          "maxMp": 40
+        },
+        "village": {
+          "hp": 76,
+          "maxHp": 100,
+          "level": 1,
+          "exp": 24,
+          "expNext": 100,
+          "gold": 113,
+          "down": false,
+          "mp": 0,
+          "maxMp": 0
+        }
+      }
+    },
+    {
+      "name": "回到村莊後再次互相看見",
+      "ok": true
+    },
+    {
+      "name": "同一角色重複登入：新分頁接手同一玩家，舊分頁被中斷且不自動重連",
+      "ok": false,
+      "detail": {
+        "oldState": "online",
+        "newPid": 5,
+        "oldPid": 5
+      }
+    },
+    {
+      "name": "帳號登入（測試視窗）：密碼太短被擋、註冊後進入村莊；憑證只在本機、角色沒有訪客重連憑證",
+      "ok": true,
+      "detail": {
+        "username": "e2e_web_mx1pkmy0",
+        "first": {
+          "cid": "223be562-79ce-4113-8b74-8d6201fbeb42",
+          "token": "",
+          "auth": true,
+          "name": null
+        },
+        "reload": {
+          "cid": "223be562-79ce-4113-8b74-8d6201fbeb42",
+          "dialog": false
+        },
+        "auth": {
+          "registered": 2,
+          "loginOk": 0,
+          "loginFailed": 0,
+          "locked": 0,
+          "rateLimited": 0,
+          "logout": 0,
+          "badToken": 0,
+          "charactersCreated": 0,
+          "allowGuest": true
+        }
+      }
+    },
+    {
+      "name": "重新整理後用已存憑證自動登入同一角色（不再顯示登入視窗）",
+      "ok": true,
+      "detail": {
+        "username": "e2e_web_mx1pkmy0",
+        "first": {
+          "cid": "223be562-79ce-4113-8b74-8d6201fbeb42",
+          "token": "",
+          "auth": true,
+          "name": null
+        },
+        "reload": {
+          "cid": "223be562-79ce-4113-8b74-8d6201fbeb42",
+          "dialog": false
+        },
+        "auth": {
+          "registered": 2,
+          "loginOk": 0,
+          "loginFailed": 0,
+          "locked": 0,
+          "rateLimited": 0,
+          "logout": 0,
+          "badToken": 0,
+          "charactersCreated": 0,
+          "allowGuest": true
+        }
+      }
+    },
+    {
+      "name": "伺服器沒有加速／非法位置紀錄",
+      "ok": true,
+      "detail": [
+        {
+          "pid": 4,
+          "name": "阿星",
+          "room": "village-1",
+          "connected": true,
+          "queue": 0,
+          "ack": 2133,
+          "stepsApplied": 2133,
+          "stepsDropped": 0,
+          "staleEpochInputs": 0,
+          "duplicateSteps": 0,
+          "seqGaps": 0,
+          "illegalPositions": 0,
+          "speedViolations": 0,
+          "actsAccepted": 0,
+          "actsRejected": 0,
+          "stepsWhileDown": 0,
+          "skillMoves": 2,
+          "audit": [
+            {
+              "kind": "transfer",
+              "at": 1795948614467,
+              "x": 0.03,
+              "z": -41.41,
+              "detail": "→ starsprout"
+            },
+            {
+              "kind": "transfer",
+              "at": 1795948836543,
+              "x": -55.93,
+              "z": -66.45,
+              "detail": "→ village"
+            }
+          ]
+        },
+        {
+          "pid": 5,
+          "name": "小願",
+          "room": "village-1",
+          "connected": true,
+          "queue": 0,
+          "ack": 1374,
+          "stepsApplied": 1374,
+          "stepsDropped": 0,
+          "staleEpochInputs": 0,
+          "duplicateSteps": 0,
+          "seqGaps": 0,
+          "illegalPositions": 0,
+          "speedViolations": 0,
+          "actsAccepted": 0,
+          "actsRejected": 0,
+          "stepsWhileDown": 0,
+          "audit": [
+            {
+              "kind": "transfer",
+              "at": 1795948629194,
+              "x": 0.03,
+              "z": -41.43,
+              "detail": "→ starsprout"
+            },
+            {
+              "kind": "transfer",
+              "at": 1795948824166,
+              "x": -56.05,
+              "z": -66.44,
+              "detail": "→ village"
+            }
+          ]
+        },
+        {
+          "pid": 6,
+          "name": "帳號測試",
+          "room": "village-1",
+          "connected": true,
+          "queue": 0,
+          "ack": 0,
+          "stepsApplied": 0,
+          "stepsDropped": 0,
+          "staleEpochInputs": 0,
+          "duplicateSteps": 0,
+          "seqGaps": 0,
+          "illegalPositions": 0,
+          "speedViolations": 0,
+          "actsAccepted": 0,
+          "actsRejected": 0,
+          "stepsWhileDown": 0,
+          "audit": []
+        }
+      ]
+    },
+    {
+      "name": "瀏覽器沒有 JavaScript 錯誤",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "沒有 404／載入失敗的檔案",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "samples": {
+    "remoteStart": {
+      "room": "starsprout-1",
+      "monsters": 27,
+      "alive": 27,
+      "loot": 0,
+      "attacksAccepted": 9,
+      "attacksRejected": {
+        "target_dead": 1
+      },
+      "hitsResolved": 8,
+      "duplicateHitsBlocked": 0,
+      "kills": 2,
+      "killsSettled": 2,
+      "duplicateKillsBlocked": 0,
+      "lootSpawned": 6,
+      "lootPicked": 5,
+      "lootPickRejected": {},
+      "monsterHits": 19,
+      "playersDowned": 1,
+      "clientYawIgnored": 3,
+      "displacements": 2,
+      "projectilesFizzled": 1,
+      "lastKnocks": [
+        0.225
+      ],
+      "knockbacks": 1,
+      "targetRejectWhy": {
+        "monster_dead": 1
+      },
+      "internal": {
+        "pending": 0,
+        "locks": 0,
+        "resolvedCasts": 0,
+        "events": 0,
+        "loot": 0,
+        "bossActive": 0,
+        "bossLog": 0,
+        "hitAudit": 8,
+        "threat": 0,
+        "dmgBy": 1,
+        "buffs": 0
+      }
+    },
+    "loadRemoteMs": 1621,
+    "moveSync": {
+      "samples": 16,
+      "maxStepM": 0.716,
+      "maxApparentSpeed": 4.42,
+      "midState": "Run",
+      "midYaw": 1.571
+    },
+    "roan": {
+      "a": {
+        "x": 9.977898951121897,
+        "z": 4.1329810695429705,
+        "paused": false
+      },
+      "b": {
+        "x": 9.977898951121897,
+        "z": 4.1329810695429705,
+        "paused": true
+      },
+      "gapM": 0,
+      "server": {
+        "patrolT": 1795948601.844,
+        "at": 1795948601844,
+        "paused": false,
+        "tx": 0,
+        "tz": 0
+      }
+    },
+    "portalA": {
+      "seconds": 18.301
+    },
+    "monsters": {
+      "A": {
+        "n": 27,
+        "kinds": {
+          "star_dew_bobo": 6,
+          "moss_horn_beast": 5,
+          "cloud_fluff_bird": 5,
+          "windfeather_fox": 4,
+          "nebula_sheep": 4,
+          "carrot_king": 2,
+          "crown_hammer_rabbit": 1
+        },
+        "detail": {
+          "on": true,
+          "near": 0,
+          "mid": 0,
+          "far": 0,
+          "hidden": 0,
+          "offscreen": 27
+        },
+        "m23": "v1.1",
+        "render": {
+          "near": 1,
+          "far": 0,
+          "culled": 0,
+          "remoteTriangles": 39955
+        }
+      },
+      "B": {
+        "n": 27,
+        "kinds": {
+          "star_dew_bobo": 6,
+          "moss_horn_beast": 5,
+          "cloud_fluff_bird": 5,
+          "windfeather_fox": 4,
+          "nebula_sheep": 4,
+          "carrot_king": 2,
+          "crown_hammer_rabbit": 1
+        },
+        "detail": {
+          "on": false,
+          "near": 0,
+          "mid": 0,
+          "far": 0,
+          "hidden": 0,
+          "offscreen": 0
+        },
+        "m23": "v1.0",
+        "render": {
+          "near": 0,
+          "far": 0,
+          "culled": 0,
+          "remoteTriangles": 0
+        }
+      },
+      "server": {
+        "starsprout-1": 27
+      }
+    },
+    "coop": {
+      "targetId": "star_dew_bobo#5",
+      "seconds": 31.503,
+      "samples": 91,
+      "sameHpRatio": 1,
+      "hpTrailA": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        34,
+        0
+      ],
+      "A": {
+        "attacksSent": 0,
+        "attacksOk": 0,
+        "attacksRejected": 0,
+        "skillsSent": 1,
+        "skillsOk": 1,
+        "hitsShown": 3,
+        "castsShown": 1,
+        "remoteCastsShown": 2,
+        "picksSent": 2,
+        "picksOk": 2,
+        "picksRejected": 0,
+        "monsterHitsTaken": 0,
+        "damageDealt": 42,
+        "lastReject": "",
+        "displacementsShown": 1,
+        "duplicateEventsIgnored": 0,
+        "castsCancelled": 0,
+        "ownNumbers": 2,
+        "duplicateDeathsIgnored": 0,
+        "duplicateExpIgnored": 0,
+        "cdFromServer": 1,
+        "cdMissing": 0,
+        "serverYawUsed": 1,
+        "monsters": 27,
+        "casts": 0,
+        "loot": 0,
+        "vfx": {
+          "meshFx": 1,
+          "particles": 28,
+          "projectiles": 1,
+          "spawned": 76,
+          "materials": 36,
+          "pooledMeshes": 44,
+          "pooledSystems": 42
+        },
+        "sharedFx": true,
+        "skyLandings": [],
+        "sky": {
+          "launchedD": 0,
+          "nullD": 0,
+          "launchedA": 0,
+          "nullA": 0,
+          "diedEarly": 0
+        },
+        "castDiag": [
+          {
+            "c": 10,
+            "s": "staff_cast",
+            "self": false,
+            "tl": true,
+            "viaHost": false,
+            "ev": 7,
+            "proj": 1,
+            "ended": "end@1.00"
+          },
+          {
+            "c": 11,
+            "s": "staff_cast",
+            "self": false,
+            "tl": true,
+            "viaHost": false,
+            "ev": 7,
+            "proj": 1,
+            "ended": "end@0.90"
+          },
+          {
+            "c": 12,
+            "s": "triple_slash",
+            "self": true,
+            "tl": true,
+            "viaHost": true,
+            "ev": 0,
+            "proj": 0,
+            "ended": "end@0.90"
+          }
+        ],
+        "audio": {
+          "ready": true,
+          "played": 11
+        },
+        "self": {
+          "hp": 100,
+          "maxHp": 100,
+          "level": 1,
+          "exp": 12,
+          "expNext": 100,
+          "gold": 105,
+          "down": false,
+          "mp": 40,
+          "maxMp": 40
+        },
+        "monsterHp": [
+          [
+            1,
+            "star_dew_bobo#1",
+            60,
+            "idle"
+          ],
+          [
+            2,
+            "star_dew_bobo#2",
+            60,
+            "move"
+          ],
+          [
+            3,
+            "star_dew_bobo#3",
+            60,
+            "move"
+          ],
+          [
+            4,
+            "star_dew_bobo#4",
+            40,
+            "move"
+          ],
+          [
+            5,
+            "star_dew_bobo#5",
+            0,
+            "death"
+          ],
+          [
+            6,
+            "star_dew_bobo#6",
+            60,
+            "idle"
+          ],
+          [
+            7,
+            "moss_horn_beast#1",
+            90,
+            "move"
+          ],
+          [
+            8,
+            "moss_horn_beast#2",
+            90,
+            "idle"
+          ],
+          [
+            9,
+            "moss_horn_beast#3",
+            90,
+            "idle"
+          ],
+          [
+            10,
+            "moss_horn_beast#4",
+            90,
+            "move"
+          ],
+          [
+            11,
+            "moss_horn_beast#5",
+            90,
+            "move"
+          ],
+          [
+            12,
+            "cloud_fluff_bird#6",
+            110,
+            "move"
+          ],
+          [
+            13,
+            "cloud_fluff_bird#7",
+            110,
+            "move"
+          ],
+          [
+            14,
+            "cloud_fluff_bird#8",
+            110,
+            "move"
+          ],
+          [
+            15,
+            "cloud_fluff_bird#9",
+            110,
+            "idle"
+          ],
+          [
+            16,
+            "cloud_fluff_bird#10",
+            110,
+            "idle"
+          ],
+          [
+            17,
+            "windfeather_fox#11",
+            140,
+            "move"
+          ],
+          [
+            18,
+            "windfeather_fox#12",
+            140,
+            "idle"
+          ],
+          [
+            19,
+            "windfeather_fox#13",
+            140,
+            "move"
+          ],
+          [
+            20,
+            "windfeather_fox#14",
+            140,
+            "idle"
+          ],
+          [
+            21,
+            "nebula_sheep#15",
+            170,
+            "idle"
+          ],
+          [
+            22,
+            "nebula_sheep#16",
+            170,
+            "move"
+          ],
+          [
+            23,
+            "nebula_sheep#17",
+            170,
+            "move"
+          ],
+          [
+            24,
+            "nebula_sheep#18",
+            170,
+            "move"
+          ],
+          [
+            25,
+            "carrot_king#19",
+            320,
+            "move"
+          ],
+          [
+            26,
+            "carrot_king#20",
+            320,
+            "move"
+          ],
+          [
+            27,
+            "crown_hammer_rabbit#21",
+            900,
+            "move"
+          ]
+        ]
+      },
+      "B": {
+        "attacksSent": 0,
+        "attacksOk": 0,
+        "attacksRejected": 0,
+        "skillsSent": 9,
+        "skillsOk": 2,
+        "hitsShown": 3,
+        "castsShown": 2,
+        "remoteCastsShown": 1,
+        "picksSent": 0,
+        "picksOk": 0,
+        "picksRejected": 0,
+        "monsterHitsTaken": 0,
+        "damageDealt": 26,
+        "lastReject": "sk:busy",
+        "displacementsShown": 1,
+        "duplicateEventsIgnored": 0,
+        "castsCancelled": 0,
+        "ownNumbers": 1,
+        "duplicateDeathsIgnored": 0,
+        "duplicateExpIgnored": 0,
+        "cdFromServer": 2,
+        "cdMissing": 0,
+        "serverYawUsed": 2,
+        "monsters": 27,
+        "casts": 1,
+        "loot": 0,
+        "vfx": {
+          "meshFx": 1,
+          "particles": 11,
+          "projectiles": 1,
+          "spawned": 73,
+          "materials": 39,
+          "pooledMeshes": 44,
+          "pooledSystems": 44
+        },
+        "sharedFx": true,
+        "skyLandings": [],
+        "sky": {
+          "launchedD": 0,
+          "nullD": 0,
+          "launchedA": 0,
+          "nullA": 0,
+          "diedEarly": 0
+        },
+        "castDiag": [
+          {
+            "c": 10,
+            "s": "staff_cast",
+            "self": true,
+            "tl": true,
+            "viaHost": false,
+            "ev": 7,
+            "proj": 1,
+            "ended": "end@0.70"
+          },
+          {
+            "c": 11,
+            "s": "staff_cast",
+            "self": true,
+            "tl": true,
+            "viaHost": false,
+            "ev": 7,
+            "proj": 1,
+            "ended": "end@0.80"
+          },
+          {
+            "c": 12,
+            "s": "triple_slash",
+            "self": false,
+            "tl": true,
+            "viaHost": false,
+            "ev": 13,
+            "proj": 1,
+            "ended": "end@0.70"
+          }
+        ],
+        "audio": {
+          "ready": false,
+          "played": 0
+        },
+        "self": {
+          "hp": 100,
+          "maxHp": 100,
+          "level": 1,
+          "exp": 12,
+          "expNext": 100,
+          "gold": 100,
+          "down": false,
+          "mp": 40,
+          "maxMp": 40
+        }
+      }
+    },
+    "remoteSkillSeen": true,
+    "audio": {
+      "A": {
+        "ready": true,
+        "played": 11
+      },
+      "B": {
+        "ready": false,
+        "played": 0
+      }
+    },
+    "loot": {
+      "spawned": 8,
+      "picked": 7,
+      "rejected": {},
+      "killsSettled": 3,
+      "duplicateKillsBlocked": 0,
+      "picksOk": {
+        "A": 2,
+        "B": 0
+      },
+      "gold": {
+        "A": 105,
+        "B": 100
+      },
+      "leftA": 0,
+      "leftB": 0,
+      "before": {
+        "spawned": 8,
+        "picked": 7
+      }
+    },
+    "monsterAttacks": {
+      "A": 0,
+      "B": 0
+    },
+    "reconnectTrace": {
+      "rb0": 0,
+      "dropToOnlineMs": 1276,
+      "resyncedMs": 600,
+      "seenBackMs": 600,
+      "bClientAtCheck": {
+        "state": "online",
+        "reconnects": 1,
+        "resyncMs": 966,
+        "awaitingResync": false,
+        "wsReady": 1,
+        "noReconnect": false,
+        "snapsPerSec": 14,
+        "pid": 5,
+        "room": "starsprout-1"
+      },
+      "bClientAfter": null,
+      "aView": null,
+      "server": null
+    },
+    "mp87": {
+      "skipped": [
+        {
+          "step": "invalidation",
+          "why": "B 在 40 秒內沒打倒目標（CI 畫面慢）"
+        }
+      ],
+      "cooldown": {
+        "barW": {
+          "id": "whirlwind",
+          "mask": 0.9045,
+          "left": 1.71,
+          "total": 2
+        },
+        "cdFromServer": 2,
+        "cdMissing": 0,
+        "serverYawUsed": 2,
+        "bar": [
+          {
+            "id": "triple_slash",
+            "mask": 0,
+            "left": 0,
+            "total": 0.2
+          },
+          {
+            "id": "staff_cast",
+            "mask": 0,
+            "left": 0,
+            "total": 0
+          },
+          {
+            "id": "leap_slam",
+            "mask": 0,
+            "left": 0,
+            "total": 0
+          },
+          {
+            "id": "whirlwind",
+            "mask": 0.9045,
+            "left": 1.71,
+            "total": 2
+          },
+          {
+            "id": "star_meteor",
+            "mask": 0,
+            "left": 0,
+            "total": 0
+          },
+          {
+            "id": "charge_burst",
+            "mask": 0,
+            "left": 0,
+            "total": 0
+          }
+        ]
+      },
+      "pick2": [
+        {
+          "id": "star_dew_bobo#5",
+          "hp": 12
+        },
+        {
+          "id": "star_dew_bobo#4",
+          "hp": 40
+        }
+      ],
+      "skyA0": {
+        "launchedD": 0,
+        "nullD": 0,
+        "launchedA": 0,
+        "nullA": 0,
+        "diedEarly": 0
+      },
+      "meteor": {
+        "rM": {
+          "ok": true,
+          "skill": "star_meteor",
+          "targetId": "star_dew_bobo#4",
+          "rate": 1
+        },
+        "lastB": {
+          "x": -30.27,
+          "z": -56.45,
+          "tx": -30.54,
+          "tz": -56.64,
+          "self": true,
+          "via": "d",
+          "t": 44.49
+        },
+        "offB": 0.3301514803843819,
+        "lastA": {
+          "x": -30.27,
+          "z": -56.45,
+          "tx": -30.54,
+          "tz": -56.64,
+          "self": false,
+          "via": "d",
+          "t": 61.22
+        },
+        "offA": 0.3301514803843819,
+        "skillsOk": [
+          2,
+          3
+        ],
+        "lastReject": "sk:busy",
+        "skyB": {
+          "launchedD": 1,
+          "nullD": 0,
+          "launchedA": 0,
+          "nullA": 0,
+          "diedEarly": 0
+        },
+        "skyA": {
+          "launchedD": 1,
+          "nullD": 0,
+          "launchedA": 0,
+          "nullA": 0,
+          "diedEarly": 0
+        },
+        "diagB": [
+          {
+            "c": 10,
+            "s": "staff_cast",
+            "self": true,
+            "tl": true,
+            "viaHost": false,
+            "ev": 7,
+            "proj": 1,
+            "ended": "end@0.70"
+          },
+          {
+            "c": 11,
+            "s": "staff_cast",
+            "self": true,
+            "tl": true,
+            "viaHost": false,
+            "ev": 7,
+            "proj": 1,
+            "ended": "end@0.80"
+          },
+          {
+            "c": 12,
+            "s": "triple_slash",
+            "self": false,
+            "tl": true,
+            "viaHost": false,
+            "ev": 13,
+            "proj": 1,
+            "ended": "end@0.70"
+          },
+          {
+            "c": 13,
+            "s": "whirlwind",
+            "self": false,
+            "tl": true,
+            "viaHost": false,
+            "ev": 6,
+            "proj": 0,
+            "ended": "end@1.20"
+          },
+          {
+            "c": 14,
+            "s": "star_meteor",
+            "self": true,
+            "tl": true,
+            "viaHost": false,
+            "ev": 6,
+            "proj": 1,
+            "ended": "end@1.00"
+          }
+        ],
+        "diagA": [
+          {
+            "c": 10,
+            "s": "staff_cast",
+            "self": false,
+            "tl": true,
+            "viaHost": false,
+            "ev": 7,
+            "proj": 1,
+            "ended": "end@1.00"
+          },
+          {
+            "c": 11,
+            "s": "staff_cast",
+            "self": false,
+            "tl": true,
+            "viaHost": false,
+            "ev": 7,
+            "proj": 1,
+            "ended": "end@0.90"
+          },
+          {
+            "c": 12,
+            "s": "triple_slash",
+            "self": true,
+            "tl": true,
+            "viaHost": true,
+            "ev": 0,
+            "proj": 0,
+            "ended": "end@0.90"
+          },
+          {
+            "c": 13,
+            "s": "whirlwind",
+            "self": true,
+            "tl": true,
+            "viaHost": true,
+            "ev": 0,
+            "proj": 0,
+            "ended": "end@1.30"
+          },
+          {
+            "c": 14,
+            "s": "star_meteor",
+            "self": false,
+            "tl": true,
+            "viaHost": false,
+            "ev": 6,
+            "proj": 1,
+            "ended": "end@1.20"
+          }
+        ],
+        "castsB": 3,
+        "remoteCastsA": 3
+      },
+      "diff": {
+        "h10": 12,
+        "h20": 0,
+        "hA": {
+          "x": -25.132941176470588,
+          "z": -57.21019607843137,
+          "hp": 60,
+          "maxHp": 60,
+          "state": "move",
+          "me": [
+            -25.17,
+            -57.68
+          ]
+        },
+        "hB": {
+          "x": -32.95,
+          "z": -53.01,
+          "hp": 60,
+          "maxHp": 60,
+          "state": "idle",
+          "me": [
+            -25.17,
+            -57.68
+          ]
+        },
+        "idsA": [
+          "star_dew_bobo#5"
+        ],
+        "idsB": [
+          "star_dew_bobo#4"
+        ],
+        "v": [
+          60,
+          60,
+          60,
+          60
+        ]
+      },
+      "numbers": {
+        "numbers": 9,
+        "hurt": 3,
+        "ownNumbers": 6,
+        "dup": 0
+      },
+      "invalid": {
+        "hp": 60,
+        "current": null,
+        "after": []
+      }
+    },
+    "returnVia": {
+      "A": "portal",
+      "B": "portal"
+    },
+    "account": {
+      "username": "e2e_web_mx1pkmy0",
+      "first": {
+        "cid": "223be562-79ce-4113-8b74-8d6201fbeb42",
+        "token": "",
+        "auth": true,
+        "name": null
+      },
+      "reload": {
+        "cid": "223be562-79ce-4113-8b74-8d6201fbeb42",
+        "dialog": false
+      },
+      "auth": {
+        "registered": 2,
+        "loginOk": 0,
+        "loginFailed": 0,
+        "locked": 0,
+        "rateLimited": 0,
+        "logout": 0,
+        "badToken": 0,
+        "charactersCreated": 0,
+        "allowGuest": true
+      }
+    },
+    "positionTrace": {
+      "阿星": {
+        "log": [],
+        "max": 0,
+        "snaps": 0
+      },
+      "小願": {
+        "log": [],
+        "max": 0,
+        "snaps": 0
+      },
+      "acct": {
+        "log": [],
+        "max": 0,
+        "snaps": 0
+      },
+      "server": [
+        {
+          "name": "阿星",
+          "audit": [
+            {
+              "kind": "transfer",
+              "at": 1795948614467,
+              "x": 0.03,
+              "z": -41.41,
+              "detail": "→ starsprout"
+            },
+            {
+              "kind": "transfer",
+              "at": 1795948836543,
+              "x": -55.93,
+              "z": -66.45,
+              "detail": "→ village"
+            }
+          ]
+        },
+        {
+          "name": "小願",
+          "audit": [
+            {
+              "kind": "transfer",
+              "at": 1795948629194,
+              "x": 0.03,
+              "z": -41.43,
+              "detail": "→ starsprout"
+            },
+            {
+              "kind": "transfer",
+              "at": 1795948824166,
+              "x": -56.05,
+              "z": -66.44,
+              "detail": "→ village"
+            }
+          ]
+        },
+        {
+          "name": "帳號測試",
+          "audit": []
+        }
+      ]
+    },
+    "diag": {
+      "A": {
+        "state": "online",
+        "map": "village",
+        "room": "village-1",
+        "pid": 4,
+        "rttMs": 231,
+        "rttAvgMs": 231,
+        "jitterMs": 0,
+        "bytesUpPerSec": 159,
+        "bytesDownPerSec": 1984,
+        "msgsUpPerSec": 2,
+        "msgsDownPerSec": 12,
+        "snapsPerSec": 10,
+        "players": 2,
+        "pendingInputs": 0,
+        "corrections": 0,
+        "lastCorrectionCm": 0,
+        "maxCorrectionCm": 0,
+        "snapCorrections": 0,
+        "reconnects": 0,
+        "lastResyncMs": 0,
+        "serverTick": 12966,
+        "fps": 0,
+        "totalBytesUp": 199,
+        "totalBytesDown": 3634
+      },
+      "B": {
+        "state": "online",
+        "map": "village",
+        "room": "village-1",
+        "pid": 5,
+        "rttMs": 158,
+        "rttAvgMs": 136,
+        "jitterMs": 10,
+        "bytesUpPerSec": 22,
+        "bytesDownPerSec": 2253,
+        "msgsUpPerSec": 1,
+        "msgsDownPerSec": 21,
+        "snapsPerSec": 20,
+        "players": 2,
+        "pendingInputs": 0,
+        "corrections": 0,
+        "lastCorrectionCm": 0,
+        "maxCorrectionCm": 0,
+        "snapCorrections": 0,
+        "reconnects": 0,
+        "lastResyncMs": 0,
+        "serverTick": 12969,
+        "fps": 11,
+        "totalBytesUp": 436,
+        "totalBytesDown": 32322
+      }
+    },
+    "remap": {
+      "remappedLoads": 71
+    }
+  },
+  "consoleErrors": [],
+  "http404": [],
+  "remappedLoads": 71,
+  "startedAt": "2026-11-29T10:36:17.676Z",
+  "remoteServer": "https://starwish-mp-test.onrender.com",
+  "remoteHealth": {
+    "ok": true,
+    "proto": 3
+  },
+  "site": "https://scottlien2002-sys.github.io/starwish-online/preview-stage75-novice",
+  "spoofSite": null,
+  "navLog": [
+    {
+      "who": "阿星",
+      "s": 3.6,
+      "url": "?play=world&mp=1&lod=lite&quality=low&newgame=1&server=wss://starwish-mp-test.onrender.com/ws&name=%E9%98%BF%E6%98%9F&g="
+    },
+    {
+      "who": "小願",
+      "s": 5.5,
+      "url": "?play=world&mp=1&lod=lite&quality=low&newgame=1&server=wss://starwish-mp-test.onrender.com/ws&name=%E5%B0%8F%E9%A1%98&g="
+    },
+    {
+      "who": "阿星",
+      "s": 36.7,
+      "url": "?play=world&mp=1&lod=lite&quality=low&server=wss%3A%2F%2Fstarwish-mp-test.onrender.com%2Fws&name=%E9%98%BF%E6%98%9F&hair"
+    },
+    {
+      "who": "小願",
+      "s": 51.2,
+      "url": "?play=world&mp=1&lod=lite&quality=low&server=wss%3A%2F%2Fstarwish-mp-test.onrender.com%2Fws&name=%E5%B0%8F%E9%A1%98&hair"
+    },
+    {
+      "who": "小願",
+      "s": 245.8,
+      "url": "?play=world&mp=1&lod=lite&quality=low&server=wss%3A%2F%2Fstarwish-mp-test.onrender.com%2Fws&name=%E5%B0%8F%E9%A1%98&hair"
+    },
+    {
+      "who": "阿星",
+      "s": 258.2,
+      "url": "?play=world&mp=1&lod=lite&quality=low&server=wss%3A%2F%2Fstarwish-mp-test.onrender.com%2Fws&name=%E9%98%BF%E6%98%9F&hair"
+    }
+  ],
+  "sharedAssetLoads": 135,
+  "videoMarks": {
+    "fightApproach": 67.7,
+    "firstHit": 96.9,
+    "fightEnd": 98.3,
+    "lootDone": 100.8,
+    "respawned": 110
+  },
+  "serverMetrics": {
+    "players": 3,
+    "rooms": [
+      {
+        "key": "village-1",
+        "map": "village",
+        "players": 3,
+        "connected": 3,
+        "tick": 13277
+      },
+      {
+        "key": "starsprout-1",
+        "map": "starsprout",
+        "players": 0,
+        "connected": 0,
+        "tick": 11305
+      }
+    ],
+    "totals": {
+      "ticks": 13420,
+      "authRejected": 0,
+      "tickMsSum": 4751.86997099904,
+      "tickMsMax": 46.56131000001915,
+      "bytesIn": 84882,
+      "bytesOut": 11847946,
+      "msgsIn": 2319,
+      "msgsOut": 28217,
+      "badMessages": 0,
+      "rateLimited": 0,
+      "kicked": 0,
+      "replaced": 2,
+      "resumed": 14,
+      "graceExpired": 3,
+      "transfers": 8,
+      "persistOk": 94,
+      "persistConflict": 0,
+      "snapshotsSkippedBackpressure": 0,
+      "rejectedOrigin": 0,
+      "rejectedProtocol": 0,
+      "roanRejected": 0,
+      "actsIgnoredInCombatRoom": 2,
+      "autoRespawns": 0,
+      "slowTicks": 1,
+      "progressSaved": 7,
+      "starterKits": 6
+    },
+    "tick": {
+      "count": 13420,
+      "avgMs": 0.361,
+      "maxMs": 0.781
+    },
+    "store": {
+      "kind": "postgres",
+      "realm": "test"
+    }
+  },
+  "passed": 52,
+  "total": 55,
+  "serverLogTail": [
+    ""
+  ]
+}
