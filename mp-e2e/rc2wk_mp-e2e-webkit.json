@@ -1,0 +1,130 @@
+{
+  "browser": "webkit",
+  "checks": [
+    {
+      "name": "E2E 執行完成",
+      "ok": false,
+      "detail": "page.waitForFunction: Timeout 420000ms exceeded.\n    at waitVillage (/home/runner/work/starwish-online/starwish-online/tests/e2e/run-mp-e2e.mjs:130:35)\n    at /home/runner/work/starwish-online/starwish-online/tests/e2e/run-mp-e2e.mjs:198:33"
+    }
+  ],
+  "samples": {},
+  "consoleErrors": [
+    "阿星: Not allowed to request resource",
+    "阿星: /127.0.0.1:2711/auth/config due to access control checks.",
+    "小願: Not allowed to request resource",
+    "小願: /127.0.0.1:2711/auth/config due to access control checks.",
+    "阿星: Error: 無法連線多人伺服器（逾時 120 秒）",
+    "小願: Error: 無法連線多人伺服器（逾時 120 秒）"
+  ],
+  "http404": [],
+  "remappedLoads": 0,
+  "startedAt": "2026-11-29T07:09:20.421Z",
+  "remoteServer": "http://127.0.0.1:2711",
+  "remoteHealth": {
+    "ok": true,
+    "proto": 3
+  },
+  "site": "http://127.0.0.1:34419",
+  "spoofSite": "https://scottlien2002-sys.github.io/starwish-online/preview-stage75-novice",
+  "navLog": [
+    {
+      "who": "阿星",
+      "s": 4.1,
+      "url": "?play=world&mp=1&lod=lite&quality=low&newgame=1&server=ws://127.0.0.1:2711/ws&name=%E9%98%BF%E6%98%9F&g=male&hairColor=%"
+    },
+    {
+      "who": "小願",
+      "s": 6.3,
+      "url": "?play=world&mp=1&lod=lite&quality=low&newgame=1&server=ws://127.0.0.1:2711/ws&name=%E5%B0%8F%E9%A1%98&g=female&hairColor"
+    }
+  ],
+  "failureDiag": {
+    "阿星": {
+      "url": "https://scottlien2002-sys.github.io/starwish-online/preview-stage75-novice/?play=world&mp=1&lod=lite&quality=low&newgame=1&server=ws://127.0.0.1:2711/ws&name=%E9%98%BF%E6%98%9F&g=male&hairColor=%233a2a1a&weapon=sword",
+      "boot": "星願物語載入失敗：無法連線多人伺服器（逾時 120 秒）",
+      "village": null,
+      "field": null,
+      "mp": {
+        "state": "connecting",
+        "room": "",
+        "server": {
+          "x": 0,
+          "z": 0,
+          "yaw": 0
+        },
+        "stats": {
+          "state": "connecting",
+          "map": null,
+          "room": "",
+          "pid": 0,
+          "rttMs": 0,
+          "rttAvgMs": 0,
+          "jitterMs": 0,
+          "bytesUpPerSec": 0,
+          "bytesDownPerSec": 0,
+          "msgsUpPerSec": 0,
+          "msgsDownPerSec": 0,
+          "snapsPerSec": 0,
+          "players": 0,
+          "pendingInputs": 0,
+          "corrections": 0,
+          "lastCorrectionCm": 0,
+          "maxCorrectionCm": 0,
+          "snapCorrections": 0,
+          "reconnects": 0,
+          "lastResyncMs": 0,
+          "serverTick": 0,
+          "fps": 0,
+          "totalBytesUp": 0,
+          "totalBytesDown": 0
+        }
+      }
+    },
+    "小願": {
+      "url": "https://scottlien2002-sys.github.io/starwish-online/preview-stage75-novice/?play=world&mp=1&lod=lite&quality=low&newgame=1&server=ws://127.0.0.1:2711/ws&name=%E5%B0%8F%E9%A1%98&g=female&hairColor=%23c0408a&weapon=staff&mlod=0&m23=v10&remote=n75",
+      "boot": "星願物語載入失敗：無法連線多人伺服器（逾時 120 秒）",
+      "village": null,
+      "field": null,
+      "mp": {
+        "state": "connecting",
+        "room": "",
+        "server": {
+          "x": 0,
+          "z": 0,
+          "yaw": 0
+        },
+        "stats": {
+          "state": "connecting",
+          "map": null,
+          "room": "",
+          "pid": 0,
+          "rttMs": 0,
+          "rttAvgMs": 0,
+          "jitterMs": 0,
+          "bytesUpPerSec": 0,
+          "bytesDownPerSec": 0,
+          "msgsUpPerSec": 0,
+          "msgsDownPerSec": 0,
+          "snapsPerSec": 0,
+          "players": 0,
+          "pendingInputs": 0,
+          "corrections": 0,
+          "lastCorrectionCm": 0,
+          "maxCorrectionCm": 0,
+          "snapCorrections": 0,
+          "reconnects": 0,
+          "lastResyncMs": 0,
+          "serverTick": 0,
+          "fps": 0,
+          "totalBytesUp": 0,
+          "totalBytesDown": 0
+        }
+      }
+    }
+  },
+  "passed": 0,
+  "total": 1,
+  "serverLogTail": [
+    ""
+  ]
+}
