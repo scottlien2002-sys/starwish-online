@@ -95,6 +95,46 @@ type BlockFn = (x: number, z: number, pad: number) => boolean;
 
 const routeDist = (x: number, z: number): number => polyDist(x, z, MAIN_ROUTE);
 
+/**
+ * 2026-11-29 世界美術統一：一般垃圾尺寸上限（地標不在此列，豁免）
+ * - 道路／怪物區 12 m 內：單件最大尺寸 ≤ 角色身高 × 2（2.5 m）
+ * - 遠處：≤ 角色身高 × 3（3.75 m）
+ * JUNK_SIZE 為 s=1 時各類垃圾的最大邊長（junkKit 預製件量得，含輪胎外徑、鋼板長邊、管長）。
+ * SCATTER_OPTS.cap=false（網址 &junkcap=0）恢復舊尺寸（對照用）。
+ */
+export const CHAR_HEIGHT = 1.25;
+export const JUNK_CAP_NEAR = CHAR_HEIGHT * 2;
+export const JUNK_CAP_FAR = CHAR_HEIGHT * 3;
+export const JUNK_NEAR_DIST = 12;
+export const JUNK_SIZE: Readonly<Record<ScatterJunk, number>> = {
+  can: 1.0,
+  crate: 1.04,
+  barrel: 1.15,
+  tire: 1.39,
+  gear: 1.2,
+  plate: 1.6,
+  tv: 1.0,
+  pipe: 2.2,
+  rock: 1.2,
+  spring: 0.5,
+  pallet: 1.2,
+  cone: 0.6,
+  coil: 1.0,
+};
+export const SCATTER_OPTS = { cap: true };
+/** 道路（主路線中心線，扣除路面半寬 3.4 m）、坡道、橋或怪物出生區 12 m 內 */
+export function nearPlayArea(x: number, z: number): boolean {
+  const d = JUNK_NEAR_DIST;
+  if (routeDist(x, z) < 3.4 + d) return true;
+  for (const r of RAMPS) if (segDist(x, z, r.a.x, r.a.z, r.b.x, r.b.z).d < r.w / 2 + d) return true;
+  for (const k of DECKS) if (segDist(x, z, k.a.x, k.a.z, k.b.x, k.b.z).d < k.w / 2 + d) return true;
+  for (const sp of SPAWNS) if (Math.hypot(x - sp.x, z - sp.z) < sp.r + d) return true;
+  return false;
+}
+export function junkCap(type: ScatterJunk, x: number, z: number): number {
+  return (nearPlayArea(x, z) ? JUNK_CAP_NEAR : JUNK_CAP_FAR) / JUNK_SIZE[type];
+}
+
 /** 共同排除：路線、坡道、橋、水、戰鬥廣場、傳送陣、地圖邊緣 */
 export function excluded(x: number, z: number, pad: number, routePad = 3.4): boolean {
   if (Math.abs(x) > 133 || Math.abs(z) > 133) return true;
@@ -170,11 +210,16 @@ export function scatterAll(h: HeightFn, blocked: BlockFn, tier: ScatterTier): Sc
       if (blocked(x, z, 0.8)) continue;
       // 垃圾山上的垃圾放大（遠看要像一座座廢料堆，不是散落的小東西）；畫質越低件數越少、單件越大
       const big = (m.h > 20 ? 1.9 : 1.25) / Math.sqrt(Math.max(0.5, tier.mound));
-      const s = (1.0 + r1() * 1.8) * big;
+      const s0 = (1.0 + r1() * 1.8) * big;
       const type = ALL[Math.floor(r1() * ALL.length)]!;
+      let s = SCATTER_OPTS.cap ? Math.min(s0, junkCap(type, x, z)) : s0;
+      // 卡牆檢查：物件半徑（0.45×尺寸）碰到碰撞物（牆、建築、地標）時逐步縮小，最多縮到 0.8 m
+      if (SCATTER_OPTS.cap) for (let k = 0; k < 6 && s * JUNK_SIZE[type] > 0.8 && blocked(x, z, s * JUNK_SIZE[type] * 0.45); k++) s *= 0.82;
+      // 陡坡上依坡度多埋一點（避免下坡側懸空）：埋深 = 尺寸 ×（0.12 + 0.36 × 坡度），坡度上限 2.0
+      const sink = SCATTER_OPTS.cap ? s * JUNK_SIZE[type] * (0.12 + 0.36 * Math.min(slopeAt(h, x, z), 2.0)) : 0.15 * s;
       push(type, {
         x,
-        y: h(x, z) - 0.15 * s,
+        y: h(x, z) - sink,
         z,
         rx: (r1() - 0.5) * 1.2,
         ry: r1() * Math.PI * 2,

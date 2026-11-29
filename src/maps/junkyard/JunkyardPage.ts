@@ -41,7 +41,8 @@ import {
 } from "./layout.ts";
 import { COLLIDERS, groundHeight, resolveMove, simulateRoute, WalkGrid, type RouteSimResult } from "./terrain.ts";
 import { JunkyardWorld, type JyTier } from "./JunkyardWorld.ts";
-import { STREAM_CELLS } from "./scatter.ts";
+import { applyStarwishToon, TOON_PROFILES, type ToonHandle, toonFlag, toonProfileFromUrl } from "../../render/starwishToon.ts";
+import { SCATTER_OPTS, STREAM_CELLS } from "./scatter.ts";
 
 export function startJunkyardMap(canvas: HTMLCanvasElement, hudRoot: HTMLElement): Promise<void> {
   const page = new JunkyardPage(canvas, hudRoot);
@@ -94,6 +95,7 @@ class JunkyardPage {
   private readonly camera: ThirdPersonCamera;
   private readonly render: RenderSetup;
   private readonly world: JunkyardWorld;
+  private toon: ToonHandle | null = null;
   private readonly grid: WalkGrid;
   private readonly hud: Hud;
   private readonly input = new InputState();
@@ -178,7 +180,11 @@ class JunkyardPage {
 
     this.grid = new WalkGrid();
     const jyTier: JyTier = this.tier;
+    // 2026-11-29 一般垃圾尺寸上限（道路／怪物區 12 m 內 ≤ 角色×2、遠處 ≤ ×3；地標豁免）；&junkcap=0 恢復舊尺寸對照
+    SCATTER_OPTS.cap = params.get("junkcap") !== "0";
     this.world = new JunkyardWorld(scene, jyTier, this.shadows, this.tier === "high" ? 32 : 20);
+    // 2026-11-29 世界美術統一：星願共用卡通材質原型（明亮卡通蒸汽龐克設定；&toon=0 關閉對照）
+    if (toonFlag(true)) this.toon = applyStarwishToon(scene, toonProfileFromUrl(TOON_PROFILES.junkyard));
 
     this.pos.set(JUNKYARD_ARRIVAL.x, this.grid.height(JUNKYARD_ARRIVAL.x, JUNKYARD_ARRIVAL.z), JUNKYARD_ARRIVAL.z);
     this.yaw = JUNKYARD_ARRIVAL.yaw;
@@ -709,6 +715,11 @@ class JunkyardPage {
         this.camera.snap(this.pos, this.alphaBehind(this.yaw), Math.min(c.maxBeta, Math.max(c.minBeta, beta)), Math.min(c.maxDistance, Math.max(c.minDistance, dist)));
       },
       stats: () => this.world.stats(),
+      /** 2026-11-29 共用卡通材質：套用數量／名稱、即時開關（對照圖用） */
+      toon: (on?: boolean) => {
+        if (on !== undefined) this.toon?.setOn(on);
+        return { applied: this.toon?.count() ?? 0, names: this.toon?.names() ?? [] };
+      },
       streamLog: () => this.world.streamLog.slice(),
       layout: () => ({ zones: ZONES, spawns: SPAWNS, arena: ARENA, reactor: REACTOR, entry: JUNKYARD_ENTRY_PORTAL, arrival: JUNKYARD_ARRIVAL, fieldPortal: FIELD_NORTH_PORTAL_PROPOSAL, fieldArrival: FIELD_NORTH_ARRIVAL, route: MAIN_ROUTE, tourStops: TOUR_STOPS }),
       simulateRoute: () => {
