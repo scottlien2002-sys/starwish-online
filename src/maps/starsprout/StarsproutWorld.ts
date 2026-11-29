@@ -448,6 +448,123 @@ function buildBridge(scene: Scene, t: StarsproutTerrain, b: BridgeDef, mat: Stan
   return bridge;
 }
 
+/**
+ * 2026-11-29 王冠遺跡方案 B：沿用既有石柱／拱門／戰鬥場（位置、尺寸、碰撞、24 m 戰鬥場完全不變），
+ * 只在同一個合併網格與同一材質上加裝飾 → Draw Call 不增加。&ruins=v1 關閉（對照用）。
+ * - 戰鬥場：內圈石環、8 道放射金色嵌線、中央圓盤（高 ≤ 3 cm，不影響走位）
+ * - 完整石柱：柱頭金環＋4 支小王冠尖、柱腳石環
+ * - 斷柱：頂部苔蘚、柱腳旁一塊斷落石（在柱腳範圍內，不新增碰撞）
+ * - 入口拱門：中央金色拱心石＋五尖王冠飾、門楣兩側金邊
+ */
+export const RUINS_ART = { enhance: true };
+const GOLD = new Color3(0.96, 0.8, 0.4);
+const GOLD_DARK = new Color3(0.82, 0.62, 0.28);
+const MOSS = new Color3(0.47, 0.68, 0.32);
+const STONE_DARK = new Color3(0.72, 0.68, 0.62);
+
+function ruinFloorInlay(scene: Scene): Mesh[] {
+  const out: Mesh[] = [];
+  const top = ARENA.y + 0.04;
+  // 內圈石環：深色薄盤＋淺色薄盤疊出一圈環帶（比圓環省 3/4 面數）
+  const ringOuter = MeshBuilder.CreateCylinder("PH_arenaInRingA", { diameter: ARENA.r * 1.2, height: 0.02, tessellation: 40 }, scene);
+  ringOuter.position.set(ARENA.x, top - 0.005, ARENA.z);
+  vcolor(ringOuter, STONE_DARK);
+  out.push(ringOuter);
+  const ringInner = MeshBuilder.CreateCylinder("PH_arenaInRingB", { diameter: ARENA.r * 1.08, height: 0.02, tessellation: 40 }, scene);
+  ringInner.position.set(ARENA.x, top + 0.005, ARENA.z);
+  vcolor(ringInner, new Color3(0.9, 0.87, 0.82));
+  out.push(ringInner);
+  const disc = MeshBuilder.CreateCylinder("PH_arenaDisc", { diameter: 3.2, height: 0.03, tessellation: 32 }, scene);
+  disc.position.set(ARENA.x, top + 0.012, ARENA.z);
+  vcolor(disc, new Color3(0.84, 0.8, 0.74));
+  out.push(disc);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+    const len = ARENA.r * 0.62;
+    const mid = ARENA.r * 0.18 + len / 2;
+    const b = MeshBuilder.CreateBox(`PH_arenaInlay_${i}`, { width: 0.12, height: 0.025, depth: len }, scene);
+    b.position.set(ARENA.x + Math.sin(a) * mid, top + 0.014, ARENA.z + Math.cos(a) * mid);
+    b.rotation.y = a;
+    vcolor(b, GOLD_DARK);
+    out.push(b);
+  }
+  return out;
+}
+
+function ruinPillarTrim(scene: Scene, t: StarsproutTerrain): Mesh[] {
+  const out: Mesh[] = [];
+  for (const [i, p] of RUIN_PILLARS.entries()) {
+    const base = t.height(p.x, p.z);
+    // 柱腳石環／柱頭金環用短圓柱（面數只有圓環的 1/8）
+    const plinth = MeshBuilder.CreateCylinder(`PH_pillarRing_${i}`, { diameter: p.r * 2.12, height: 0.22, tessellation: 12, cap: Mesh.NO_CAP }, scene);
+    plinth.position.set(p.x, base + 0.42, p.z);
+    vcolor(plinth, STONE_DARK);
+    out.push(plinth);
+    if (!p.broken) {
+      const band = MeshBuilder.CreateCylinder(`PH_pillarBand_${i}`, { diameter: p.r * 2.06, height: 0.2, tessellation: 12, cap: Mesh.NO_CAP }, scene);
+      band.position.set(p.x, base + p.height - 0.75, p.z);
+      vcolor(band, GOLD);
+      out.push(band);
+      for (let k = 0; k < 4; k++) {
+        const a = (k / 4) * Math.PI * 2 + Math.PI / 4;
+        const spike = MeshBuilder.CreateCylinder(`PH_pillarCrown_${i}_${k}`, { diameterTop: 0, diameterBottom: 0.3, height: 0.5, tessellation: 6 }, scene);
+        spike.position.set(p.x + Math.sin(a) * p.r * 0.95, base + p.height + 0.36, p.z + Math.cos(a) * p.r * 0.95);
+        vcolor(spike, GOLD);
+        out.push(spike);
+      }
+    } else {
+      const moss = MeshBuilder.CreateCylinder(`PH_pillarMoss_${i}`, { diameterTop: p.r * 1.5, diameterBottom: p.r * 2.05, height: 0.6, tessellation: 9 }, scene);
+      moss.position.set(p.x, base + p.height - 0.32, p.z);
+      vcolor(moss, MOSS);
+      out.push(moss);
+      // 斷落的石塊：放在柱腳內側（朝戰鬥場外），不新增碰撞
+      const ox = p.x - ARENA.x;
+      const oz = p.z - ARENA.z;
+      const d = Math.hypot(ox, oz) || 1;
+      const chunk = MeshBuilder.CreateCylinder(`PH_pillarChunk_${i}`, { diameter: p.r * 1.7, height: 0.9, tessellation: 10 }, scene);
+      const cx = p.x + (ox / d) * 1.0;
+      const cz = p.z + (oz / d) * 1.0;
+      chunk.position.set(cx, t.height(cx, cz) + 0.32, cz);
+      chunk.rotation.set(Math.PI / 2, Math.atan2(ox, oz) + 0.5, 0);
+      vcolor(chunk, new Color3(0.84, 0.81, 0.76));
+      out.push(chunk);
+    }
+  }
+  return out;
+}
+
+function ruinArchCrown(scene: Scene, archBase: number): Mesh[] {
+  const out: Mesh[] = [];
+  const h = ARCH_POSTS[0]!.height;
+  const y = archBase + h + 0.2;
+  for (const side of [-1, 1]) {
+    const trim = MeshBuilder.CreateBox(`PH_archTrim_${side}`, { width: 7.1, height: 0.14, depth: 0.08 }, scene);
+    trim.position.set(0, y - 0.25, 54 + side * 0.68);
+    vcolor(trim, GOLD);
+    out.push(trim);
+  }
+  const key = MeshBuilder.CreateBox("PH_archKey", { width: 0.8, height: 0.75, depth: 1.36 }, scene);
+  key.position.set(0, y + 0.3, 54);
+  vcolor(key, new Color3(0.9, 0.86, 0.78));
+  out.push(key);
+  const crownBase = MeshBuilder.CreateCylinder("PH_archCrownBase", { diameter: 1.5, height: 0.35, tessellation: 16 }, scene);
+  crownBase.position.set(0, y + 0.83, 54);
+  vcolor(crownBase, GOLD);
+  out.push(crownBase);
+  for (let k = 0; k < 5; k++) {
+    const a = (k / 5) * Math.PI * 2;
+    const spike = MeshBuilder.CreateCylinder(`PH_archCrown_${k}`, { diameterTop: 0, diameterBottom: 0.36, height: k === 0 ? 0.9 : 0.62, tessellation: 6 }, scene);
+    spike.position.set(Math.sin(a) * 0.55, y + 1.2 + (k === 0 ? 0.14 : 0), 54 + Math.cos(a) * 0.55);
+    vcolor(spike, GOLD);
+    out.push(spike);
+    const gem = MeshBuilder.CreatePolyhedron(`PH_archGem_${k}`, { type: 1, size: 0.1 }, scene);
+    gem.position.set(Math.sin(a) * 0.55, y + 1.2 + (k === 0 ? 0.62 : 0.34), 54 + Math.cos(a) * 0.55);
+    vcolor(gem, k === 0 ? new Color3(0.55, 0.75, 1) : new Color3(1, 0.55, 0.6));
+    out.push(gem);
+  }
+  return out;
+}
+
 function buildRuins(scene: Scene, t: StarsproutTerrain, mat: StandardMaterial): { floor: Mesh; pillars: Mesh; stairs: Mesh } {
   // 戰鬥場石板地面（圓形、外圈較深）
   const floor = MeshBuilder.CreateCylinder("PH_arenaFloor", { diameter: ARENA.r * 2, height: 0.24, tessellation: 64 }, scene);
@@ -457,7 +574,9 @@ function buildRuins(scene: Scene, t: StarsproutTerrain, mat: StandardMaterial): 
   rim.position.set(ARENA.x, ARENA.y + 0.02, ARENA.z);
   rim.scaling.y = 0.4;
   vcolor(rim, new Color3(0.74, 0.7, 0.66));
-  const floorMesh = merge("PH_arenaFloorMerged", [floor, rim]);
+  const floorParts: Mesh[] = [floor, rim];
+  if (RUINS_ART.enhance) floorParts.push(...ruinFloorInlay(scene));
+  const floorMesh = merge("PH_arenaFloorMerged", floorParts);
   floorMesh.material = mat;
   floorMesh.receiveShadows = true;
   floorMesh.freezeWorldMatrix();
@@ -481,6 +600,7 @@ function buildRuins(scene: Scene, t: StarsproutTerrain, mat: StandardMaterial): 
       parts.push(cap);
     }
   }
+  if (RUINS_ART.enhance) parts.push(...ruinPillarTrim(scene, t));
   const archBase = t.height(0, 54);
   for (const [i, p] of ARCH_POSTS.entries()) {
     const col = MeshBuilder.CreateBox(`PH_archPost_${i}`, { width: 1.1, height: p.height, depth: 1.1 }, scene);
@@ -492,6 +612,7 @@ function buildRuins(scene: Scene, t: StarsproutTerrain, mat: StandardMaterial): 
   lintel.position.set(0, archBase + ARCH_POSTS[0]!.height + 0.2, 54);
   vcolor(lintel, new Color3(0.8, 0.76, 0.7));
   parts.push(lintel);
+  if (RUINS_ART.enhance) parts.push(...ruinArchCrown(scene, archBase));
   const pillars = merge("PH_ruinPillars", parts);
   pillars.material = mat;
   pillars.receiveShadows = true;
