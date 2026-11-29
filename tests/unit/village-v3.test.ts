@@ -56,8 +56,15 @@ test("V3：街道設施、傳送門、樹的擺放數量與 layout.ts 碰撞點�
   assert.equal(byId("VL-WL04").placements.length, STAIRS.length);
   assert.equal(byId("VL-WL05").placements.length, STAIRS.length * 2);
   assert.equal(byId("VL-WL01").placements.length, 80);
-  assert.equal(byId("VL-VG01").placements.length + byId("VL-VG02").placements.length, TREE_SPOTS_HQ.length);
-  assert.equal(v3PlacementsFor(byId("VL-VG01"), true).length + v3PlacementsFor(byId("VL-VG02"), true).length, TREE_SPOTS_LITE.length);
+  // 圓頂樹＋櫻花樹＋針葉樹＝原有樹的位置（櫻花樹不新增位置）
+  assert.equal(byId("VL-VG01").placements.length + byId("VL-VG07").placements.length + byId("VL-VG02").placements.length, TREE_SPOTS_HQ.length);
+  assert.equal(v3PlacementsFor(byId("VL-VG01"), true).length + v3PlacementsFor(byId("VL-VG07"), true).length + v3PlacementsFor(byId("VL-VG02"), true).length, TREE_SPOTS_LITE.length);
+  assert.ok(byId("VL-VG07").placements.length >= 8 && byId("VL-VG07").placements.length <= 14, "櫻花樹約 1/5");
+  // 櫻花樹避開四座傳送門方位 ±15°（不搶傳送門背景）
+  for (const p of byId("VL-VG07").placements) {
+    const b = ((Math.atan2(p.x, p.z) * 180) / Math.PI + 360) % 360;
+    for (const pb of [0, 90, 180, 270]) assert.ok(Math.abs(((b - pb + 540) % 360) - 180) >= 15, `櫻花樹在傳送門方位 ${pb}° 附近`);
+  }
   const forge = byId("VL-LM03").placements[0]!;
   assert.ok(Math.hypot(forge.x - FORGE.x, forge.z - FORGE.z) < 0.01);
   for (const a of [byId("VL-PR01"), byId("VL-PR02"), byId("VL-PR03")]) for (const p of a.placements) assert.ok(CIRCLE_COLLIDERS.some((c) => Math.hypot(c.x - p.x, c.z - p.z) < 0.01), a.id);
@@ -135,7 +142,18 @@ test("V3 市集、推車、路標：不壓道路、廣場、NPC、出生點、�
   const obst: { test: (x: number, z: number, pad: number) => boolean; id: string }[] = [
     ...L.V3_MARKET_BOXES.map((m) => ({ id: m.id, test: (x: number, z: number, pad: number) => L.insideBox({ kind: m.id, x: m.x, z: m.z, hw: m.hw, hd: m.hd, rot: m.rot, y0: 0, y1: m.h }, x, z, pad) })),
     ...L.V3_SIGNPOSTS.map((g) => ({ id: g.id, test: (x: number, z: number, pad: number) => Math.hypot(x - g.x, z - g.z) <= g.r + pad })),
+    { id: "windmill", test: (x: number, z: number, pad: number) => Math.hypot(x - L.V3_WINDMILL.x, z - L.V3_WINDMILL.z) <= L.V3_WINDMILL.r + pad },
   ];
+  assert.equal(L.V3_WINDMILL_ACTIVE, false, "風車正式模型整合前不啟用碰撞");
+  // 風車葉片：最低點高於角色、不碰建築與邊界牆、不在傳送門附近
+  const W = L.V3_WINDMILL;
+  assert.ok(W.hubY - W.bladeR >= 2.2, "葉片最低點太低");
+  assert.ok(Math.hypot(W.hubX, W.hubZ) + W.bladeR <= 49.5 && Math.hypot(W.x, W.z) + W.r <= 49.5, "風車超出邊界牆");
+  for (const p of L.PORTALS) assert.ok(Math.hypot(W.x - p.x, W.z - p.z) > p.r + 2 + W.bladeR, `風車太靠近傳送門 ${p.id}`);
+  for (const b of L.BOX_COLLIDERS) for (let a = 0; a < 360; a += 10) {
+    const t = (a * Math.PI) / 180;
+    assert.ok(!L.insideBox(b, W.hubX + Math.cos(W.yaw) * Math.cos(t) * (W.bladeR + 0.5), W.hubZ - Math.sin(W.yaw) * Math.cos(t) * (W.bladeR + 0.5), 0), `風車葉片碰到 ${b.kind}`);
+  }
   for (const o of obst) {
     // 道路（主路寬 6 m＋1.2 m 淨空）、環形廣場（r 18＋1.2）
     for (let t = 18; t <= 40; t += 0.5) for (const b of L.ROADS) for (const sd of [-4.2, 0, 4.2]) {
@@ -171,6 +189,8 @@ test("V3 市集、推車、路標：不壓道路、廣場、NPC、出生點、�
   for (const n of L.NPC_SPOTS) assert.ok(near(n.x, n.z, 1.2), `NPC ${n.id} 走不到`);
   for (const p of L.PORTALS) assert.ok(near(p.x, p.z, 1), `傳送門 ${p.id} 走不到`);
   // 新資產都有擺放
+  assert.equal(byId("VL-LM06").placements.length, 1);
+  assert.equal(byId("VL-LM07").placements.length, 1);
   assert.equal(byId("VL-MK01").placements.length, 3);
   assert.equal(byId("VL-CG05").placements.length, 1);
   assert.equal(byId("VL-PR05").placements.length, 2);

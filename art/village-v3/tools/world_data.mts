@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import {
   ARRIVAL_SPOT, BOARD, BUILDINGS, BOX_COLLIDERS, CIRCLE_COLLIDERS, FORGE, FOUNTAIN, NPC_SPOTS, PLATFORM, PORTALS, PORTAL_R, RESPAWN_SLOTS,
-  ROADS, ROAD_HALF, SOUTH_GATE, STAIRS, STAIR_FROM, STAIR_WIDTH, V3_MARKET_ACTIVE, V3_MARKET_BOXES, V3_SIGNPOSTS, WALK_RADIUS, buildingCenter, polar, portalPillars,
+  ROADS, ROAD_HALF, SOUTH_GATE, STAIRS, STAIR_FROM, STAIR_WIDTH, V3_MARKET_ACTIVE, V3_MARKET_BOXES, V3_SIGNPOSTS, V3_WINDMILL, V3_WINDMILL_ACTIVE, WALK_RADIUS, buildingCenter, polar, portalPillars,
 } from "../../../src/maps/village/layout.ts";
 
 const r2 = (v: number): number => Math.round(v * 100) / 100;
@@ -65,6 +65,8 @@ const data = {
     marketActive: V3_MARKET_ACTIVE,
     market: V3_MARKET_BOXES.map((m) => ({ id: m.id, ...pt(m.x, m.z), halfW: m.hw, halfD: m.hd, rotRad: r2(m.rot), yaw: r2(m.yaw) })),
     signposts: V3_SIGNPOSTS.map((g) => ({ id: g.id, ...pt(g.x, g.z), r: g.r })),
+    windmillActive: V3_WINDMILL_ACTIVE,
+    windmill: { id: V3_WINDMILL.id, ...pt(V3_WINDMILL.x, V3_WINDMILL.z), r: V3_WINDMILL.r, yaw: r2(V3_WINDMILL.yaw), bladeR: V3_WINDMILL.bladeR, hubY: V3_WINDMILL.hubY },
     trees: trees.hq.map((t) => ({ kind: t.kind, ...pt(t.x, t.z), y: t.y, scale: t.scale })),
   },
 };

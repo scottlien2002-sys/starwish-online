@@ -50,11 +50,11 @@ L.push("劍士與鐵匠都是紅系屋頂：劍士用亮紅＋白灰泥、鐵匠
 L.push("");
 L.push("## 3. 資產卡（每項一個 GLB；建模圖每張只畫這一件，不與其他資產合成）");
 L.push("");
-const order = ["VL-LM01", "VL-LM02", "VL-BD01", "VL-BD02", "VL-BD03", "VL-BD04", "VL-BD05", "VL-BD06", "VL-LM03", "VL-BD07", "VL-BD08", "VL-PT01", "VL-PT03", "VL-PR01", "VL-PR02", "VL-PR03", "VL-WL01", "VL-WL06", "VL-MK01", "VL-CG05", "VL-PR05", "VL-PT02", "VL-WL02", "VL-WL05", "VL-WL04", "VL-WL03", "VL-VG01", "VL-VG02", "VL-VG03", "VL-VG04", "VL-VG05", "VL-PR04", "VL-CG01", "VL-CG02", "VL-CG03", "VL-CG04"];
+const order = ["VL-LM01", "VL-LM02", "VL-BD01", "VL-BD02", "VL-BD03", "VL-BD04", "VL-BD05", "VL-BD06", "VL-LM03", "VL-BD07", "VL-BD08", "VL-PT01", "VL-PT03", "VL-PR01", "VL-PR02", "VL-PR03", "VL-WL01", "VL-WL06", "VL-MK01", "VL-CG05", "VL-PR05", "VL-PT02", "VL-WL02", "VL-WL05", "VL-WL04", "VL-WL03", "VL-LM06", "VL-LM07", "VL-VG07", "VL-VG01", "VL-VG02", "VL-VG03", "VL-VG04", "VL-VG05", "VL-PR04", "VL-CG01", "VL-CG02", "VL-CG03", "VL-CG04"];
 const byId = new Map(V3_ASSETS.map((a) => [a.id, a]));
 const missing = tripo.filter((a) => !order.includes(a.id)).map((a) => a.id);
 if (missing.length) throw new Error(`order 缺少 ${missing.join(",")}`);
-const batch = (id: string): string => (["VL-LM01", "VL-LM02"].includes(id) ? "A（最優先）" : id.startsWith("VL-BD0") && Number(id.slice(-1)) <= 6 ? "B（六大職業）" : id === "VL-LM03" ? "B（與鐵匠鋪同批）" : ["VL-BD07", "VL-BD08", "VL-PT01", "VL-PT03", "VL-PR01", "VL-PR02", "VL-PR03"].includes(id) ? "C" : ["VL-WL01", "VL-WL06", "VL-MK01", "VL-CG05", "VL-PR05", "VL-PT02", "VL-WL02", "VL-WL05", "VL-WL04"].includes(id) ? "D" : "E");
+const batch = (id: string): string => (["VL-LM01", "VL-LM02"].includes(id) ? "A（最優先）" : id.startsWith("VL-BD0") && Number(id.slice(-1)) <= 6 ? "B（六大職業）" : id === "VL-LM03" ? "B（與鐵匠鋪同批）" : ["VL-BD07", "VL-BD08", "VL-PT01", "VL-PT03", "VL-PR01", "VL-PR02", "VL-PR03"].includes(id) ? "C" : ["VL-WL01", "VL-WL06", "VL-MK01", "VL-CG05", "VL-PR05", "VL-PT02", "VL-WL02", "VL-WL05", "VL-WL04", "VL-LM06", "VL-LM07", "VL-VG07"].includes(id) ? "D" : "E");
 let n = 0;
 for (const id of order) {
   const a = byId.get(id) as V3Asset;
@@ -71,7 +71,7 @@ for (const id of order) {
   L.push(`- **Tripo 原檔名**：\`${a.raw}\` → 遊戲檔 \`${a.stem}_{hq,lite${a.budget.far ? ",far" : ""}}.glb\``);
   L.push(`- **尺寸**：寬 ${a.size.w} × 深 ${a.size.d} × 高 ${a.size.h} m（貼合方式：${a.fit === "height" ? "依高度等比" : a.fit === "footprint" ? "依佔地等比" : "三軸貼合，可伸縮"}）${door ? `；門 ${door.w} × ${door.h} m（${door.type}）` : ""}`);
   L.push(`- **朝向**：${a.facing}`);
-  L.push("- **原點**：底面中心（Y＝0 是地面）；遊戲會自動校正，但請不要附地面、草地或多餘底座");
+  L.push(`- **原點**：${a.pivot === "center" ? "轉軸中心（包圍盒中心）" : "底面中心（Y＝0 是地面）"}；遊戲會自動校正，但請不要附地面、草地或多餘底座`);
   L.push(`- **碰撞**：${a.collision}`);
   L.push(`- **LOD（三角面）**：${lod}；貼圖 ${tex}`);
   L.push(`- **場景數量**：${cnt}`);

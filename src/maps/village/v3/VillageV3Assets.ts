@@ -165,10 +165,15 @@ export async function loadVillageV3(
         place.position.set(pl.x, pl.y, pl.z);
         place.rotation.y = pl.yaw;
         setArtClass(place, V3_ART_CLASS[a.category]);
+        // 風車葉片等繞前後軸旋轉的零件：中間多一層旋轉節點（place 管朝向、spin 管轉動）
+        const spin = a.anim?.spinZ ? new TransformNode(`v3_${a.stem}_${k}_spin`, scene) : null;
+        if (spin) spin.parent = place;
         const fitN = new TransformNode(`v3_${a.stem}_${k}_fit`, scene);
-        fitN.parent = place;
+        fitN.parent = spin ?? place;
         fitN.scaling.set(sc.x, sc.y, sc.z);
-        fitN.position.set(-cx * sc.x, -proto.min.y * sc.y, -cz * sc.z);
+        // 原點：預設底面中心；pivot＝center 時為包圍盒中心（葉片轉軸）
+        const oy = a.pivot === "center" ? (proto.min.y + proto.max.y) / 2 : proto.min.y;
+        fitN.position.set(-cx * sc.x, -oy * sc.y, -cz * sc.z);
         for (const m of proto.meshes) {
           const node: AbstractMesh = first ? m : m.createInstance(`${m.name}_i${k}`);
           node.parent = fitN;
@@ -181,13 +186,14 @@ export async function loadVillageV3(
         place.computeWorldMatrix(true);
         fitN.computeWorldMatrix(true);
         if (a.anim) {
-          // 星晶：自轉＋上下浮動（與 P3 星晶相同的速度）；不凍結
+          // 星晶：自轉＋上下浮動（與 P3 星晶相同的速度）；風車葉片：繞前後軸慢轉；不凍結
           const y0 = pl.y;
           const an = a.anim;
           let t = 0;
           scene.onBeforeRenderObservable.add(() => {
             t += scene.getEngine().getDeltaTime() / 1000;
             if (an.spinY) place.rotation.y = pl.yaw + t * an.spinY;
+            if (an.spinZ && spin) spin.rotation.z = t * an.spinZ;
             if (an.bob) place.position.y = y0 + an.bob[0] * Math.sin(t * an.bob[1]);
           });
         } else

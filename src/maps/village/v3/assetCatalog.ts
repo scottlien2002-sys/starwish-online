@@ -3,8 +3,9 @@
 //   碰撞（沿用 layout.ts，不新增也不移除）、HQ／Lite／遠距面數與貼圖預算、拆件、程式特效、Tripo 注意事項、取代的 P3 舊模型範圍。
 // - 規格文件 claude/Starwish_Village_V3_Asset_Spec.md 的表格由這份資料產生（art/village-v3/tools/spec_tables.mts）。
 // - 座標：X 東、Z 北、Y 上；bearing 北＝0° 順時針；yaw＝Babylon rotation.y（0＝模型 +Z 朝北）。
-import { BOARD, BUILDINGS, buildingCenter, CIRCLE_COLLIDERS, FORGE, PLATFORM, PORTALS, PORTAL_R, polar, SOUTH_GATE, STAIRS, STAIR_FROM, STAIR_WIDTH, V3_MARKET_BOXES, V3_SIGNPOSTS, type BuildingId } from "../layout.ts";
+import { BOARD, BUILDINGS, buildingCenter, CIRCLE_COLLIDERS, FORGE, PLATFORM, PORTALS, PORTAL_R, polar, SOUTH_GATE, STAIRS, STAIR_FROM, STAIR_WIDTH, V3_MARKET_BOXES, V3_SIGNPOSTS, V3_WINDMILL, type BuildingId } from "../layout.ts";
 import { TREE_SPOTS_HQ, TREE_SPOTS_LITE } from "./treeSpots.gen.ts";
+import { isCherrySpot } from "./treeVariants.ts";
 
 export type V3Category = "building" | "landmark" | "portal" | "boundary" | "ground" | "vegetation" | "street" | "cargo" | "market";
 export type V3Status =
@@ -39,7 +40,7 @@ export type V3Region =
   | { type: "box"; x: number; z: number; hw: number; hd: number; rot: number; y0: number; y1: number }
   | { type: "ring"; r0: number; r1: number; /** 方位（度），a0→a1 順時針；省略＝整圈 */ a0?: number; a1?: number; y0: number; y1: number }
   /** 樹：三角形歸屬最近的樹（2.6 m 內），只挖指定種類 */
-  | { type: "trees"; kind: "round" | "pine" };
+  | { type: "trees"; kind: "round" | "pine"; /** 圓頂樹再分：plain＝一般圓頂樹、cherry＝改種櫻花樹的位置（treeVariants.ts） */ variant?: "plain" | "cherry" };
 export interface V3Replace {
   /** 只在這個 P3 零件檔內找網格（hideMeshes／carve；網格名稱以前綴比對，例如 Env_props 也包含扇區分割後的 Env_props_*） */
   part?: string;
@@ -83,7 +84,9 @@ export interface V3Asset {
   /** 投射陰影 */
   shadow: boolean;
   /** 遊戲端簡單動畫（不凍結世界矩陣）：自轉（弧度／秒）、上下浮動（振幅 m、頻率 rad/s） */
-  anim?: { spinY?: number; bob?: [number, number] };
+  anim?: { spinY?: number; bob?: [number, number]; spinZ?: number };
+  /** 模型原點：預設 bottom（底面中心）；center＝包圍盒中心（風車葉片轉軸） */
+  pivot?: "bottom" | "center";
   /** 遠距 LOD 切換距離（公尺；有 far 預算時） */
   farDistance?: number;
   note?: string;
@@ -200,7 +203,7 @@ const landmarkAssets: V3Asset[] = [
     split: ["本體：米白石池緣＋藍瓷磚池底＋第二層水盤＋8 個出水口＋中央金色燈台式柱身與頂端托盤（到 4.6 m）（2026-11-29 依願景圖）", "漂浮星晶另見 VL-LM02", "水面、落水、泡沫、魔法陣、金色雙環：沿用遊戲程式網格（不要做在 GLB 內）"],
     fx: ["水面流動、8 道落水、泡沫環、星光粒子（沿用 P3 水體網格與材質）", "金色雙環旋轉、魔法陣（程式）"],
     tripo: ["外徑 14 m 兩層水池：外池深約 0.86 m、第二層水盤直徑 6 m、高 2.34 m", "水池內要是中空的（遊戲會放水面），不要做實心水", "出水口 8 個、方向朝外略下（落水由程式接上）", "柱頂金色托盤（4.6 m）上方留空，放漂浮星晶（VL-LM02）", "依願景圖：中央是金色華麗柱身，不是石柱；池緣圓潤厚邊＋金色圓釘"],
-    replaces: { part: "fountain", hideMeshes: ["WishFountain_stone"], carve: { meshes: ["WishFountain_gold"], regions: [{ type: "circle", x: 0, z: 0, r: 7.3, y0: -0.2, y1: 4.4 }] } }, shadow: true,
+    replaces: { part: "fountain", hideMeshes: ["WishFountain_stone"], carve: { meshes: ["WishFountain_gold"], regions: [{ type: "circle", x: 0, z: 0, r: 7.3, y0: -0.2, y1: 4.7 }] } }, shadow: true,
     note: "互動範圍 r 10.5 不變；洛恩繞噴泉巡走路線不變",
   },
   {
@@ -229,6 +232,33 @@ const landmarkAssets: V3Asset[] = [
     tripo: ["高度 2.2 m 以內（含煙道）", "與 VL-BD06 鐵匠鋪同一批交付（鐵匠鋪舊模型隱藏時，舊鍛造台會一起消失）"],
     replaces: { part: "smith", carve: { meshes: ["Smith_stone", "Smith_roof", "Smith_gold", "Smith_props", "Smith_glow"], regions: [{ type: "box", x: FORGE.x, z: FORGE.z, hw: FORGE.w / 2 + 0.15, hd: FORGE.d / 2 + 0.15, rot: FORGE.rot, y0: -0.2, y1: 2.6 }] } },
     shadow: true,
+  },
+  {
+    id: "VL-LM06", name: "童話風車（本體）", category: "landmark", status: "tripo", priority: "P2",
+    stem: "vl_lm06_windmill", raw: "Starwish_Village_LM06_Windmill_RAW.glb",
+    size: { w: 4.6, d: 4.6, h: 9.5 }, fit: "height",
+    facing: "葉片軸心面＝模型正面 +Z，朝向廣場（噴泉）",
+    placements: [{ x: V3_WINDMILL.x, z: V3_WINDMILL.z, y: 0, yaw: V3_WINDMILL.yaw, tag: "windmill" }],
+    collision: `新增圓形碰撞 r ${V3_WINDMILL.r}（layout.ts V3_WINDMILL；正式模型整合時啟用）`,
+    budget: { hq: 2400, lite: 900, far: 500 }, tex: { hq: [1024, 512], lite: [512, 0], far: 256 },
+    split: ["本體：米白圓石基座＋米白灰泥收窄塔身（木框架）＋褐紅圓錐頂＋正面金色葉片軸座（同一個 GLB；不含葉片）", "葉片另見 VL-LM07"],
+    fx: ["葉片由程式繞軸慢轉（VL-LM07）"],
+    tripo: [`底部直徑 4.6 m、總高 9.5 m（含屋頂尖飾）；正面軸座中心在高 ${V3_WINDMILL.hubY} m、往前 ${V3_WINDMILL.hubFwd} m`, "童話奇幻（依願景圖）：米白灰泥收窄塔身＋暖木框架與木帶、米白圓石基座、褐紅木瓦圓錐頂＋金色風向星", "正面小木門（門高 2.4 m、關著）、小圓窗；背面也要有窗與木紋"],
+    replaces: {}, shadow: true, farDistance: 55,
+    note: "2026-11-29 使用者核准新增；位置在倉庫外側（西南，方位 216°、r 42），不擋道路、建築入口與傳送門（單元測試檢查）",
+  },
+  {
+    id: "VL-LM07", name: "童話風車（旋轉葉片）", category: "landmark", status: "tripo", priority: "P2",
+    stem: "vl_lm07_windmillblades", raw: "Starwish_Village_LM07_WindmillBlades_RAW.glb",
+    size: { w: 9.2, d: 0.6, h: 9.2 }, fit: "height", pivot: "center",
+    facing: "葉片正面＝ +Z（與風車本體同向）；原點＝轉軸中心（包圍盒中心）",
+    placements: [{ x: V3_WINDMILL.hubX, z: V3_WINDMILL.hubZ, y: V3_WINDMILL.hubY, yaw: V3_WINDMILL.yaw, tag: "windmillBlades" }],
+    collision: `無（葉片最低點離地 ${(V3_WINDMILL.hubY - 4.6).toFixed(1)} m，高於角色）`,
+    budget: { hq: 600, lite: 250 }, tex: { hq: [512, 0], lite: [256, 0] },
+    split: ["四片葉片＋中央軸帽（同一個 GLB，十字對稱）"],
+    fx: ["程式繞前後軸慢轉（約 0.35 rad/s，每 18 秒一圈）"],
+    tripo: ["直徑 9.2 m 的十字四葉片（依願景圖）：金棕木框格子＋米白帆布（帶淡粉紅格線，不透明）、中央金色軸帽", "四片完全相同且對稱（轉動時不會看出偏心）", "厚度 ≤ 0.6 m；背面也要有木框"],
+    replaces: {}, shadow: true, anim: { spinZ: 0.35 },
   },
   {
     id: "VL-LM04", name: "每日委託佈告欄（N008）", category: "landmark", status: "done", priority: "P3",
@@ -442,8 +472,10 @@ const boundaryAssets: V3Asset[] = [
 ];
 
 // ---------------- 植物 ----------------
-const treePl = (kind: "round" | "pine"): V3Placement[] =>
-  TREE_SPOTS_HQ.filter((t) => t.kind === kind).map((t, i) => ({ x: t.x, z: t.z, y: t.y, yaw: r3(hash01(t.x, t.z) * Math.PI * 2), tag: `${kind}${i}`, size: kind === "round" ? { w: r3(3.2 * t.scale), d: r3(3.2 * t.scale), h: r3(4.75 * t.scale) } : { w: r3(2.4 * t.scale), d: r3(2.4 * t.scale), h: r3(4.3 * t.scale) } }));
+const treeSel = (kind: "round" | "pine" | "cherry") => (t: (typeof TREE_SPOTS_HQ)[number]): boolean =>
+  kind === "cherry" ? isCherrySpot(t) : t.kind === kind && !isCherrySpot(t);
+const treePl = (kind: "round" | "pine" | "cherry"): V3Placement[] =>
+  TREE_SPOTS_HQ.filter(treeSel(kind)).map((t, i) => ({ x: t.x, z: t.z, y: t.y, yaw: r3(hash01(t.x, t.z) * Math.PI * 2), tag: `${kind}${i}`, size: kind !== "pine" ? { w: r3(3.2 * t.scale), d: r3(3.2 * t.scale), h: r3(4.75 * t.scale) } : { w: r3(2.4 * t.scale), d: r3(2.4 * t.scale), h: r3(4.3 * t.scale) } }));
 const lampBeds: V3Placement[] = LAMP_BEDS.map(([a0, a1]) => at((a0 + a1) / 2, 19.7, 0, undefined, `bed@${a0}`, { w: r3(2 * 19.7 * Math.sin(rad((a1 - a0) / 2))), d: 1.4, h: 0.35 }));
 
 const vegetationAssets: V3Asset[] = [
@@ -454,12 +486,27 @@ const vegetationAssets: V3Asset[] = [
     facing: "無方向（遊戲隨機轉向）；原點在樹幹底部中心",
     placements: treePl("round"),
     collision: "無（全部在可行走範圍 r 50 外）",
-    budget: { hq: 600, lite: 190, far: 110 }, tex: { hq: [512, 0], lite: [256, 0], far: 128 },
+    budget: { hq: 560, lite: 180, far: 100 }, tex: { hq: [512, 0], lite: [256, 0], far: 128 },
     split: ["樹幹＋多層圓潤葉團（同一個 GLB）"], fx: ["樹冠微風擺動（頂點動畫，可選）"],
-    tripo: ["日系圓潤葉團、偏暖綠，葉團底部略暗", "面數極低（600 面）：62 棵實例化", "高度以 4.75 m 為基準，遊戲依位置縮放 0.85～1.7 倍"],
-    replaces: { part: "env", carve: { meshes: ["Env_props"], regions: [{ type: "trees", kind: "round" }] } },
+    tripo: ["日系圓潤葉團、偏暖綠，葉團底部略暗", "面數極低（560 面）：實例化", "高度以 4.75 m 為基準，遊戲依位置縮放 0.85～1.7 倍", "2026-11-29：約 1/5 位置改種櫻花樹 VL-VG07（同一輪廓與尺寸）"],
+    replaces: { part: "env", carve: { meshes: ["Env_props"], regions: [{ type: "trees", kind: "round", variant: "plain" }] } },
     shadow: true, farDistance: 40,
     note: `Lite 畫質只放 ${TREE_SPOTS_LITE.filter((t) => t.kind === "round").length} 棵（同 P3 Lite 的數量）`,
+  },
+  {
+    id: "VL-VG07", name: "粉紅櫻花樹", category: "vegetation", status: "tripo", priority: "P2",
+    stem: "vl_vg07_cherrytree", raw: "Starwish_Village_VG07_CherryTree_RAW.glb",
+    size: { w: 3.2, d: 3.2, h: 4.75 }, fit: "height",
+    facing: "無方向（遊戲隨機轉向）；原點在樹幹底部中心",
+    placements: treePl("cherry"),
+    collision: "無（全部在可行走範圍 r 50 外；使用原圓頂樹位置，不新增位置）",
+    budget: { hq: 560, lite: 180, far: 100 }, tex: { hq: [512, 0], lite: [256, 0], far: 128 },
+    split: ["樹幹＋多層圓潤粉紅花團（同一個 GLB；可重複使用的單一模型）"],
+    fx: ["不加即時花瓣粒子（使用者要求不大量增加粒子）；樹冠微風擺動（頂點動畫，可選）"],
+    tripo: ["日系精緻奇幻櫻花樹：深褐彎曲樹幹、圓潤蓬鬆的粉紅花團（淺粉到桃粉漸層），花團間少量嫩綠葉", "輪廓與圓頂闊葉樹相同大小（寬 3.2、高 4.75 m），面數 560", "花瓣不做成散落薄片或透明貼圖，用實心花團表現"],
+    replaces: { part: "env", carve: { meshes: ["Env_props"], regions: [{ type: "trees", kind: "round", variant: "cherry" }] } },
+    shadow: true, farDistance: 40,
+    note: "2026-11-29 使用者核准新增；位置＝外圍圓頂樹中約 1/5（避開四座傳送門方位 ±15°），HQ 與 Lite 規則相同",
   },
   {
     id: "VL-VG02", name: "針葉樹", category: "vegetation", status: "tripo", priority: "P2",
@@ -656,10 +703,10 @@ export function v3File(a: V3Asset, q: "hq" | "lite" | "far"): string {
 
 /** 依畫質取擺放位置：樹在 Lite 畫質用 P3 Lite 的 64 棵位置（Lite 環境模型本來就只有 64 棵） */
 export function v3PlacementsFor(a: V3Asset, lite: boolean): readonly V3Placement[] {
-  if (!lite || (a.id !== "VL-VG01" && a.id !== "VL-VG02")) return a.placements;
-  const kind = a.id === "VL-VG01" ? "round" : "pine";
-  return TREE_SPOTS_LITE.filter((t) => t.kind === kind).map((t, i) => ({
+  if (!lite || (a.id !== "VL-VG01" && a.id !== "VL-VG02" && a.id !== "VL-VG07")) return a.placements;
+  const kind = a.id === "VL-VG01" ? "round" : a.id === "VL-VG07" ? "cherry" : "pine";
+  return TREE_SPOTS_LITE.filter(treeSel(kind)).map((t, i) => ({
     x: t.x, z: t.z, y: t.y, yaw: r3(hash01(t.x, t.z) * Math.PI * 2), tag: `${kind}${i}`,
-    size: kind === "round" ? { w: r3(3.2 * t.scale), d: r3(3.2 * t.scale), h: r3(4.75 * t.scale) } : { w: r3(2.4 * t.scale), d: r3(2.4 * t.scale), h: r3(4.3 * t.scale) },
+    size: kind !== "pine" ? { w: r3(3.2 * t.scale), d: r3(3.2 * t.scale), h: r3(4.75 * t.scale) } : { w: r3(2.4 * t.scale), d: r3(2.4 * t.scale), h: r3(4.3 * t.scale) },
   }));
 }

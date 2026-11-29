@@ -261,6 +261,20 @@ export const V3_SIGNPOSTS: readonly { id: string; x: number; z: number; r: numbe
   { id: "sign2", x: 4.5, z: -33.8, r: 0.25, yaw: -Math.PI / 2 },
 ];
 
+/**
+ * 2026-11-29 星芽村 V3（使用者核准）：童話風車，倉庫外側（西南，方位 216°、r 42）。
+ * 不擋主路、建築入口、傳送門、NPC、出生點；葉片（半徑 4.6 m、最低點離地 2.4 m）不碰建築與邊界牆（tests/unit/village-v3.test.ts）。
+ * 正式 GLB 交付前不啟用碰撞；整合後把 V3_WINDMILL_ACTIVE 改為 true。
+ */
+export const V3_WINDMILL_ACTIVE = false;
+export const V3_WINDMILL = (() => {
+  const p = polar(216, 42);
+  const yaw = Math.atan2(-p.x, -p.z); // 正面朝噴泉
+  const hubFwd = 2.1;
+  const hubY = 7.0;
+  return { id: "windmill", x: Math.round(p.x * 1000) / 1000, z: Math.round(p.z * 1000) / 1000, r: 2.3, yaw: Math.round(yaw * 1000) / 1000, hubFwd, hubY, bladeR: 4.6, hubX: Math.round((p.x + Math.sin(yaw) * hubFwd) * 1000) / 1000, hubZ: Math.round((p.z + Math.cos(yaw) * hubFwd) * 1000) / 1000 };
+})();
+
 /** 傳送門石柱：在圓台外圈，方位（相對朝村莊方向）±50°、±130°；朝村莊的入口留 7 m 寬 */
 export function portalPillars(p: PortalDef): { x: number; z: number }[] {
   const inward = (p.bearing + 180) % 360;
@@ -283,6 +297,7 @@ export const CIRCLE_COLLIDERS: readonly CircleCollider[] = (() => {
   // 傳送門石柱
   for (const p of PORTALS) for (const s of portalPillars(p)) c.push({ kind: `portalStone:${p.id}`, x: s.x, z: s.z, r: 0.45 });
   if (V3_MARKET_ACTIVE) for (const g of V3_SIGNPOSTS) c.push({ kind: `signpost:${g.id}`, x: g.x, z: g.z, r: g.r });
+  if (V3_WINDMILL_ACTIVE) c.push({ kind: "windmill", x: V3_WINDMILL.x, z: V3_WINDMILL.z, r: V3_WINDMILL.r });
   return c;
 })();
 

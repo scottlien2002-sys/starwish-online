@@ -3,6 +3,7 @@
 // 正式模型載入成功後，依資產目錄的範圍移除三角形（以三角形中心點判斷），其他部分保持原樣。
 import type { V3Region } from "./assetCatalog.ts";
 import { TREE_SPOTS_HQ, TREE_SPOTS_LITE, type TreeSpot } from "./treeSpots.gen.ts";
+import { isCherrySpot } from "./treeVariants.ts";
 
 export type PointTest = (x: number, y: number, z: number) => boolean;
 
@@ -56,7 +57,12 @@ export function regionTest(r: V3Region, lite = false): PointTest {
       };
     case "trees": {
       const spots = lite ? TREE_SPOTS_LITE : TREE_SPOTS_HQ;
-      return (x, y, z) => y > -1 && nearestTree(spots, x, z)?.kind === r.kind;
+      return (x, y, z) => {
+        if (y <= -1) return false;
+        const t = nearestTree(spots, x, z);
+        if (!t || t.kind !== r.kind) return false;
+        return r.variant === undefined || (r.variant === "cherry") === isCherrySpot(t);
+      };
     }
   }
 }
