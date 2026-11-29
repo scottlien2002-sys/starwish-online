@@ -1,0 +1,346 @@
+TAP version 13
+# Subtest: M014 魔導核心噴射：時間、掛點與動作檔一致；原本的重拳震地配方保留
+ok 1 - M014 魔導核心噴射：時間、掛點與動作檔一致；原本的重拳震地配方保留
+  ---
+  duration_ms: 2.083836
+  type: 'test'
+  ...
+# Subtest: 同步事件表：依時間排序、攻速縮放、預警在噴射前結束
+ok 2 - 同步事件表：依時間排序、攻速縮放、預警在噴射前結束
+  ---
+  duration_ms: 0.278698
+  type: 'test'
+  ...
+# Subtest: 扇形判定 inCone（XZ）：半徑、角度、朝向
+ok 3 - 扇形判定 inCone（XZ）：半徑、角度、朝向
+  ---
+  duration_ms: 0.223245
+  type: 'test'
+  ...
+# Subtest: decodeBossEvent：單位換算與 D 的 NetClient 相同
+ok 4 - decodeBossEvent：單位換算與 D 的 NetClient 相同
+  ---
+  duration_ms: 1.356014
+  type: 'test'
+  ...
+# Subtest: M014 正式採用 V1.1：兩招都對到 V1.1 的動作，V1 保留
+ok 5 - M014 正式採用 V1.1：兩招都對到 V1.1 的動作，V1 保留
+  ---
+  duration_ms: 0.17327
+  type: 'test'
+  ...
+# Subtest: 重拳震地：預警圈的時間、中心、半徑都用伺服器的值（不是固定 4.1 m）
+ok 6 - 重拳震地：預警圈的時間、中心、半徑都用伺服器的值（不是固定 4.1 m）
+  ---
+  duration_ms: 0.360431
+  type: 'test'
+  ...
+# Subtest: 魔導核心噴射：扇形、噴射、三段命中跟著伺服器時間；倍率 1.25
+ok 7 - 魔導核心噴射：扇形、噴射、三段命中跟著伺服器時間；倍率 1.25
+  ---
+  duration_ms: 0.168142
+  type: 'test'
+  ...
+# Subtest: 晚加入／重連：只畫剩下的部分，過去太久的命中不補畫
+ok 8 - 晚加入／重連：只畫剩下的部分，過去太久的命中不補畫
+  ---
+  duration_ms: 0.349124
+  type: 'test'
+  ...
+# Subtest: 動作從已過時間開始（動作檔時間＝已過 × 倍率）
+ok 9 - 動作從已過時間開始（動作檔時間＝已過 × 倍率）
+  ---
+  duration_ms: 0.108363
+  type: 'test'
+  ...
+# Subtest: 動作檔：男女都有 6 個技能片段、17 關節、每格四元數長度 1
+ok 10 - 動作檔：男女都有 6 個技能片段、17 關節、每格四元數長度 1
+  ---
+  duration_ms: 12.910541
+  type: 'test'
+  ...
+# Subtest: 每個技能的時間標記都能在動作檔找到，事件都在片段長度內
+ok 11 - 每個技能的時間標記都能在動作檔找到，事件都在片段長度內
+  ---
+  duration_ms: 5.757395
+  type: 'test'
+  ...
+# Subtest: 時間軸：命中事件只觸發一次、依序觸發，攻速 160 時命中提早為 1/1.6
+ok 12 - 時間軸：命中事件只觸發一次、依序觸發，攻速 160 時命中提早為 1/1.6
+  ---
+  duration_ms: 7.6577
+  type: 'test'
+  ...
+# Subtest: 打擊頓幀：時鐘停住，之後的命中時間順延
+ok 13 - 打擊頓幀：時鐘停住，之後的命中時間順延
+  ---
+  duration_ms: 1.574703
+  type: 'test'
+  ...
+# Subtest: 根運動：跳斬往前 1.2 m、旋風斬轉兩圈
+ok 14 - 根運動：跳斬往前 1.2 m、旋風斬轉兩圈
+  ---
+  duration_ms: 1.391708
+  type: 'test'
+  ...
+# Subtest: 三段品質：粒子與預算依序遞減，低畫質關閉 GlowLayer 與第二層細節
+ok 15 - 三段品質：粒子與預算依序遞減，低畫質關閉 GlowLayer 與第二層細節
+  ---
+  duration_ms: 0.199249
+  type: 'test'
+  ...
+# Subtest: 多人特效預算：自己的永遠允許；其他玩家受比例上限與距離限制；次要層在壓力下先被拒絕
+ok 16 - 多人特效預算：自己的永遠允許；其他玩家受比例上限與距離限制；次要層在壓力下先被拒絕
+  ---
+  duration_ms: 0.560491
+  type: 'test'
+  ...
+# Subtest: 傷害結算：同一次施放、同一段、同一目標只結算一次；強制暴擊
+ok 17 - 傷害結算：同一次施放、同一段、同一目標只結算一次；強制暴擊
+  ---
+  duration_ms: 0.237566
+  type: 'test'
+  ...
+# Subtest: 多人特效預算：其他玩家的 critical（命中閃光）也受份額限制，自己的 critical 不受限
+ok 18 - 多人特效預算：其他玩家的 critical（命中閃光）也受份額限制，自己的 critical 不受限
+  ---
+  duration_ms: 0.608543
+  type: 'test'
+  ...
+# Subtest: 動作檔 V2.1（Stage 3 旋風斬腳步修正）：命中標記沒變（動畫、特效、傷害同步的時間來源）
+ok 19 - 動作檔 V2.1（Stage 3 旋風斬腳步修正）：命中標記沒變（動畫、特效、傷害同步的時間來源）
+  ---
+  duration_ms: 4.114864
+  type: 'test'
+  ...
+# Subtest: 地形：技能根運動不能穿過岩石或場地邊界（跳躍也不行）
+ok 20 - 地形：技能根運動不能穿過岩石或場地邊界（跳躍也不行）
+  ---
+  duration_ms: 2.967062
+  type: 'test'
+  ...
+# Subtest: 怪物規則：Lv1～4 被動、Lv5 以上主動；Lv1～10 無屬性；被動怪被打才反擊
+ok 21 - 怪物規則：Lv1～4 被動、Lv5 以上主動；Lv1～10 無屬性；被動怪被打才反擊
+  ---
+  duration_ms: 0.191538
+  type: 'test'
+  ...
+# Subtest: 六大職業共用架構：六個職業都有動畫分類、特效家族、展示組合，且只用已存在的特效鍵值
+ok 22 - 六大職業共用架構：六個職業都有動畫分類、特效家族、展示組合，且只用已存在的特效鍵值
+  ---
+  duration_ms: 0.209815
+  type: 'test'
+  ...
+# Subtest: 其他玩家用的合併模型（remote LOD）：近距離 2 網格＋遠距離 2 網格、17 關節、動畫與 Lite 相同
+ok 23 - 其他玩家用的合併模型（remote LOD）：近距離 2 網格＋遠距離 2 網格、17 關節、動畫與 Lite 相同
+  ---
+  duration_ms: 13.48248
+  type: 'test'
+  ...
+# Subtest: Stage 3 職業套件：六職業齊全、片段命名一致、武器外觀一律未定案
+ok 24 - Stage 3 職業套件：六職業齊全、片段命名一致、武器外觀一律未定案
+  ---
+  duration_ms: 0.70665
+  type: 'test'
+  ...
+# Subtest: Stage 3 現有 6 個展示技能都通過檢查器（標記存在、拖尾先後、鍵值存在、時間在片段內）
+ok 25 - Stage 3 現有 6 個展示技能都通過檢查器（標記存在、拖尾先後、鍵值存在、時間在片段內）
+  ---
+  duration_ms: 7.802307
+  type: 'test'
+  ...
+# Subtest: Stage 3 技能樣板：六種樣板產生的草稿可通過檢查，名稱／傷害／冷卻／武器外觀標示未定案
+ok 26 - Stage 3 技能樣板：六種樣板產生的草稿可通過檢查，名稱／傷害／冷卻／武器外觀標示未定案
+  ---
+  duration_ms: 1.051858
+  type: 'test'
+  ...
+# Subtest: Stage 3 檢查器：抓得到常見錯誤（缺標記、拖尾倒置、未知特效、重複命中 id、數值超範圍）
+ok 27 - Stage 3 檢查器：抓得到常見錯誤（缺標記、拖尾倒置、未知特效、重複命中 id、數值超範圍）
+  ---
+  duration_ms: 0.445398
+  type: 'test'
+  ...
+# Subtest: Stage 3 音效 V2：18 種音效都有合成與長度設定、WAV 輸出格式正確、亂數可重現
+ok 28 - Stage 3 音效 V2：18 種音效都有合成與長度設定、WAV 輸出格式正確、亂數可重現
+  ---
+  duration_ms: 0.296254
+  type: 'test'
+  ...
+# Subtest: 重要戰鬥特效：影響本地玩家的其他玩家特效不受距離／份額／上限限制，但裝飾層照樣簡化
+ok 29 - 重要戰鬥特效：影響本地玩家的其他玩家特效不受距離／份額／上限限制，但裝飾層照樣簡化
+  ---
+  duration_ms: 0.592739
+  type: 'test'
+  ...
+# Subtest: 地面高度：平地、高地、斜坡取最高處（不埋進上坡），非數字當 0
+ok 30 - 地面高度：平地、高地、斜坡取最高處（不埋進上坡），非數字當 0
+  ---
+  duration_ms: 0.159249
+  type: 'test'
+  ...
+# Subtest: 星廢垃圾場怪物攻擊特效：七隻都有配方、屬性照美術圖、特效與音效都是現有的
+ok 31 - 星廢垃圾場怪物攻擊特效：七隻都有配方、屬性照美術圖、特效與音效都是現有的
+  ---
+  duration_ms: 1.314963
+  type: 'test'
+  ...
+# Subtest: 命中時間與動作檔一致，前搖在命中之前、在動作長度之內
+ok 32 - 命中時間與動作檔一致，前搖在命中之前、在動作長度之內
+  ---
+  duration_ms: 0.158217
+  type: 'test'
+  ...
+# Subtest: Boss M014：危險範圍提示在前搖期間顯示、命中時結束；其他怪物沒有
+ok 33 - Boss M014：危險範圍提示在前搖期間顯示、命中時結束；其他怪物沒有
+  ---
+  duration_ms: 0.116685
+  type: 'test'
+  ...
+# Subtest: 攻速倍率：時間等比例縮短
+ok 34 - 攻速倍率：時間等比例縮短
+  ---
+  duration_ms: 0.21317
+  type: 'test'
+  ...
+# Subtest: 屬性色只是顏色：Lv1～10 無屬性、主動／被動規則沒有改
+ok 35 - 屬性色只是顏色：Lv1～10 無屬性、主動／被動規則沒有改
+  ---
+  duration_ms: 0.183725
+  type: 'test'
+  ...
+# Subtest: 星芽原野 M001～M007 攻擊特效：無屬性、命中時間＝動作檔、特效與音效都是現有的
+ok 36 - 星芽原野 M001～M007 攻擊特效：無屬性、命中時間＝動作檔、特效與音效都是現有的
+  ---
+  duration_ms: 1.452009
+  type: 'test'
+  ...
+# Subtest: attackFxFor 維持原本行為（只有垃圾場）；monsterAttackFxFor 原野＋垃圾場都有
+ok 37 - attackFxFor 維持原本行為（只有垃圾場）；monsterAttackFxFor 原野＋垃圾場都有
+  ---
+  duration_ms: 0.190316
+  type: 'test'
+  ...
+# Subtest: 六大職業：主色各不相同、招牌特效存在、展示技能都通過檢查器
+ok 38 - 六大職業：主色各不相同、招牌特效存在、展示技能都通過檢查器
+  ---
+  duration_ms: 1.642184
+  type: 'test'
+  ...
+# Subtest: 怪物動作切換建議：只有量測到問題的怪物（M003、M013）
+ok 39 - 怪物動作切換建議：只有量測到問題的怪物（M003、M013）
+  ---
+  duration_ms: 0.145318
+  type: 'test'
+  ...
+# Subtest: 寵物資產卡：6 個（3 種 × 初始／完成體）、大小＝pets.json stageSize、檔名規則、預算
+ok 40 - 寵物資產卡：6 個（3 種 × 初始／完成體）、大小＝pets.json stageSize、檔名規則、預算
+  ---
+  duration_ms: 3.648114
+  type: 'test'
+  ...
+# Subtest: LOD：自己的寵物永遠 full；其他玩家 10 m 內 full、24 m 內降頻、更遠隱藏
+ok 41 - LOD：自己的寵物永遠 full；其他玩家 10 m 內 full、24 m 內降頻、更遠隱藏
+  ---
+  duration_ms: 0.134822
+  type: 'test'
+  ...
+# Subtest: 動作狀態：Idle⇄Follow 有遲滯；餵食 Eat→Happy→回基本循環；優先順序；缺動作時不播
+ok 42 - 動作狀態：Idle⇄Follow 有遲滯；餵食 Eat→Happy→回基本循環；優先順序；缺動作時不播
+  ---
+  duration_ms: 0.857126
+  type: 'test'
+  ...
+# Subtest: 跟隨規則：瞬間移動、太遠、換地圖都重新出現；落後時追趕
+ok 43 - 跟隨規則：瞬間移動、太遠、換地圖都重新出現；落後時追趕
+  ---
+  duration_ms: 0.240691
+  type: 'test'
+  ...
+# Subtest: 寵物特效：只用現有特效；孵化／進化在光爆那一刻換外觀
+ok 44 - 寵物特效：只用現有特效；孵化／進化在光爆那一刻換外觀
+  ---
+  duration_ms: 0.135574
+  type: 'test'
+  ...
+# Subtest: 怪物 HQ／Lite：iPhone 暫定一律 Lite；網址參數優先；桌機高畫質 HQ
+ok 45 - 怪物 HQ／Lite：iPhone 暫定一律 Lite；網址參數優先；桌機高畫質 HQ
+  ---
+  duration_ms: 3.402435
+  type: 'test'
+  ...
+# Subtest: 共用資產：D 引用的 12 個 C 檔案內容不變（SHA-1 與 shared-assets 一致）
+ok 46 - 共用資產：D 引用的 12 個 C 檔案內容不變（SHA-1 與 shared-assets 一致）
+  ---
+  duration_ms: 91.147739
+  type: 'test'
+  ...
+# Subtest: 共用資產：一般建置的 asset-remap.json 是空清單（本機不受影響）
+ok 47 - 共用資產：一般建置的 asset-remap.json 是空清單（本機不受影響）
+  ---
+  duration_ms: 1.957267
+  type: 'test'
+  ...
+# Subtest: Move／Run 選擇：巡邏 0.6 m/s 播 Move 倍率 1、追擊 2.4 m/s 播 Run 倍率 1；Run 不是 Move 加速；含遲滯與倍率上限
+ok 48 - Move／Run 選擇：巡邏 0.6 m/s 播 Move 倍率 1、追擊 2.4 m/s 播 Run 倍率 1；Run 不是 Move 加速；含遲滯與倍率上限
+  ---
+  duration_ms: 1.143185
+  type: 'test'
+  ...
+# Subtest: Attack 命中時間：動畫第 0.50 秒，隨播放倍率換算
+ok 49 - Attack 命中時間：動畫第 0.50 秒，隨播放倍率換算
+  ---
+  duration_ms: 0.305518
+  type: 'test'
+  ...
+# Subtest: GLB extras 覆蓋規格預設並列出不一致
+ok 50 - GLB extras 覆蓋規格預設並列出不一致
+  ---
+  duration_ms: 0.265929
+  type: 'test'
+  ...
+# Subtest: 淡入淡出權重：總和保持 1，指定時間內完成；0 秒立即切換
+ok 51 - 淡入淡出權重：總和保持 1，指定時間內完成；0 秒立即切換
+  ---
+  duration_ms: 0.350987
+  type: 'test'
+  ...
+# Subtest: 通用註冊：風羽狐與測試替身用同一套動畫設定與資料驗證；死亡狀態含停住與淡出
+ok 52 - 通用註冊：風羽狐與測試替身用同一套動畫設定與資料驗證；死亡狀態含停住與淡出
+  ---
+  duration_ms: 0.552479
+  type: 'test'
+  ...
+# Subtest: AI：巡邏用 0.6 m/s、看到玩家主動追擊用 2.4 m/s、進入範圍攻擊；命中在攻擊第 0.50 秒且只結算一次
+ok 53 - AI：巡邏用 0.6 m/s、看到玩家主動追擊用 2.4 m/s、進入範圍攻擊；命中在攻擊第 0.50 秒且只結算一次
+  ---
+  duration_ms: 2.007862
+  type: 'test'
+  ...
+# Subtest: 死亡停止行動、淡出後才開始重生計時、重生回 Idle；普通攻擊不打斷攻擊
+ok 54 - 死亡停止行動、淡出後才開始重生計時、重生回 Idle；普通攻擊不打斷攻擊
+  ---
+  duration_ms: 2.101523
+  type: 'test'
+  ...
+# Subtest: 玩家近戰距離從怪物身體外緣算（風羽狐 0.45 m）；星露啵啵沒有設定 = 原本行為
+ok 55 - 玩家近戰距離從怪物身體外緣算（風羽狐 0.45 m）；星露啵啵沒有設定 = 原本行為
+  ---
+  duration_ms: 0.795634
+  type: 'test'
+  ...
+# Subtest: 怪物模型清單（manifest）與實際檔案一致：列出的都存在、monsters/ 底下的 GLB 都有列出
+ok 56 - 怪物模型清單（manifest）與實際檔案一致：列出的都存在、monsters/ 底下的 GLB 都有列出
+  ---
+  duration_ms: 2.869326
+  type: 'test'
+  ...
+1..56
+# tests 56
+# suites 0
+# pass 56
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 443.944381
