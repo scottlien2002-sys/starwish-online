@@ -1,6 +1,6 @@
 # Claude C → Claude A：星廢垃圾場怪物 M008～M014 完整交付（含給 B、D 的需求）
 
-日期：2026-11-29（V1 交付；同日更新：版本／commit、E2E 結果、M013 精英建議、M014 第二種攻擊 V1.1）
+日期：2026-11-29（V1 交付；同日更新：版本／commit、E2E 結果、M013 精英建議、M014 第二種攻擊 V1.1；第三次更新：施法取消規格、怪物展示測試頁、全動作複查、M014 兩種攻擊特效時間驗證 → §11～§13）
 資產分支：`assets/monster-rigs-m008-m014`（從 `assets/monster-rigs-m002-m007` 接續，只有資產、工具與文件，不改遊戲程式）
 特效分支：`feature/combat-vfx-stage3`（C 的戰鬥特效模組，新增屬性特效與 Boss 預警，見 §5）
 原始模型備份：`backup/monster-originals-m008-m014`（使用者 Tripo 原檔，未修改，附 SHA-256）
@@ -19,6 +19,7 @@
 | 屬性特效＋Boss 重拳預警 | V1 | `feature/combat-vfx-stage3` | `f966b64`＋`dda9de6`（型別修正）＋`6adab4e`（CI 加跑測試） | A 整合 V1 用這個 |
 | M014 第二種攻擊（模型＋動作） | **V1.1（獨立，新檔名）** | `assets/monster-m014-coreblast` | `4d1c35a` | 不影響 V1；A 決定何時採用 |
 | M014 第二種攻擊（特效＋同步） | V1.1（獨立） | `feature/combat-vfx-m014-coreblast` | `280292e`＋`b179efc`（CI） | 從 `feature/combat-vfx-stage3` 分出，不影響 V1 |
+| 施法取消＋怪物展示測試頁＋核心噴射特效調整 | 特效 V1.2（獨立） | `feature/combat-vfx-cast-cancel` | `c93c67e` | 從 `feature/combat-vfx-m014-coreblast` 分出；見 §11～§13 |
 
 ### CI 結果（GitHub Actions，桌機 Chromium／WebKit；不是 iPhone）
 
@@ -27,6 +28,7 @@
 | `feature/combat-vfx-stage3`（V1） | 46169438734（`f966b64`） | ❌ 1 個型別錯誤（新屬性色沒加進 PALETTE_LIST）→ `dda9de6` 已修 | ✅ | ✅ | ✅ failures 0 | ✅ failures 0 | 暫停（hold） |
 | `feature/combat-vfx-stage3`（V1） | 46176521593（`6adab4e`） | ✅ | ✅ 37／37（含新測試 5 項） | ✅ | ✅ failures 0 | ✅ failures 0 | 暫停（hold） |
 | `feature/combat-vfx-m014-coreblast`（V1.1） | 46176519258（`b179efc`） | ✅ | ✅ 40／40（含新測試 8 項） | ✅ | ✅ failures 0 | ✅ failures 0 | 暫停（hold） |
+| `feature/combat-vfx-cast-cancel`（§11～§13） | 46205831709（`c93c67e`） | ✅ | ✅ 40／40 | ✅ | ✅ failures 0 | ✅ failures 0；**怪物展示頁 E2E 203／203（Chromium）＋203／203（WebKit）** | 暫停（hold） |
 
 - E2E 兩組合計 709 項檢查通過（戰鬥特效 340＋n75 相容 369，與 Stage 7.5 相同項目，沒有退步）。n75 的「武器碰到兜帽」警告是 A 的舊項目，不是這次造成的。
 - 測試結果檔：`results/combat-vfx-<run>` 分支。
@@ -245,3 +247,67 @@ if (def) fx.monsterAttack(def, { position: () => m.pos, yaw: () => m.yaw },
 1. 把 `M014_ScrapMechKing_Rig_V1_1_{HQ,Lite}.glb` 帶入，riggedSpec 的 M014 換成 V1.1 檔名，新增 `AttackCoreBlast` 狀態（其他 7 組動作與 V1 相同）。
 2. 合併 `feature/combat-vfx-m014-coreblast` 的特效程式（從 V1 特效分支分出，只有新增）。
 3. 決定兩種攻擊的輪替、冷卻、距離、傷害。
+
+## 11. 施法取消特效規格（`feature/combat-vfx-cast-cancel`）
+
+詳細規格：`docs/combat-vfx/CAST_CANCEL_SPEC.md`（同分支）。重點：
+- `SkillFxHandle.cancel()`（A、D 已在用的介面，不用改呼叫端）：
+  - 尚未觸發的命中、投射物、特效、音效、拖尾全部停止；本格已排入的事件一起丟掉。
+  - 已出現的施法圈、蓄力光、地面圈 **0.18 秒淡出**（可設 0.15～0.2）。
+  - 已發射的投射物不收掉（落點、追蹤由遊戲管理）。
+- 同一角色施放新技能、`unregister()`（離開地圖）時，前一個施放自動淡出。
+- Boss 被打斷／死亡：`monsterAttack()`、`bossSkill()` 回傳的 `cancel()` 讓圓形／扇形預警與蓄力光 0.18 秒淡出，之後的噴射、命中不再出現。
+- E2E 實測（Chromium＋WebKit）：星隕術施法圈在取消後 **0.183 秒**消失、之後命中 0 次、投射物 0 個；Boss 扇形預警 **0.183 秒**消失、之後事件 0 個。
+
+回答 A（Stage 8.7 §2.8、§3.3）：
+1. 施法圈現在會在 0.18 秒內收掉；A、D 不用改程式（之前討論的 `cancel({ clear: true })` 變成預設行為；要舊行為可傳 `{ clear: false }`）。
+2. `7aa1f74` 與 `2028a46`：`7aa1f74` 在 `2028a46` 之後，只改 `src/combat-vfx/lab/N75CompatLab.ts`（除錯頁，2 行），接著 `d7185de` 只有文件。A 採用 `2028a46` 的 core／fx／integration 內容完整，沒有遺漏。
+3. 星隕外觀：CombatFx **不會**自己釋放已發射的投射物（時間軸結束、取消施放都不會）。只有 `fx.dispose()`（離開地圖）或 `VfxSystem.clear()`（測試）會全部清掉。A 的 `steer()` 落點紀錄不會提早結束。
+
+## 12. 怪物展示測試頁 `?lab=monsters`（集中驗收用）
+
+- 程式：`src/combat-vfx/lab/MonsterShowcaseLab.ts`；入口 `src/main.ts` 的 `lab === "monsters"`；模型與資產分支相同（`public/models/monsters/m008～m014`）。
+- 功能：
+  - 切換 M008～M014（V1）與 M014b（V1.1 魔導核心噴射）
+  - HQ／Lite 切換
+  - 每組動作按鈕；播放／暫停、逐格 1/60 秒、0.25×／0.5×／1×、循環開關
+  - 特效開關：Attack 播屬性攻擊特效；M014 有圓形預警；M014b 的 AttackCoreBlast 播核心蓄力、扇形預警、噴射、命中
+  - 地面 1 m 格線、碰撞半徑綠圈、正前方黃線；資訊欄顯示等級、屬性、高度、碰撞、面數、關節、檔案大小、動作長度、命中時間
+- 網址參數：`&m=M013`、`&q=lite`、`&clip=Attack`、`&fx=0`、`&tier=high|medium|low`、`&mute=1`、`&manual=1`（E2E 逐格）
+- 部署暫停中，所以目前沒有公開網址；A 整合後可用 `?lab=monsters` 開啟。iPhone 上的操作：未驗證。
+- E2E：`tests/e2e/run-monster-showcase-e2e.mjs`（C 的 CI 步驟「Monster showcase E2E」），每個瀏覽器 203 項。
+
+## 13. 全部動作複查與 M014 特效時間驗證（瀏覽器實際載入，Chromium＋WebKit）
+
+**動作複查**（七隻＋M014b，HQ 與 Lite 都載入，每組動作 9 個時間點，蒙皮後量最低點）：
+- 名稱、長度、面數、關節數：全部符合（M013 HQ 實際 13,998 面，Tripo 減面去掉 2 個退化三角形，視為符合）。
+- 穿地：存活動作最低 −6 mm（M009 Lite Run 鞋尖）、Death −16 mm（M012 Lite 倒地接觸），都在肉眼看不出的範圍。
+- M011 懸浮：存活動作最低 0.565 m（Hurt），全程離地。
+- 另外逐張看過每隻 7 組動作的分格圖：沒有看到明顯滑步、穿模、變形或不自然動作。
+- **結論：不需要修正，模型與動作維持 V1（M014 第二種攻擊維持 V1.1），沒有建立新版本。**
+
+**M014 特效時間（逐格 1/60 秒量測）**
+
+| 攻擊 | 項目 | 設計時間 s | 量到 s |
+|---|---|---|---|
+| 重拳震地 Attack | 預警圓圈 | 0.15～1.35 | 0.150～1.317（最後一格淡出） |
+| | 蓄力光 | 0.15～1.30 | 0.150～1.267 |
+| | 命中（衝擊波、爆炸） | 1.35 | 1.350 |
+| | 收招 | 1.35～2.60 | 特效 1.93 收完，動作 2.60 回待機 |
+| 魔導核心噴射 AttackCoreBlast | 核心蓄力光 | 0.20～1.60 | 0.200～1.583 |
+| | 扇形預警 | 0.20～1.60 | 0.200～1.583（噴射前一格消失） |
+| | 火焰噴射 | 1.60～2.30 | 1.600～2.283 |
+| | 命中（地裂＋塵環） | 1.65／1.90／2.15 | 1.650／1.900／2.150 |
+| | 收招 | 2.30～3.00 | 事件 `end` 3.00；動作最後一格＝待機 |
+
+- 預警、攻擊、命中、收招時間全部一致。
+- 噴射畫面調整（本次）：粒子不再加阻力，火焰會沿扇形往前噴；扇形顏色壓暗，避免在亮地面洗成白色；命中改成地裂＋塵環（原本的大爆炸閃光會蓋住噴射）。
+- 截圖：`results/combat-vfx-<run>` 分支的 `monster-showcase/`（每隻每組動作 4 格，M014 兩種攻擊各 8 個關鍵格）。
+
+## 14. 給 B、D 的補充
+
+- B：尺寸、出生區與 §7 相同，沒有變。展示頁的碰撞綠圈可以直接拿來核對通道寬度。
+- D：
+  - Boss 取消：伺服器送 Boss 技能取消（被打斷、死亡）時，客戶端呼叫 `cancel()`，預警會 0.18 秒淡出、不再出現噴射與命中。
+  - 玩家施放取消：照 §11，不用改。
+  - 命中時間與事件表與 §10 相同，展示頁 E2E 已驗證時間一致。
