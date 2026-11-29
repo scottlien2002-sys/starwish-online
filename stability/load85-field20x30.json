@@ -1,0 +1,171 @@
+{
+  "note": "CI／本機伺服器數據，不是 iPhone 實機結果（iPhone 畫面效能由實機測試填寫）",
+  "limits": {
+    "tickAvgMs": 10,
+    "tickMaxMs": 50,
+    "maxCorrectionCm": 200,
+    "positionMaxCm": 5
+  },
+  "env": {
+    "node": "v22.23.5",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "cores": 4,
+    "memGB": 15.3,
+    "ci": true
+  },
+  "crashed": false,
+  "scenarios": [
+    {
+      "players": 20,
+      "durationS": 1800,
+      "joinMs": 1123,
+      "onlineAtStart": 20,
+      "onlineAtEnd": 20,
+      "notOnline": [],
+      "laggedBots": 4,
+      "server": {
+        "cpuPctAvg": 3.6,
+        "cpuPctMax": 9.5,
+        "rssMBMax": 155,
+        "rssGrowthMB": 5.3,
+        "heapGrowthMB": -2.9,
+        "heapMBMax": 40,
+        "tickAvgMs": 0.744,
+        "tickMaxMs": 3.785,
+        "bytesOutPerSecAvg": 266180,
+        "bytesInPerSecAvg": 23958,
+        "msgsOutPerSecAvg": 441,
+        "bytesOutPerPlayerPerSec": 13309
+      },
+      "clients": {
+        "cmdsOk": 4766,
+        "cmdErrors": {
+          "busy": 1019,
+          "target_dead": 278,
+          "out_of_range": 1137,
+          "down": 982,
+          "no_combat_here": 4725
+        },
+        "castsSeen": 4764,
+        "displacements": 2503,
+        "reconnects": 898,
+        "drops": 898,
+        "maxCorrectionCm": 164,
+        "snapCorrections": 0,
+        "duplicateEvents": 0,
+        "positionPairs": 252,
+        "positionMaxCm": 0,
+        "positionMovingAtStop": [],
+        "positionPairsSettled": 0,
+        "positionMaxCmSettled": 0,
+        "positionSettleMs": 0,
+        "positionUnsettled": 0,
+        "positionDiag": []
+      },
+      "junk": {
+        "sent": 17606,
+        "reopened": 346
+      },
+      "boss": null,
+      "duplicates": {
+        "hits": 0,
+        "dies": 0,
+        "exp": 0,
+        "hitsSeen": 29743,
+        "diesSeen": 7889,
+        "expEvents": 1190
+      },
+      "internal": {
+        "first": {
+          "pending": 0,
+          "locks": 0,
+          "resolvedCasts": 0,
+          "events": 0,
+          "loot": 0,
+          "bossActive": 0,
+          "bossLog": 0,
+          "hitAudit": 0,
+          "threat": 0,
+          "dmgBy": 0,
+          "buffs": 0,
+          "srv_conns": 21,
+          "srv_live": 21,
+          "srv_rooms": 2,
+          "srv_ledger": 0,
+          "srv_slowTicks": 0,
+          "srv_gcLog": 2
+        },
+        "last": {
+          "pending": 0,
+          "locks": 0,
+          "resolvedCasts": 0,
+          "events": 0,
+          "loot": 63,
+          "bossActive": 0,
+          "bossLog": 0,
+          "hitAudit": 128,
+          "threat": 1,
+          "dmgBy": 6,
+          "buffs": 0,
+          "srv_conns": 20,
+          "srv_live": 23,
+          "srv_rooms": 2,
+          "srv_ledger": 3897,
+          "srv_slowTicks": 0,
+          "srv_gcLog": 200
+        },
+        "killsSettled": 707,
+        "duplicateKillsBlocked": 0,
+        "duplicateHitsBlocked": 0,
+        "afterGrace": {
+          "pending": 0,
+          "locks": 0,
+          "resolvedCasts": 0,
+          "events": 0,
+          "loot": 55,
+          "bossActive": 0,
+          "bossLog": 0,
+          "hitAudit": 128,
+          "threat": 0,
+          "dmgBy": 6,
+          "buffs": 0,
+          "srv_conns": 0,
+          "srv_live": 0,
+          "srv_rooms": 2,
+          "srv_ledger": 3897,
+          "srv_slowTicks": 0,
+          "srv_gcLog": 200
+        },
+        "leakOk": true,
+        "boundedOk": true,
+        "junkSessions": 346
+      },
+      "reach": {
+        "blocked": {
+          "acquire:height": 22,
+          "casts:height": 1
+        },
+        "attacksAccepted": 4766,
+        "hitsResolved": 2550,
+        "areaClamped": 0
+      },
+      "slowTicks": [],
+      "loopDelayMs": {
+        "p50": 10.1,
+        "p99": 11.5,
+        "max": 22.1
+      },
+      "gcRecent": {
+        "count": 200,
+        "maxMs": 2.49,
+        "totalMs": 111.7
+      },
+      "finalStats": {
+        "badMessages": 17606,
+        "kicked": 345
+      },
+      "samples": 1799,
+      "pass": true
+    }
+  ]
+}
