@@ -14,9 +14,10 @@ import { WebSocketServer, type WebSocket } from "ws";
 import { PerformanceObserver, monitorEventLoopDelay } from "node:perf_hooks";
 type IntervalHistogram = ReturnType<typeof monitorEventLoopDelay>;
 import { MAX_MESSAGE_BYTES, MOVE_SPEED, PROTOCOL_VERSION, RECONNECT_GRACE_MS, ROOM_CAPACITY, SNAPSHOT_HZ, STEP, TICK_HZ } from "../shared/constants.ts";
-import { isDevMapId, type ClientMsg, type ErrorMsg, type Gender, type HelloMsg, type InvMsg, type MapId, type ServerMsg } from "../shared/protocol.ts";
+import { isDevMapId, type ClientMsg, type ErrorMsg, type Gender, type HelloMsg, type InvMsg, type MapId, type ServerMsg, type BuildInfo } from "../shared/protocol.ts";
 import { EQUIP_SLOTS } from "../../src/core/gameSave.ts";
 import { elementRulesOf } from "./combat/elements.ts";
+import { buildInfo } from "./build.ts";
 import { loadOfficialJunkyard, B_JUNKYARD_HASHES, type OfficialJunkyard } from "./junkyard/officialMap.ts";
 import { FieldCombat } from "./combat/FieldCombat.ts";
 import { AuthService } from "./auth/AuthService.ts";
@@ -25,7 +26,7 @@ import { TradeBook, parseSide, type TradeOffer } from "./trade.ts";
 import type { CharacterRecord } from "./persistence/Store.ts";
 import { parseAppearance } from "../../src/core/gameSave.ts";
 import { RESPAWN_SLOTS } from "../../src/maps/village/layout.ts";
-import { getMap, registerJunkyard } from "../shared/maps.ts";
+import { getMap, registerJunkyard, setFieldNorthPortal, type PortalRule } from "../shared/maps.ts";
 import { Room, ServerPlayer, cooldownsWire, rebaseCombatClock } from "./Room.ts";
 import { TokenBucket, originAllowed, parseClientMsg, protocolOk, sanitizeName } from "./security.ts";
 import { RequestLedger } from "./RequestLedger.ts";
@@ -44,6 +45,14 @@ export interface ServerOptions {
   junkyardTest?: boolean;
   /** Stage 8.7R2：jytest 用哪一份地圖。test＝80 m 測試平地（預設）；official＝B 的正式垃圾場（要 dev＋junkyardTest；MP_JUNKYARD_MAP=official） */
   junkyardMap?: "test" | "official";
+  /**
+   * Stage 8.8：在整合環境開放星廢垃圾場（MP_JUNKYARD_OPEN=1，另外要 MP_JUNKYARD_MAP=official）。
+   * 開放後：原野北端傳送門 ↔ 垃圾場入口傳送陣（B 的資料）啟用；垃圾場的位置、經驗正常存檔；不需要 MP_DEV。
+   * 正式伺服器（Render）不設定 → 垃圾場不開放、傳送門不存在。公開開放由 A 統一處理。
+   */
+  junkyardOpen?: boolean;
+  /** Stage 8.8：E2E 測試掛鉤（MP_E2E_HOOKS=1；只在資料區 test 生效）。正式伺服器不設定 */
+  e2eHooks?: boolean;
   /** Stage 8.7R3（只給自動測試）：垃圾場怪物 AI 的個別覆寫；正式伺服器不設定（＝JY_BEHAVIOR_OVERRIDES，目前是空的） */
   jyOverrides?: Readonly<Record<string, import("./junkyard/junkyardTest.ts").JyBehaviorOverride>>;
   /** Stage 8.7 測試用：屬性規則（"test"＝測試相剋表；未設定＝倍率一律 1.0） */
@@ -146,6 +155,10 @@ export class GameServer {
     slowTicks: 0,
     progressSaved: 0,
     starterKits: 0,
+    /** Stage 8.8：目的地地圖沒有開放、拒絕傳送的次數 */
+    transfersRefused: 0,
+    /** Stage 8.8：E2E 掛鉤讓玩家倒地的次數（正式伺服器一定是 0） */
+    e2eForcedDowns: 0,
   };
   /** 非同步指令（撿取、背包移動、裝備）的重複請求防護：同一角色同一 requestId 只執行一次 */
   private readonly asyncLedger = new Map<string, Promise<{ ok: boolean; data?: unknown; err?: string }>>();
@@ -172,9 +185,16 @@ export class GameServer {
     // 先建立兩張地圖的權威資料（原野地形約 0.3 秒），避免第一位玩家進入時卡頓
     getMap("village");
     getMap("starsprout");
-    if (this.opts.junkyardTest && this.opts.dev && this.opts.junkyardMap === "official") {
+    if (this.opts.junkyardMap === "official" && ((this.opts.junkyardTest && this.opts.dev) || this.opts.junkyardOpen)) {
       this.jyOfficial = await loadOfficialJunkyard();
       registerJunkyard(this.jyOfficial.authority);
+      if (this.opts.junkyardOpen) {
+        // Stage 8.8：開放垃圾場 → 兩座傳送門（B 的資料）
+        (this.jyOfficial.authority.portals as PortalRule[]).push(this.jyOfficial.portals.entry);
+        setFieldNorthPortal(this.jyOfficial.portals.fieldNorth);
+        this.build = { ...this.build, features: [...this.build.features, "junkyard"] };
+        this.log(`[junkyard] OPEN: ${this.jyOfficial.portals.fieldNorth.id} (${this.jyOfficial.portals.fieldNorth.x}, ${this.jyOfficial.portals.fieldNorth.z}) ⇄ ${this.jyOfficial.portals.entry.id} (${this.jyOfficial.portals.entry.x}, ${this.jyOfficial.portals.entry.z})`);
+      }
       const h = this.jyOfficial.hashes;
       const same = h.heights === B_JUNKYARD_HASHES.heights && h.walk === B_JUNKYARD_HASHES.walk;
       this.log(`[junkyard] official junkyard map from ${this.jyOfficial.source} (${this.jyOfficial.buildMs} ms, ${this.jyOfficial.spawns.length} spawns, hashes ${h.heights}/${h.walk} ${same ? "= B" : "≠ B " + B_JUNKYARD_HASHES.heights + "/" + B_JUNKYARD_HASHES.walk})`);
@@ -202,6 +222,8 @@ export class GameServer {
     this.log(`Starwish MP server listening on ${this.opts.tls ? "https/wss" : "http/ws"}://${this.opts.host}:${this.port}`);
   }
 
+  /** Stage 8.8：伺服器版本資訊（啟動時決定；junkyard 功能在載入正式地圖並開放後加入） */
+  build: BuildInfo = buildInfo();
   /** Stage 8.7R2：B 的正式垃圾場（只有 dev＋junkyardTest＋junkyardMap=official） */
   jyOfficial: OfficialJunkyard | null = null;
   private stopping = false;
@@ -209,7 +231,10 @@ export class GameServer {
 
   async stop(): Promise<void> {
     this.stopping = true;
-    if (this.jyOfficial) registerJunkyard(null);
+    if (this.jyOfficial) {
+      registerJunkyard(null);
+      if (this.opts.junkyardOpen) setFieldNorthPortal(null);
+    }
     this.gcObs?.disconnect();
     this.loopDelay?.disable();
     if (this.tickTimer) clearInterval(this.tickTimer);
@@ -233,7 +258,7 @@ export class GameServer {
       });
       return;
     }
-    if (url === "/health") return this.json(res, { ok: true, proto: PROTOCOL_VERSION });
+    if (url === "/health") return this.json(res, { ok: true, proto: PROTOCOL_VERSION, build: this.build });
     if (url === "/metrics") return this.json(res, this.metrics());
     if (url === "/mp") {
       res.writeHead(302, { location: "/mp/" });
@@ -272,6 +297,7 @@ export class GameServer {
       auth: { ...this.auth.stats, allowGuest: this.opts.allowGuest !== false },
       trades: { ...this.trades.stats },
       uptimeS: Math.round((Date.now() - this.startedAt) / 1000),
+      build: this.build,
       proto: PROTOCOL_VERSION,
       tickHz: TICK_HZ,
       connections: this.conns.size,
@@ -432,6 +458,15 @@ export class GameServer {
         const now = Date.now();
         const r = this.ledger.run(p.characterId, m.id, now, () => {
           if (m.k === "respawn") return this.respawn(p, live);
+          // Stage 8.8：E2E 測試掛鉤（只有 MP_E2E_HOOKS=1 且資料區是 test）：讓自己立刻倒地，驗證「倒地 → 回村 → 走回原野」流程
+          if (m.k === "dev_down") {
+            if (!this.opts.e2eHooks || this.store.realm !== "test") return { ok: false, err: "unknown_cmd" };
+            if (!live.room.combat) return { ok: false, err: "no_combat_here" };
+            if (p.down) return { ok: false, err: "already_down" };
+            live.room.combat.forceDown(p, live.room.clock);
+            this.stats.e2eForcedDowns++;
+            return { ok: true };
+          }
           if (m.k === "appearance") return this.changeAppearance(p, live, m.p);
           if (m.k === "atk" || m.k === "sk") return this.combatCmd(p, live, m.k, m.p);
           if (!sys?.onCommand) return { ok: false, err: "unknown_cmd" };
@@ -521,9 +556,9 @@ export class GameServer {
       live.player.lockEpoch = lockEpoch;
     } else {
       // Stage 8.7：jytest 只在 dev＋junkyardTest 都開啟時可以進入；其他情況照存檔地圖（存檔不會是 jytest：測試場景不存位置）
-      // Stage 8.7R3：junkyard（正式垃圾場）另外要求伺服器已載入 B 的地圖
-      const devOk = this.opts.dev && !!m.devMap && (m.devMap === "jytest" ? !!this.opts.junkyardTest : m.devMap === "junkyard" ? !!this.opts.junkyardTest && !!this.jyOfficial : true);
-      const map: MapId = devOk ? m.devMap! : isDevMapId(rec.map) ? "village" : rec.map;
+      // Stage 8.7R3／8.8：開發用出生地圖只在伺服器提供那張地圖時有效；存檔在垃圾場而伺服器沒開放 → 村莊
+      const devOk = this.opts.dev && !!m.devMap && this.mapAvailable(m.devMap);
+      const map: MapId = devOk ? m.devMap! : this.savedMapUsable(rec.map) ? rec.map : "village";
       const sp = devOk && m.devMap !== rec.map ? this.spawnPoint(map, null, null, 0) : this.spawnPoint(map, rec.x, rec.z, rec.yaw);
       const player = new ServerPlayer({ pid: this.nextPid++, characterId: rec.id, name: rec.name, gender: rec.gender, appearance: rec.appearance, x: sp.x, z: sp.z, yaw: sp.yaw, version: rec.version, lockEpoch });
       // 戰鬥狀態從資料庫載入（等級、經驗、金幣）；生命在重新登入時回滿（測試設定）
@@ -570,6 +605,8 @@ export class GameServer {
       cfg: { step: STEP, tickHz: TICK_HZ, snapHz: SNAPSHOT_HZ, speed: MOVE_SPEED, graceMs: this.opts.graceMs },
       // Stage 8.7R2：重連／重新整理後還在冷卻中的技能（冷卻結束的伺服器時間 ms）；沒有冷卻中的技能時是 {}
       cds: cooldownsWire(p.cs, live.room.clock, Date.now()),
+      // Stage 8.8：伺服器版本資訊（前端比對前後端版本）
+      build: this.build,
     });
     p.cs.statsDirty = true;
     void this.sendInventory(p);
@@ -676,9 +713,29 @@ export class GameServer {
   }
 
   /** 伺服器決定的換地圖：離開舊房間 → 放到目的地 → 通知客戶端（地圖世代 +1，舊輸入作廢） */
+  /** Stage 8.8：這台伺服器有沒有提供這張地圖 */
+  mapAvailable(map: MapId): boolean {
+    if (map === "village" || map === "starsprout") return true;
+    if (map === "jytest") return !!this.opts.dev && !!this.opts.junkyardTest;
+    return !!this.jyOfficial && (!!this.opts.junkyardOpen || (!!this.opts.dev && !!this.opts.junkyardTest));
+  }
+  /** 存檔裡的地圖能不能直接使用（垃圾場只有開放時才算；jytest 不存檔） */
+  private savedMapUsable(map: MapId): boolean {
+    return map === "village" || map === "starsprout" || (map === "junkyard" && !!this.opts.junkyardOpen && !!this.jyOfficial);
+  }
+  /** 位置、經驗是否寫入存檔 */
+  private persistentMap(map: MapId): boolean {
+    return map === "village" || map === "starsprout" || (map === "junkyard" && !!this.opts.junkyardOpen);
+  }
+
   private transfer(p: ServerPlayer, from: Room, to: { map: MapId; x: number; z: number; yaw: number }): void {
     const live = this.live.get(p.characterId);
     if (!live) return;
+    if (!this.mapAvailable(to.map)) {
+      // 伺服器沒有提供目的地地圖（例如未開放的垃圾場）：不傳送
+      this.stats.transfersRefused++;
+      return;
+    }
     from.remove(p.pid);
     this.cancelTrades(p.characterId, "map_changed");
     p.noteAudit("transfer", `→ ${to.map}`);
@@ -713,10 +770,10 @@ export class GameServer {
     p.down = false;
     p.disp = null;
     // Stage 8.7：測試場景裡倒地 → 在場景出生點復活（不送回村莊，測試可以連續進行）
-    if (isDevMapId(live.room.map)) {
-      const map = live.room.map;
-      this.transfer(p, live.room, { map, x: NaN, z: NaN, yaw: 0 });
-      return { ok: true, data: { map } };
+    // jytest（80 m 測試平地）在場景內復活；其他地圖（含垃圾場）一律回星芽村（Stage 8.8：死亡回村）
+    if (live.room.map === "jytest") {
+      this.transfer(p, live.room, { map: "jytest", x: NaN, z: NaN, yaw: 0 });
+      return { ok: true, data: { map: "jytest" } };
     }
     this.transfer(p, live.room, { map: "village", x: slot.x, z: slot.z, yaw: slot.yaw });
     return { ok: true, data: { map: "village" } };
@@ -738,8 +795,8 @@ export class GameServer {
   // ---------------- 存檔 ----------------
   private persist(live: Live, force = false, progressOnly = false): Promise<void> {
     if (this.stopping) return Promise.resolve();
-    // Stage 8.7：測試場景（jytest、junkyard）的位置、經驗不寫入存檔
-    if (isDevMapId(live.room.map)) {
+    // Stage 8.7／8.8：測試場景（jytest；未開放時的 junkyard）的位置、經驗不寫入存檔
+    if (!this.persistentMap(live.room.map)) {
       live.player.cs.progressDirty = false;
       return Promise.resolve();
     }
@@ -995,6 +1052,8 @@ export function optionsFromEnv(env: NodeJS.ProcessEnv, store?: CharacterStore): 
     // Stage 8.7：星廢垃圾場測試場景（壓力測試用；Render 正式環境不設定）
     junkyardTest: env.MP_JUNKYARD_TEST === "1",
     junkyardMap: env.MP_JUNKYARD_MAP === "official" ? "official" : "test",
+    junkyardOpen: env.MP_JUNKYARD_OPEN === "1",
+    e2eHooks: env.MP_E2E_HOOKS === "1",
     elementRules: env.MP_ELEMENT_RULES === "test" ? "test" : "neutral",
     graceMs: Number(env.MP_GRACE_MS ?? RECONNECT_GRACE_MS),
     roomCapacity: Number(env.MP_ROOM_CAPACITY ?? ROOM_CAPACITY),

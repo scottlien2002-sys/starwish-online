@@ -462,6 +462,8 @@ export class NetClient {
    * 舊伺服器沒有 cds／until 時，只有 cast.cd 這個來源（cooldownSource 記錄 "none"）。
    */
   readonly cooldownUntil = new Map<string, number>();
+  /** Stage 8.8：伺服器版本資訊（welcome.build；舊伺服器是 null） */
+  serverBuild: import("../shared/protocol.ts").BuildInfo | null = null;
   cooldownSource: "none" | "server" = "none";
   readonly cooldownStats = { fromWelcome: 0, fromMap: 0, fromCast: 0, fromReject: 0 };
   /** 還在冷卻中的技能與剩餘毫秒（已過期的自動略過） */
@@ -554,6 +556,7 @@ export class NetClient {
         this.stats.pid = m.pid;
         if (this.setServerCooldowns(m.cds)) this.cooldownStats.fromWelcome++;
         else if (!m.resumed) this.cooldownUntil.clear();
+        this.serverBuild = m.build ?? null;
         this.opts.onEvent?.({ type: "welcome", resumed: m.resumed, pid: m.pid, map: m.map });
         return;
       }

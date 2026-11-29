@@ -11,6 +11,17 @@
  *   地圖代碼沿用 B 已經使用的 "junkyard"；公開傳送門關閉，正式開放由 A 統一安排。
  */
 export type DevMapId = "jytest" | "junkyard";
+/** Stage 8.8：伺服器版本資訊（/health、/metrics、welcome）。commit／branch 沒有設定時是 "local" */
+export interface BuildInfo {
+  commit: string;
+  branch: string;
+  startedAt: string;
+  proto: number;
+  /** 伺服器接受的最低客戶端協定版本 */
+  minClientProto: number;
+  /** 伺服器支援的選填功能（見 server/build.ts） */
+  features: string[];
+}
 export type MapId = GameMapId | DevMapId;
 /** 遊戲畫面（客戶端場景）有的地圖 */
 export type GameMapId = "village" | "starsprout";
@@ -127,6 +138,8 @@ export interface WelcomeMsg {
   cfg: { step: number; tickHz: number; snapHz: number; speed: number; graceMs: number };
   /** Stage 8.7R2（選填）：還在冷卻中的技能 → 冷卻結束的伺服器時間（ms，與 cast.st 同一個時鐘）。新伺服器一律送（沒有就是 {}）；舊伺服器沒有這個欄位 */
   cds?: Record<string, number>;
+  /** Stage 8.8（選填）：伺服器版本資訊；舊伺服器沒有 */
+  build?: BuildInfo;
 }
 export interface SnapMsg {
   t: "snap";

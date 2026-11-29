@@ -326,7 +326,7 @@ export class FieldCombat {
     if (!r.ok) this.noteReach("casts", r.why);
     return r;
   }
-  private noteReach(where: "casts" | "hits" | "monster" | "boss" | "acquire", why: string): void {
+  private noteReach(where: "casts" | "hits" | "monster" | "boss" | "acquire" | "support", why: string): void {
     const c = (this.counters.reachBlocked ??= {});
     const k = `${where}:${why}`;
     c[k] = (c[k] ?? 0) + 1;
@@ -529,6 +529,11 @@ export class FieldCombat {
       if (!target.connected) return this.rejectTarget("target_dead", "player_offline");
       if (target.down || target.cs.hp <= 0) return this.rejectTarget("target_dead", "player_down");
       if (target !== p && Math.hypot(target.x - p.x, target.z - p.z) > s.range + R.latencySlack) return this.rejectTarget("out_of_range", "out_of_range");
+      // Stage 8.8：輔助技能也不能跨樓層、穿牆（斜坡、階梯算同一層）
+      if (target !== p) {
+        const rc = this.reachTo(p, { x: target.x, z: target.z }, "support");
+        if (!rc.ok) return this.rejectTarget("out_of_range", reachWhy(rc.why));
+      }
     }
     const cdUntil = p.cs.cds.get(s.id) ?? 0;
     if (nowS < cdUntil - R.cooldownSlack) return { ...this.reject("skill_cooldown"), cdUntil };
@@ -574,7 +579,15 @@ export class FieldCombat {
     this.markResolved(h.castId, key);
     const t = h.targetPid ? this.host.get(h.targetPid) : undefined;
     // A §7：已施放的照常播完；生效時目標失效 → 效果落空（不換目標、不退還 MP／冷卻）
-    const lost = !t ? 1 : !t.connected ? 2 : t.down || t.cs.hp <= 0 ? 3 : t !== p && Math.hypot(t.x - p.x, t.z - p.z) > s.range + R.latencySlack + R.impactSlack ? 4 : 0;
+    let lost: 0 | 1 | 2 | 3 | 4 = !t ? 1 : !t.connected ? 2 : t.down || t.cs.hp <= 0 ? 3 : t !== p && Math.hypot(t.x - p.x, t.z - p.z) > s.range + R.latencySlack + R.impactSlack ? 4 : 0;
+    // Stage 8.8：生效時再看高度與視線（施放後目標走到別的樓層或牆後 → 落空，mr＝4）
+    if (!lost && t && t !== p) {
+      const rc = reachCheck(this.world(), { x: p.x, z: p.z }, { x: t.x, z: t.z }, "support");
+      if (!rc.ok) {
+        this.noteReach("support", rc.why);
+        lost = 4;
+      }
+    }
     if (lost) {
       this.counters.supportFizzled = (this.counters.supportFizzled ?? 0) + 1;
       if (s.effect.kind === "heal") this.emit({ k: "heal", c: h.castId, p: p.pid, t: h.targetPid ?? 0, n: 0, hp: t?.cs.hp ?? 0, ms: 1, mr: lost as 1 | 2 | 3 | 4 });
@@ -1075,17 +1088,27 @@ export class FieldCombat {
       p.act = ANIM.Hurt;
       p.actSeq++;
     }
-    if (p.cs.hp === 0) {
-      p.down = true;
-      p.cs.downAt = nowS;
-      p.queue.length = 0;
-      p.state.speed = 0;
-      p.disp = null;
-      this.counters.playersDowned++;
-      this.emit({ k: "down", p: p.pid });
-      for (const mm of this.monsters) mm.threat.delete(p.pid);
-    }
+    if (p.cs.hp === 0) this.markDown(p, nowS);
     return dmg;
+  }
+
+  /** 生命歸零 → 倒地（怪物攻擊、Boss 技能、E2E 掛鉤共用同一段） */
+  private markDown(p: ServerPlayer, nowS: number): void {
+    p.down = true;
+    p.cs.downAt = nowS;
+    p.queue.length = 0;
+    p.state.speed = 0;
+    p.disp = null;
+    this.counters.playersDowned++;
+    this.emit({ k: "down", p: p.pid });
+    for (const mm of this.monsters) mm.threat.delete(p.pid);
+  }
+
+  /** Stage 8.8：E2E 掛鉤（GameServer 已檢查 MP_E2E_HOOKS 與資料區）：生命歸零並倒地，之後照一般規則自動回村 */
+  forceDown(p: ServerPlayer, nowS: number): void {
+    p.cs.hp = 0;
+    p.cs.statsDirty = true;
+    this.markDown(p, nowS);
   }
 
   /** Stage 8.7：Boss 範圍技能（開始、到時間的命中、取消、結束） */

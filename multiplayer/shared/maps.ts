@@ -124,6 +124,17 @@ export function getMap(id: MapId): MapAuthority {
 }
 
 /**
+ * Stage 8.8：原野北端 → 星廢垃圾場的傳送門（B 的 FIELD_NORTH_PORTAL）。null＝移除（預設沒有）。
+ * 只有伺服器開放垃圾場（MP_JUNKYARD_OPEN）時才加上；房間每格讀取同一個陣列，所以立即生效。
+ */
+export const FIELD_NORTH_ID = "field-north";
+export function setFieldNorthPortal(rule: PortalRule | null): void {
+  const list = getMap("starsprout").portals as PortalRule[];
+  for (let i = list.length - 1; i >= 0; i--) if (list[i]!.id === (rule?.id ?? FIELD_NORTH_ID)) list.splice(i, 1);
+  if (rule) list.push(rule);
+}
+
+/**
  * Stage 8.7R3：星廢垃圾場正式地圖（B 的權威資料，見 server/junkyard/officialMap.ts）。傳 null 取消登記。
  * 注意：快取是整個程序共用的；同一個程序裡的所有伺服器都會看到同一份。
  */

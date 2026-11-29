@@ -222,4 +222,17 @@ CREATE TABLE IF NOT EXISTS trade_log (
   detail      jsonb NOT NULL,
   created_at  timestamptz NOT NULL DEFAULT now()
 );
-INSERT INTO schema_meta(key, value) VALUES ('schema_version', '8.5') ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
+-- Stage 8.8：地圖代碼加上星廢垃圾場（只放寬允許值，不刪資料；舊伺服器讀到 junkyard 會當成村莊）
+DO $$
+DECLARE c text;
+BEGIN
+  SELECT conname INTO c FROM pg_constraint
+   WHERE conrelid = 'characters'::regclass AND contype = 'c' AND pg_get_constraintdef(oid) LIKE '%map_id%';
+  IF c IS NOT NULL AND c <> 'characters_map_id_check_v2' THEN
+    EXECUTE format('ALTER TABLE characters DROP CONSTRAINT %I', c);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'characters_map_id_check_v2') THEN
+    ALTER TABLE characters ADD CONSTRAINT characters_map_id_check_v2 CHECK (map_id IN ('village', 'starsprout', 'junkyard'));
+  END IF;
+END $$;
+INSERT INTO schema_meta(key, value) VALUES ('schema_version', '8.8') ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;

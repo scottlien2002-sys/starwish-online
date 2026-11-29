@@ -26,8 +26,9 @@ export type Occluder =
  * - jump：帶跳躍的技能（跳斬；伺服器的技能位移，不是玩家自由跳躍）
  * - monster：怪物一般攻擊
  * - boss：Boss 範圍技能
+ * - support：輔助技能對友方（補血；Stage 8.8）——不能跨樓層、穿牆生效；斜坡、階梯照常（同一層判斷）。對自己不檢查
  */
-export type ReachKind = "melee" | "area" | "ranged" | "jump" | "monster" | "boss";
+export type ReachKind = "melee" | "area" | "ranged" | "jump" | "monster" | "boss" | "support";
 
 export const REACH_TEST_RULES = {
   provisional: true as const,
@@ -39,7 +40,7 @@ export const REACH_TEST_RULES = {
   stepMin: 0.35,
   stepMul: 1.15,
   /** 不同層時允許的站立高度差（公尺） */
-  floorTolerance: { melee: 0.8, area: 0.8, ranged: 1.6, jump: 2.2, monster: 0.8, boss: 1.0 } as Record<ReachKind, number>,
+  floorTolerance: { melee: 0.8, area: 0.8, ranged: 1.6, jump: 2.2, monster: 0.8, boss: 1.0, support: 0.8 } as Record<ReachKind, number>,
   /** 視線：攻擊者眼睛高度、目標身體中心高度、地面要高出直線多少才算擋住（公尺） */
   eyeHeight: 1.2,
   targetHeight: 0.9,
@@ -47,8 +48,8 @@ export const REACH_TEST_RULES = {
   /** 兩端各留多少距離不檢查地形視線（腳邊的小起伏不算） */
   losEndSkip: 0.5,
   /** 哪些類別檢查地形視線、碰撞視線 */
-  terrainLos: { melee: true, area: true, ranged: true, jump: true, monster: true, boss: true } as Record<ReachKind, boolean>,
-  wallLos: { melee: true, area: true, ranged: true, jump: true, monster: true, boss: true } as Record<ReachKind, boolean>,
+  terrainLos: { melee: true, area: true, ranged: true, jump: true, monster: true, boss: true, support: true } as Record<ReachKind, boolean>,
+  wallLos: { melee: true, area: true, ranged: true, jump: true, monster: true, boss: true, support: true } as Record<ReachKind, boolean>,
 };
 export type ReachRules = typeof REACH_TEST_RULES;
 

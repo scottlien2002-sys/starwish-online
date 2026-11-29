@@ -103,6 +103,33 @@ test("PostgreSQL：被新連線取得工作階段鎖後，舊連線的寫入被�
   writeFileSync(new URL("../reports/pg-results.json", import.meta.url), JSON.stringify(results, null, 2));
 });
 
+test("PostgreSQL（Stage 8.8）：可以存星廢垃圾場位置並讀回；被取代的舊工作階段鎖不能寫經驗、外觀、裝備（與記憶體版相同）", { skip }, async () => {
+  const s = await PgStore.open({ url: url!, realm: "test", ssl: "disable" });
+  const { character } = await s.createGuest("垃圾場", "female", { hair: "hair01", hairColor: null, weapon: "staff" }, 0);
+  const e1 = await s.acquireLock(character.id);
+  const w = await s.savePosition(character.id, 1, e1, { map: "junkyard", x: 0, z: -124, yaw: 0 });
+  assert.equal(w.ok, true, JSON.stringify(w));
+  const back = await s.get(character.id);
+  assert.equal(back?.map, "junkyard");
+  assert.deepEqual([back?.x, back?.z], [0, -124]);
+  // 新連線取得鎖之後：舊 epoch 的寫入一律被拒，新 epoch 可以
+  const e2 = await s.acquireLock(character.id);
+  assert.ok(e2 > e1);
+  const staleProgress = await s.saveProgress(character.id, e1, 5, 999);
+  const staleLook = await s.saveAppearance(character.id, e1, { hair: "hair01", hairColor: "#ff0000", weapon: "staff" });
+  const staleEquip = await s.equip(character.id, e1, "weapon", null);
+  const okProgress = await s.saveProgress(character.id, e2, 1, 12);
+  results.junkyardAndLock = { saved: w, map: back?.map, staleProgress, staleLook, staleEquip, okProgress };
+  assert.equal(staleProgress, false);
+  assert.equal(staleLook, false);
+  assert.equal(staleEquip, false);
+  assert.equal(okProgress, true);
+  const after = await s.get(character.id);
+  assert.equal(after?.exp, 12, "只有新連線的寫入生效");
+  assert.equal(after?.appearance.hairColor ?? null, null);
+  await s.close();
+});
+
 test("PostgreSQL（Stage 8.2）：原野擊殺＋撿取 → 伺服器重啟後等級／經驗／金幣／背包／裝備還在；撿取與起始裝備不重複入帳", { skip }, async () => {
   type Cmd = { type: "cmd"; id: string; ok: boolean; dup: boolean; err?: string };
   const cmd = async (b: Bot, k: string, p: unknown, id?: string): Promise<Cmd> => {

@@ -13,7 +13,8 @@
  */
 import { fileURLToPath } from "node:url";
 import { resolve as resolvePath } from "node:path";
-import type { MapAuthority } from "../../shared/maps.ts";
+import type { MapAuthority, PortalRule } from "../../shared/maps.ts";
+import type { MapId } from "../../shared/protocol.ts";
 import type { Occluder } from "../../shared/reach.ts";
 import type { FieldTerrainQuery } from "../../../src/game/fieldTerrainQuery.ts";
 
@@ -40,6 +41,13 @@ export interface OfficialJunkyard {
   parity: Record<string, unknown> | null;
   /** 視線阻隔用的碰撞物數量（矩形全部＋半徑 ≥ 0.6 m 的圓） */
   occluders: number;
+  /**
+   * Stage 8.8：B 的傳送門資料（src/game/junkyardPortals.ts）
+   * - fieldNorth：原野北端 (0, 82) → 垃圾場抵達點 (0, −124)
+   * - entry：垃圾場入口 (0, −134) → 原野北端抵達點 (0, 75)
+   * 只有伺服器開放垃圾場時才放進地圖（GameServer）；B 的原始資料 open:false 不變。
+   */
+  portals: { fieldNorth: PortalRule; entry: PortalRule };
   zones: { id: string; monster: string; x: number; z: number; r: number; leash: number; cap: number; aggro: number }[];
   arena: { x: number; z: number; r: number; y: number };
   arrival: { x: number; z: number; yaw: number };
@@ -85,6 +93,9 @@ export async function loadOfficialJunkyard(dir: string = officialJunkyardDir()):
   const terrainMod = (await import(base + "terrain.ts")) as { WalkGrid: new () => { heights: Float32Array; walk: Uint8Array } };
   const authMod = (await import(base + "authority.ts")) as { createJunkyardAuthority: (id: string, grid: unknown) => BJyAuthority; junkyardParity?: (a: unknown, grid: unknown) => Record<string, unknown> };
   const layoutMod = (await import(base + "layout.ts")) as { JUNKYARD_ARRIVAL: { x: number; z: number; yaw: number } };
+  type BPortal = { id: string; x: number; z: number; triggerR: number; armR?: number; to: { map: string; x: number; z: number; yaw: number } };
+  const portalMod = (await import(base + "../../game/junkyardPortals.ts")) as { FIELD_NORTH_PORTAL: BPortal; JUNKYARD_ENTRY: BPortal };
+  const rule = (p: BPortal): PortalRule => ({ id: p.id, x: p.x, z: p.z, triggerR: p.triggerR, armR: p.armR ?? p.triggerR + 1, to: { map: p.to.map as MapId, x: p.to.x, z: p.to.z, yaw: p.to.yaw } });
   const grid = new terrainMod.WalkGrid();
   const jy = authMod.createJunkyardAuthority("junkyard", grid);
   const buildMs = Math.round(performance.now() - t0);
@@ -112,6 +123,7 @@ export async function loadOfficialJunkyard(dir: string = officialJunkyardDir()):
     authority,
     parity,
     occluders: occluders.length,
+    portals: { fieldNorth: rule(portalMod.FIELD_NORTH_PORTAL), entry: rule(portalMod.JUNKYARD_ENTRY) },
     spawns: jy.monsterSpawnPoints.map((p) => ({ code: p.monster, zone: p.zone, x: p.x, z: p.z, y: p.y })),
     areas: jy.monsterSpawnPoints.map((p) => (zoneOf.get(p.zone)?.boss ? { x: jy.arena.x, z: jy.arena.z, r: jy.arena.r, why: "boss_arena" } : null)),
     zones: jy.monsterZones.map((z) => ({ id: z.id, monster: z.monster, x: z.x, z: z.z, r: z.r, leash: z.leash, cap: z.cap, aggro: z.aggroR })),

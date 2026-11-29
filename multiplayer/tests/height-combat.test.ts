@@ -263,3 +263,45 @@ test("Stage 8.7R3 Boss 範圍技能也看高度：Boss 放在高架步道上施�
     await srv.stop();
   }
 });
+
+test("Stage 8.8 輔助技能也看高度與地圖：步道上補不到下面的隊友；階梯上可以補；不同地圖的隊友補不到", { skip }, async () => {
+  const srv = await startServer({ junkyardTest: true, junkyardMap: "official" });
+  const a = new JBot(srv, "hcHealA");
+  const b = new JBot(srv, "hcHealB");
+  const c = new Bot(srv, { name: "hcHealField", devMap: "starsprout" } as never);
+  try {
+    await a.online();
+    await b.online();
+    await c.online();
+    for (const x of [a, b]) tank(srv, x);
+    sp(srv, b).cs.hp = 50000; // 受傷，補血才有效果
+    // 1. 步道 W1（高 10 m）上補旁邊地面（6 m）的隊友 → height_blocked，不進冷卻
+    place(srv, a, -101.5, -19);
+    place(srv, b, -100.0, -19);
+    await sleep(150);
+    const r1 = await cmd(a, "sk", { s: "test_heal", tp: b.c.pid });
+    assert.deepEqual(errWhy(r1), { err: "out_of_range", why: "height_blocked" });
+    assert.equal(sp(srv, a).cs.cds.has("test_heal"), false, "被擋下不進冷卻");
+    // 2. 階梯 S1（同一層，高低差 0.85 m）→ 可以補
+    place(srv, a, -103, -44);
+    place(srv, b, -103, -42.3);
+    await sleep(150);
+    const hp0 = sp(srv, b).cs.hp;
+    const r2 = await cmd(a, "sk", { s: "test_heal", tp: b.c.pid });
+    assert.equal(r2.ok, true, `階梯上可以補：${JSON.stringify(errWhy(r2))}`);
+    await a.until(() => sp(srv, b).cs.hp > hp0, 4000, "healed on stairs");
+    // 3. 不同地圖（c 在原野）→ 補不到（伺服器找不到同一張地圖的這個玩家）
+    await sleep(3200); // test_heal 冷卻 3 秒
+    const r3 = await cmd(a, "sk", { s: "test_heal", tp: c.c.pid });
+    assert.deepEqual(errWhy(r3), { err: "target_dead", why: "player_not_here" });
+    // 4. 守護（只能對自己）不受高度影響
+    const r4 = await cmd(a, "sk", { s: "test_guard" });
+    assert.equal(r4.ok, true, `守護 ${r4.err}`);
+    results.support = { bridge: errWhy(r1), stairs: r2.ok, healed: sp(srv, b).cs.hp - hp0, otherMap: errWhy(r3), guard: r4.ok, counters: cb(srv, a).counters.reachBlocked };
+  } finally {
+    a.stop();
+    b.stop();
+    c.stop();
+    await srv.stop();
+  }
+});

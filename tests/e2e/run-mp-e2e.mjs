@@ -442,7 +442,20 @@ try {
     P.recording = true;
     return true;
   }
+  // Stage 8.8：E2E 強制倒地（MP_E2E_FORCE_DOWN=A,B；伺服器要 MP_E2E_HOOKS=1）——在斷線檢查前讓玩家倒地，
+  // 確定觸發「倒地 → 回村 → 走回原野」的處理（8.7R3 修正後 CI 一直沒有實際觸發）
+  const FORCE_DOWN = (process.env.MP_E2E_FORCE_DOWN ?? "").split(",").map((x) => x.trim()).filter((x) => x === "A" || x === "B");
+  async function forceDown(P, who, when) {
+    await P.page.evaluate(() => window.__mpWorld.client.command("dev_down")).catch(() => null);
+    let down = false;
+    for (let i = 0; i < 40 && !down; i++) {
+      await sleep(250);
+      down = await P.page.evaluate(() => !!(window.__mpWorld?.client?.down || window.__mpWorld?.client?.self?.down)).catch(() => false) || !(await inField(P));
+    }
+    ((results.samples.forcedDown ??= [])).push({ who, when, down });
+  }
   async function ensureBInField(when) {
+    if (when === "before-reconnect") for (const who of FORCE_DOWN) await forceDown(who === "A" ? A : B, who, when);
     await bringBack(B, "B", when);
     await bringBack(A, "A", when);
     fb = (await finfo(B).catch(() => null)) ?? fb;
@@ -502,6 +515,10 @@ try {
   })());
   void mHits;
   await ensureBInField("before-reconnect");
+  if (FORCE_DOWN.length) {
+    const back = results.samples.downedByServer ?? [];
+    check("E2E 強制倒地：倒地的玩家都由伺服器送回村莊、再走回原野（A、B 都會被帶回）", FORCE_DOWN.every((w) => results.samples.forcedDown?.some((f) => f.who === w && f.down) && back.some((d) => d.who === w && d.when === "before-reconnect")) && (await inField(A)) && (await inField(B)), { forced: results.samples.forcedDown, back });
+  }
   await B.page.waitForFunction(() => window.__mpWorld?.client?.state === "online", null, { timeout: 60000 });
   // ---------- 斷線重連（B） ----------
   // Stage 8.7：記下斷線前的重連次數 → 只等「這一次」的重連（8.6R 的重連不可見追蹤）
