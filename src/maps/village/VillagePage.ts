@@ -44,6 +44,7 @@ import { artCameraDistance } from "./artCamera.ts";
 import { TourRunner, tourPoints, type TourEvent } from "./tour.ts";
 import type { VillageArtState } from "./VillageArtP3.ts";
 import type { VillageArtFull } from "./VillageArtFull.ts";
+import { applyStarwishToon, TOON_PROFILES, type ToonHandle, toonFlag, toonProfileFromUrl } from "../../render/starwishToon.ts";
 import type { VillageInteract } from "./VillageInteract.ts";
 import { type DiagStep, diagSteps, type FrameMark, type FrameSummary, SHADOW_LABEL, splitFrameStats, type VillagePerfConfig, villagePerfConfig } from "./villagePerf.ts";
 import { VillageShadows } from "./villageShadows.ts";
@@ -186,6 +187,7 @@ class VillagePage {
   /** 全村整合（&art=full）：三批正式候選美術＋洛恩 V2.1＋NPC／傳送門互動 */
   private readonly artFull: boolean;
   private full: VillageArtFull | null = null;
+  private toon: ToonHandle | null = null;
   private fullStatus = "off";
   private interact: VillageInteract | null = null;
   /** Stage 6.7：南方傳送陣「踩入自動傳送」（與 Claude A Stage 7.1 同一套判定：PortalTrigger＋VILLAGE_SOUTH_PORTAL，觸發半徑 2.6 m） */
@@ -297,6 +299,8 @@ class VillagePage {
         upgradeSky66(scene, SKY_COLORS);
         this.foliage = buildFoliage66(scene, this.tier, this.tier !== "low");
       }
+      // 2026-11-29 世界美術統一：星願共用卡通材質原型（&toon=0 關閉對照）；只套地圖材質，角色／NPC／特效排除
+      if (toonFlag(true)) this.toon = applyStarwishToon(scene, toonProfileFromUrl(TOON_PROFILES.village));
       // Stage 6.5：正式玩家角色（高畫質＝HQ、中／低＝Lite）。&char=simple 可改回簡易角色（比較用）
       if (params.get("char") !== "simple") {
         this.charStatus = "loading";
@@ -1101,6 +1105,12 @@ class VillagePage {
       shotOrtho: (half: number, cx?: number, cz?: number) => shotOrtho(this, half, cx, cz),
       /** 2026-11-29 星芽村 V3：正式資產匯入報告（manifest 空白時 placed 為空） */
       v3: () => this.full?.v3 ?? null,
+      /** 2026-11-29 共用卡通材質：套用數量、即時開關（對照圖用） */
+      perfNow: () => ({ draws: this.perf.drawCalls, tris: Math.round(this.scene.getActiveIndices() / 3), materials: this.scene.materials.length, textures: this.scene.textures.length, meshes: this.scene.getActiveMeshes().length }),
+      toon: (on?: boolean) => {
+        if (on !== undefined) this.toon?.setOn(on);
+        return { applied: this.toon?.count() ?? 0, names: this.toon?.names() ?? [] };
+      },
       /** Stage 6.6 美術升級狀態（外觀開關、草叢小花數量與面數） */
       art66: () => ({ look: this.look66, foliage: this.foliage?.stats ?? null, lighting: { exposure: this.scene.imageProcessingConfiguration.exposure, contrast: this.scene.imageProcessingConfiguration.contrast } }),
       freeze: (on: boolean) => {
