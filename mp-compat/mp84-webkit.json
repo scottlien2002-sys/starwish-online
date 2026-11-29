@@ -1,0 +1,130 @@
+{
+ "browser": "webkit",
+ "site": "https://scottlien2002-sys.github.io/starwish-online/preview-mp84",
+ "server": "https://starwish-mp-test.onrender.com",
+ "checks": [
+  {
+   "name": "伺服器 /health 正常",
+   "ok": true,
+   "detail": {
+    "ok": true,
+    "proto": 3
+   }
+  },
+  {
+   "name": "兩位玩家都用舊預覽上線（協定相容，沒有版本錯誤）",
+   "ok": true
+  },
+  {
+   "name": "村莊互相看見",
+   "ok": true,
+   "detail": {
+    "a": [
+     {
+      "id": 10,
+      "name": "相容B",
+      "loaded": true,
+      "state": "Idle",
+      "pos": [
+       -10.8,
+       6.3
+      ],
+      "yaw": 2.094,
+      "link": 0,
+      "parts": 0,
+      "file": "novice_c10b5b_female_remote.glb",
+      "weapon": "staff",
+      "hairTinted": 0,
+      "lod": "near",
+      "hairColor": null,
+      "gender": "female"
+     },
+     {
+      "id": 12,
+      "name": "相容B",
+      "loaded": true,
+      "state": "Idle",
+      "pos": [
+       3.9,
+       14.5
+      ],
+      "yaw": -2.88,
+      "link": 1,
+      "parts": 0,
+      "file": "novice_c10b5b_female_remote.glb",
+      "weapon": "staff",
+      "hairTinted": 0,
+      "lod": "far",
+      "hairColor": null,
+      "gender": "female"
+     }
+    ],
+    "b": [
+     {
+      "id": 10,
+      "name": "相容B",
+      "loaded": true,
+      "state": "Idle",
+      "pos": [
+       -10.8,
+       6.3
+      ],
+      "yaw": 2.094,
+      "link": 0,
+      "parts": 0,
+      "file": "novice_c10b5b_female_remote.glb",
+      "weapon": "staff",
+      "hairTinted": 0,
+      "lod": "far",
+      "hairColor": null,
+      "gender": "female"
+     },
+     {
+      "id": 11,
+      "name": "相容A",
+      "loaded": true,
+      "state": "Idle",
+      "pos": [
+       -6.3,
+       10.8
+      ],
+      "yaw": 2.618,
+      "link": 1,
+      "parts": 0,
+      "file": "novice_c10b5b_male_remote.glb",
+      "weapon": "sword",
+      "hairTinted": 0,
+      "lod": "far",
+      "hairColor": null,
+      "gender": "male"
+     }
+    ],
+    "pidA": 11,
+    "pidB": 12
+   }
+  },
+  {
+   "name": "移動同步（B 看到 A 移動）",
+   "ok": true,
+   "detail": {
+    "before": [
+     -6.3,
+     10.8
+    ],
+    "after": [
+     0.2,
+     10.8
+    ]
+   }
+  },
+  {
+   "name": "沒有 JavaScript 錯誤（含協定錯誤）",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "errors": [],
+ "startedAt": "2026-11-29T09:05:31.388Z",
+ "passed": 5,
+ "total": 5
+}

@@ -1,0 +1,26 @@
+{
+ "browser": "chromium",
+ "site": "https://scottlien2002-sys.github.io/starwish-online/preview-mp84",
+ "server": "https://starwish-mp-test.onrender.com",
+ "checks": [
+  {
+   "name": "伺服器 /health 正常",
+   "ok": true,
+   "detail": {
+    "ok": true,
+    "proto": 3
+   }
+  },
+  {
+   "name": "冒煙測試執行完成",
+   "ok": false,
+   "detail": "page.waitForFunction: Timeout 420000ms exceeded.\n    at /home/runner/work/starwish-online/starwish-online/tests/e2e/run-mp-compat-smoke.mjs:41:18"
+  }
+ ],
+ "errors": [
+  "相容A: Failed to load resource: the server responded with a status of 503 ()"
+ ],
+ "startedAt": "2026-11-29T08:58:29.093Z",
+ "passed": 1,
+ "total": 2
+}
