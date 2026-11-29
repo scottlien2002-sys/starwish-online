@@ -325,5 +325,22 @@ export function buildVegetation(
       flowers.push({ x, z, y: t.height(x, z) - 0.02, rot: rng.range(0, Math.PI * 2), scale: rng.range(0.75, 1.25), r: col[0] + v, g: col[1] + v, b: col[2] + v });
     }
   }
+  // 2026-11-29 世界美術統一：怪物出生區花草密度 −30%（戰鬥時看得清怪物與地面；不改其他區域、不改亂數序列）
+  if (VEG_ART.spawnThin > 0) {
+    const thin = (list: TuftPlacement[]): TuftPlacement[] => list.filter((g) => !(inSpawnZone(g.x, g.z) && hash01(g.x, g.z) < VEG_ART.spawnThin));
+    return { trees, smalls, grass: thin(grass), flowers: thin(flowers), colliders };
+  }
   return { trees, smalls, grass, flowers, colliders };
+}
+
+/** 美術統一開關：spawnThin＝出生區花草移除比例（0.3＝−30%）；網址 &spawnthin=0 恢復（對照用） */
+export const VEG_ART = { spawnThin: 0.3 };
+const SPAWN_ZONES = ZONES.filter((zd) => zd.monster !== null);
+export function inSpawnZone(x: number, z: number): boolean {
+  return SPAWN_ZONES.some((zd) => Math.hypot(x - zd.x, z - zd.z) < zd.r);
+}
+/** 位置雜湊（0–1）：同一位置永遠同結果，不影響其他物件的亂數 */
+function hash01(x: number, z: number): number {
+  const v = Math.sin(x * 127.1 + z * 311.7) * 43758.5453;
+  return v - Math.floor(v);
 }
