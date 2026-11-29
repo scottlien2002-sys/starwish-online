@@ -28,10 +28,11 @@ const SKILLS = ["triple_slash", "leap_slam", "charge_burst", "whirlwind"];
 /** Stage 8.7：LOAD_MAP=jytest → 星廢垃圾場獨立測試場景（M008～M014 測試參數＋Boss 範圍技能） */
 const MAP = process.env.LOAD_MAP === "jytest" ? "jytest" : "starsprout";
 
+const GRACE_MS = 8000;
 async function startServerProcess(): Promise<ChildProcess> {
   const child = spawn(process.execPath, ["server/main.ts"], {
     cwd: new URL("..", import.meta.url).pathname,
-    env: { ...process.env, PORT: String(PORT), HOST: "127.0.0.1", MP_DEV: "1", ...(MAP === "jytest" ? { MP_JUNKYARD_TEST: "1" } : {}), MP_GRACE_MS: "8000", MP_ROOM_CAPACITY: "50", MP_MAX_PLAYERS: "200", DATABASE_URL: "" },
+    env: { ...process.env, PORT: String(PORT), HOST: "127.0.0.1", MP_DEV: "1", ...(MAP === "jytest" ? { MP_JUNKYARD_TEST: "1" } : {}), MP_GRACE_MS: String(GRACE_MS), MP_ROOM_CAPACITY: "50", MP_MAX_PLAYERS: "200", DATABASE_URL: "" },
     stdio: ["ignore", "pipe", "pipe"],
   });
   let log = "";
@@ -242,6 +243,7 @@ async function scenario(n: number) {
   }
   clearInterval(junkTimer);
   clearInterval(dropTimer);
+  (junkWs as WebSocket | null)?.close();
   // 讓斷線的機器人重連完成
   const rdl = Date.now() + 20000;
   while (sims.some((s) => s.c.state !== "online") && Date.now() < rdl) {
@@ -387,10 +389,17 @@ async function scenario(n: number) {
   };
   const bossOk = MAP !== "jytest" || (!!out.boss && out.boss.ok);
   const dupOk = out.duplicates.hits === 0 && out.duplicates.dies === 0 && out.duplicates.exp === 0 && (out.internal.duplicateKillsBlocked ?? 0) === 0;
-  const internalOk = internalBounded(out.internal.last, n);
-  const pass = bossOk && dupOk && internalOk && out.onlineAtEnd === n && out.server.tickAvgMs < LIMITS.tickAvgMs && out.server.tickMaxMs < LIMITS.tickMaxMs && out.clients.castsSeen > 0 && out.clients.displacements > 0 && out.clients.maxCorrectionCm < LIMITS.maxCorrectionCm && out.clients.duplicateEvents === 0 && out.clients.positionPairs > 0 && out.clients.positionMaxCm < LIMITS.positionMaxCm && out.clients.positionMaxCmSettled < LIMITS.positionMaxCm && out.clients.positionUnsettled === 0;
+  const internalOk = internalBounded(out.internal.last, n, junk.reopened);
+  // Stage 8.7R：全部離線並等斷線保留時間（MP_GRACE_MS）過後，伺服器不能留下任何連線、角色或待結算資料（真正的洩漏檢查）
   for (const s of sims) s.c.close();
-  await sleep(500);
+  await sleep(GRACE_MS + 2000);
+  const afterGrace = internalOf(await metrics());
+  const leakOk = !!afterGrace && (afterGrace.srv_live ?? -1) === 0 && (afterGrace.srv_conns ?? -1) === 0 && (afterGrace.pending ?? 0) === 0 && (afterGrace.locks ?? 0) === 0 && (afterGrace.resolvedCasts ?? 0) === 0 && (afterGrace.bossActive ?? 0) === 0;
+  (out.internal as Record<string, unknown>).afterGrace = afterGrace;
+  (out.internal as Record<string, unknown>).leakOk = leakOk;
+  (out.internal as Record<string, unknown>).boundedOk = internalOk;
+  (out.internal as Record<string, unknown>).junkSessions = junk.reopened;
+  const pass = bossOk && dupOk && internalOk && leakOk && out.onlineAtEnd === n && out.server.tickAvgMs < LIMITS.tickAvgMs && out.server.tickMaxMs < LIMITS.tickMaxMs && out.clients.castsSeen > 0 && out.clients.displacements > 0 && out.clients.maxCorrectionCm < LIMITS.maxCorrectionCm && out.clients.duplicateEvents === 0 && out.clients.positionPairs > 0 && out.clients.positionMaxCm < LIMITS.positionMaxCm && out.clients.positionMaxCmSettled < LIMITS.positionMaxCm && out.clients.positionUnsettled === 0;
   return { ...out, pass };
 }
 
@@ -405,9 +414,9 @@ function internalOf(m: unknown): Record<string, number> | null {
   return { ...c, ...Object.fromEntries(Object.entries(g).map(([k, v]) => [`srv_${k}`, v])) };
 }
 /** 上限（測試設定）：待結算命中／鎖定／去重紀錄只跟「進行中的施放」有關，不能隨時間累積；事件佇列每 tick 清空 */
-function internalBounded(i: Record<string, number> | null, n: number): boolean {
+function internalBounded(i: Record<string, number> | null, n: number, junkSessions: number): boolean {
   if (!i) return false;
-  return (i.pending ?? 0) <= n * 12 && (i.locks ?? 0) <= n * 3 && (i.resolvedCasts ?? 0) <= n * 3 && (i.events ?? 0) <= 2000 && (i.bossLog ?? 0) <= 32 && (i.hitAudit ?? 0) <= 128 && (i.srv_slowTicks ?? 0) <= 20 && (i.srv_gcLog ?? 0) <= 200 && (i.srv_live ?? 0) <= n + 2;
+  return (i.pending ?? 0) <= n * 12 && (i.locks ?? 0) <= n * 3 && (i.resolvedCasts ?? 0) <= n * 3 && (i.events ?? 0) <= 2000 && (i.bossLog ?? 0) <= 32 && (i.hitAudit ?? 0) <= 128 && (i.srv_slowTicks ?? 0) <= 20 && (i.srv_gcLog ?? 0) <= 200 && (i.srv_live ?? 0) <= n + 1 + junkSessions; // 格式錯誤連線每次重開都是新訪客，斷線保留期間仍算在線；是否真的釋放由 afterGrace 檢查
 }
 
 /** Stage 8.7：Boss 範圍技能的一致性（每位全程在線的機器人：收到的開始事件不重複、每次施放都有結束或取消、被打到的段數與伺服器紀錄一致） */

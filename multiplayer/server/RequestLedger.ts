@@ -39,12 +39,24 @@ export class RequestLedger {
     if (old) return { dup: true, entry: old };
     const entry = { ...fn(), at: now };
     this.map.set(this.key(characterId, requestId), entry);
+    this.sweep(now);
     if (this.map.size > this.maxEntries) {
       // Map 依插入順序：刪最舊的
       const first = this.map.keys().next().value;
       if (first !== undefined) this.map.delete(first);
     }
     return { dup: false, entry };
+  }
+
+  /** Stage 8.7R：Map 依插入順序（at 遞增），從最舊的開始刪過期項目，遇到未過期就停；每次最多 64 筆，成本固定 */
+  sweep(now: number): number {
+    let n = 0;
+    for (const [k, e] of this.map) {
+      if (n >= 64 || now - e.at <= this.ttlMs) break;
+      this.map.delete(k);
+      n++;
+    }
+    return n;
   }
 
   get size(): number {
