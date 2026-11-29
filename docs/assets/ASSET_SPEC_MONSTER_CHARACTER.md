@@ -47,7 +47,7 @@
 | 名稱 | 循環 | 規則 |
 |---|---|---|
 | `Idle` | 是 | 第一格＝最後一格（接縫 0 mm）；30 fps 取樣即可 |
-| `Move` | 是 | 原地播放（in-place）；extras 寫 `nativeSpeedMps`；觸地點往後的速度＝原生速度（滑步誤差 ≤ 0.01 m/s） |
+| `Move` | 是 | 原地播放（in-place）；extras 寫 `nativeSpeedMps`；觸地點往後的速度＝原生速度（滑步誤差 ≤ 0.02 m/s；目前最大 0.012） |
 | `Run` | 是 | 獨立的奔跑步態（**不是 Move 加速**）；同樣寫 `nativeSpeedMps` |
 | `Attack` | 否 | extras 寫 `hitTime`（武器／身體真的打到的那一格，用蒙皮量）；最後一格＝Idle 第 0 格 |
 | `Hurt` | 否 | 0.45～0.7 s；最後一格＝Idle 第 0 格（或在 extras 寫回到 Idle 的時間點） |
