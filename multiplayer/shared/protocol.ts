@@ -155,7 +155,7 @@ export const MON_STATES = ["idle", "move", "attack", "hit", "death", "dead", "re
 /** Stage 8.5：每個戰鬥事件帶房間內遞增的序號 q（用戶端去重用；重新同步時重送的掉落物沒有 q） */
 export type CombatEvent = CombatEventBody & { q?: number };
 type CombatEventBody =
-  | { k: "cast"; c: number; p: number; s: string; t: number; /** Stage 8.6：指定的玩家目標（輔助技能） */ tp?: number; /** Stage 8.6R（A §6.5）：作用中心（公分；星隕＝施放時目標位置，命中時以目標當下位置判定；旋風斬＝自己） */ cx?: number; cz?: number; x: number; z: number; y: number; st: number; r: number; dur: number; /** Stage 8.5 技能位移：伺服器驗證後的終點（公分）與位移時間（毫秒）；沒有位移時不送 */ ex?: number; ez?: number; md?: number }
+  | { k: "cast"; c: number; p: number; s: string; t: number; /** Stage 8.6：指定的玩家目標（輔助技能） */ tp?: number; /** Stage 8.6R（A §6.5）：作用中心（公分；星隕＝施放時目標位置，命中時以目標當下位置判定；旋風斬＝自己） */ cx?: number; cz?: number; x: number; z: number; y: number; st: number; r: number; dur: number; /** Stage 8.5 技能位移：伺服器驗證後的終點（公分）與位移時間（毫秒）；沒有位移時不送 */ ex?: number; ez?: number; md?: number; /** Stage 8.7（A 的技能列冷卻遮罩）：這次施放的冷卻長度（毫秒，從 st 起算；伺服器的值） */ cd?: number }
   /** mr（Stage 8.6R，ms=1 時才有）：1＝命中擲骰未中、2＝投射物放出後目標失效而消失、3＝近戰出手時目標已跑出距離（揮空） */
   | { k: "hit"; c: number; h: string; p: number; t: number; d: number; cr: 0 | 1; ms: 0 | 1; mr?: 1 | 2 | 3; hp: number; kl: 0 | 1; /** Stage 8.7：屬性關係（1 克制、-1 被克制；無關不送） */ el?: 1 | -1 }
   | { k: "end"; c: number; p: number }

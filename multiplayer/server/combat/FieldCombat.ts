@@ -409,7 +409,7 @@ export class FieldCombat {
     this.counters.attacksAccepted++;
     if (target) this.addThreat(target, p.pid, 1);
     const ctr = tg.type === "enemy_area" && target ? target.ctl.instance.currentPosition : tg.type === "self_area" ? { x: p.x, z: p.z } : target ? target.ctl.instance.currentPosition : null;
-    this.emit({ k: "cast", c: castId, p: p.pid, s: def.id, t: targetNid, ...(ctr ? { cx: toCm(ctr.x), cz: toCm(ctr.z) } : {}), x: toCm(p.x), z: toCm(p.z), y: toMrad(yaw), st: Date.now(), r: Math.round(rate * 1000), dur: Math.round(duration * 1000), ...(disp ? { ex: toCm(disp.ex), ez: toCm(disp.ez), md: Math.round(disp.dur * 1000) } : {}) });
+    this.emit({ k: "cast", c: castId, p: p.pid, s: def.id, t: targetNid, ...(ctr ? { cx: toCm(ctr.x), cz: toCm(ctr.z) } : {}), x: toCm(p.x), z: toCm(p.z), y: toMrad(yaw), st: Date.now(), r: Math.round(rate * 1000), dur: Math.round(duration * 1000), cd: Math.round(Math.max(def.cooldown, 0) * 1000), ...(disp ? { ex: toCm(disp.ex), ez: toCm(disp.ez), md: Math.round(disp.dur * 1000) } : {}) });
     this.pending.push({ at: nowS + duration, castId, hitId: "__end", pid: p.pid, skill: def, spec: null, targetNid: 0, x: p.x, z: p.z, yaw });
     return { ok: true, castId, hits: n, duration };
   }
@@ -462,7 +462,7 @@ export class FieldCombat {
     p.act = ANIM.Attack;
     p.actSeq++;
     this.locks.set(castId, { pid: p.pid, targetNid: 0, targetPid: target.pid, targeting: tg, cancelled: false });
-    this.emit({ k: "cast", c: castId, p: p.pid, s: s.id, t: 0, tp: target.pid, x: toCm(p.x), z: toCm(p.z), y: toMrad(yaw), st: Date.now(), r: 1000, dur: Math.round(el * 1000) });
+    this.emit({ k: "cast", c: castId, p: p.pid, s: s.id, t: 0, tp: target.pid, x: toCm(p.x), z: toCm(p.z), y: toMrad(yaw), st: Date.now(), r: 1000, dur: Math.round(el * 1000), cd: Math.round(s.cooldown * 1000) });
     this.pending.push({ at: nowS + release, castId, hitId: "effect", pid: p.pid, skill: null, spec: null, targetNid: 0, x: p.x, z: p.z, yaw, support: s, targetPid: target.pid });
     this.pending.push({ at: nowS + el, castId, hitId: "__end", pid: p.pid, skill: null, spec: null, targetNid: 0, x: p.x, z: p.z, yaw });
     this.counters.supportCasts = (this.counters.supportCasts ?? 0) + 1;

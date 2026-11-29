@@ -17,6 +17,7 @@ import type { NetEvent } from "../client/NetClient.ts";
 import type { CombatEvent } from "../shared/protocol.ts";
 import type { ServerMonster } from "../server/combat/FieldCombat.ts";
 import { COMBAT_TEST_RULES as RULES } from "../server/combat/rules.ts";
+import { skillById } from "../../src/combat-vfx/core/skills.ts";
 import { DEMO_SKILL_TARGET_TYPE, SUPPORT_SKILLS_TEST, TARGETING_NOTE } from "../server/combat/targeting.ts";
 
 const results: Record<string, unknown> = { note: TARGETING_NOTE, types: DEMO_SKILL_TARGET_TYPE };
@@ -152,6 +153,10 @@ test("攻擊技能（A §3 代碼）：沒有目標、目標是玩家／自己�
     const ok = await cmd(a, "sk", { s: "leap_slam", t: m1!.nid });
     assert.equal(ok.ok, true, String(ok.err));
     assert.ok(p.cs.cds.has("leap_slam"), "合法施放才進冷卻");
+    // Stage 8.7（A 的技能列冷卻遮罩）：cast 事件帶伺服器的冷卻長度
+    await untilT(() => a.ev.some((e) => e.k === "cast" && e.p === a.c.pid && e.s === "leap_slam"), 2000, "leap cast");
+    const lc = a.ev.find((e): e is Cast => e.k === "cast" && e.p === a.c.pid && e.s === "leap_slam")!;
+    assert.equal(lc.cd, Math.round(Math.max(skillById("leap_slam")!.cooldown, 0) * 1000), "cast.cd＝伺服器冷卻");
     const again = await cmd(a, "sk", { s: "leap_slam", t: m1!.nid });
     assert.ok(again.err === "busy" || again.err === "skill_cooldown");
     // 旋風斬（self_area）：不需要目標；有目標也可以（只決定面向）；給玩家目標也不會失敗（A：鎖定的敵人只用來面向）
