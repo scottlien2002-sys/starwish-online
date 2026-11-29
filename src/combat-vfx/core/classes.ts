@@ -71,7 +71,7 @@ export const CLASS_VFX: readonly ClassVfxProfile[] = Object.freeze([
     ],
   },
   {
-    id: "blacksmith", label: "鐵匠", plannedWeapons: ["重錘", "斧"], palette: "gold",
+    id: "blacksmith", label: "鐵匠", plannedWeapons: ["重錘", "斧"], palette: "forge",
     animCategories: ["重錘下砸", "旋轉錘擊", "地面震波", "鍛造強化"],
     fxFamilies: [
       { name: "重錘", keys: ["shockwave", "groundCrack", "debris", "forgeSparks"] },
@@ -87,22 +87,22 @@ export const CLASS_VFX: readonly ClassVfxProfile[] = Object.freeze([
     ],
   },
   {
-    id: "mage", label: "法師", plannedWeapons: ["法杖", "魔導書"], palette: "azure",
+    id: "mage", label: "法師", plannedWeapons: ["法杖", "魔導書"], palette: "star",
     animCategories: ["詠唱", "單體魔法彈", "範圍魔法", "瞬移"],
     fxFamilies: [
-      { name: "元素魔法（換色：火 rose／冰 azure／雷 star）", keys: ["magicCircle", "gatherMotes", "magicBolt", "boltImpact"] },
+      { name: "元素魔法（辨識色 star 紫；元素變化可換 ember 火／azure 冰／radiant 雷）", keys: ["magicCircle", "gatherMotes", "magicBolt", "boltImpact"] },
       { name: "魔法陣", keys: ["magicCircle", "magicCircleBig", "lightPillar"] },
       { name: "範圍爆破", keys: ["areaBlast", "shockwave", "starShards"] },
     ],
     demoSkills: ["staff_cast", "star_meteor"],
     demo: [
-      { at: 0.0, fx: "magicCircleBig", anchor: "front", forward: 3.2, duration: 0.9, palette: "rose" },
-      { at: 0.75, fx: "lightPillar", anchor: "front", forward: 3.2, palette: "rose" },
-      { at: 0.8, fx: "areaBlast", anchor: "front", forward: 3.2, scale: 0.9, palette: "rose" },
+      { at: 0.0, fx: "magicCircleBig", anchor: "front", forward: 3.2, duration: 0.9 },
+      { at: 0.75, fx: "lightPillar", anchor: "front", forward: 3.2 },
+      { at: 0.8, fx: "areaBlast", anchor: "front", forward: 3.2, scale: 0.9 },
     ],
   },
   {
-    id: "priest", label: "祭司", plannedWeapons: ["權杖", "聖典"], palette: "gold",
+    id: "priest", label: "祭司", plannedWeapons: ["權杖", "聖典"], palette: "holy",
     animCategories: ["治療詠唱", "聖光", "增益祝福", "復活"],
     fxFamilies: [
       { name: "治療", keys: ["healAura", "magicCircle"] },
@@ -113,11 +113,11 @@ export const CLASS_VFX: readonly ClassVfxProfile[] = Object.freeze([
     demo: [
       { at: 0.0, fx: "healAura", anchor: "self", duration: 1.3, follow: true },
       { at: 0.2, fx: "buffOrbit", anchor: "self", duration: 1.8, follow: true },
-      { at: 0.6, fx: "lightPillar", anchor: "self", palette: "gold" },
+      { at: 0.6, fx: "lightPillar", anchor: "self" },
     ],
   },
   {
-    id: "clown", label: "小丑", plannedWeapons: ["短刀", "撲克牌", "道具"], palette: "rose",
+    id: "clown", label: "小丑", plannedWeapons: ["短刀", "撲克牌", "道具"], palette: "jester",
     animCategories: ["快速連擊（5～6 段）", "幻影分身", "特殊道具", "閃避翻滾"],
     fxFamilies: [
       { name: "快速連擊", keys: ["slashArc", "hitSpark"] },

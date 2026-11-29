@@ -17,7 +17,12 @@ export const ELEMENT_PALETTE: Record<MonsterElementFx, Palette> = {
 
 export interface MonsterAttackFxDef {
   id: string;
-  element: MonsterElementFx;
+  /** 屬性（Lv11 起）；星芽原野 Lv1～10 是 "none"（無屬性，只用 palette 的柔和顏色） */
+  element: MonsterElementFx | "none";
+  /** 特效顏色（不給就用屬性色；無屬性怪物一定要給） */
+  palette?: Palette;
+  /** 命中點往怪物自己的右方偏多少公尺（Babylon 座標；glTF 檔的 −X＝遊戲裡的右方）：例如王冠重錘兔的錘子落在右前方 */
+  side?: number;
   /** 動作檔的命中時間（秒，原速播放） */
   hitTime: number;
   /** 前搖特效（從攻擊開始算的秒數；attach：在怪物身上哪裡） */
@@ -67,9 +72,54 @@ export const JUNKYARD_ATTACK_FX: Record<string, MonsterAttackFxDef> = {
     telegraph: { from: 0.15, until: 1.35, centreForward: 0.83, radius: 4.1 } },
 };
 
-/** 給 A：依怪物編號取得配方（沒有就回傳 null，使用原本的中性特效） */
+/** 給 A：依怪物編號取得配方（沒有就回傳 null，使用原本的中性特效）— 只有星廢垃圾場，維持原本行為 */
 export function attackFxFor(monsterId: string): MonsterAttackFxDef | null {
   return JUNKYARD_ATTACK_FX[monsterId.slice(0, 4).toUpperCase()] ?? null;
+}
+
+/**
+ * 第 10 輪：星芽原野 M001～M007 的攻擊特效配方（無屬性，Lv1～10 規則不變；顏色只是配合怪物外型）。
+ * 命中時間＝動作檔 extras（M001 星露啵啵＝V3.8R 規則 0.50 s）；reach／side 由離線蒙皮量到的攻擊部位位置（tools/monster-audit）。
+ * A 要用時改呼叫 monsterAttackFxFor()（包含原野＋垃圾場）；attackFxFor() 仍只回傳垃圾場，避免現有遊戲畫面突然改變。
+ */
+export const FIELD_ATTACK_FX: Record<string, MonsterAttackFxDef> = {
+  // 星露啵啵：果凍撲壓，小水晶光圈（舊的 V3.8R 規則：命中 0.50 s）
+  M001: { id: "M001", element: "none", palette: "azure", hitTime: 0.50, reach: 0.55, scale: 0.6, sfx: "hit", shake: 0.08,
+    impact: ["hitFlash", "hitRing"], ground: ["dustRing"] },
+  // 苔角獸：低頭用角頂（被動怪，只在被打後反擊）
+  M002: { id: "M002", element: "none", palette: "meadow", hitTime: 0.55, reach: 0.82, scale: 0.8, sfx: "hit", shake: 0.10,
+    impact: ["hitFlash", "hitSpark"], ground: ["dustRing"] },
+  // 雲絨鳥：俯衝啄擊，雲朵白＋星屑
+  M003: { id: "M003", element: "none", palette: "steel", hitTime: 0.52, reach: 0.7, scale: 0.7, sfx: "hit", shake: 0.08,
+    windup: { key: "gatherMotes", at: 0.10, attach: "body", scale: 0.5, duration: 0.36 },
+    impact: ["hitFlash", "starShards"] },
+  // 風羽狐：前爪撲擊，風色爪痕
+  M004: { id: "M004", element: "none", palette: "azure", hitTime: 0.50, reach: 0.58, scale: 0.8, sfx: "swish", shake: 0.10,
+    impact: ["slashArc", "hitSpark"] },
+  // 星雲咩咩：低頭衝撞，星雲紫光
+  M005: { id: "M005", element: "none", palette: "star", hitTime: 0.50, reach: 0.82, scale: 0.85, sfx: "hitHeavy", shake: 0.14,
+    windup: { key: "chargeRings", at: 0.08, attach: "body", scale: 0.55, duration: 0.36 },
+    impact: ["hitFlash", "hitRing", "starShards"], ground: ["dustRing"] },
+  // 胡蘿蔔大王（Lv9 精英）：舉起權杖砸下
+  M006: { id: "M006", element: "none", palette: "gold", hitTime: 0.55, reach: 0.97, scale: 1.1, sfx: "hitHeavy", shake: 0.18,
+    windup: { key: "chargeAura", at: 0.12, attach: "front", scale: 0.7, duration: 0.40 },
+    impact: ["hitFlash", "hitSpark"], ground: ["shockwave", "dustRing"] },
+  // 王冠重錘兔（Lv10 Boss）：重錘砸地（錘頭落在前方 1.27 m、偏右 0.34 m；1.05 s 觸地。
+  // glTF 檔內是 x = −0.34；Babylon 載入 glTF 時左右鏡像（+Z 前方不變），所以在遊戲裡是右方 +0.34）
+  M007: { id: "M007", element: "none", palette: "gold", hitTime: 1.05, reach: 1.27, side: 0.34, scale: 1.8, sfx: "groundImpact", shake: 0.35,
+    windup: { key: "chargeAura", at: 0.20, attach: "body", scale: 1.3, duration: 0.80 },
+    impact: ["hitFlash"], ground: ["shockwave", "groundCrack", "debris", "dustRing"] },
+};
+
+/** 給 A：原野＋垃圾場都查（M001～M014）；沒有就回傳 null */
+export function monsterAttackFxFor(monsterId: string): MonsterAttackFxDef | null {
+  const k = monsterId.slice(0, 4).toUpperCase();
+  return JUNKYARD_ATTACK_FX[k] ?? FIELD_ATTACK_FX[k] ?? null;
+}
+
+/** 配方的特效顏色：palette 優先，否則屬性色 */
+export function fxPaletteOf(d: Pick<MonsterAttackFxDef, "element" | "palette">): Palette {
+  return d.palette ?? (d.element === "none" ? "meadow" : ELEMENT_PALETTE[d.element]);
 }
 
 /** 攻速改變時（rate>1 播得較快）各時間點等比例縮短，與 SkillTimeline 一樣 */

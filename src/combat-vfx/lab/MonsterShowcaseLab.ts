@@ -28,7 +28,7 @@ import {
 } from "@babylonjs/core";
 import { GLTFFileLoader, GLTFLoaderAnimationStartMode } from "@babylonjs/loaders/glTF";
 import { CombatFx } from "../integration/CombatFx.ts";
-import { attackFxFor, BOSS_SKILL_FX } from "../core/monsterFx.ts";
+import { monsterAttackFxFor, BOSS_SKILL_FX } from "../core/monsterFx.ts";
 import { BossCastSync } from "../integration/BossCastSync.ts";
 import { BOSS_SERVER_SKILLS, decodeBossEvent, type BossCastInfo, type BossServerEvent } from "../core/bossSync.ts";
 import { SKILLS } from "../core/skills.ts";
@@ -44,14 +44,25 @@ export interface ShowcaseEntry {
   version: string;
   file: string; // 不含 _HQ.glb／_Lite.glb
   clips: string[];
+  /** 碰撞半徑（GLB extras 沒有時用；星芽原野依 A 的 riggedSpec／地圖文件） */
+  collision?: number;
 }
 
 /** 驗收清單（檔案都在 public/models/monsters/，與 assets/monster-rigs-m008-m014、assets/monster-m014-coreblast 相同） */
 export const SHOWCASE: ShowcaseEntry[] = [
+  // 第 10 輪：星芽原野 M002～M007（已驗收的版本，沒有重做；M001 星露啵啵是程式模型，不在這個頁面）
+  { key: "M002", id: "M002", name: "苔角獸", version: "V1", file: "monsters/m002/M002_MossHornBeast_Rig_V1", clips: [], collision: 0.6 },
+  { key: "M003", id: "M003", name: "雲絨鳥", version: "V1", file: "monsters/m003/M003_CloudFluffBird_Rig_V1", clips: [], collision: 0.5 },
+  { key: "M004", id: "M004", name: "風羽狐", version: "V1.1", file: "monsters/m004/M004_WindfeatherFox_Rig_V1_1", clips: [], collision: 0.55 },
+  { key: "M005", id: "M005", name: "星雲咩咩", version: "V1", file: "monsters/m005/M005_NebulaSheep_Rig_V1", clips: [], collision: 0.6 },
+  { key: "M006", id: "M006", name: "胡蘿蔔大王", version: "V1", file: "monsters/m006/M006_CarrotKing_Rig_V1", clips: [], collision: 0.75 },
+  { key: "M007", id: "M007", name: "王冠重錘兔", version: "V1", file: "monsters/m007/M007_CrownHammerRabbit_Rig_V1", clips: [], collision: 1.3 },
   { key: "M008", id: "M008", name: "垃圾史萊姆", version: "V1", file: "monsters/m008/M008_JunkSlime_Rig_V1", clips: [] },
   { key: "M009", id: "M009", name: "鐵罐機兵", version: "V1", file: "monsters/m009/M009_TinSoldier_Rig_V1", clips: [] },
   { key: "M010", id: "M010", name: "廢材獵犬", version: "V1", file: "monsters/m010/M010_ScrapHound_Rig_V1", clips: [] },
   { key: "M011", id: "M011", name: "回收無人機", version: "V1", file: "monsters/m011/M011_RecycleDrone_Rig_V1", clips: [] },
+  // 第 10 輪修正候選：V1 的 Death 第一格就在地上（懸浮 0.6 m 瞬間掉到地面）；V1.1 只改 Death（從懸浮掉下），其他動作與 V1 完全相同
+  { key: "M011v11", id: "M011", name: "回收無人機（V1.1 修正候選）", version: "V1.1", file: "monsters/m011/M011_RecycleDrone_Rig_V1_1", clips: [] },
   { key: "M012", id: "M012", name: "垃圾堆巨人", version: "V1", file: "monsters/m012/M012_JunkGiant_Rig_V1", clips: [] },
   { key: "M013", id: "M013", name: "廢鐵鐮螂", version: "V1", file: "monsters/m013/M013_ScrapMantis_Rig_V1", clips: [] },
   // M014 正式採用 V1.1（使用者 2026-11-29 指定）：重拳震地＋魔導核心噴射都在這個檔案；V1 保留比對用
@@ -214,7 +225,7 @@ export async function startMonsterShowcaseLab(canvas: HTMLCanvasElement, hudRoot
     fxHandle = null;
     if (!fxOn || !cur) return;
     if (clip === "Attack") {
-      const def = attackFxFor(cur.entry.id);
+      const def = monsterAttackFxFor(cur.entry.id);
       if (def) {
         fxHandle = fx.monsterAttack(def, src, { targetIsSelf: true });
         fxLog.push({ t: 0, kind: `monsterAttack:${def.id}` });
@@ -292,7 +303,7 @@ export async function startMonsterShowcaseLab(canvas: HTMLCanvasElement, hudRoot
     cam.target.set(0, h * 0.5 + (info.extras.hoverHeightM ?? 0) * 0.5, 0);
     cam.radius = Math.max(2.2, h * 2.6 + (key.startsWith("M014") ? 4 : 0));
     ring?.dispose();
-    const r = info.extras.collisionRadiusM ?? 0.5;
+    const r = info.extras.collisionRadiusM ?? entry.collision ?? 0.5;
     const pts: Vector3[] = [];
     for (let i = 0; i <= 64; i++) pts.push(new Vector3(Math.sin((i / 64) * Math.PI * 2) * r, 0.006, Math.cos((i / 64) * Math.PI * 2) * r));
     ring = MeshBuilder.CreateLines("showRing", { points: pts }, scene);
@@ -518,6 +529,15 @@ export async function startMonsterShowcaseLab(canvas: HTMLCanvasElement, hudRoot
       stats: { casts: st.casts - s0.casts, lateJoins: st.lateJoins - s0.lateJoins, skipped: st.skipped - s0.skipped, cancels: st.cancels - s0.cancels } };
   }
 
+  function poseAt(name: string, tt: number): boolean {
+    if (!cur?.groups.has(name)) return false;
+    if (clip !== name) setClip(name);
+    t = tt;
+    applyPose();
+    scene.render();
+    return true;
+  }
+
   (window as unknown as Record<string, unknown>).__mshow = {
     ready: false,
     errors,
@@ -526,11 +546,31 @@ export async function startMonsterShowcaseLab(canvas: HTMLCanvasElement, hudRoot
     clips: () => (cur ? cur.entry.clips.map((c) => ({ name: c, duration: Math.round(dur(c) * 1000) / 1000 })) : []),
     extras: () => cur?.extras ?? null,
     info: () => (cur ? { key: cur.entry.key, q: cur.q, tris: cur.tris, joints: cur.joints, bytes: cur.bytes, meshes: cur.meshes.length, skeletons: cur.container.skeletons.length } : null),
-    pose: (name: string, tt: number) => { if (!cur?.groups.has(name)) return false; if (clip !== name) setClip(name); t = tt; applyPose(); scene.render(); return true; },
+    pose: (name: string, tt: number) => poseAt(name, tt),
     setClip,
     step: (dt: number) => step(dt),
     time: () => t,
     minY,
+    /** 蒙皮後（CPU 計算）前半部最低的頂點：砸地類攻擊的武器落點（Babylon 世界座標） */
+    lowestFront: (name: string, tt: number) => {
+      if (!cur) return null;
+      poseAt(name, tt);
+      const h = cur.extras.heightM ?? 1;
+      let best: number[] | null = null;
+      for (const m of cur.meshes) {
+        m.computeWorldMatrix(true);
+        const pd = (m as unknown as { getPositionData(applySkeleton?: boolean): Float32Array | null }).getPositionData(true);
+        if (!pd) continue;
+        const wm = m.getWorldMatrix();
+        const v = new Vector3();
+        for (let i = 0; i < pd.length; i += 3) {
+          Vector3.TransformCoordinatesFromFloatsToRef(pd[i]!, pd[i + 1]!, pd[i + 2]!, wm, v);
+          if (v.z < 0.2 * h) continue;
+          if (!best || v.y < best[1]!) best = [v.x, v.y, v.z];
+        }
+      }
+      return best ? best.map((x) => Math.round(x * 1000) / 1000) : null;
+    },
     setFx: (on: boolean) => { fxOn = on; },
     setSpeed: (s: number) => { speed = s; },
     setPaused: (p: boolean) => { paused = p; },
