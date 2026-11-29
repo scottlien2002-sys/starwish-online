@@ -7,7 +7,7 @@ name: Stage 7.5 CombatFx integration candidate (CI, not iPhone)
 # 結果推到 results/stage75-combatfx-<run id>（一般 push，不 force）。
 on:
   push:
-    branches: [integration/stage75-combatfx, integration/stage76-target-lock, integration/stage87-mp-combat, integration/stage87-rc2]
+    branches: [integration/stage75-combatfx, integration/stage76-target-lock, integration/stage87-mp-combat, integration/stage87-rc2, "integration/stage88-**"]
   workflow_dispatch:
     inputs:
       only_prewarm:
@@ -61,32 +61,45 @@ jobs:
         run: node tests/e2e/run-prewarm-compare.mjs dist chromium 20 2
       - name: Village full E2E (B's NPC010 static guild master + NPC idle + Rowan patrol; Chromium + WebKit)
         id: village
-        if: ${{ !inputs.only_prewarm && startsWith(github.ref_name, 'integration/stage87-') }}
+        if: ${{ !inputs.only_prewarm && (startsWith(github.ref_name, 'integration/stage87-') || startsWith(github.ref_name, 'integration/stage88-')) }}
         continue-on-error: true
         run: node tests/e2e/run-village-full-e2e.mjs dist chromium,webkit "$PWD/test-results/village-full"
       - name: Boss sync compat (C's decoder vs D's BossDirector in this same commit)
         id: bosscompat
-        if: ${{ !inputs.only_prewarm && startsWith(github.ref_name, 'integration/stage87-') }}
+        if: ${{ !inputs.only_prewarm && (startsWith(github.ref_name, 'integration/stage87-') || startsWith(github.ref_name, 'integration/stage88-')) }}
         continue-on-error: true
         run: |
           mkdir -p test-results/boss-sync-compat
           node tests/boss-sync-compat/check.mjs HEAD test-results/boss-sync-compat/report.json
       - name: Boss sync E2E (A's playFrom + C's BossCastSync, M014 V1.1; Chromium + WebKit, frame-stepped)
         id: bosssync
-        if: ${{ !inputs.only_prewarm && startsWith(github.ref_name, 'integration/stage87-') }}
+        if: ${{ !inputs.only_prewarm && (startsWith(github.ref_name, 'integration/stage87-') || startsWith(github.ref_name, 'integration/stage88-')) }}
         continue-on-error: true
         run: node tests/e2e/run-boss-sync-e2e.mjs dist chromium,webkit
       - name: C's monster showcase E2E in A's build (M008-M014, M014 V1.1 server events)
         id: showcase
-        if: ${{ !inputs.only_prewarm && startsWith(github.ref_name, 'integration/stage87-') }}
+        if: ${{ !inputs.only_prewarm && (startsWith(github.ref_name, 'integration/stage87-') || startsWith(github.ref_name, 'integration/stage88-')) }}
         continue-on-error: true
         run: node tests/e2e/run-monster-showcase-e2e.mjs dist chromium,webkit
+      - name: Junkyard V3 map E2E + landmarks (B's tests in A's build; Stage 8.8)
+        id: junkyard
+        if: ${{ !inputs.only_prewarm && startsWith(github.ref_name, 'integration/stage88-') }}
+        continue-on-error: true
+        run: |
+          node --test tests/unit/junkyard-map.test.ts tests/unit/junkyard-lm-assets.test.ts tests/unit/lodKit.test.ts tests/unit/worldKit.test.ts
+          node tests/e2e/run-junkyard-e2e.mjs dist chromium,webkit "$PWD/test-results/junkyard"
+          node tests/e2e/run-junkyard-landmarks-e2e.mjs dist chromium "$PWD/test-results/junkyard/landmarks/"
+      - name: Stage 8.8 three-map playthrough E2E (single player; Chromium + WebKit)
+        id: playthrough
+        if: ${{ !inputs.only_prewarm && startsWith(github.ref_name, 'integration/stage88-') && hashFiles('tests/e2e/run-playthrough-e2e.mjs') != '' }}
+        continue-on-error: true
+        run: node tests/e2e/run-playthrough-e2e.mjs dist chromium,webkit "$PWD/test-results/playthrough"
       - name: Push results to results branch
         if: always()
         run: |
           mkdir -p /tmp/res
           cp -r test-results/. /tmp/res/ 2>/dev/null || true
-          echo "{\"typecheck\":\"${{ steps.typecheck.outcome }}\",\"unit\":\"${{ steps.unit.outcome }}\",\"quick\":\"${{ steps.quick.outcome }}\",\"world\":\"${{ steps.world.outcome }}\",\"prewarm\":\"${{ steps.prewarm.outcome }}\",\"village\":\"${{ steps.village.outcome }}\",\"bosscompat\":\"${{ steps.bosscompat.outcome }}\",\"bosssync\":\"${{ steps.bosssync.outcome }}\",\"showcase\":\"${{ steps.showcase.outcome }}\",\"sha\":\"${GITHUB_SHA}\"}" > /tmp/res/outcomes.json
+          echo "{\"typecheck\":\"${{ steps.typecheck.outcome }}\",\"unit\":\"${{ steps.unit.outcome }}\",\"quick\":\"${{ steps.quick.outcome }}\",\"world\":\"${{ steps.world.outcome }}\",\"prewarm\":\"${{ steps.prewarm.outcome }}\",\"village\":\"${{ steps.village.outcome }}\",\"bosscompat\":\"${{ steps.bosscompat.outcome }}\",\"bosssync\":\"${{ steps.bosssync.outcome }}\",\"showcase\":\"${{ steps.showcase.outcome }}\",\"junkyard\":\"${{ steps.junkyard.outcome }}\",\"playthrough\":\"${{ steps.playthrough.outcome }}\",\"sha\":\"${GITHUB_SHA}\"}" > /tmp/res/outcomes.json
           cd /tmp/res
           git init -q && git checkout -q -b "results/stage75-combatfx-${GITHUB_RUN_ID}"
           git config user.name "github-actions[bot]"
@@ -94,5 +107,5 @@ jobs:
           git add -A && git commit -qm "Stage 7.5 CombatFx ${GITHUB_SHA::7}" || exit 0
           git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "results/stage75-combatfx-${GITHUB_RUN_ID}"
       - name: Fail if tests failed
-        if: steps.typecheck.outcome != 'success' || steps.unit.outcome != 'success' || steps.prewarm.outcome != 'success' || (!inputs.only_prewarm && (steps.quick.outcome != 'success' || steps.world.outcome != 'success')) || steps.village.outcome == 'failure' || steps.bosscompat.outcome == 'failure' || steps.bosssync.outcome == 'failure' || steps.showcase.outcome == 'failure'
+        if: steps.typecheck.outcome != 'success' || steps.unit.outcome != 'success' || steps.prewarm.outcome != 'success' || (!inputs.only_prewarm && (steps.quick.outcome != 'success' || steps.world.outcome != 'success')) || steps.village.outcome == 'failure' || steps.bosscompat.outcome == 'failure' || steps.bosssync.outcome == 'failure' || steps.showcase.outcome == 'failure' || steps.junkyard.outcome == 'failure' || steps.playthrough.outcome == 'failure'
         run: exit 1
