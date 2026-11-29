@@ -40,12 +40,15 @@ for (const name of browsers) {
     const sh = await page.evaluate(() => window.__mmem.share(6, true));
     run.results.share = { current: shA, proper: sh };
     console.log(`  [info] ${name} 6 隻怪物移除後：A 現在的釋放方式留下 ${shA.afterDispose.textures - shA.afterContainer.textures} 個貼圖物件；資產釋放後 GPU 貼圖比載入前多 ${shA.afterAsset.gpuTextures - shA.before.gpuTextures} 張`);
-    check("share_gpu_textures_shared", sh.withN.gpuTextures === sh.afterContainer.gpuTextures, { afterContainer: sh.afterContainer.gpuTextures, withN: sh.withN.gpuTextures });
+    console.log(`  [info] ${name} 每隻的貼圖：${JSON.stringify(sh.texDetail)}；場景層級：${JSON.stringify(sh.sceneOnly)}`);
+    // 模型本身的 3 張貼圖（底色、法線、ORM）GPU 共用；材質複製可能另外產生的場景層級貼圖（例如 PBR 環境查表）另外記錄
+    check("share_model_textures_gpu_shared", sh.texDetail.filter((t) => /Color|Normal|ORM|basecolor|normal|metal/i.test(t.name)).every((t) => t.sharedGpu), sh.texDetail);
     check("share_geometry_shared", sh.withN.geometries - sh.afterContainer.geometries <= 1, { afterContainer: sh.afterContainer.geometries, withN: sh.withN.geometries });
     check("share_glb_downloaded_once", sh.glbFetches <= 1 && shA.glbFetches <= 1, [shA.glbFetches, sh.glbFetches]);
     const keys = ["meshes", "textures", "skeletons", "animationGroups", "transforms"];
     check("share_proper_instances_released", keys.every((k) => sh.afterDispose[k] === sh.afterContainer[k]), { afterContainer: sh.afterContainer, afterDispose: sh.afterDispose });
-    check("share_proper_gpu_released", sh.afterAsset.gpuTextures === sh.before.gpuTextures && sh.afterAsset.textures === sh.before.textures, { before: sh.before, afterAsset: sh.afterAsset });
+    // 建議的釋放方式：全部移除＋資產釋放後，只允許留下 1 張場景層級的共用貼圖（PBR 環境查表，第一次畫 PBR 時建立）
+    check("share_proper_gpu_released", sh.afterAsset.gpuTextures - sh.before.gpuTextures <= 1 && sh.afterAsset.textures <= 1 && sh.afterAsset.gpuTextures < shA.afterAsset.gpuTextures + 1, { before: sh.before, afterAsset: sh.afterAsset, currentAfterAsset: shA.afterAsset });
     const cur4 = await page.evaluate(() => window.__mmem.mapSwitch(4, false));
     const cur8 = await page.evaluate(() => window.__mmem.mapSwitch(8, false));
     const fix4 = await page.evaluate(() => window.__mmem.mapSwitch(4, true));

@@ -104,6 +104,12 @@ export async function startMonsterMemLab(canvas: HTMLCanvasElement): Promise<voi
     }
     s.render();
     const withN = counts(s);
+    // 第一隻多出來的貼圖：名稱、類別、GPU 貼圖是否和共用容器同一張
+    const shared = new Set(asset.container.textures.map((t) => t.getInternalTexture()));
+    const firstTex = new Set<import("@babylonjs/core").BaseTexture>();
+    for (const m of vis[0]!.root.getChildMeshes(false)) for (const t of m.material?.getActiveTextures() ?? []) firstTex.add(t);
+    const sceneOnly = s.textures.filter((t) => ![...vis].some((v) => v.root.getChildMeshes(false).some((m) => m.material?.getActiveTextures().includes(t)))).map((t) => ({ name: t.name, cls: t.getClassName() }));
+    const texDetail = [...firstTex].map((t) => ({ name: t.name, cls: t.getClassName(), sharedGpu: shared.has(t.getInternalTexture()) }));
     const fetches = performance.getEntriesByType("resource").filter((e) => e.name.includes("M004_WindfeatherFox_Rig_V1_1_Lite.glb")).length - fetches0;
     for (const v of vis) proper ? disposeProper(v, asset.container) : v.dispose();
     s.render();
@@ -111,7 +117,7 @@ export async function startMonsterMemLab(canvas: HTMLCanvasElement): Promise<voi
     asset.dispose();
     const afterAsset = counts(s);
     s.dispose();
-    return { n, proper, before, afterContainer, withN, afterDispose, afterAsset, glbFetches: fetches };
+    return { n, proper, before, afterContainer, withN, afterDispose, afterAsset, glbFetches: fetches, texDetail, sceneOnly };
   }
 
   async function mapSwitch(n = 4, fix = false) {
