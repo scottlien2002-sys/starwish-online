@@ -3,8 +3,9 @@ import "@babylonjs/loaders/glTF";
 import { type AbstractMesh, type AssetContainer, Color3, type Material, Matrix, Mesh, type Scene, SceneLoader, type ShadowGenerator, StandardMaterial, type Texture, TransformNode, Vector3, VertexBuffer } from "@babylonjs/core";
 import { copyNormalMap } from "../NpcP3.ts";
 import { applyTripoFill } from "../tripoFill.ts";
-import { V3_ASSETS, type V3Asset, type V3Category, v3PlacementsFor } from "./assetCatalog.ts";
+import { V3_ASSETS, type V3Asset, type V3Category, type V3Region, v3PlacementsFor } from "./assetCatalog.ts";
 import { anyRegion, carveIndices, fitScale } from "./carve.ts";
+import { type FountainV3Fx, setupFountainV3Fx } from "./fountainFx.ts";
 
 /**
  * 星芽村 V3：正式 Tripo GLB 匯入（遊戲端）。
@@ -33,6 +34,8 @@ export interface V3Manifest {
 }
 export interface V3Report {
   manifest: string[];
+  /** 星願之泉程式特效（啟用時） */
+  fountainFx?: { triangles: number; meshes: number; delivered: boolean };
   /** 已交付但暫不擺放（門口道具等依附建築尚未交付） */
   deferred: { id: string; reason: string }[];
   loaded: { id: string; file: string; tris: number; ms: number; lod: boolean }[];
@@ -91,6 +94,48 @@ function bakeModel(c: AssetContainer, tag: string, yawFix: number, scene: Scene,
   for (const r of ent.rootNodes) if (!(r instanceof Mesh && meshes.includes(r))) r.dispose(false, false);
   holder.dispose();
   return { meshes, min, max };
+}
+
+/** 依範圍挖除 P3 合併網格的三角形（舊模型被正式資產取代的部分） */
+export function carveMeshes(meshes: AbstractMesh[], regions: readonly V3Region[], lite: boolean, rep: { carved: Record<string, number> }): void {
+  const test = anyRegion(regions, lite);
+  for (const m of meshes) {
+    if (!m.isEnabled()) continue;
+    const pos = m.getVerticesData(VertexBuffer.PositionKind);
+    const idx = m.getIndices();
+    if (!pos || !idx) continue;
+    const wm = m.computeWorldMatrix(true);
+    const world = new Float32Array(pos.length);
+    const v = new Vector3();
+    for (let i = 0; i < pos.length; i += 3) {
+      Vector3.TransformCoordinatesFromFloatsToRef(pos[i]!, pos[i + 1]!, pos[i + 2]!, wm as Matrix, v);
+      world[i] = v.x;
+      world[i + 1] = v.y;
+      world[i + 2] = v.z;
+    }
+    const r = carveIndices(world, idx, test);
+    if (r.removed > 0) {
+      (m as Mesh).setIndices(r.indices, m.getTotalVertices());
+      rep.carved[m.name] = (rep.carved[m.name] ?? 0) + r.removed;
+    }
+  }
+}
+
+/**
+ * 星願之泉程式特效（天球儀雙環、魔法環、光暈、星光、星晶自發光）：
+ * 正式 VL-LM01 或 LM02 已擺放時自動啟用；網址 &fountainfx=v3 可在模型到貨前預覽（&fountainfx=p3 強制維持舊版）。
+ * 啟用時挖除 P3 金飾中的舊雙環與舊魔法環（星晶周圍 r 2.6、高 4.4 m 以上），水面、落水、泡沫、上層魔法陣沿用 P3。
+ */
+export function applyFountainV3(scene: Scene, rep: V3Report, opts: { lite: boolean; p3: Map<string, AbstractMesh[]> }): FountainV3Fx | null {
+  const flag = new URLSearchParams(location.search).get("fountainfx");
+  const delivered = rep.placed.some((p) => p.id === "VL-LM01" || p.id === "VL-LM02");
+  if (flag === "p3" || (!delivered && flag !== "v3")) return null;
+  const fountain = opts.p3.get("fountain") ?? [];
+  carveMeshes(fountain.filter((m) => m.name.startsWith("WishFountain_gold")), [{ type: "circle", x: 0, z: 0, r: 2.6, y0: 4.4, y1: 9 }], opts.lite, rep);
+  const crystal = rep.placed.some((p) => p.id === "VL-LM02") ? scene.getTransformNodeByName("v3_vl_lm02_wishcrystal_0") : null;
+  const fx = setupFountainV3Fx(scene, { lite: opts.lite, crystal });
+  rep.fountainFx = { triangles: Math.round(fx.triangles), meshes: fx.meshes.length, delivered };
+  return fx;
 }
 
 export async function loadVillageV3(
@@ -218,29 +263,7 @@ export async function loadVillageV3(
       const pool = a.replaces.part ? (opts.p3.get(a.replaces.part) ?? []) : allP3;
       const named = (m: AbstractMesh, names: string[]): boolean => names.some((n) => m.name === n || m.name.startsWith(n));
       if (a.replaces.hideMeshes) hide(pool.filter((m) => named(m, a.replaces.hideMeshes!)));
-      if (a.replaces.carve) {
-        const test = anyRegion(a.replaces.carve.regions, opts.lite);
-        for (const m of pool) {
-          if (!named(m, a.replaces.carve.meshes) || !m.isEnabled()) continue;
-          const pos = m.getVerticesData(VertexBuffer.PositionKind);
-          const idx = m.getIndices();
-          if (!pos || !idx) continue;
-          const wm = m.computeWorldMatrix(true);
-          const world = new Float32Array(pos.length);
-          const v = new Vector3();
-          for (let i = 0; i < pos.length; i += 3) {
-            Vector3.TransformCoordinatesFromFloatsToRef(pos[i]!, pos[i + 1]!, pos[i + 2]!, wm as Matrix, v);
-            world[i] = v.x;
-            world[i + 1] = v.y;
-            world[i + 2] = v.z;
-          }
-          const r = carveIndices(world, idx, test);
-          if (r.removed > 0) {
-            (m as Mesh).setIndices(r.indices, m.getTotalVertices());
-            rep.carved[m.name] = (rep.carved[m.name] ?? 0) + r.removed;
-          }
-        }
-      }
+      if (a.replaces.carve) carveMeshes(pool.filter((m) => named(m, a.replaces.carve!.meshes)), a.replaces.carve.regions, opts.lite, rep);
     } catch (e) {
       rep.failed.push({ id: a.id, error: String((e as Error)?.message ?? e).slice(0, 200) });
     }

@@ -23,6 +23,7 @@ import {
   type Material,
   MaterialPluginBase,
   PBRBaseMaterial,
+  RegisterClass,
   type MaterialDefines,
   type Observer,
   type Scene,
@@ -151,7 +152,7 @@ export class StarwishToonPlugin extends MaterialPluginBase {
     this._enable(on);
   }
   readonly isPbr: boolean;
-  constructor(material: Material, profile: ToonProfile) {
+  constructor(material: Material, profile: ToonProfile = TOON_BASE) {
     super(material, "StarwishToon", 300, { SWTOON: false });
     this.profile = profile;
     this.isPbr = material instanceof PBRBaseMaterial;
@@ -199,6 +200,9 @@ export class StarwishToonPlugin extends MaterialPluginBase {
     };
   }
 }
+
+// material.clone()／序列化時 Babylon 依類別名稱重建外掛 → 需要註冊（複製出的材質使用預設設定，仍只對白名單網格生效）
+RegisterClass("BABYLON.StarwishToonPlugin", StarwishToonPlugin);
 
 /* ============================================================================================
  * 美術資產分類（metadata）— 取代長期依賴物件名稱判斷

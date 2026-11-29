@@ -13,7 +13,7 @@ import { applyTripoFill } from "./tripoFill.ts";
 import { type PetMerchantV2, setupPetMerchantV2 } from "./PetMerchantV2.ts";
 import { setupPlazaP3 } from "./PlazaP3.ts";
 import { setupPortalsP3 } from "./PortalP3.ts";
-import { loadVillageV3, type V3Report } from "./v3/VillageV3Assets.ts";
+import { applyFountainV3, loadVillageV3, type V3Report } from "./v3/VillageV3Assets.ts";
 
 /**
  * Stage 6 P3 星芽村全村整合（&art=full）：載入三批正式候選美術＋寵物商人洛恩 V2.1＋Stage 6.2 八位正式 NPC。
@@ -275,6 +275,8 @@ export async function loadVillageArtFull(scene: Scene, lite: boolean, shadows: S
     const v3Url = v3base && /^[\w\-/]+\/$/.test(v3base) ? `${import.meta.env.BASE_URL}${v3base}` : `${import.meta.env.BASE_URL}models/village-v3/`;
     v3 = await loadVillageV3(scene, { baseUrl: v3Url, lite, shadows, p3, statics, onProgress });
     for (const f of v3.failed) errors.push(`v3 ${f.id}: ${f.error}`);
+    // 星願之泉程式特效（正式噴泉／星晶到貨後自動；&fountainfx=v3 提前預覽）
+    applyFountainV3(scene, v3, { lite, p3 });
     if (v3.placed.length) stat("V3 正式資產", statics.filter((m) => m.name.startsWith("v3_")));
   });
   for (const m of statics) {

@@ -52,6 +52,8 @@ for (const [q, lite] of [["high", false], ["low", true]] as const) {
   const run: Record<string, unknown> = { quality: q, lite, failedLoads: rep.failed, hiddenMeshes: rep.hiddenMeshes, carved: rep.carved, assets: {} as Record<string, unknown> };
   check(rep.failed.length === 0, `${q}: 載入失敗 ${JSON.stringify(rep.failed)}`);
   if (!REAL) {
+    check(!!rep.fountainFx && rep.fountainFx.delivered, `${q}: 星願之泉程式特效沒有啟用`);
+    check((rep.fountainFx?.triangles ?? 1e9) < 6000, `${q}: 星願之泉特效面數 ${rep.fountainFx?.triangles}`);
     check(rep.hiddenMeshes > 0, `${q}: 沒有隱藏任何 P3 舊模型`);
     check(Object.keys(rep.carved).length > 0, `${q}: 沒有挖除任何 P3 舊模型`);
   }
@@ -104,7 +106,7 @@ for (const [q, lite] of [["high", false], ["low", true]] as const) {
         const len = Math.hypot(vx, vz) || 1;
         check((vx * fx + vz * fz) / len > 0.7, `${q} ${a.id}#${k}: 正面朝向錯誤（dot ${((vx * fx + vz * fz) / len).toFixed(2)}）`);
       }
-      check(["env", "terrain", "building", "landmark", "prop", "vegetation"].includes(pr.art), `${q} ${a.id}: 美術分類 ${pr.art}`);
+      check([...(a.id === "VL-LM02" ? ["fx"] : ["env", "terrain", "building", "landmark", "prop", "vegetation"])].includes(pr.art), `${q} ${a.id}: 美術分類 ${pr.art}`);
     }
     (run.assets as Record<string, unknown>)[a.id] = { placed: placed?.count, expected: pls.length, files: loaded.map((l: { file: string; tris: number; lod: boolean }) => `${l.file}:${l.tris}${l.lod ? "+LOD" : ""}`), probe0: probes[0] };
   }
