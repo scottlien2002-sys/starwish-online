@@ -85,6 +85,8 @@ export async function startClassFxLab(canvas: HTMLCanvasElement, hudRoot: HTMLEl
     return c;
   };
   const self = mkCaster("me", "self", new Vector3(0, 0, 0), 0);
+  // 先預熱（編譯全部特效的 shader）：不然 Chromium 前幾個技能會因為 shader 還在編譯而畫不出來
+  await fx.prewarm({ maxMs: 20000 });
   const handles: SkillFxHandle[] = [];
 
   // 投射物由「遊戲」負責追蹤與結束（CombatFx 不自己收掉）：這頁扮演遊戲，飛到目標或超過射程就結束
@@ -123,15 +125,18 @@ export async function startClassFxLab(canvas: HTMLCanvasElement, hudRoot: HTMLEl
   /** 和空白畫面比較：有特效的像素比例、平均色相（只看中央區域 center=true 時） */
   const diffStats = (base: { w: number; h: number; data: Uint8Array }, cur: { w: number; h: number; data: Uint8Array }, centerOnly = false) => {
     const { w, h } = base;
-    let changed = 0, total = 0, sx = 0, sy = 0, sat = 0;
+    let changed = 0, strong = 0, total = 0, sx = 0, sy = 0, sat = 0, mr = 0, mg = 0, mb = 0;
     const x0 = centerOnly ? Math.floor(w * 0.3) : 0, x1 = centerOnly ? Math.floor(w * 0.7) : w;
     const y0 = centerOnly ? Math.floor(h * 0.3) : 0, y1 = centerOnly ? Math.floor(h * 0.7) : h;
     for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 2) {
       const i = (y * w + x) * 4;
       total++;
       const dr = cur.data[i]! - base.data[i]!, dg = cur.data[i + 1]! - base.data[i + 1]!, db = cur.data[i + 2]! - base.data[i + 2]!;
-      if (Math.abs(dr) + Math.abs(dg) + Math.abs(db) < 60) continue;
+      const dsum = Math.abs(dr) + Math.abs(dg) + Math.abs(db);
+      if (dsum < 60) continue;
       changed++;
+      if (dsum >= 240) strong++;
+      mr += cur.data[i]!; mg += cur.data[i + 1]!; mb += cur.data[i + 2]!;
       // 特效的顏色：辨識度檢查在中灰色背景上做，直接用畫面上的顏色（灰色背景沒有色相）
       const r = cur.data[i]! / 255, g = cur.data[i + 1]! / 255, b = cur.data[i + 2]! / 255;
       const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
@@ -145,7 +150,8 @@ export async function startClassFxLab(canvas: HTMLCanvasElement, hudRoot: HTMLEl
       sx += Math.cos(a) * wgt; sy += Math.sin(a) * wgt; sat += wgt;
     }
     const hueDeg = sat > 0 ? ((Math.atan2(sy, sx) * 180) / Math.PI + 360) % 360 : null;
-    return { coverage: total ? changed / total : 0, hueDeg, chroma: sat > 0 ? Math.hypot(sx, sy) / sat : 0, changed };
+    return { coverage: total ? changed / total : 0, strong: total ? strong / total : 0, hueDeg, chroma: sat > 0 ? Math.hypot(sx, sy) / sat : 0, changed,
+      mean: changed ? [Math.round(mr / changed), Math.round(mg / changed), Math.round(mb / changed)] : null };
   };
   const counts = () => ({ meshes: scene.meshes.length, materials: scene.materials.length, textures: scene.textures.length, particles: scene.particleSystems.length, transforms: scene.transformNodes.length });
 
@@ -160,11 +166,11 @@ export async function startClassFxLab(canvas: HTMLCanvasElement, hudRoot: HTMLEl
     fx.vfx.clear();
     step(1 / 60);
     const base = await readPixels();
-    const out: { skill: string; peakCoverage: number; hueDeg: number | null; chroma: number; maxActive: number; maxParticles: number; ms: number }[] = [];
+    const out: { skill: string; peakCoverage: number; hueDeg: number | null; chroma: number; mean: number[] | null; maxActive: number; maxParticles: number; ms: number }[] = [];
     for (const s of CLASS_SHOWCASE.filter((x) => x.cls === cls)) {
       fx.vfx.clear();
       cast(self, s);
-      let best = { coverage: 0, hueDeg: null as number | null, chroma: 0, changed: 0 };
+      let best: ReturnType<typeof diffStats> = { coverage: 0, strong: 0, hueDeg: null, chroma: 0, changed: 0, mean: null };
       let maxActive = 0, maxParticles = 0, ms = 0, n = 0;
       for (let t = 0; t < s.clip.duration + 0.6; t += 1 / 30) {
         const t0 = performance.now();
@@ -179,7 +185,7 @@ export async function startClassFxLab(canvas: HTMLCanvasElement, hudRoot: HTMLEl
           if (d.changed > best.changed) best = d;
         }
       }
-      out.push({ skill: s.skill.id, peakCoverage: Math.round(best.coverage * 1000) / 1000, hueDeg: best.hueDeg === null ? null : Math.round(best.hueDeg), chroma: Math.round(best.chroma * 100) / 100,
+      out.push({ skill: s.skill.id, peakCoverage: Math.round(best.coverage * 1000) / 1000, hueDeg: best.hueDeg === null ? null : Math.round(best.hueDeg), chroma: Math.round(best.chroma * 100) / 100, mean: best.mean,
         maxActive, maxParticles, ms: Math.round((ms / n) * 100) / 100 });
     }
     fx.vfx.clear();
@@ -212,7 +218,7 @@ export async function startClassFxLab(canvas: HTMLCanvasElement, hudRoot: HTMLEl
     const created = counts();
     const q = VFX_QUALITY[tier];
     let maxActive = 0, maxParticles = 0, maxRemote = 0, overCap = 0, frames = 0, updMs = 0, worstMs = 0;
-    let coverageOthersMax = 0, coverageAllMax = 0;
+    let coverageOthersMax = 0, coverageAllMax = 0, strongOthersMax = 0, coverageOthersAlpha1 = 0, strongOthersAlpha1 = 0;
     let dupSent = 0;
     const dup0 = fx.dedupeStats.skills;
     let k = 0;
@@ -244,16 +250,24 @@ export async function startClassFxLab(canvas: HTMLCanvasElement, hudRoot: HTMLEl
       }
     }
     const budget = { ...fx.stats().budget };
-    // 只有其他玩家特效時的中央遮擋（自己不施放）
-    fx.vfx.clear();
-    for (let i = 0; i < others_.length; i++) cast(others_[i]!, CLASS_SHOWCASE[(i * 5) % CLASS_SHOWCASE.length]!, `solo${i}`);
-    for (let t = 0; t < 1.6; t += 1 / 30) {
-      upd(1 / 30);
-      scene.render();
-      if (Math.round(t * 30) % 6 === 0) coverageOthersMax = Math.max(coverageOthersMax, diffStats(pxBase, await readPixels(), true).coverage);
+    // 只有其他玩家特效時的中央遮擋（自己不施放；最壞情況：11 人同一刻施放）。同樣的情況再用不透明（remoteAlpha 1）比較一次
+    for (const alpha of [fx.vfx.remoteAlpha, 1]) {
+      const keep = fx.vfx.remoteAlpha;
+      fx.vfx.remoteAlpha = alpha;
+      fx.vfx.clear();
+      for (let i = 0; i < others_.length; i++) cast(others_[i]!, CLASS_SHOWCASE[(i * 5) % CLASS_SHOWCASE.length]!, `solo${alpha}_${i}`);
+      for (let t = 0; t < 1.6; t += 1 / 30) {
+        upd(1 / 30);
+        if (Math.round(t * 30) % 6 === 0) {
+          const d = diffStats(pxBase, await readPixels(), true);
+          if (alpha === 1) { coverageOthersAlpha1 = Math.max(coverageOthersAlpha1, d.coverage); strongOthersAlpha1 = Math.max(strongOthersAlpha1, d.strong); }
+          else { coverageOthersMax = Math.max(coverageOthersMax, d.coverage); strongOthersMax = Math.max(strongOthersMax, d.strong); }
+        }
+      }
+      fx.vfx.remoteAlpha = keep;
     }
-    // 結束：全部播完、移除其他玩家 → 資源回到起始值（池化網格允許留在池裡，但不能隨次數增加）
-    for (let t = 0; t < 4; t += 1 / 30) upd(1 / 30);
+    // 結束：全部播完（粒子要在畫面更新時才會消失，所以這段也要畫）、移除其他玩家 → 資源回到起始值
+    for (let t = 0; t < 4; t += 1 / 30) step(1 / 30);
     const settled = { active: fx.stats().vfx.meshFx, projectiles: fx.stats().vfx.projectiles, playing: fx.stats().playing, particlesLive: fx.stats().budget.particles };
     for (const c of casters.splice(1)) { fx.unregister(c.id); c.root.dispose(); }
     step(1 / 60);
@@ -265,6 +279,8 @@ export async function startClassFxLab(canvas: HTMLCanvasElement, hudRoot: HTMLEl
       budget: { granted: budget.granted, denied: budget.denied, scaled: budget.scaled, deniedBy: budget.deniedBy },
       coverageCenterAllMax: Math.round(coverageAllMax * 1000) / 1000,
       coverageCenterOthersOnlyMax: Math.round(coverageOthersMax * 1000) / 1000,
+      strongCenterOthersOnlyMax: Math.round(strongOthersMax * 1000) / 1000,
+      opaqueCompare: { coverage: Math.round(coverageOthersAlpha1 * 1000) / 1000, strong: Math.round(strongOthersAlpha1 * 1000) / 1000 },
       dupSent, dupSkipped: fx.dedupeStats.skills - dup0,
       updateMsAvg: Math.round((updMs / frames) * 100) / 100, updateMsWorst: Math.round(worstMs * 100) / 100,
       settled, base0, created, after,
@@ -282,6 +298,7 @@ export async function startClassFxLab(canvas: HTMLCanvasElement, hudRoot: HTMLEl
       fx.register({ id: c.id, owner: c.owner, root: c.root, position: () => c.pos, yaw: () => c.yaw, target: () => c.target });
       casters.push(c);
     }
+    await fx.prewarm({ maxMs: 20000 });
   }
 
   /** 進出 n 次（建立→施放全部技能→釋放），scene 資源數不累積 */
@@ -293,7 +310,7 @@ export async function startClassFxLab(canvas: HTMLCanvasElement, hudRoot: HTMLEl
       fx = new CombatFx({ scene, camera: cam, hudRoot, tier, env: "bright", audio: false });
       for (const c of casters) fx.register({ id: c.id, owner: c.owner, root: c.root, position: () => c.pos, yaw: () => c.yaw, target: () => c.target });
       for (const s of CLASS_SHOWCASE) { cast(self, s); for (let t = 0; t < 0.2; t += 1 / 30) step(1 / 30); }
-      for (let t = 0; t < 3; t += 1 / 30) upd(1 / 30);
+      for (let t = 0; t < 3; t += 1 / 30) step(1 / 30);
       for (const c of casters) fx.unregister(c.id);
       fx.dispose();
       step(1 / 60);

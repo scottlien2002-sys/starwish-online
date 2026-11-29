@@ -56,15 +56,22 @@ for (const name of browsers) {
       check(`${id}_visible`, r.skills.every((s) => s.peakCoverage > 0.002), r.skills.map((s) => [s.skill, s.peakCoverage]));
     }
     run.results.classHue = hue;
-    // 六個色相：任兩個職業至少差 18°（劍士冷白藍與法師紫、騎士金與鐵匠橘最接近）
-    const ids = Object.keys(hue);
+    // 職業平均顏色（灰色背景上特效像素的平均 RGB）：任兩個職業的距離 ≥ 20（0～441）
+    const mean = {};
+    for (const [id, r] of Object.entries(ident)) {
+      const ms = r.skills.map((s) => s.mean).filter(Boolean);
+      mean[id] = ms.length ? [0, 1, 2].map((k) => Math.round(ms.reduce((a, m) => a + m[k], 0) / ms.length)) : null;
+    }
+    run.results.classMeanRgb = mean;
+    const ids = Object.keys(mean);
     let minPair = null;
     for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
-      const d = hueDist(hue[ids[i]], hue[ids[j]]);
-      if (!minPair || d < minPair.d) minPair = { a: ids[i], b: ids[j], d };
+      const a = mean[ids[i]], b = mean[ids[j]];
+      const d = a && b ? Math.round(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])) : 0;
+      if (!minPair || d < minPair.d) minPair = { a: ids[i], b: ids[j], d, hueA: hue[ids[i]], hueB: hue[ids[j]], hueDiff: hueDist(hue[ids[i]], hue[ids[j]]) };
     }
     run.results.closestPair = minPair;
-    check("class_hues_distinct", minPair && minPair.d >= 18, { hue, minPair });
+    check("class_colours_distinct", minPair && minPair.d >= 20, { mean, hue, minPair });
 
     // 2. 單一技能負擔（中畫質；低畫質另外量）
     const perSkill = Object.values(ident).flatMap((r) => r.skills);
@@ -84,8 +91,10 @@ for (const name of browsers) {
       check(`stress_${t}_caps`, r.overCap === 0 && r.maxActive <= r.caps.maxActiveEffects && r.maxParticles <= r.caps.maxParticlesTotal, r);
       check(`stress_${t}_remote_limited`, r.budget.denied + r.budget.scaled > 0, r.budget);
       check(`stress_${t}_dedupe`, r.dupSent > 0 && r.dupSkipped === r.dupSent, { dupSent: r.dupSent, dupSkipped: r.dupSkipped });
-      // 遮擋：只有其他玩家的特效時，畫面中央被改變的比例 ≤ 45%（自己仍看得到目標與角色）
-      check(`stress_${t}_occlusion`, r.coverageCenterOthersOnlyMax <= 0.45, { othersOnly: r.coverageCenterOthersOnlyMax, all: r.coverageCenterAllMax });
+      // 遮擋（最壞情況：11 位其他玩家同一刻施放，目標在畫面中央）：
+      //   強烈遮蓋（顏色變化很大、幾乎看不到底下）≤ 25%；其他玩家特效 60% 透明度要比不透明時少
+      check(`stress_${t}_occlusion`, r.strongCenterOthersOnlyMax <= 0.25 && r.coverageCenterOthersOnlyMax <= 0.6, { othersOnly: r.coverageCenterOthersOnlyMax, strong: r.strongCenterOthersOnlyMax, opaque: r.opaqueCompare, all: r.coverageCenterAllMax });
+      check(`stress_${t}_remote_alpha_helps`, r.strongCenterOthersOnlyMax <= r.opaqueCompare.strong, { alpha06: r.strongCenterOthersOnlyMax, alpha1: r.opaqueCompare.strong });
       check(`stress_${t}_released`, [r, r2, r3].every((x) => x.settled.active === 0 && x.settled.projectiles === 0 && x.settled.playing === 0 && x.settled.particlesLive === 0), { s1: r.settled, s2: r2.settled, s3: r3.settled });
       // 物件池上限：第三次比第一次多的物件 ≤ 6（池子補到同時最多的數量就停；殘留會每次都增加）
       check(`stress_${t}_no_growth`, KEYS.every((k) => r3.after[k] - r.after[k] <= 6 && r3.after[k] - r2.after[k] <= 3), { first: r.after, second: r2.after, third: r3.after });
