@@ -44,7 +44,7 @@ import { artCameraDistance } from "./artCamera.ts";
 import { TourRunner, tourPoints, type TourEvent } from "./tour.ts";
 import type { VillageArtState } from "./VillageArtP3.ts";
 import type { VillageArtFull } from "./VillageArtFull.ts";
-import { applyStarwishToon, TOON_PROFILES, type ToonHandle, toonFlag, toonProfileFromUrl } from "../../render/starwishToon.ts";
+import { applyStarwishToon, TOON_PROFILES, type ArtClass, setArtClass, type ToonHandle, toonFlag, toonProfileFromUrl } from "../../render/starwishToon.ts";
 import type { VillageInteract } from "./VillageInteract.ts";
 import { type DiagStep, diagSteps, type FrameMark, type FrameSummary, SHADOW_LABEL, splitFrameStats, type VillagePerfConfig, villagePerfConfig } from "./villagePerf.ts";
 import { VillageShadows } from "./villageShadows.ts";
@@ -103,6 +103,25 @@ interface TourSampling {
   dts: number[];
   draws: number[];
   tris: number[];
+}
+
+/** 村莊同步建立的根節點 → 美術分類（未列出的不套卡通材質，例如玩家、寵物、相機、燈） */
+const VILLAGE_ROOT_CLASS: Readonly<Record<string, ArtClass>> = {
+  PH_villageStatic: "env",
+  VP66_tufts: "vegetation",
+  VP66_flowers: "vegetation",
+  PH_villageWater: "water",
+  PH_villageMarks: "ui",
+  PH_vRingRoot: "fx",
+  PH_vLabel: "ui",
+  PH_skyDome: "sky",
+  PH_player: "character",
+};
+function tagVillageArt(scene: Scene): void {
+  for (const n of scene.rootNodes) {
+    const c = VILLAGE_ROOT_CLASS[n.name];
+    if (c) setArtClass(n, c);
+  }
 }
 
 class VillagePage {
@@ -300,6 +319,8 @@ class VillagePage {
         this.foliage = buildFoliage66(scene, this.tier, this.tier !== "low");
       }
       // 2026-11-29 世界美術統一：星願共用卡通材質原型（&toon=0 關閉對照）；只套地圖材質，角色／NPC／特效排除
+      // 美術分類（卡通材質白名單）：同步建立的地圖物件在這裡標記；GLB（P3 建築、V3 資產、NPC）在各自載入器標記
+      tagVillageArt(scene);
       if (toonFlag(true)) this.toon = applyStarwishToon(scene, toonProfileFromUrl(TOON_PROFILES.village));
       // Stage 6.5：正式玩家角色（高畫質＝HQ、中／低＝Lite）。&char=simple 可改回簡易角色（比較用）
       if (params.get("char") !== "simple") {
@@ -1109,7 +1130,7 @@ class VillagePage {
       perfNow: () => ({ draws: this.perf.drawCalls, tris: Math.round(this.scene.getActiveIndices() / 3), materials: this.scene.materials.length, textures: this.scene.textures.length, meshes: this.scene.getActiveMeshes().length }),
       toon: (on?: boolean) => {
         if (on !== undefined) this.toon?.setOn(on);
-        return { applied: this.toon?.count() ?? 0, names: this.toon?.names() ?? [] };
+        return { applied: this.toon?.count() ?? 0, names: this.toon?.names() ?? [], audit: this.toon?.audit() ?? null, roots: this.scene.rootNodes.map((r) => r.name) };
       },
       /** Stage 6.6 美術升級狀態（外觀開關、草叢小花數量與面數） */
       art66: () => ({ look: this.look66, foliage: this.foliage?.stats ?? null, lighting: { exposure: this.scene.imageProcessingConfiguration.exposure, contrast: this.scene.imageProcessingConfiguration.contrast } }),

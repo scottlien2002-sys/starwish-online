@@ -1,8 +1,9 @@
+import { type ArtClass, setArtClass } from "../../../render/starwishToon.ts";
 import "@babylonjs/loaders/glTF";
 import { type AbstractMesh, type AssetContainer, Color3, type Material, Matrix, Mesh, type Scene, SceneLoader, type ShadowGenerator, StandardMaterial, type Texture, TransformNode, Vector3, VertexBuffer } from "@babylonjs/core";
 import { copyNormalMap } from "../NpcP3.ts";
 import { applyTripoFill } from "../tripoFill.ts";
-import { V3_ASSETS, type V3Asset, v3PlacementsFor } from "./assetCatalog.ts";
+import { V3_ASSETS, type V3Asset, type V3Category, v3PlacementsFor } from "./assetCatalog.ts";
 import { anyRegion, carveIndices, fitScale } from "./carve.ts";
 
 /**
@@ -13,6 +14,19 @@ import { anyRegion, carveIndices, fitScale } from "./carve.ts";
  * - 碰撞、NPC、出生點、傳送門、道路通行全部沿用 layout.ts，不因模型而改變。
  * - 網址 &v3=0：不載入正式模型（前後比較用）。
  */
+/** 2026-11-29 V3 資產目錄分類 → 美術分類（卡通材質白名單；GLB 內節點可用 extras.swArt 再細分，例如水面） */
+const V3_ART_CLASS: Record<V3Category, ArtClass> = {
+  building: "building",
+  landmark: "landmark",
+  portal: "building",
+  boundary: "prop",
+  ground: "terrain",
+  vegetation: "vegetation",
+  street: "prop",
+  cargo: "prop",
+  market: "prop",
+};
+
 export interface V3Manifest {
   /** 主幹 → 已有的檔案層級與修正值 */
   assets: Record<string, { files: ("hq" | "lite" | "far")[]; /** 模型正面不在 +Z 時的轉向修正（弧度，Babylon rotation.y） */ yawFix?: number }>;
@@ -150,6 +164,7 @@ export async function loadVillageV3(
         const place = new TransformNode(`v3_${a.stem}_${k}`, scene);
         place.position.set(pl.x, pl.y, pl.z);
         place.rotation.y = pl.yaw;
+        setArtClass(place, V3_ART_CLASS[a.category]);
         const fitN = new TransformNode(`v3_${a.stem}_${k}_fit`, scene);
         fitN.parent = place;
         fitN.scaling.set(sc.x, sc.y, sc.z);

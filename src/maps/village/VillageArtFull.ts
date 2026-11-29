@@ -1,3 +1,4 @@
+import { type ArtClass, setArtClass } from "../../render/starwishToon.ts";
 import "@babylonjs/loaders/glTF";
 import { type AbstractMesh, type AnimationGroup, Color3, type Material, type Node, type Scene, SceneLoader, type ShadowGenerator, StandardMaterial, type Texture, TransformNode } from "@babylonjs/core";
 import { setupBuildingP3 } from "./BuildingP3.ts";
@@ -53,6 +54,16 @@ export interface ArtPerfOptions {
   npcSet?: "v67" | "v66";
 }
 
+/** 村莊 GLB 檔 → 美術分類（env＝環境、building＝建築與廣場、prop＝佈告欄、npc／pet＝人物） */
+export function artClassForFile(file: string, npcDir: boolean): ArtClass {
+  if (file.startsWith("pet_")) return "pet";
+  if (file.startsWith("board")) return "prop";
+  if (npcDir) return "npc";
+  if (file.startsWith("npc_")) return "npc";
+  if (file.startsWith("env_")) return "env";
+  return "building";
+}
+
 export async function loadVillageArtFull(scene: Scene, lite: boolean, shadows: ShadowGenerator | null, onProgress?: (msg: string) => void, perf?: ArtPerfOptions): Promise<VillageArtFull> {
   const lodOpt: NpcLodOptions = perf?.lod ?? { lod: false, near: 18, animThrottle: false, animFar: 32 };
   const orig = perf?.originalModels ?? false;
@@ -76,6 +87,15 @@ export async function loadVillageArtFull(scene: Scene, lite: boolean, shadows: S
     onProgress?.(`載入 ${file}`);
     const c = await SceneLoader.LoadAssetContainerAsync(dir, file, scene);
     c.addAllToScene();
+    // 2026-11-29 美術資產分類（卡通材質白名單用）：依檔案決定根節點分類
+    const cls = artClassForFile(file, dir === base67);
+    for (const n of c.rootNodes) setArtClass(n, cls);
+    // P3 GLB 的零件命名規則（*_water／falls／foam 材質、*_glow 發光窗、Portal_fx／rune）→ 細分類；V3 起改用 glTF extras.swArt
+    for (const m of c.meshes) {
+      const mn = m.material?.name ?? "";
+      if (/water|falls|foam/i.test(mn)) setArtClass(m, "water");
+      else if (/rune|Portal_fx/i.test(mn) || /^Portal_(fx|rune)|_glow/.test(m.name)) setArtClass(m, "fx"); // 發光窗、傳送門光效
+    }
     return { meshes: c.meshes.filter((m) => m.getTotalIndices() > 0), animationGroups: c.animationGroups, transformNodes: c.transformNodes, rootNodes: c.rootNodes };
   };
   const statics: AbstractMesh[] = [];
