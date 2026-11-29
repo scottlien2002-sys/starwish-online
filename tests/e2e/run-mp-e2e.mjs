@@ -517,7 +517,11 @@ try {
   // B 可能在這一刻被打倒、自動回村（頁面重新載入）：評估失敗視同不在原野（回村後沒有原野掉落物）
   const leftB = (await bInField()) ? await B.page.evaluate(() => window.__mpWorld.client.loot.size).catch(() => 0) : 0;
   results.samples.loot = { spawned: cb1.lootSpawned, picked: cb1.lootPicked, rejected: cb1.lootPickRejected, killsSettled: cb1.killsSettled, duplicateKillsBlocked: cb1.duplicateKillsBlocked, picksOk: { A: lA.picksOk, B: lB.picksOk }, gold: { A: lA.self?.gold, B: lB.self?.gold }, leftA, leftB, before: { spawned: cb0.lootSpawned, picked: cb0.lootPicked } };
-  check("掉落物由伺服器產生、撿取後兩邊畫面都消失（每件只入帳一次）", cb1.lootSpawned >= 1 && cb1.lootPicked === cb1.lootSpawned && lA.picksOk + lB.picksOk === cb1.lootPicked && leftA === 0 && leftB === 0, results.samples.loot);
+  // 已部署的伺服器（MP_E2E_REMOTE_SERVER）會留著之前測試的累計數字：改用這次測試期間的增量判斷（判定規則不變）
+  const lootOk = REMOTE
+    ? cb1.lootSpawned >= 1 && (cb1.lootPicked - (cb0.lootPicked ?? 0)) === lA.picksOk + lB.picksOk && leftA === 0 && leftB === 0
+    : cb1.lootSpawned >= 1 && cb1.lootPicked === cb1.lootSpawned && lA.picksOk + lB.picksOk === cb1.lootPicked && leftA === 0 && leftB === 0;
+  check("掉落物由伺服器產生、撿取後兩邊畫面都消失（每件只入帳一次）", lootOk, results.samples.loot);
   check("擊殺只結算一次（伺服器沒有重複結算）", cb1.killsSettled >= 1 && cb1.duplicateKillsBlocked === 0, { killsSettled: cb1.killsSettled, dup: cb1.duplicateKillsBlocked });
   check("撿到的金幣由伺服器入帳（起始 100 金幣以上）", (lA.self?.gold ?? 0) + (lB.self?.gold ?? 0) > 200, results.samples.loot.gold);
   mark("lootDone");
