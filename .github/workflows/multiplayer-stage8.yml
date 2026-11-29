@@ -298,6 +298,9 @@ jobs:
           git fetch -q --depth=1 origin 556fee88619418bdbe4813fc4db9f43a22afe5f6
           git fetch -q --depth=1 origin feature/combat-vfx-stage3:refs/remotes/origin/feature/combat-vfx-stage3 || true
           refs="556fee88619418bdbe4813fc4db9f43a22afe5f6"
+          # A 的整合分支（integration/stage87-*）已經帶入 C 較新的特效版本（新增屬性調色盤，舊版型別收不下）：
+          # 第一個（必須相容）改成這個 commit 本身的 C 程式；556fee8 與 C 的分支只記錄差異
+          if [ "${GITHUB_REF_NAME#integration/stage87-}" != "${GITHUB_REF_NAME}" ]; then refs="HEAD $refs"; fi
           git rev-parse -q --verify origin/feature/combat-vfx-stage3 >/dev/null && refs="$refs origin/feature/combat-vfx-stage3"
           node tests/combatfx-compat/check.mjs $refs
       - name: Stage 8.6R Target Lock compatibility (D's server rules == A's src/game/targetLock.ts; A's branch read only)
