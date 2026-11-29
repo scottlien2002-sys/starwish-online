@@ -1,0 +1,656 @@
+{
+ "HQ": {
+  "bytes": 1496820,
+  "sha256": "1db1f17574dceaa2",
+  "errors": [],
+  "warnings": [],
+  "triangles": 12000,
+  "vertices": 10181,
+  "joints": 29,
+  "max_influences": 4,
+  "animations": {
+   "Idle": {
+    "channels": 31,
+    "duration": 3.0,
+    "non_unit_quats": 0
+   },
+   "Move": {
+    "channels": 31,
+    "duration": 0.6,
+    "non_unit_quats": 0
+   },
+   "Run": {
+    "channels": 31,
+    "duration": 0.42,
+    "non_unit_quats": 0
+   },
+   "Attack": {
+    "channels": 31,
+    "duration": 1.4,
+    "non_unit_quats": 0
+   },
+   "Hurt": {
+    "channels": 31,
+    "duration": 0.5,
+    "non_unit_quats": 0
+   },
+   "Death": {
+    "channels": 31,
+    "duration": 1.3,
+    "non_unit_quats": 0
+   },
+   "Respawn": {
+    "channels": 31,
+    "duration": 1.2,
+    "non_unit_quats": 0
+   }
+  },
+  "bind_vs_source_max_mm": 0.0,
+  "instance_independence": {
+   "skins": 1,
+   "mesh_nodes": 1,
+   "channels_outside_skeleton": [],
+   "all_clips_key_every_joint_rotation": true
+  },
+  "file_vs_reference_max_mm": {
+   "Idle": 0.16,
+   "Move": 1.23,
+   "Run": 1.76,
+   "Attack": 3.49,
+   "Hurt": 4.01,
+   "Death": 0.43,
+   "Respawn": 0.0
+  },
+  "foot_slide": {
+   "Move@0.7": {
+    "FL": {
+     "max_slide_mm": 0.19,
+     "contact_fraction": 0.42,
+     "max_lift_mm": 65.8
+    },
+    "FR": {
+     "max_slide_mm": 0.21,
+     "contact_fraction": 0.41,
+     "max_lift_mm": 65.6
+    },
+    "BL": {
+     "max_slide_mm": 3.13,
+     "contact_fraction": 0.41,
+     "max_lift_mm": 55.3
+    },
+    "BR": {
+     "max_slide_mm": 3.11,
+     "contact_fraction": 0.43,
+     "max_lift_mm": 53.4
+    }
+   },
+   "Run@1.8": {
+    "FL": {
+     "max_slide_mm": 0.65,
+     "contact_fraction": 0.2,
+     "max_lift_mm": 87.2
+    },
+    "FR": {
+     "max_slide_mm": 0.5,
+     "contact_fraction": 0.2,
+     "max_lift_mm": 87.1
+    },
+    "BL": {
+     "max_slide_mm": 0.08,
+     "contact_fraction": 0.22,
+     "max_lift_mm": 76.3
+    },
+    "BR": {
+     "max_slide_mm": 2.14,
+     "contact_fraction": 0.22,
+     "max_lift_mm": 74.2
+    }
+   }
+  },
+  "deformation": {
+   "Idle": {
+    "p99_edge_strain_%": {
+     "armour+goggles (rigid)": 0.0,
+     "paws": 1.8,
+     "leg cuffs (rigid)": 0.0,
+     "legs": 5.5,
+     "head": 14.2,
+     "jaw": 11.0,
+     "ears": 10.5,
+     "body fur": 6.8,
+     "tail": 63.3
+    },
+    "max_edge_strain_%": {
+     "armour+goggles (rigid)": 3.3,
+     "paws": 5.3,
+     "leg cuffs (rigid)": 0.0,
+     "legs": 18.2,
+     "head": 44.7,
+     "jaw": 20.7,
+     "ears": 15.8,
+     "body fur": 44.6,
+     "tail": 243.9
+    },
+    "min_body_y_mm": -0.0,
+    "end_body_y_mm": -0.0
+   },
+   "Move": {
+    "p99_edge_strain_%": {
+     "armour+goggles (rigid)": 0.0,
+     "paws": 32.1,
+     "leg cuffs (rigid)": 0.0,
+     "legs": 68.0,
+     "head": 8.3,
+     "jaw": 6.4,
+     "ears": 6.9,
+     "body fur": 48.3,
+     "tail": 60.6
+    },
+    "max_edge_strain_%": {
+     "armour+goggles (rigid)": 13.9,
+     "paws": 150.3,
+     "leg cuffs (rigid)": 0.0,
+     "legs": 1020.2,
+     "head": 29.5,
+     "jaw": 12.5,
+     "ears": 9.6,
+     "body fur": 1020.2,
+     "tail": 276.1
+    },
+    "min_body_y_mm": -0.0,
+    "end_body_y_mm": -0.0
+   },
+   "Run": {
+    "p99_edge_strain_%": {
+     "armour+goggles (rigid)": 0.0,
+     "paws": 67.7,
+     "leg cuffs (rigid)": 0.0,
+     "legs": 120.5,
+     "head": 23.3,
+     "jaw": 8.6,
+     "ears": 20.8,
+     "body fur": 69.7,
+     "tail": 40.4
+    },
+    "max_edge_strain_%": {
+     "armour+goggles (rigid)": 4.9,
+     "paws": 184.1,
+     "leg cuffs (rigid)": 0.0,
+     "legs": 1551.2,
+     "head": 84.3,
+     "jaw": 17.3,
+     "ears": 27.0,
+     "body fur": 1551.2,
+     "tail": 173.3
+    },
+    "min_body_y_mm": -0.0,
+    "end_body_y_mm": 0.9
+   },
+   "Attack": {
+    "p99_edge_strain_%": {
+     "armour+goggles (rigid)": 0.0,
+     "paws": 50.5,
+     "leg cuffs (rigid)": 0.0,
+     "legs": 62.3,
+     "head": 32.7,
+     "jaw": 45.7,
+     "ears": 28.0,
+     "body fur": 45.7,
+     "tail": 44.1
+    },
+    "max_edge_strain_%": {
+     "armour+goggles (rigid)": 2.4,
+     "paws": 151.4,
+     "leg cuffs (rigid)": 0.0,
+     "legs": 811.8,
+     "head": 106.4,
+     "jaw": 56.6,
+     "ears": 36.5,
+     "body fur": 811.8,
+     "tail": 186.1
+    },
+    "min_body_y_mm": -0.0,
+    "end_body_y_mm": -0.0
+   },
+   "Hurt": {
+    "p99_edge_strain_%": {
+     "armour+goggles (rigid)": 0.0,
+     "paws": 4.2,
+     "leg cuffs (rigid)": 0.0,
+     "legs": 25.1,
+     "head": 40.5,
+     "jaw": 23.0,
+     "ears": 28.4,
+     "body fur": 22.4,
+     "tail": 49.4
+    },
+    "max_edge_strain_%": {
+     "armour+goggles (rigid)": 0.0,
+     "paws": 11.1,
+     "leg cuffs (rigid)": 0.0,
+     "legs": 159.7,
+     "head": 115.1,
+     "jaw": 25.2,
+     "ears": 43.6,
+     "body fur": 159.7,
+     "tail": 231.1
+    },
+    "min_body_y_mm": -0.0,
+    "end_body_y_mm": -0.0
+   },
+   "Death": {
+    "p99_edge_strain_%": {
+     "armour+goggles (rigid)": 0.0,
+     "paws": 47.9,
+     "leg cuffs (rigid)": 0.0,
+     "legs": 65.7,
+     "head": 46.9,
+     "jaw": 45.8,
+     "ears": 34.2,
+     "body fur": 51.6,
+     "tail": 79.7
+    },
+    "max_edge_strain_%": {
+     "armour+goggles (rigid)": 0.0,
+     "paws": 125.2,
+     "leg cuffs (rigid)": 0.0,
+     "legs": 737.8,
+     "head": 131.9,
+     "jaw": 58.0,
+     "ears": 64.3,
+     "body fur": 737.8,
+     "tail": 404.9
+    },
+    "min_body_y_mm": -12.0,
+    "end_body_y_mm": -12.0
+   },
+   "Respawn": {
+    "p99_edge_strain_%": {
+     "armour+goggles (rigid)": 0.0,
+     "paws": 24.7,
+     "leg cuffs (rigid)": 0.0,
+     "legs": 60.8,
+     "head": 33.2,
+     "jaw": 29.4,
+     "ears": 23.5,
+     "body fur": 45.2,
+     "tail": 76.8
+    },
+    "max_edge_strain_%": {
+     "armour+goggles (rigid)": 0.0,
+     "paws": 67.6,
+     "leg cuffs (rigid)": 0.0,
+     "legs": 538.3,
+     "head": 100.5,
+     "jaw": 40.6,
+     "ears": 59.3,
+     "body fur": 538.3,
+     "tail": 334.6
+    },
+    "min_body_y_mm": -0.0,
+    "end_body_y_mm": -0.0
+   }
+  }
+ },
+ "Lite": {
+  "bytes": 522624,
+  "sha256": "292c5b6f6a4a3ca9",
+  "errors": [],
+  "warnings": [],
+  "triangles": 5000,
+  "vertices": 5301,
+  "joints": 29,
+  "max_influences": 4,
+  "animations": {
+   "Idle": {
+    "channels": 31,
+    "duration": 3.0,
+    "non_unit_quats": 0
+   },
+   "Move": {
+    "channels": 31,
+    "duration": 0.6,
+    "non_unit_quats": 0
+   },
+   "Run": {
+    "channels": 31,
+    "duration": 0.42,
+    "non_unit_quats": 0
+   },
+   "Attack": {
+    "channels": 31,
+    "duration": 1.4,
+    "non_unit_quats": 0
+   },
+   "Hurt": {
+    "channels": 31,
+    "duration": 0.5,
+    "non_unit_quats": 0
+   },
+   "Death": {
+    "channels": 31,
+    "duration": 1.3,
+    "non_unit_quats": 0
+   },
+   "Respawn": {
+    "channels": 31,
+    "duration": 1.2,
+    "non_unit_quats": 0
+   }
+  },
+  "bind_vs_source_max_mm": 0.011,
+  "instance_independence": {
+   "skins": 1,
+   "mesh_nodes": 1,
+   "channels_outside_skeleton": [],
+   "all_clips_key_every_joint_rotation": true
+  },
+  "file_vs_reference_max_mm": {
+   "Idle": 0.16,
+   "Move": 1.22,
+   "Run": 1.79,
+   "Attack": 3.54,
+   "Hurt": 3.62,
+   "Death": 0.45,
+   "Respawn": 0.06
+  },
+  "foot_slide": {
+   "Move@0.7": {
+    "FL": {
+     "max_slide_mm": 0.5,
+     "contact_fraction": 0.43,
+     "max_lift_mm": 63.0
+    },
+    "FR": {
+     "max_slide_mm": 0.38,
+     "contact_fraction": 0.43,
+     "max_lift_mm": 63.4
+    },
+    "BL": {
+     "max_slide_mm": 2.96,
+     "contact_fraction": 0.41,
+     "max_lift_mm": 56.2
+    },
+    "BR": {
+     "max_slide_mm": 3.11,
+     "contact_fraction": 0.43,
+     "max_lift_mm": 52.6
+    }
+   },
+   "Run@1.8": {
+    "FL": {
+     "max_slide_mm": 0.98,
+     "contact_fraction": 0.21,
+     "max_lift_mm": 83.7
+    },
+    "FR": {
+     "max_slide_mm": 0.68,
+     "contact_fraction": 0.21,
+     "max_lift_mm": 84.3
+    },
+    "BL": {
+     "max_slide_mm": 0.1,
+     "contact_fraction": 0.22,
+     "max_lift_mm": 77.3
+    },
+    "BR": {
+     "max_slide_mm": 2.12,
+     "contact_fraction": 0.22,
+     "max_lift_mm": 73.3
+    }
+   }
+  },
+  "deformation": {
+   "Idle": {
+    "p99_edge_strain_%": {
+     "armour+goggles (rigid)": 0.0,
+     "paws": 1.0,
+     "leg cuffs (rigid)": 0.0,
+     "legs": 5.5,
+     "head": 9.8,
+     "jaw": 13.7,
+     "ears": 4.4,
+     "body fur": 6.0,
+     "tail": 48.8
+    },
+    "max_edge_strain_%": {
+     "armour+goggles (rigid)": 3.5,
+     "paws": 2.2,
+     "leg cuffs (rigid)": 0.0,
+     "legs": 16.5,
+     "head": 36.3,
+     "jaw": 13.7,
+     "ears": 36.3,
+     "body fur": 24.8,
+     "tail": 89.9
+    },
+    "min_body_y_mm": -0.0,
+    "end_body_y_mm": -0.0
+   },
+   "Move": {
+    "p99_edge_strain_%": {
+     "armour+goggles (rigid)": 0.0,
+     "paws": 20.0,
+     "leg cuffs (rigid)": 0.0,
+     "legs": 70.3,
+     "head": 4.9,
+     "jaw": 5.7,
+     "ears": 3.2,
+     "body fur": 50.7,
+     "tail": 54.1
+    },
+    "max_edge_strain_%": {
+     "armour+goggles (rigid)": 9.3,
+     "paws": 73.7,
+     "leg cuffs (rigid)": 0.0,
+     "legs": 263.3,
+     "head": 9.2,
+     "jaw": 6.2,
+     "ears": 9.2,
+     "body fur": 263.3,
+     "tail": 88.1
+    },
+    "min_body_y_mm": -0.0,
+    "end_body_y_mm": 1.6
+   },
+   "Run": {
+    "p99_edge_strain_%": {
+     "armour+goggles (rigid)": 0.0,
+     "paws": 33.8,
+     "leg cuffs (rigid)": 0.0,
+     "legs": 127.9,
+     "head": 16.3,
+     "jaw": 7.5,
+     "ears": 13.7,
+     "body fur": 72.1,
+     "tail": 33.5
+    },
+    "max_edge_strain_%": {
+     "armour+goggles (rigid)": 5.3,
+     "paws": 100.9,
+     "leg cuffs (rigid)": 0.0,
+     "legs": 433.9,
+     "head": 46.3,
+     "jaw": 7.5,
+     "ears": 46.3,
+     "body fur": 433.9,
+     "tail": 55.0
+    },
+    "min_body_y_mm": -0.0,
+    "end_body_y_mm": 0.0
+   },
+   "Attack": {
+    "p99_edge_strain_%": {
+     "armour+goggles (rigid)": 0.0,
+     "paws": 24.2,
+     "leg cuffs (rigid)": 0.0,
+     "legs": 62.6,
+     "head": 21.0,
+     "jaw": 24.9,
+     "ears": 10.5,
+     "body fur": 48.0,
+     "tail": 32.0
+    },
+    "max_edge_strain_%": {
+     "armour+goggles (rigid)": 2.0,
+     "paws": 69.2,
+     "leg cuffs (rigid)": 0.0,
+     "legs": 202.6,
+     "head": 27.0,
+     "jaw": 25.7,
+     "ears": 27.0,
+     "body fur": 202.6,
+     "tail": 59.3
+    },
+    "min_body_y_mm": -0.0,
+    "end_body_y_mm": 0.0
+   },
+   "Hurt": {
+    "p99_edge_strain_%": {
+     "armour+goggles (rigid)": 0.0,
+     "paws": 3.2,
+     "leg cuffs (rigid)": 0.0,
+     "legs": 26.1,
+     "head": 32.2,
+     "jaw": 32.2,
+     "ears": 22.6,
+     "body fur": 20.7,
+     "tail": 37.9
+    },
+    "max_edge_strain_%": {
+     "armour+goggles (rigid)": 0.0,
+     "paws": 4.0,
+     "leg cuffs (rigid)": 0.0,
+     "legs": 53.8,
+     "head": 49.6,
+     "jaw": 32.2,
+     "ears": 49.6,
+     "body fur": 53.8,
+     "tail": 79.8
+    },
+    "min_body_y_mm": -0.0,
+    "end_body_y_mm": -0.0
+   },
+   "Death": {
+    "p99_edge_strain_%": {
+     "armour+goggles (rigid)": 0.0,
+     "paws": 22.3,
+     "leg cuffs (rigid)": 0.0,
+     "legs": 61.9,
+     "head": 33.9,
+     "jaw": 47.7,
+     "ears": 29.9,
+     "body fur": 52.2,
+     "tail": 57.2
+    },
+    "max_edge_strain_%": {
+     "armour+goggles (rigid)": 0.0,
+     "paws": 63.2,
+     "leg cuffs (rigid)": 0.0,
+     "legs": 173.8,
+     "head": 98.0,
+     "jaw": 55.5,
+     "ears": 98.0,
+     "body fur": 173.8,
+     "tail": 139.1
+    },
+    "min_body_y_mm": -10.6,
+    "end_body_y_mm": -10.2
+   },
+   "Respawn": {
+    "p99_edge_strain_%": {
+     "armour+goggles (rigid)": 0.0,
+     "paws": 11.8,
+     "leg cuffs (rigid)": 0.0,
+     "legs": 60.3,
+     "head": 22.4,
+     "jaw": 28.3,
+     "ears": 17.0,
+     "body fur": 50.2,
+     "tail": 56.9
+    },
+    "max_edge_strain_%": {
+     "armour+goggles (rigid)": 0.0,
+     "paws": 31.2,
+     "leg cuffs (rigid)": 0.0,
+     "legs": 113.1,
+     "head": 60.3,
+     "jaw": 30.0,
+     "ears": 60.3,
+     "body fur": 113.1,
+     "tail": 112.7
+    },
+    "min_body_y_mm": -0.0,
+    "end_body_y_mm": -0.0
+   }
+  }
+ },
+ "HQ_vs_Lite_joint_world_max_mm": {
+  "Idle": 0.084,
+  "Move": 0.111,
+  "Run": 0.086,
+  "Attack": 0.098,
+  "Hurt": 0.108,
+  "Death": 0.101,
+  "Respawn": 0.107
+ },
+ "same_joint_and_clip_names": true,
+ "ik_clamped_keys": {
+  "Idle": 0,
+  "Move": 0,
+  "Run": 0,
+  "Attack": 0,
+  "Hurt": 0,
+  "Death": 0,
+  "Respawn": 0
+ },
+ "respawn_end_vs_idle0_joint_diff": 0.0,
+ "meta": {
+  "assetId": "m010_scrap_hound",
+  "version": "1.0",
+  "units": "metre",
+  "up": "+Y",
+  "forward": "+Z (glTF)",
+  "origin": "ground, centre of the four paws",
+  "heightM": 1.0,
+  "lengthM": 1.43,
+  "collisionRadiusM": 0.6,
+  "class": "normal",
+  "level": "15",
+  "element": "wood",
+  "clips": {
+   "Idle": {
+    "duration": 3.0,
+    "loop": true
+   },
+   "Move": {
+    "duration": 0.6,
+    "loop": true,
+    "nativeSpeedMps": 0.7
+   },
+   "Run": {
+    "duration": 0.42,
+    "loop": true,
+    "nativeSpeedMps": 1.8
+   },
+   "Attack": {
+    "duration": 1.4,
+    "loop": false,
+    "hitTime": 0.58
+   },
+   "Hurt": {
+    "duration": 0.5,
+    "loop": false
+   },
+   "Death": {
+    "duration": 1.3,
+    "loop": false,
+    "holdLastFrame": true
+   },
+   "Respawn": {
+    "duration": 1.2,
+    "loop": false
+   }
+  }
+ }
+}
