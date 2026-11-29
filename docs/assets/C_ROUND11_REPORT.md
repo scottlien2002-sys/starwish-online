@@ -212,9 +212,19 @@ iPhone 上要看兩件事：
 | 第 11 輪 E2E（`?lab=pets`＋`?lab=monstermem`） | Chromium 38/38、WebKit 36/36。WebKit 沒有 `gc()`，所以少了 2 項需要強制回收記憶體的檢查 |
 | classfx | 每個瀏覽器 25/25 |
 | 怪物展示 | 每個瀏覽器 396/396 |
-| 戰鬥、n75 E2E | 見最終 CI |
+| 戰鬥特效 E2E、n75 相容 E2E | 通過 |
+| **整體 CI** | **`46265380891` 全部通過**（commit `fe6799d`，沒有略過任何步驟） |
 | iPhone 實機 | **全部待驗收**；FPS 不填 |
 
 ## 8. 分支、commit、備份
 
-見最終回報。結果檔放在 `results/combat-vfx-<run>` 分支（`r11/report.json`）。
+| 項目 | 值 |
+|---|---|
+| 第 11 輪 | `feature/combat-vfx-r11-pets` @ **`fe6799d`**（CI `46265380891` 全部通過） |
+| 備份 | `backup/combat-vfx-r11-fe6799d` |
+| 測試結果 | `results/combat-vfx-46265380891` 分支：`r11/report.json`、`classfx/`、`monster-showcase/` |
+| 第 10 輪（沒有變動） | `feature/combat-vfx-r10-audit` @ `4c9bee1`；備份 `backup/combat-vfx-r10-final-4c9bee1` |
+| M011 V1.1 資產（沒有變動） | `assets/monster-rigs-m008-m014` @ `39c43e7`；備份 `backup/monster-rigs-m011-v11-39c43e7` |
+| A 在 RC2 採用的版本（沒有變動） | `feature/combat-vfx-boss-sync` @ `3bf69bc` |
+
+這份報告之後只加了一個文件 commit（標 `[skip ci]`），程式和 `fe6799d` 相同。
