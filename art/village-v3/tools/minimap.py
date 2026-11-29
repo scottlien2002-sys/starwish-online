@@ -13,12 +13,14 @@ M = W["minimap"]
 FONT = "/usr/share/fonts/opentype/noto/NotoSansCJK-Medium.ttc"
 
 
-def make(size, labels):
-    k = size / M["sizePx"]
-    S = size / (2 * M["half"])  # px per m
+def make(size, labels, view=None):
+    """view＝(中心 X, 中心 Z, 半寬)：放大圖（例如市集區）；省略＝整個小地圖範圍"""
+    cxv, czv, hv = view if view else (M["centerX"], M["centerZ"], M["half"])
+    k = size / M["sizePx"] * (M["half"] / hv) ** 0.5
+    S = size / (2 * hv)  # px per m
 
     def P(x, z):
-        return ((x - (M["centerX"] - M["half"])) * S, ((M["centerZ"] + M["half"]) - z) * S)
+        return ((x - (cxv - hv)) * S, ((czv + hv) - z) * S)
 
     def pol(b, r):
         t = math.radians(b)
@@ -41,6 +43,7 @@ def make(size, labels):
 
     # 可走範圍內草地（略亮）＋樹籬環（r 50.6～51.8）
     circle(0, 0, 51.8, (64, 118, 58, 255))
+    circle(0, 0, 50.9, (236, 228, 208, 255))  # V3：米白矮石牆（樹籬內側）
     circle(0, 0, 50.6, (139, 190, 98, 255))
     # 北側高台（281°→44°，r 23～49）
     a0, a1 = W["platform"]["from"], W["platform"]["to"] + 360
@@ -104,6 +107,12 @@ def make(size, labels):
         circle(b["x"], b["z"], 0.5, (160, 220, 255, 255))
     for b in W["props"]["streetLamps"]:
         circle(b["x"], b["z"], 0.4, (70, 70, 80, 255))
+    # V3 新增：市集攤位、推車、路標（labels 版一律畫出；小地圖底圖等正式模型整合後才畫）
+    if labels or W["props"].get("marketActive"):
+        for m in W["props"].get("market", []):
+            rbox(m["x"], m["z"], m["halfW"], m["halfD"], m["rotRad"], (230, 120, 60, 255) if m["id"].startswith("stall") else (150, 100, 60, 255), (60, 40, 30, 255), max(1, int(2 * k)))
+        for g in W["props"].get("signposts", []):
+            circle(g["x"], g["z"], 0.6, (120, 80, 40, 255))
     # 樹
     for t in W["props"]["trees"]:
         r = 1.5 * t["scale"] if t["kind"] == "round" else 1.2 * t["scale"]
@@ -126,6 +135,14 @@ def make(size, labels):
             label(p["x"], p["z"], f'VL-PT01 {p["name"]}' + ("（開放）" if p["open"] else "（封印 PT02）"), small, dy=int(60 * k))
         label(-12, W["southGate"]["z"], "VL-PT03 南門拱門 →", small)
         label(bd["x"], bd["z"], "VL-LM04 佈告欄", small, dy=int(30 * k))
+        if view:
+            for m in W["props"].get("market", []):
+                off = {"stall1": (4.6, -0.6), "stall2": (4.6, -0.6), "stall3": (3.4, 1.8), "cart1": (0, 2.6)}[m["id"]]
+                label(m["x"] + off[0], m["z"] + off[1], ("VL-CG05 推車" if m["id"] == "cart1" else f'VL-MK01 攤位{m["id"][-1]}'), small)
+            for g in W["props"].get("signposts", []):
+                label(g["x"] + (3.6 if g["id"] == "sign1" else 0.2), g["z"] + (-1.6 if g["id"] == "sign1" else 1.4), f'VL-PR05 路標{g["id"][-1]}', small)
+        else:
+            label(30, -58, "橘＝V3 市集攤位／推車（放大圖 market_plan）；外圈米白＝VL-WL01 矮石牆＋樹籬、VL-WL06 石柱", small)
         for n in W["npcs"]:
             cx, cy = P(n["x"], n["z"])
             d.ellipse([cx - 9 * k, cy - 9 * k, cx + 9 * k, cy + 9 * k], fill=(255, 90, 160, 255), outline=(255, 255, 255, 255), width=max(1, int(2 * k)))
@@ -133,13 +150,14 @@ def make(size, labels):
             cx, cy = P(s["x"], s["z"])
             d.ellipse([cx - 5 * k, cy - 5 * k, cx + 5 * k, cy + 5 * k], fill=(255, 255, 255, 230), outline=(60, 160, 60, 255))
         # 指北與比例尺
-        d.text((24 * k, 20 * k), "N ↑   E →   1 格 = 10 m", font=font, fill=(20, 20, 20, 255))
+        d.text((24 * k, 20 * k), "N ↑   E →   " + ("刻度 10 m（放大圖：星願商會周邊）" if view else "1 格 = 10 m"), font=font, fill=(20, 20, 20, 255))
         for i in range(-60, 61, 10):
             x0, _ = P(i, 0)
             d.line([(x0, size - 14 * k), (x0, size - 4 * k)], fill=(20, 20, 20, 255), width=max(1, int(2 * k)))
             _, y0 = P(0, i)
             d.line([(4 * k, y0), (14 * k, y0)], fill=(20, 20, 20, 255), width=max(1, int(2 * k)))
-        d.text((24 * k, 60 * k), "● 粉紅＝NPC   ○ 白＝出生／復活點   ● 黃＝建築正門", font=small, fill=(20, 20, 20, 255))
+        if not view:
+            d.text((24 * k, 60 * k), "● 粉紅＝NPC   ○ 白＝出生／復活點   ● 黃＝建築正門", font=small, fill=(20, 20, 20, 255))
     return im
 
 
@@ -149,6 +167,7 @@ if __name__ == "__main__":
     make(1024, False).save(os.path.join(out, "minimap_village_flat_1024.png"))
     os.makedirs(os.path.join(ROOT, "art", "village-v3", "ref"), exist_ok=True)
     make(2048, True).convert("RGB").save(os.path.join(ROOT, "art", "village-v3", "ref", "layout_map_labeled.png"))
+    make(1400, True, (12, -31, 15)).convert("RGB").save(os.path.join(ROOT, "art", "village-v3", "ref", "market_plan.jpg"), quality=88)
     if len(sys.argv) > 1:
         Image.open(sys.argv[1]).convert("RGB").resize((1024, 1024), Image.LANCZOS).save(os.path.join(out, "minimap_village_1024.jpg"), quality=88)
     print("ok")

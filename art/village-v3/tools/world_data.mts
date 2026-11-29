@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import {
   ARRIVAL_SPOT, BOARD, BUILDINGS, BOX_COLLIDERS, CIRCLE_COLLIDERS, FORGE, FOUNTAIN, NPC_SPOTS, PLATFORM, PORTALS, PORTAL_R, RESPAWN_SLOTS,
-  ROADS, ROAD_HALF, SOUTH_GATE, STAIRS, STAIR_FROM, STAIR_WIDTH, WALK_RADIUS, buildingCenter, polar, portalPillars,
+  ROADS, ROAD_HALF, SOUTH_GATE, STAIRS, STAIR_FROM, STAIR_WIDTH, V3_MARKET_ACTIVE, V3_MARKET_BOXES, V3_SIGNPOSTS, WALK_RADIUS, buildingCenter, polar, portalPillars,
 } from "../../../src/maps/village/layout.ts";
 
 const r2 = (v: number): number => Math.round(v * 100) / 100;
@@ -61,6 +61,10 @@ const data = {
     benches: CIRCLE_COLLIDERS.filter((c) => c.kind === "bench").map((c) => ({ ...pt(c.x, c.z), r: c.r })),
     crystalLamps: CIRCLE_COLLIDERS.filter((c) => c.kind === "crystalLamp").map((c) => ({ ...pt(c.x, c.z), r: c.r })),
     streetLamps: CIRCLE_COLLIDERS.filter((c) => c.kind === "lamp").map((c) => ({ ...pt(c.x, c.z), r: c.r })),
+    // V3 新增（星願商會周邊）：正式模型整合後才出現與啟用碰撞
+    marketActive: V3_MARKET_ACTIVE,
+    market: V3_MARKET_BOXES.map((m) => ({ id: m.id, ...pt(m.x, m.z), halfW: m.hw, halfD: m.hd, rotRad: r2(m.rot), yaw: r2(m.yaw) })),
+    signposts: V3_SIGNPOSTS.map((g) => ({ id: g.id, ...pt(g.x, g.z), r: g.r })),
     trees: trees.hq.map((t) => ({ kind: t.kind, ...pt(t.x, t.z), y: t.y, scale: t.scale })),
   },
 };

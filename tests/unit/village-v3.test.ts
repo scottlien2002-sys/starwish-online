@@ -128,3 +128,51 @@ test("V3：世界座標與小地圖資料和 layout.ts 一致", () => {
   const man = JSON.parse(readFileSync(new URL("../../public/models/village-v3/manifest.json", import.meta.url), "utf8"));
   for (const stem of Object.keys(man.assets)) assert.ok(V3_TRIPO_ASSETS.some((a) => a.stem === stem), `manifest 有未知資產 ${stem}`);
 });
+
+test("V3 市集、推車、路標：不壓道路、廣場、NPC、出生點、傳送門、建築；啟用碰撞後所有 NPC 與傳送門仍走得到", async () => {
+  const L = await import("../../src/maps/village/layout.ts");
+  assert.equal(L.V3_MARKET_ACTIVE, false, "正式模型整合前不啟用碰撞");
+  const obst: { test: (x: number, z: number, pad: number) => boolean; id: string }[] = [
+    ...L.V3_MARKET_BOXES.map((m) => ({ id: m.id, test: (x: number, z: number, pad: number) => L.insideBox({ kind: m.id, x: m.x, z: m.z, hw: m.hw, hd: m.hd, rot: m.rot, y0: 0, y1: m.h }, x, z, pad) })),
+    ...L.V3_SIGNPOSTS.map((g) => ({ id: g.id, test: (x: number, z: number, pad: number) => Math.hypot(x - g.x, z - g.z) <= g.r + pad })),
+  ];
+  for (const o of obst) {
+    // 道路（主路寬 6 m＋1.2 m 淨空）、環形廣場（r 18＋1.2）
+    for (let t = 18; t <= 40; t += 0.5) for (const b of L.ROADS) for (const sd of [-4.2, 0, 4.2]) {
+      const c = L.polar(b, t);
+      const tt = (b * Math.PI) / 180;
+      assert.ok(!o.test(c.x + Math.cos(tt) * sd * (Math.abs(sd) < 4 ? 1 : 0), c.z - Math.sin(tt) * sd * (Math.abs(sd) < 4 ? 1 : 0), 1.2), `${o.id} 壓到道路`);
+    }
+    for (let a = 0; a < 360; a += 2) { const c = L.polar(a, 18); assert.ok(!o.test(c.x, c.z, 1.2), `${o.id} 壓到廣場`); }
+    for (const n of L.NPC_SPOTS) assert.ok(!o.test(n.x, n.z, 4), `${o.id} 太靠近 NPC ${n.id}`);
+    for (const s of L.RESPAWN_SLOTS) assert.ok(!o.test(s.x, s.z, 2.5), `${o.id} 太靠近出生點`);
+    for (const p of L.PORTALS) assert.ok(!o.test(p.x, p.z, p.r + 2), `${o.id} 太靠近傳送門 ${p.id}`);
+    for (const b of L.BOX_COLLIDERS) assert.ok(!o.test(b.x, b.z, 0) && ![[-1, -1], [1, -1], [1, 1], [-1, 1]].some(([sx, sz]) => { const c = Math.cos(b.rot), s = Math.sin(b.rot); const lx = sx! * b.hw, lz = sz! * b.hd; return o.test(b.x + lx * c + lz * s, b.z - lx * s + lz * c, 1.6); }), `${o.id} 太靠近 ${b.kind}`);
+  }
+  // 啟用後的尋路：抵達點 → 每位 NPC、四座傳送門（0.5 m 格，玩家半徑 0.3）
+  const blocked = (x: number, z: number) => !L.standable(x, z) || obst.some((o) => o.test(x, z, L.PLAYER_RADIUS));
+  const N = 240, cell = 0.5, H = 60;
+  const idx = (x: number, z: number) => Math.round((z + H) / cell) * N + Math.round((x + H) / cell);
+  const seen = new Uint8Array(N * N);
+  const q: number[] = [idx(L.ARRIVAL_SPOT.x, L.ARRIVAL_SPOT.z)];
+  seen[q[0]!] = 1;
+  for (let h = 0; h < q.length; h++) {
+    const k = q[h]!;
+    const x = (k % N) * cell - H, z = Math.floor(k / N) * cell - H;
+    const g0 = L.groundHeight(x, z);
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx! * cell, nz = z + dz! * cell, nk = idx(nx, nz);
+      if (nk < 0 || nk >= N * N || seen[nk] || blocked(nx, nz) || Math.abs(L.groundHeight(nx, nz) - g0) > L.MAX_STEP + 0.1) continue;
+      seen[nk] = 1;
+      q.push(nk);
+    }
+  }
+  const near = (x: number, z: number, r: number) => { for (let a = 0; a < 360; a += 15) for (const d of [r, r + 0.5, r + 1]) { const p = { x: x + d * Math.sin((a * Math.PI) / 180), z: z + d * Math.cos((a * Math.PI) / 180) }; if (seen[idx(p.x, p.z)]) return true; } return false; };
+  for (const n of L.NPC_SPOTS) assert.ok(near(n.x, n.z, 1.2), `NPC ${n.id} 走不到`);
+  for (const p of L.PORTALS) assert.ok(near(p.x, p.z, 1), `傳送門 ${p.id} 走不到`);
+  // 新資產都有擺放
+  assert.equal(byId("VL-MK01").placements.length, 3);
+  assert.equal(byId("VL-CG05").placements.length, 1);
+  assert.equal(byId("VL-PR05").placements.length, 2);
+  assert.equal(byId("VL-WL06").placements.length, 20);
+});

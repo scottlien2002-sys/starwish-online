@@ -3,7 +3,7 @@
 //   碰撞（沿用 layout.ts，不新增也不移除）、HQ／Lite／遠距面數與貼圖預算、拆件、程式特效、Tripo 注意事項、取代的 P3 舊模型範圍。
 // - 規格文件 claude/Starwish_Village_V3_Asset_Spec.md 的表格由這份資料產生（art/village-v3/tools/spec_tables.mts）。
 // - 座標：X 東、Z 北、Y 上；bearing 北＝0° 順時針；yaw＝Babylon rotation.y（0＝模型 +Z 朝北）。
-import { BOARD, BUILDINGS, buildingCenter, CIRCLE_COLLIDERS, FORGE, PLATFORM, PORTALS, PORTAL_R, polar, SOUTH_GATE, STAIRS, STAIR_FROM, STAIR_WIDTH, type BuildingId } from "../layout.ts";
+import { BOARD, BUILDINGS, buildingCenter, CIRCLE_COLLIDERS, FORGE, PLATFORM, PORTALS, PORTAL_R, polar, SOUTH_GATE, STAIRS, STAIR_FROM, STAIR_WIDTH, V3_MARKET_BOXES, V3_SIGNPOSTS, type BuildingId } from "../layout.ts";
 import { TREE_SPOTS_HQ, TREE_SPOTS_LITE } from "./treeSpots.gen.ts";
 
 export type V3Category = "building" | "landmark" | "portal" | "boundary" | "ground" | "vegetation" | "street" | "cargo" | "market";
@@ -363,17 +363,29 @@ for (const s of STAIRS) for (const sg of [-1, 1]) stairLamps.push(at((s + sg * (
 
 const boundaryAssets: V3Asset[] = [
   {
-    id: "VL-WL01", name: "樹籬模組（村莊外圍）", category: "boundary", status: "tripo", priority: "P2",
-    stem: "vl_wl01_hedge", raw: "Starwish_Village_WL01_HedgeSegment_RAW.glb",
-    size: { w: hedgeLen, d: 1.2, h: 1.2 }, fit: "box",
-    facing: "長邊沿 X；正面 +Z 朝村莊內側",
-    placements: Array.from({ length: HEDGE_N }, (_, k) => at(((k + 0.5) * 360) / HEDGE_N, HEDGE_R, 0, undefined, `hedge${k}`)),
-    collision: "沒有實體碰撞：可行走範圍 r 50 由 layout.ts 限制（樹籬在 r 50.6～51.8）",
-    budget: { hq: 160, lite: 60 }, tex: { hq: [512, 0], lite: [256, 0] },
-    split: ["一段直樹籬（兩端可接續，頂部微圓、點綴小花）"], fx: [],
-    tripo: [`長約 ${hedgeLen} m、厚 1.2 m、高 1.2 m；兩端切平可無縫相接（80 段排成半徑 51.2 m 的圓）`, "面數要很低（160 面）：80 段實例化，只有 1 次繪製", "正反兩面都要有葉子（鏡頭會從外圍緩坡看到背面）"],
+    id: "VL-WL01", name: "村莊邊界牆段（米白矮石牆＋樹籬＋藤蔓花草）", category: "boundary", status: "tripo", priority: "P2",
+    stem: "vl_wl01_boundary", raw: "Starwish_Village_WL01_BoundaryWall_RAW.glb",
+    size: { w: hedgeLen, d: 1.4, h: 1.35 }, fit: "box",
+    facing: "長邊沿 X；正面 +Z 朝村莊內側（矮石牆在前、樹籬在後）",
+    placements: Array.from({ length: HEDGE_N }, (_, k) => at(((k + 0.5) * 360) / HEDGE_N, HEDGE_R, 0, undefined, `wall${k}`)),
+    collision: "沒有實體碰撞：可行走範圍 r 50 由 layout.ts 限制（牆段在 r 50.5～51.9，原樹籬位置）",
+    budget: { hq: 220, lite: 90 }, tex: { hq: [512, 0], lite: [256, 0] },
+    split: ["一段牆：前方米白矮石牆（高約 0.7 m、圓潤壓頂石）＋後方樹籬（高約 1.3 m）＋石牆上垂掛的藤蔓與小花（同一個 GLB）"], fx: [],
+    tripo: [`長約 ${hedgeLen} m、厚 1.4 m、總高 1.35 m；兩端切平可無縫相接（80 段排成半徑 51.2 m 的圓）`, "矮石牆是開放、溫馨的新手村感覺：米白圓石、不做城牆垛口", "面數很低（220 面）：80 段實例化，只有 1 次繪製", "外側（背面）也要有樹籬葉子（鏡頭會從外圍緩坡看到）"],
     replaces: { part: "env", carve: { meshes: ["Env_props"], regions: [{ type: "ring", r0: 50.45, r1: 51.95, y0: -0.3, y1: 1.6 }] } },
     shadow: false,
+  },
+  {
+    id: "VL-WL06", name: "村莊邊界石柱（柱頂星形石雕）", category: "boundary", status: "tripo", priority: "P2",
+    stem: "vl_wl06_wallpillar", raw: "Starwish_Village_WL06_BoundaryPillar_RAW.glb",
+    size: { w: 0.6, d: 0.6, h: 1.5 }, fit: "height",
+    facing: "正面 +Z 朝村莊內側",
+    placements: Array.from({ length: HEDGE_N / 4 }, (_, k) => at((k * 4 * 360) / HEDGE_N, HEDGE_R - 0.25, 0, undefined, `pillar${k}`)),
+    collision: "無（在可行走範圍外）",
+    budget: { hq: 200, lite: 80 }, tex: { hq: [256, 0], lite: [128, 0] },
+    split: ["米白石柱＋柱頂金色或石雕八芒星"], fx: [],
+    tripo: ["每 4 段牆一根（共 20 根），蓋住牆段接縫", "與 VL-WL01 同一套石材"],
+    replaces: {}, shadow: false,
   },
   {
     id: "VL-WL02", name: "高台正面擋土牆模組", category: "boundary", status: "tripo", priority: "P2",
@@ -395,7 +407,7 @@ const boundaryAssets: V3Asset[] = [
     facing: "牆面＝正面 +Z，朝外（高台下方的草地）",
     placements: outerWall,
     collision: "沿用 layout.ts 高度差",
-    budget: { hq: 240, lite: 100 }, tex: { hq: [512, 0], lite: [256, 0] },
+    budget: { hq: 200, lite: 80 }, tex: { hq: [512, 0], lite: [256, 0] },
     split: ["素面石牆段（壓頂石＋基腳）"], fx: [],
     tripo: ["比 WL02 樸素（主要從遠處、外側看到）", "寬 6 m 基準，遊戲伸縮 ±12%"],
     replaces: { part: "platform", carve: { meshes: ["Platform_stone"], regions: [{ type: "ring", r0: 48.6, r1: 49.6, a0: PLATFORM.from, a1: PLATFORM.to, y0: -0.2, y1: 2.2 }] } },
@@ -442,9 +454,9 @@ const vegetationAssets: V3Asset[] = [
     facing: "無方向（遊戲隨機轉向）；原點在樹幹底部中心",
     placements: treePl("round"),
     collision: "無（全部在可行走範圍 r 50 外）",
-    budget: { hq: 700, lite: 220, far: 120 }, tex: { hq: [512, 0], lite: [256, 0], far: 128 },
+    budget: { hq: 600, lite: 190, far: 110 }, tex: { hq: [512, 0], lite: [256, 0], far: 128 },
     split: ["樹幹＋多層圓潤葉團（同一個 GLB）"], fx: ["樹冠微風擺動（頂點動畫，可選）"],
-    tripo: ["日系圓潤葉團、偏暖綠，葉團底部略暗", "面數極低（700 面）：62 棵實例化", "高度以 4.75 m 為基準，遊戲依位置縮放 0.85～1.7 倍"],
+    tripo: ["日系圓潤葉團、偏暖綠，葉團底部略暗", "面數極低（600 面）：62 棵實例化", "高度以 4.75 m 為基準，遊戲依位置縮放 0.85～1.7 倍"],
     replaces: { part: "env", carve: { meshes: ["Env_props"], regions: [{ type: "trees", kind: "round" }] } },
     shadow: true, farDistance: 40,
     note: `Lite 畫質只放 ${TREE_SPOTS_LITE.filter((t) => t.kind === "round").length} 棵（同 P3 Lite 的數量）`,
@@ -456,7 +468,7 @@ const vegetationAssets: V3Asset[] = [
     facing: "無方向（遊戲隨機轉向）；原點在樹幹底部中心",
     placements: treePl("pine"),
     collision: "無（全部在可行走範圍外）",
-    budget: { hq: 500, lite: 160, far: 90 }, tex: { hq: [512, 0], lite: [256, 0], far: 128 },
+    budget: { hq: 450, lite: 150, far: 90 }, tex: { hq: [512, 0], lite: [256, 0], far: 128 },
     split: ["樹幹＋三層針葉"], fx: [],
     tripo: ["三層圓錐針葉，邊緣略圓（不要寫實尖刺）", "高度以 4.3 m 為基準"],
     replaces: { part: "env", carve: { meshes: ["Env_props"], regions: [{ type: "trees", kind: "pine" }] } },
@@ -563,11 +575,11 @@ const streetAssets: V3Asset[] = [
     replaces: {}, shadow: false,
   },
   {
-    id: "VL-PR05", name: "路標（四路口）", category: "street", status: "optional", priority: "P3",
+    id: "VL-PR05", name: "路標", category: "street", status: "tripo", priority: "P2",
     stem: "vl_pr05_signpost", raw: "Starwish_Village_PR05_Signpost_RAW.glb",
-    size: { w: 0.9, d: 0.4, h: 2.4 }, fit: "height", facing: "箭頭木牌朝向各傳送門",
-    placements: [], countNote: "目前場景沒有；建議 4 支（四條主路與環形廣場交界的路緣），位置請使用者確認",
-    collision: "新增圓形碰撞 r 0.2（需同步更新 layout.ts 與測試）", budget: { hq: 400, lite: 150 }, tex: { hq: [256, 0], lite: [128, 0] },
+    size: { w: 0.9, d: 0.4, h: 2.4 }, fit: "height", facing: "主木牌正面 +Z（朝來往的玩家）",
+    placements: V3_SIGNPOSTS.map((g) => ({ x: g.x, z: g.z, y: 0, yaw: r3(g.yaw), tag: g.id })),
+    collision: "新增圓形碰撞 r 0.25（layout.ts V3_SIGNPOSTS；正式模型整合時啟用）", budget: { hq: 400, lite: 150 }, tex: { hq: [256, 0], lite: [128, 0] },
     split: ["木柱＋2～4 片箭頭木牌（可換文字貼圖）"], fx: [], tripo: ["木牌留白（文字用遊戲貼圖），不要在模型上寫字"],
     replaces: {}, shadow: true,
   },
@@ -590,20 +602,21 @@ const cargoAssets: V3Asset[] = [
 );
 const marketAssets: V3Asset[] = [
   {
-    id: "VL-MK01", name: "市集攤位", category: "market", status: "optional", priority: "P3",
+    id: "VL-MK01", name: "市集攤位", category: "market", status: "tripo", priority: "P2",
     stem: "vl_mk01_stall", raw: "Starwish_Village_MK01_MarketStall_RAW.glb",
-    size: { w: 2.6, d: 1.8, h: 2.6 }, fit: "footprint", facing: "攤面朝 +Z",
-    placements: [], countNote: "目前場景沒有；如要新增，建議放在東路或西路兩側草地（r 26～36），需使用者確認位置與數量，並新增碰撞",
-    collision: "新增旋轉矩形碰撞（需同步更新 layout.ts 與測試）", budget: { hq: 1500, lite: 600 }, tex: { hq: [512, 256], lite: [256, 0] },
-    split: ["攤架＋布篷（藍白或紅白條紋）＋貨品"], fx: ["布篷擺動（可選）"], tripo: ["布篷條紋與星願物語配色一致"],
+    size: { w: 2.6, d: 1.8, h: 2.6 }, fit: "footprint", facing: "攤面（顧客那一側）＝正面 +Z",
+    placements: V3_MARKET_BOXES.filter((m) => m.id.startsWith("stall")).map((m) => ({ x: m.x, z: m.z, y: 0, yaw: r3(m.yaw), tag: m.id })),
+    collision: "新增旋轉矩形碰撞 2.7 × 1.9 m（layout.ts V3_MARKET_BOXES；正式模型整合時啟用）", budget: { hq: 1400, lite: 550 }, tex: { hq: [512, 256], lite: [256, 0] },
+    split: ["木攤架＋條紋布篷＋檯面貨品（水果籃、布匹、小飾品；同一個 GLB）"], fx: ["布篷擺動（可選）"],
+    tripo: ["三座共用同一個模型（遊戲以不同朝向擺放）；若想要不同貨品，可再交 1～2 個變化版", "布篷用星願物語配色（藍白或紅白條紋＋金邊）", "攤位後方也要有木架與布篷背面"],
     replaces: {}, shadow: true,
   },
   {
-    id: "VL-CG05", name: "貨運推車", category: "cargo", status: "optional", priority: "P3",
+    id: "VL-CG05", name: "木製推車", category: "market", status: "tripo", priority: "P2",
     stem: "vl_cg05_cart", raw: "Starwish_Village_CG05_Cart_RAW.glb",
     size: { w: 1.4, d: 2.4, h: 1.3 }, fit: "footprint", facing: "車把朝 +Z",
-    placements: [], countNote: "目前場景沒有；建議 1～2 輛（倉庫旁），需使用者確認位置",
-    collision: "新增旋轉矩形碰撞（需同步更新 layout.ts 與測試）", budget: { hq: 1200, lite: 500 }, tex: { hq: [512, 0], lite: [256, 0] },
+    placements: V3_MARKET_BOXES.filter((m) => m.id.startsWith("cart")).map((m) => ({ x: m.x, z: m.z, y: 0, yaw: r3(m.yaw), tag: m.id })),
+    collision: "新增旋轉矩形碰撞 1.5 × 2.5 m（layout.ts V3_MARKET_BOXES；正式模型整合時啟用）", budget: { hq: 1000, lite: 400 }, tex: { hq: [512, 0], lite: [256, 0] },
     split: ["木製兩輪推車＋車上貨物"], fx: [], tripo: ["輪子是靜態（不轉動）"], replaces: {}, shadow: true,
   },
 ];
