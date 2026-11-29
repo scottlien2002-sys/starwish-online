@@ -17,6 +17,7 @@ import type { NetEvent } from "../client/NetClient.ts";
 import type { CombatEvent } from "../shared/protocol.ts";
 import type { ServerMonster } from "../server/combat/FieldCombat.ts";
 import { COMBAT_TEST_RULES as RULES } from "../server/combat/rules.ts";
+import { skillById } from "../../src/combat-vfx/core/skills.ts";
 import { DEMO_SKILL_TARGET_TYPE, SUPPORT_SKILLS_TEST, TARGETING_NOTE } from "../server/combat/targeting.ts";
 
 const results: Record<string, unknown> = { note: TARGETING_NOTE, types: DEMO_SKILL_TARGET_TYPE };
@@ -152,6 +153,10 @@ test("攻擊技能（A §3 代碼）：沒有目標、目標是玩家／自己�
     const ok = await cmd(a, "sk", { s: "leap_slam", t: m1!.nid });
     assert.equal(ok.ok, true, String(ok.err));
     assert.ok(p.cs.cds.has("leap_slam"), "合法施放才進冷卻");
+    // Stage 8.7（A 的技能列冷卻遮罩）：cast 事件帶伺服器的冷卻長度
+    await untilT(() => a.ev.some((e) => e.k === "cast" && e.p === a.c.pid && e.s === "leap_slam"), 2000, "leap cast");
+    const lc = a.ev.find((e): e is Cast => e.k === "cast" && e.p === a.c.pid && e.s === "leap_slam")!;
+    assert.equal(lc.cd, Math.round(Math.max(skillById("leap_slam")!.cooldown, 0) * 1000), "cast.cd＝伺服器冷卻");
     const again = await cmd(a, "sk", { s: "leap_slam", t: m1!.nid });
     assert.ok(again.err === "busy" || again.err === "skill_cooldown");
     // 旋風斬（self_area）：不需要目標；有目標也可以（只決定面向）；給玩家目標也不會失敗（A：鎖定的敵人只用來面向）
@@ -660,4 +665,38 @@ test("狀態一致性（亂數壓力）：4 人隨機施放、目標死亡、施
 test("規則常數與目標類型（給 Claude A 對照）", () => {
   results.rules = { latencySlack: RULES.latencySlack, impactSlack: RULES.impactSlack, cooldownSlack: RULES.cooldownSlack };
   assert.deepEqual(DEMO_SKILL_TARGET_TYPE, { triple_slash: "enemy_front", staff_cast: "enemy_single", leap_slam: "enemy_front", whirlwind: "self_area", star_meteor: "enemy_area", charge_burst: "enemy_front" });
+});
+
+test("Stage 8.7R 方向由伺服器決定：有目標一律面向目標（客戶端送反方向也不採用）；沒有目標的旋風斬用伺服器記錄的朝向", async () => {
+  const srv = await startServer();
+  const a = new CombatBot(srv, "yawA");
+  try {
+    await a.online();
+    const p = sp(srv, a);
+    const cb = room(srv, a).combat!;
+    const [m] = bobos(srv, a);
+    const q = m!.ctl.instance.currentPosition;
+    placePlayer(srv, a, q.x + 1.4, q.z);
+    await sleep(150);
+    const toward = Math.atan2(q.x - p.x, q.z - p.z);
+    const r = await cmd(a, "sk", { s: "triple_slash", t: m!.nid, y: Math.round((toward + Math.PI) * 1000) });
+    assert.equal(r.ok, true, errWhy(r));
+    await untilT(() => a.ev.some((e) => e.k === "cast" && e.s === "triple_slash"), 2000, "cast");
+    const c = a.ev.find((e): e is Cast => e.k === "cast" && e.s === "triple_slash")!;
+    const d = Math.abs(Math.atan2(Math.sin(c.y / 1000 - toward), Math.cos(c.y / 1000 - toward)));
+    assert.ok(d < 0.05, `面向目標（差 ${d.toFixed(3)} rad），不是客戶端送的反方向`);
+    await waitIdle(srv, a, []);
+    const yaw0 = p.yaw;
+    const w = await cmd(a, "sk", { s: "whirlwind", y: Math.round((yaw0 + 2) * 1000) });
+    assert.equal(w.ok, true, errWhy(w));
+    await untilT(() => a.ev.some((e) => e.k === "cast" && e.s === "whirlwind"), 2000, "whirlwind");
+    const wc = a.ev.find((e): e is Cast => e.k === "cast" && e.s === "whirlwind")!;
+    const dw = Math.abs(Math.atan2(Math.sin(wc.y / 1000 - yaw0), Math.cos(wc.y / 1000 - yaw0)));
+    results.yaw = { meleeDiff: d, whirlwindDiff: dw, ignored: cb.counters.clientYawIgnored };
+    assert.ok(dw < 0.05, "旋風斬用伺服器的朝向");
+    assert.ok((cb.counters.clientYawIgnored ?? 0) >= 2, "伺服器記錄了不採用的客戶端方向");
+  } finally {
+    a.stop();
+    await srv.stop();
+  }
 });

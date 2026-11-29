@@ -176,6 +176,18 @@ test("重複請求防護：同 requestId 只執行一次", () => {
   assert.equal(c.dup, false);
 });
 
+test("Stage 8.7R 重複請求紀錄：過期項目會被清掉、未過期的保留且仍防重複", () => {
+  const l = new RequestLedger(1000, 50_000);
+  for (let i = 0; i < 200; i++) l.run("c", "r" + i, i, () => ({ ok: true }));
+  assert.equal(l.size, 200);
+  // 時間到 1150：r0..r149 已過期；每次寫入最多清 64 筆
+  for (let k = 0; k < 4; k++) l.run("c", "new" + k, 1150, () => ({ ok: true }));
+  assert.equal(l.size, 50 + 4);
+  let ran = 0;
+  assert.equal(l.run("c", "r199", 1150, () => (ran++, { ok: true })).dup, true);
+  assert.equal(ran, 0);
+});
+
 test("存檔版本控制與工作階段鎖", async () => {
   const s = new MemoryStore();
   const { character, token } = await s.createGuest("a", "male", { hair: "hair01", hairColor: null, weapon: "sword" }, 0);

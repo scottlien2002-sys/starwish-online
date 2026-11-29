@@ -51,6 +51,35 @@ export interface RemoteMonster {
   attackId: number;
   hitSeq: number;
   targetPid: number;
+  /** Stage 8.7（垃圾場怪物才有）：等級、屬性（water／fire／wood／light／dark）、階級（normal／elite／boss） */
+  level?: number;
+  element?: string;
+  rank?: string;
+}
+
+/**
+ * Stage 8.7：進行中的 Boss 範圍技能（伺服器 boss 事件）。客戶端用它畫危險範圍、播動作與特效：
+ * C 的 CombatFx.monsterAttack()／bossSkill(…, { startedAgo })；startedAgoS＝伺服器現在 − 開始時間（晚加入、重連也正確）。
+ * 命中結果一律看伺服器的 mh（bc＝這次施放、hi＝第幾段），客戶端不判定。
+ */
+export interface BossCastView {
+  bc: number;
+  nid: number;
+  skill: string;
+  startMs: number;
+  startedAgoS: number;
+  origin: { x: number; z: number };
+  yaw: number;
+  rate: number;
+  shape: "circle" | "cone";
+  centre: { x: number; z: number };
+  radius: number;
+  angleDeg?: number;
+  telegraph: { fromS: number; untilS: number };
+  hitTimesS: number[];
+  durationS: number;
+  /** 已經結算的命中段（bhit） */
+  hitsDone: number;
 }
 
 export interface ServerLoot {
@@ -169,7 +198,11 @@ export class NetClient {
   private offX = 0;
   private offZ = 0;
   private readonly metas = new Map<number, PlayerMeta>();
-  private readonly monMeta = new Map<number, { instanceId: string; monsterId: string; maxHp: number }>();
+  private readonly monMeta = new Map<number, { instanceId: string; monsterId: string; maxHp: number; level?: number; element?: string; rank?: string }>();
+  /** Stage 8.7：進行中的 Boss 範圍技能（bc → 事件） */
+  private readonly bossCasts = new Map<number, { e: Extract<CombatEvent, { k: "boss" }>; hitsDone: number }>();
+  /** Stage 8.7 統計：收到的 Boss 開始事件（含完整同步補送的重複）、實際新增、取消、結束 */
+  readonly bossStats = { starts: 0, startsNew: 0, cancels: 0, ends: 0, hitTicks: 0 };
   private readonly monBuf = new Map<number, { buf: Interpolator; hp: number; state: number; attackId: number; hitSeq: number; target: number }>();
   readonly loot = new Map<string, ServerLoot>();
   self: SelfStats | null = null;
@@ -392,6 +425,22 @@ export class NetClient {
     return out;
   }
 
+  /** Stage 8.7：進行中的 Boss 範圍技能（開始時間已換算成「已經過幾秒」） */
+  bossCastsActive(): BossCastView[] {
+    const now = this.serverNow();
+    const out: BossCastView[] = [];
+    for (const [bc, { e, hitsDone }] of this.bossCasts) {
+      const ago = (now - e.st) / 1000;
+      // 安全網：結束事件遺失時（例如重連瞬間），超過技能時間 2 秒就移除
+      if (ago > e.dur / 1000 + 2) {
+        this.bossCasts.delete(bc);
+        continue;
+      }
+      out.push({ bc, nid: e.m, skill: e.s, startMs: e.st, startedAgoS: Math.max(0, ago), origin: { x: fromCm(e.x), z: fromCm(e.z) }, yaw: fromMrad(e.y), rate: e.r / 1000, shape: e.sh === 1 ? "circle" : "cone", centre: { x: fromCm(e.cx), z: fromCm(e.cz) }, radius: fromCm(e.rad), ...(e.ang !== undefined ? { angleDeg: e.ang } : {}), telegraph: { fromS: e.tf / 1000, untilS: e.tu / 1000 }, hitTimesS: e.hs.map((h) => h / 1000), durationS: e.dur / 1000, hitsDone });
+    }
+    return out;
+  }
+
   /** 遠端玩家（已插值） */
   remotes(): RemotePlayer[] {
     const off = this.clockOff.length ? Math.max(...this.clockOff) : 0;
@@ -517,6 +566,7 @@ export class NetClient {
 
   private clearCombat(): void {
     this.monMeta.clear();
+    this.bossCasts.clear();
     this.monBuf.clear();
     this.loot.clear();
   }
@@ -526,7 +576,10 @@ export class NetClient {
       this.monBuf.clear();
       this.loot.clear();
     }
-    for (const [nid, iid, mid, maxHp] of m.monMeta ?? []) this.monMeta.set(nid, { instanceId: iid, monsterId: mid, maxHp });
+    for (const mm of m.monMeta ?? []) {
+      const [nid, iid, mid, maxHp] = mm;
+      this.monMeta.set(nid, { instanceId: iid, monsterId: mid, maxHp, ...(mm.length > 4 ? { level: mm[4], element: mm[5], rank: mm[6] } : {}) });
+    }
     const seen = new Set<number>();
     for (const t of m.mon ?? []) {
       seen.add(t[0]);
@@ -557,6 +610,19 @@ export class NetClient {
         if (b) b.hp = e.hp;
       } else if (e.k === "mh" && e.p === this.pid && this.self) this.self.hp = e.hp;
       else if (e.k === "heal" && e.t === this.pid && this.self) this.self.hp = e.hp;
+      else if (e.k === "boss") {
+        this.bossStats.starts++;
+        if (!this.bossCasts.has(e.bc)) {
+          this.bossStats.startsNew++;
+          this.bossCasts.set(e.bc, { e, hitsDone: 0 });
+        }
+      } else if (e.k === "bhit") {
+        const c = this.bossCasts.get(e.bc);
+        if (c) c.hitsDone = Math.max(c.hitsDone, e.i + 1);
+        this.bossStats.hitTicks++;
+      } else if (e.k === "bcancel" || e.k === "bend") {
+        if (this.bossCasts.delete(e.bc)) e.k === "bcancel" ? this.bossStats.cancels++ : this.bossStats.ends++;
+      }
       this.opts.onCombat?.(e, m.st);
     }
   }

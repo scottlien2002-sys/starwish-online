@@ -4,7 +4,10 @@
  * 原則：伺服器是最終權威。客戶端只送「輸入」（方向＋步數），從不送位置、速度、傷害、金幣、道具或能力值。
  * 位置以公分整數、朝向以千分之一弧度整數傳送，減少封包大小。
  */
-export type MapId = "village" | "starsprout";
+/** jytest＝Stage 8.7 星廢垃圾場獨立測試場景（只在伺服器開啟 junkyardTest＋dev 時可進入） */
+export type MapId = GameMapId | "jytest";
+/** 遊戲畫面（客戶端場景）有的地圖 */
+export type GameMapId = "village" | "starsprout";
 export type Gender = "male" | "female";
 
 /** 角色外觀（與單機版 gameSave.ts 的 Appearance 相同欄位；伺服器用 parseAppearance 驗證，不合法值回到預設） */
@@ -133,8 +136,8 @@ export interface SnapMsg {
   roan?: [number, number, number, number];
   /** Stage 8.2：怪物狀態（有變動的；full 時全部） */
   mon?: MonTuple[];
-  /** 怪物固定資料（full 時）：[網路編號, instanceId, monsterId, 最大生命] */
-  monMeta?: [number, string, string, number][];
+  /** 怪物固定資料（full 時）：[網路編號, instanceId, monsterId, 最大生命]；Stage 8.7 起可多三個：[…, 等級, 屬性, 階級 normal／elite／boss] */
+  monMeta?: MonMeta[];
   /** 戰鬥／掉落事件（這個 tick 發生的） */
   ev?: CombatEvent[];
   /** 自己的戰鬥資料（有變動或 full 時）：[生命, 最大生命, 等級, 經驗, 下一級所需, 金幣, 倒地 1/0] */
@@ -142,6 +145,7 @@ export interface SnapMsg {
   ps?: [number, number, number, number, number, number, number] | [number, number, number, number, number, number, number, number, number];
 }
 
+export type MonMeta = [number, string, string, number] | [number, string, string, number, number, string, string];
 /** 怪物狀態：[網路編號, x 公分, z 公分, yaw 毫弧度, 生命, 狀態代碼, 攻擊序號, 受擊序號, 目標玩家編號] */
 export type MonTuple = [number, number, number, number, number, number, number, number, number];
 /** 怪物狀態代碼（與 A 的怪物狀態機同名） */
@@ -151,9 +155,9 @@ export const MON_STATES = ["idle", "move", "attack", "hit", "death", "dead", "re
 /** Stage 8.5：每個戰鬥事件帶房間內遞增的序號 q（用戶端去重用；重新同步時重送的掉落物沒有 q） */
 export type CombatEvent = CombatEventBody & { q?: number };
 type CombatEventBody =
-  | { k: "cast"; c: number; p: number; s: string; t: number; /** Stage 8.6：指定的玩家目標（輔助技能） */ tp?: number; /** Stage 8.6R（A §6.5）：作用中心（公分；星隕＝施放時目標位置，命中時以目標當下位置判定；旋風斬＝自己） */ cx?: number; cz?: number; x: number; z: number; y: number; st: number; r: number; dur: number; /** Stage 8.5 技能位移：伺服器驗證後的終點（公分）與位移時間（毫秒）；沒有位移時不送 */ ex?: number; ez?: number; md?: number }
+  | { k: "cast"; c: number; p: number; s: string; t: number; /** Stage 8.6：指定的玩家目標（輔助技能） */ tp?: number; /** Stage 8.6R（A §6.5）：作用中心（公分；星隕＝施放時目標位置，命中時以目標當下位置判定；旋風斬＝自己） */ cx?: number; cz?: number; x: number; z: number; y: number; st: number; r: number; dur: number; /** Stage 8.5 技能位移：伺服器驗證後的終點（公分）與位移時間（毫秒）；沒有位移時不送 */ ex?: number; ez?: number; md?: number; /** Stage 8.7（A 的技能列冷卻遮罩）：這次施放的冷卻長度（毫秒，從 st 起算；伺服器的值） */ cd?: number }
   /** mr（Stage 8.6R，ms=1 時才有）：1＝命中擲骰未中、2＝投射物放出後目標失效而消失、3＝近戰出手時目標已跑出距離（揮空） */
-  | { k: "hit"; c: number; h: string; p: number; t: number; d: number; cr: 0 | 1; ms: 0 | 1; mr?: 1 | 2 | 3; hp: number; kl: 0 | 1 }
+  | { k: "hit"; c: number; h: string; p: number; t: number; d: number; cr: 0 | 1; ms: 0 | 1; mr?: 1 | 2 | 3; hp: number; kl: 0 | 1; /** Stage 8.7：屬性關係（1 克制、-1 被克制；無關不送） */ el?: 1 | -1 }
   | { k: "end"; c: number; p: number }
   /** Stage 8.6：施放被取消（目標在投射物放出／效果生效前失效、施放者離線或倒地）；why＝原因 */
   | { k: "cancel"; c: number; p: number; why: string }
@@ -162,11 +166,27 @@ type CombatEventBody =
   | { k: "heal"; c: number; p: number; t: number; n: number; hp: number; ms?: 1; mr?: 1 | 2 | 3 | 4 }
   /** Stage 8.6：增益（施放者 p → 玩家 t，增益 id，持續毫秒 dur） */
   | { k: "buff"; c: number; p: number; t: number; id: string; dur: number; ms?: 1; mr?: 1 | 2 | 3 | 4 }
-  | { k: "mh"; m: number; p: number; d: number; b: 0 | 1; hp: number }
-  | { k: "die"; m: number; by: number }
+  /** 怪物打到玩家。Stage 8.7：bc＝Boss 技能施放編號、hi＝第幾段命中（Boss 範圍技能才有）；el＝屬性關係（1 克制、-1 被克制；無關不送） */
+  | { k: "mh"; m: number; p: number; d: number; b: 0 | 1; hp: number; bc?: number; hi?: number; el?: 1 | -1 }
+  /**
+   * Stage 8.7 Boss 範圍技能開始（攻擊「開始」時廣播一次；晚加入或重連的玩家在完整同步時會再收到一次，用 bc 去重）。
+   * bc 施放編號、m 怪物、s 技能（M014_Slam／M014_CoreBlast）、st 開始的伺服器時間（毫秒）、x／z 怪物原點（公分）、y 朝向（毫弧度）、
+   * r 播放倍率×1000、sh 形狀 1 圓／2 扇形、cx／cz 圓心或扇形頂點（公分）、rad 半徑（公分）、ang 扇形全角（度）、
+   * tf／tu 危險範圍顯示時間（毫秒，從開始算）、hs 每段命中時間（毫秒）、dur 技能結束（毫秒）
+   */
+  | { k: "boss"; bc: number; m: number; s: string; st: number; x: number; z: number; y: number; r: number; sh: 1 | 2; cx: number; cz: number; rad: number; ang?: number; tf: number; tu: number; hs: number[]; dur: number }
+  /** Boss 範圍技能的一段命中結算完成（i 第幾段、n 打到幾位玩家；每位玩家的傷害另外用 mh 送） */
+  | { k: "bhit"; bc: number; m: number; i: number; n: number }
+  /** Boss 範圍技能被取消（why：dead 死亡、interrupted 攻擊被中斷、reset 脫戰重置）；之後不會有命中 */
+  | { k: "bcancel"; bc: number; m: number; why: "dead" | "interrupted" | "reset" }
+  /** Boss 範圍技能正常結束 */
+  | { k: "bend"; bc: number; m: number }
+  /** l（Stage 8.7R）：這隻怪物的第幾條命——同一個 m＋l 只會有一次死亡 */
+  | { k: "die"; m: number; by: number; l?: number }
   | { k: "loot"; u: string; i: string; n: number; x: number; z: number; o: number; ou: number; ex: number }
   | { k: "lgone"; u: string; by: number }
-  | { k: "exp"; p: number; n: number; lv: number }
+  /** sm／sl（Stage 8.7R）：經驗來源（怪物、第幾條命）——同一位玩家同一個 sm＋sl 只會拿一次 */
+  | { k: "exp"; p: number; n: number; lv: number; sm?: number; sl?: number }
   | { k: "down"; p: number };
 export interface MapChangeMsg {
   t: "map";

@@ -21,7 +21,7 @@ concurrency:
 jobs:
   server:
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 70
     defaults:
       run:
         working-directory: multiplayer
@@ -109,6 +109,29 @@ jobs:
           set -o pipefail
           node tests/load-stage85.ts 300 24 | tee reports/load85-soak.txt
           cp test-results/load85-soak.json test-results/load85-soak.md reports/
+      - name: Stage 8.7 junkyard test arena (M008-M014 lifecycle, elements, M013 elite, M014 slam / core blast, cancel, late join, reconnect, multi-player kill) x2
+        run: |
+          set -o pipefail
+          mkdir -p reports/junkyard
+          for i in 1 2; do
+            node --test --test-reporter=tap --test-concurrency=1 tests/junkyard.test.ts | tee reports/junkyard/junkyard-$i.txt
+            cp test-results/junkyard.json reports/junkyard/junkyard-$i.json
+          done
+      - name: Stage 8.7 junkyard load 10/20/40 + soak 24 players x 3 minutes (boss events, duplicates, slow-tick trace; NOT iPhone data)
+        env:
+          LOAD_MAP: jytest
+        run: |
+          set -o pipefail
+          LOAD_TAG=jy node tests/load-stage85.ts 25 10,20,40 | tee reports/junkyard/load-jy.txt
+          LOAD_TAG=jysoak node tests/load-stage85.ts 180 24 | tee reports/junkyard/load-jysoak.txt
+          cp test-results/load85-jy.json test-results/load85-jy.md test-results/load85-jysoak.json test-results/load85-jysoak.md reports/junkyard/
+      - name: Stage 8.7R reconnect visibility (4 network variants x 50 drop/reconnect cycles + 30 connection takeovers)
+        env:
+          RECONNECT_CYCLES: "50"
+        run: |
+          set -o pipefail
+          node --test --test-reporter=tap --test-concurrency=1 tests/reconnect-visibility.test.ts | tee reports/reconnect-visibility.txt
+          cp test-results/reconnect-visibility.json reports/
       - name: WSS test (self-signed TLS)
         run: npm run test:wss
       - name: PostgreSQL schema / atomicity / server restart persistence
@@ -128,6 +151,51 @@ jobs:
           git init -q -b r && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "mp85 server results ${GITHUB_SHA::7}"
           git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/results/mp85-server-${GITHUB_RUN_ID}"
+
+  # Stage 8.7R 穩定性：40 人連續 15 分鐘（垃圾場測試場景，含 Boss）、20 人連續 30 分鐘（星芽原野）。各自一台機器並行，不影響其他工作
+  stability:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: jy40x15
+            map: jytest
+            players: "40"
+            seconds: "900"
+          - id: field20x30
+            map: starsprout
+            players: "20"
+            seconds: "1800"
+    defaults:
+      run:
+        working-directory: multiplayer
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install
+        run: npm install --no-audit --no-fund
+      - name: Stability ${{ matrix.id }} (${{ matrix.players }} players x ${{ matrix.seconds }} s; duplicates, internal growth, memory, slow ticks; NOT iPhone data)
+        env:
+          LOAD_MAP: ${{ matrix.map }}
+          LOAD_TAG: ${{ matrix.id }}
+        run: |
+          set -o pipefail
+          mkdir -p reports
+          node tests/load-stage85.ts ${{ matrix.seconds }} ${{ matrix.players }} | tee reports/stability-${{ matrix.id }}.txt
+          cp test-results/load85-${{ matrix.id }}.json test-results/load85-${{ matrix.id }}.md reports/
+      - name: Push results branch
+        if: always()
+        run: |
+          mkdir -p /tmp/res/stability && cp -r reports/. /tmp/res/stability/ 2>/dev/null || true
+          echo "{\"job\":\"stability-${{ matrix.id }}\",\"commit\":\"${GITHUB_SHA}\",\"run\":\"${GITHUB_RUN_ID}\"}" > /tmp/res/stability/meta.json
+          cd /tmp/res
+          git init -q -b r && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "mp87r stability ${{ matrix.id }} ${GITHUB_SHA::7}"
+          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/results/mp87r-${{ matrix.id }}-${GITHUB_RUN_ID}"
 
   # C 部門共用資產交接（Claude C，2026-11-28）：preview-mp81／mp82 的 12 個 C 檔改指向 /shared-assets/v1/。
   # 只在測試機上模擬 gh-pages（不推送 gh-pages、不部署），用 8.1／8.2 當時的程式與 E2E 做回歸：
@@ -241,6 +309,12 @@ jobs:
             git fetch -q --depth=1 origin integration/stage76-target-lock:refs/remotes/origin/integration/stage76-target-lock
             node tests/target-lock-compat/check.mjs origin/integration/stage76-target-lock
           fi
+      - name: Stage 8.7 junkyard data compatibility (D's M008-M014 timings / boss zones == C's GLB extras and monsterFx.ts; C's branches read only)
+        run: |
+          for b in assets/monster-rigs-m008-m014 assets/monster-m014-coreblast feature/combat-vfx-m014-coreblast; do
+            git fetch -q --depth=1 origin "$b:refs/remotes/origin/$b"
+          done
+          node tests/junkyard-compat/check.mjs
       - name: Build
         env:
           VITE_MP_SERVER: ${{ vars.MP_SERVER_URL }}

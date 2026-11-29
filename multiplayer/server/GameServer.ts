@@ -11,9 +11,12 @@ import { readFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { WebSocketServer, type WebSocket } from "ws";
+import { PerformanceObserver, monitorEventLoopDelay } from "node:perf_hooks";
+type IntervalHistogram = ReturnType<typeof monitorEventLoopDelay>;
 import { MAX_MESSAGE_BYTES, MOVE_SPEED, PROTOCOL_VERSION, RECONNECT_GRACE_MS, ROOM_CAPACITY, SNAPSHOT_HZ, STEP, TICK_HZ } from "../shared/constants.ts";
 import type { ClientMsg, ErrorMsg, Gender, HelloMsg, InvMsg, MapId, ServerMsg } from "../shared/protocol.ts";
 import { EQUIP_SLOTS } from "../../src/core/gameSave.ts";
+import { elementRulesOf } from "./combat/elements.ts";
 import { FieldCombat } from "./combat/FieldCombat.ts";
 import { AuthService } from "./auth/AuthService.ts";
 import { COMBAT_TEST_RULES, STARTER_KIT_TEST, TRADE_TEST, WEAPON_ITEMS_TEST } from "./combat/rules.ts";
@@ -33,6 +36,13 @@ export interface ServerOptions {
   allowUntargetedSkills?: boolean;
   /** 測試用（Stage 8.6R）：戰鬥亂數種子（命中／暴擊）。未設定＝依時間。測試失敗時可用同一種子重現 */
   combatSeed?: number;
+  /**
+   * Stage 8.7：開放星廢垃圾場獨立測試場景（jytest，M008～M014 測試參數）。只有同時開啟 dev 時，hello 的 devMap="jytest" 才會生效；
+   * 正式伺服器不設定。測試場景的位置、經驗不寫入存檔（測試資料不混入正式資料）。
+   */
+  junkyardTest?: boolean;
+  /** Stage 8.7 測試用：屬性規則（"test"＝測試相剋表；未設定＝倍率一律 1.0） */
+  elementRules?: "neutral" | "test";
   port: number;
   host: string;
   tls?: { cert: string; key: string };
@@ -48,6 +58,9 @@ export interface ServerOptions {
   /** 在反向代理後面（Render）：用 X-Forwarded-For 的第一個位址當玩家 IP（限速用）。直接對外時不可開 */
   trustProxy?: boolean;
 }
+
+/** Stage 8.7：超過這個毫秒數的 tick 記錄細節（20 Hz 一個 tick 50 ms） */
+const SLOW_TICK_MS = 40;
 
 function clientIp(req: IncomingMessage, trustProxy: boolean): string {
   const xf = req.headers["x-forwarded-for"];
@@ -124,6 +137,8 @@ export class GameServer {
     roanRejected: 0,
     actsIgnoredInCombatRoom: 0,
     autoRespawns: 0,
+    /** Stage 8.7：超過 SLOW_TICK_MS 的 tick 次數 */
+    slowTicks: 0,
     progressSaved: 0,
     starterKits: 0,
   };
@@ -152,6 +167,8 @@ export class GameServer {
     // 先建立兩張地圖的權威資料（原野地形約 0.3 秒），避免第一位玩家進入時卡頓
     getMap("village");
     getMap("starsprout");
+    if (this.opts.junkyardTest) getMap("jytest");
+    this.startPerfWatch();
     const handler = (req: IncomingMessage, res: ServerResponse): void => this.onHttp(req, res);
     this.http = this.opts.tls ? createHttps({ cert: this.opts.tls.cert, key: this.opts.tls.key }, handler) : createHttp(handler);
     this.wss = new WebSocketServer({
@@ -178,6 +195,8 @@ export class GameServer {
 
   async stop(): Promise<void> {
     this.stopping = true;
+    this.gcObs?.disconnect();
+    this.loopDelay?.disable();
     if (this.tickTimer) clearInterval(this.tickTimer);
     if (this.persistTimer) clearInterval(this.persistTimer);
     for (const l of this.live.values()) if (l.graceTimer) clearTimeout(l.graceTimer);
@@ -242,9 +261,17 @@ export class GameServer {
       tickHz: TICK_HZ,
       connections: this.conns.size,
       store: { kind: this.store.kind, realm: this.store.realm },
-      combat: [...this.rooms.values()].filter((r) => r.combat).map((r) => ({ room: r.key, monsters: r.combat!.monsters.length, alive: r.combat!.monsters.filter((m) => m.ctl.instance.isAlive).length, loot: r.combat!.loot.size, ...r.combat!.counters })),
+      combat: [...this.rooms.values()].filter((r) => r.combat).map((r) => ({ room: r.key, monsters: r.combat!.monsters.length, alive: r.combat!.monsters.filter((m) => m.ctl.instance.isAlive).length, loot: r.combat!.loot.size, ...r.combat!.counters, internal: r.combat!.internalSizes() })),
+      // Stage 8.7R：伺服器層的累積檢查（連線、房間、保留中的角色、請求紀錄、交易）
+      internal: { conns: this.conns.size, live: this.live.size, rooms: this.rooms.size, ledger: this.ledger.size, slowTicks: this.slowTicks.length, gcLog: this.gcLog.length },
       players: this.live.size,
       rooms: [...this.rooms.values()].map((r) => ({ key: r.key, map: r.map, players: r.size, connected: [...r.players()].filter((p) => p.connected).length, tick: r.tick })),
+      // Stage 8.7：慢 tick 細節（階段耗時、GC）、事件迴圈延遲（毫秒）、Boss 範圍技能統計
+      slowTicks: this.slowTicks,
+      slowTickMs: SLOW_TICK_MS,
+      loopDelayMs: this.loopDelay ? { p50: +(this.loopDelay.percentile(50) / 1e6).toFixed(1), p99: +(this.loopDelay.percentile(99) / 1e6).toFixed(1), max: +(this.loopDelay.max / 1e6).toFixed(1) } : null,
+      gcRecent: { count: this.gcLog.length, maxMs: this.gcLog.reduce((a, g) => Math.max(a, g.ms), 0), totalMs: +this.gcLog.reduce((a, g) => a + g.ms, 0).toFixed(1) },
+      boss: [...this.rooms.values()].filter((r) => r.combat?.plan === "junkyard_test").map((r) => ({ room: r.key, ...r.combat!.boss.counters })),
       tick: { count: this.stats.ticks, avgMs: tw.length ? +(tw.reduce((a, b) => a + b, 0) / tw.length).toFixed(3) : 0, maxMs: tw.length ? +Math.max(...tw).toFixed(3) : 0 },
       netPerSec: this.rate.perSec,
       totals: { ...this.stats },
@@ -261,8 +288,8 @@ export class GameServer {
     while (this.rooms.has(`${map}-${n}`)) n++;
     const r = new Room(`${map}-${n}`, map, this.opts.roomCapacity);
     r.systems.push(...this.systems);
-    if (map === "starsprout") {
-      r.combat = new FieldCombat(r, this.store, this.opts.combatSeed);
+    if (map === "starsprout" || map === "jytest") {
+      r.combat = new FieldCombat(r, this.store, this.opts.combatSeed, { plan: map === "jytest" ? "junkyard_test" : "starsprout", elements: elementRulesOf(this.opts.elementRules) });
       r.combat.onInventory = (p) => void this.sendInventory(p);
     }
     this.rooms.set(r.key, r);
@@ -474,8 +501,10 @@ export class GameServer {
       live.player.needFull = true;
       live.player.lockEpoch = lockEpoch;
     } else {
-      const map: MapId = this.opts.dev && m.devMap ? m.devMap : rec.map;
-      const sp = this.opts.dev && m.devMap && m.devMap !== rec.map ? this.spawnPoint(map, null, null, 0) : this.spawnPoint(map, rec.x, rec.z, rec.yaw);
+      // Stage 8.7：jytest 只在 dev＋junkyardTest 都開啟時可以進入；其他情況照存檔地圖（存檔不會是 jytest：測試場景不存位置）
+      const devOk = this.opts.dev && !!m.devMap && (m.devMap !== "jytest" || !!this.opts.junkyardTest);
+      const map: MapId = devOk ? m.devMap! : rec.map === "jytest" ? "village" : rec.map;
+      const sp = devOk && m.devMap !== rec.map ? this.spawnPoint(map, null, null, 0) : this.spawnPoint(map, rec.x, rec.z, rec.yaw);
       const player = new ServerPlayer({ pid: this.nextPid++, characterId: rec.id, name: rec.name, gender: rec.gender, appearance: rec.appearance, x: sp.x, z: sp.z, yaw: sp.yaw, version: rec.version, lockEpoch });
       // 戰鬥狀態從資料庫載入（等級、經驗、金幣）；生命在重新登入時回滿（測試設定）
       player.cs.level = rec.level;
@@ -545,14 +574,52 @@ export class GameServer {
     this.log(`disconnect pid=${p.pid} (grace ${this.opts.graceMs} ms)`);
   }
 
+  // ---------------- Stage 8.7：慢 tick 追蹤（8.6R 的 245 ms 偶發延遲） ----------------
+  /** 超過 SLOW_TICK_MS 的 tick：各階段耗時、當時人數、前後 1 秒內的 GC（最近 20 筆） */
+  readonly slowTicks: { at: number; ms: number; stepMs: number; broadcastMs: number; rooms: { key: string; ms: number; players: number; monsters: number }[]; players: number; gapMs: number; gcMs: number; gc: { kind: number; ms: number }[] }[] = [];
+  /** 最近的 GC（PerformanceObserver；時間、種類、耗時） */
+  private readonly gcLog: { at: number; kind: number; ms: number }[] = [];
+  private gcObs: PerformanceObserver | null = null;
+  private loopDelay: IntervalHistogram | null = null;
+  private startPerfWatch(): void {
+    try {
+      this.gcObs = new PerformanceObserver((list) => {
+        for (const e of list.getEntries()) {
+          this.gcLog.push({ at: performance.timeOrigin + e.startTime, kind: (e as unknown as { detail?: { kind?: number } }).detail?.kind ?? 0, ms: +e.duration.toFixed(2) });
+          if (this.gcLog.length > 200) this.gcLog.shift();
+        }
+      });
+      this.gcObs.observe({ entryTypes: ["gc"] });
+    } catch {
+      this.gcObs = null;
+    }
+    try {
+      this.loopDelay = monitorEventLoopDelay({ resolution: 10 });
+      this.loopDelay.enable();
+    } catch {
+      this.loopDelay = null;
+    }
+  }
+  private noteSlowTick(t0: number, ms: number, stepMs: number, broadcastMs: number, roomMs: { key: string; ms: number; players: number; monsters: number }[], gapMs: number): void {
+    const at = performance.timeOrigin + t0;
+    const gc = this.gcLog.filter((g) => g.at >= at - 1000 && g.at <= at + ms + 50).map((g) => ({ kind: g.kind, ms: g.ms }));
+    this.slowTicks.push({ at: Math.round(at), ms: +ms.toFixed(1), stepMs: +stepMs.toFixed(1), broadcastMs: +broadcastMs.toFixed(1), rooms: roomMs.filter((r) => r.ms >= 1), players: this.live.size, gapMs: +gapMs.toFixed(1), gcMs: +gc.reduce((a, g) => a + g.ms, 0).toFixed(1), gc });
+    if (this.slowTicks.length > 20) this.slowTicks.shift();
+    this.stats.slowTicks++;
+  }
+
   // ---------------- tick ----------------
   private tick(): void {
     const t0 = performance.now();
+    const gapMs = t0 - this.lastTick;
     const dt = Math.min(0.25, (t0 - this.lastTick) / 1000);
     this.lastTick = t0;
     const now = Date.now();
+    const roomMs: { key: string; ms: number; players: number; monsters: number }[] = [];
     for (const room of this.rooms.values()) {
+      const r0 = performance.now();
       const transfers = room.step(dt, now);
+      roomMs.push({ key: room.key, ms: +(performance.now() - r0).toFixed(2), players: room.size, monsters: room.combat?.monsters.length ?? 0 });
       for (const tr of transfers) this.transfer(tr.player, room, tr.to);
       if (!room.combat) continue;
       for (const p of [...room.players()]) {
@@ -567,8 +634,11 @@ export class GameServer {
         }
       }
     }
+    const b0 = performance.now();
     for (const room of this.rooms.values()) room.broadcast(now);
-    const ms = performance.now() - t0;
+    const b1 = performance.now();
+    const ms = b1 - t0;
+    if (ms >= SLOW_TICK_MS) this.noteSlowTick(t0, ms, b0 - t0, b1 - b0, roomMs, gapMs);
     this.stats.ticks++;
     this.stats.tickMsSum += ms;
     this.stats.tickMsMax = Math.max(this.stats.tickMsMax, ms);
@@ -618,6 +688,11 @@ export class GameServer {
     const slot = RESPAWN_SLOTS[this.respawnCount]!;
     p.down = false;
     p.disp = null;
+    // Stage 8.7：測試場景裡倒地 → 在場景出生點復活（不送回村莊，測試可以連續進行）
+    if (live.room.map === "jytest") {
+      this.transfer(p, live.room, { map: "jytest", x: NaN, z: NaN, yaw: 0 });
+      return { ok: true, data: { map: "jytest" } };
+    }
     this.transfer(p, live.room, { map: "village", x: slot.x, z: slot.z, yaw: slot.yaw });
     return { ok: true, data: { map: "village" } };
   }
@@ -638,6 +713,11 @@ export class GameServer {
   // ---------------- 存檔 ----------------
   private persist(live: Live, force = false, progressOnly = false): Promise<void> {
     if (this.stopping) return Promise.resolve();
+    // Stage 8.7：測試場景（jytest）的位置、經驗不寫入存檔
+    if (live.room.map === "jytest") {
+      live.player.cs.progressDirty = false;
+      return Promise.resolve();
+    }
     const pr = (progressOnly ? this.saveProgress(live.player) : this.persistNow(live, force)).catch((e: unknown) => this.log(`persist error: ${String(e)}`));
     this.inflight.add(pr);
     void pr.finally(() => this.inflight.delete(pr));
@@ -883,6 +963,9 @@ export function optionsFromEnv(env: NodeJS.ProcessEnv, store?: CharacterStore): 
     store,
     tls: cert && key ? { cert: readFileSync(cert, "utf8"), key: readFileSync(key, "utf8") } : undefined,
     dev: env.MP_DEV === "1",
+    // Stage 8.7：星廢垃圾場測試場景（壓力測試用；Render 正式環境不設定）
+    junkyardTest: env.MP_JUNKYARD_TEST === "1",
+    elementRules: env.MP_ELEMENT_RULES === "test" ? "test" : "neutral",
     graceMs: Number(env.MP_GRACE_MS ?? RECONNECT_GRACE_MS),
     roomCapacity: Number(env.MP_ROOM_CAPACITY ?? ROOM_CAPACITY),
     maxPlayers: Number(env.MP_MAX_PLAYERS ?? 200),
