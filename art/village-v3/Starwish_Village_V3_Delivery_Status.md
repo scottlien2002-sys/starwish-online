@@ -1,6 +1,6 @@
 # 星芽村 V3 資產交付進度（自動產生）
 
-更新：2026-11-29 09:15 UTC　由 `art/village-v3/tools/delivery_status.mts` 產生
+更新：2026-11-29 09:33 UTC　由 `art/village-v3/tools/delivery_status.mts` 產生
 
 Tripo 資產 39 項：已收到原檔 **0**、已處理並匯入 **0**、未交付 **39**。
 
