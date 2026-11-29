@@ -76,15 +76,31 @@ if (SPOOF) {
     const c = await orig(o);
     await c.route(`${SPOOF}/**`, async (route) => {
       const u = route.request().url().slice(SPOOF.length);
-      const r = await route.fetch({ url: `${site.url}${u}` });
-      await route.fulfill({ response: r });
+      try {
+        const r = await route.fetch({ url: `${site.url}${u}` });
+        await route.fulfill({ response: r });
+      } catch {
+        // 分頁已關閉等情況：不影響測試結果
+        await route.abort().catch(() => {});
+      }
     });
     return c;
   };
 }
 const pageUrl = SPOOF || site.url;
 const metrics = async () => {
-  if (REMOTE) return (await fetch(`${REMOTE}/metrics`)).json();
+  if (REMOTE) {
+    for (let k = 0; ; k++) {
+      try {
+        const r = await fetch(`${REMOTE}/metrics`);
+        if (r.ok) return await r.json();
+        if (k >= 5) throw new Error(`metrics ${r.status}`);
+      } catch (e) {
+        if (k >= 5) throw e;
+      }
+      await sleep(3000);
+    }
+  }
   if (!TLS) return (await fetch(`http://127.0.0.1:${PORT}/metrics`)).json();
   const out = execFileSync("curl", ["-sk", `https://127.0.0.1:${PORT}/metrics`]).toString();
   return JSON.parse(out);
@@ -347,12 +363,13 @@ try {
     return m ? { x: m.x, z: m.z, hp: m.hp, maxHp: m.maxHp, state: m.state, me: [i.pos[0], i.pos[2]] } : null;
   }, id);
   // 目標：離營地最近、還活著的星露啵啵（被動怪物，Lv.1）
-  const targetId = await A.page.evaluate(() => {
+  // 已部署的伺服器會保留之前測試打過的怪物血量：合作測試挑滿血的（規則不變，只是讓兩人都有機會造成傷害）
+  const targetId = await A.page.evaluate((fullOnly) => {
     const i = window.__starwishPlay.info();
-    const al = i.monsters.filter((m) => m.kind === "star_dew_bobo" && m.hp > 0);
+    const al = i.monsters.filter((m) => m.kind === "star_dew_bobo" && m.hp > 0 && (!fullOnly || m.hp === m.maxHp));
     al.sort((p, q) => Math.hypot(p.x - i.pos[0], p.z - i.pos[2]) - Math.hypot(q.x - i.pos[0], q.z - i.pos[2]));
     return al[0]?.id ?? null;
-  });
+  }, !!REMOTE);
   results.samples.coop = { targetId };
   /** 一位玩家朝目標走；夠近就按攻擊（法杖玩家用技能「魔法彈」，射程 9 m） */
   const ready = { A: false, B: false };

@@ -38,7 +38,14 @@ try {
     players.push({ name, ctx, page });
   }
   for (const p of players) {
-    await p.page.waitForFunction(() => window.__starwishWorld?.ready === true && window.__starwishWorld.info().mp?.state === "online", null, { timeout: 420000 });
+    // 免費主機偶爾回 503（喚醒、重啟中）：等不到就重新整理一次再等（記錄下來）
+    try {
+      await p.page.waitForFunction(() => window.__starwishWorld?.ready === true && window.__starwishWorld.info().mp?.state === "online", null, { timeout: 240000 });
+    } catch {
+      (results.reloads ??= []).push(p.name);
+      await p.page.reload({ waitUntil: "load" });
+      await p.page.waitForFunction(() => window.__starwishWorld?.ready === true && window.__starwishWorld.info().mp?.state === "online", null, { timeout: 240000 });
+    }
   }
   check("兩位玩家都用舊預覽上線（協定相容，沒有版本錯誤）", true);
   const info = (p) => p.page.evaluate(() => window.__starwishWorld.info().mp);
