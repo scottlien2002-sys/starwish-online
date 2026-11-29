@@ -490,6 +490,13 @@ export function upgradeSky66(scene: Scene, colors: { zenith: string; upper: stri
   const H = 256;
   const tex = new DynamicTexture("VP66_sky", { width: W, height: H }, scene, true);
   const ctx = tex.getContext() as unknown as CanvasRenderingContext2D;
+  // 2026-11-29 V3 仰視檢查：天空球的 V 方向與畫布相反（原本頭頂顯示「地平線以下」的粉色、藍天與雲在地平線以下）。
+  // 整張畫布上下翻轉後再畫：頭頂＝天頂藍、雲在地平線上方。網址 &skyflip=0 恢復舊的方向（比較用）。
+  const flip = typeof location === "undefined" || new URLSearchParams(location.search).get("skyflip") !== "0";
+  if (flip) {
+    ctx.translate(0, H);
+    ctx.scale(1, -1);
+  }
   const g = ctx.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, colors.zenith);
   g.addColorStop(0.3, colors.upper);
@@ -525,7 +532,8 @@ export function upgradeSky66(scene: Scene, colors: { zenith: string; upper: stri
     for (let i = 0; i < n; i++) puff(cx + (rnd() - 0.5) * size * 4.5, cy + (rnd() - 0.5) * size * 0.9, size * (0.6 + rnd() * 0.7), 0.42 + rnd() * 0.3);
   }
   // 高空薄雲
-  for (let i = 0; i < 26; i++) puff(rnd() * W, H * (0.04 + rnd() * 0.14), 8 + rnd() * 14, 0.12 + rnd() * 0.12);
+  // 2026-11-29：高空薄雲離開天頂（天頂附近經線收斂，雲會被拉成放射狀條紋）
+  for (let i = 0; i < 26; i++) puff(rnd() * W, H * (flip ? 0.13 + rnd() * 0.12 : 0.04 + rnd() * 0.14), 8 + rnd() * 14, 0.12 + rnd() * 0.12);
   tex.update();
   tex.wrapU = Texture.WRAP_ADDRESSMODE;
   tex.wrapV = Texture.CLAMP_ADDRESSMODE;

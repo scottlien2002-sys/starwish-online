@@ -12,6 +12,7 @@ import { applyTripoFill } from "./tripoFill.ts";
 import { type PetMerchantV2, setupPetMerchantV2 } from "./PetMerchantV2.ts";
 import { setupPlazaP3 } from "./PlazaP3.ts";
 import { setupPortalsP3 } from "./PortalP3.ts";
+import { loadVillageV3, type V3Report } from "./v3/VillageV3Assets.ts";
 
 /**
  * Stage 6 P3 星芽村全村整合（&art=full）：載入三批正式候選美術＋寵物商人洛恩 V2.1＋Stage 6.2 八位正式 NPC。
@@ -32,6 +33,8 @@ export interface VillageArtFull {
   readonly board: readonly AbstractMesh[];
   /** Stage 6.7：實際使用的 NPC 模型組 */
   readonly npcSet: "v67" | "v66";
+  /** 2026-11-29 星芽村 V3：正式 Tripo 資產匯入結果（manifest 空白時沒有任何資產） */
+  readonly v3: V3Report | null;
 }
 
 interface Loaded {
@@ -76,6 +79,8 @@ export async function loadVillageArtFull(scene: Scene, lite: boolean, shadows: S
     return { meshes: c.meshes.filter((m) => m.getTotalIndices() > 0), animationGroups: c.animationGroups, transformNodes: c.transformNodes, rootNodes: c.rootNodes };
   };
   const statics: AbstractMesh[] = [];
+  /** V3：P3 舊模型（零件 → 網格），正式 GLB 載入後隱藏或挖除 */
+  const p3 = new Map<string, AbstractMesh[]>();
   const animated = new Set<AbstractMesh>();
   const opt = { lite, texBase, shadows };
   const step = async (name: string, fn: () => Promise<void>): Promise<void> => {
@@ -89,17 +94,21 @@ export async function loadVillageArtFull(scene: Scene, lite: boolean, shadows: S
   await step("env", async () => {
     const r = await load(`env_${q}.glb`);
     const env = setupEnvP3(scene, r.meshes, { includeTerrain: false, sectors: lite ? 1 : ENV_SECTORS });
+    // 高畫質的 Env_props 已依方位分成多個扇區網格（名稱以 Env_props 開頭）
+    p3.set("env", [...env.meshes]);
     statics.push(...env.meshes);
     stat("環境", [...env.meshes]);
   });
   await step("plaza", async () => {
     const r = await load(`plaza_${q}.glb`);
+    p3.set("plaza", r.meshes);
     setupPlazaP3(scene, r.meshes, opt);
     statics.push(...r.meshes);
     stat("廣場與道路", r.meshes);
   });
   await step("fountain", async () => {
     const r = await load(`fountain_${q}.glb`);
+    p3.set("fountain", r.meshes);
     const f = setupFountainP3(scene, r.meshes, null, opt);
     for (const m of f.animated) animated.add(m);
     statics.push(...r.meshes);
@@ -107,18 +116,21 @@ export async function loadVillageArtFull(scene: Scene, lite: boolean, shadows: S
   });
   await step("platform", async () => {
     const r = await load(`platform_${q}.glb`);
+    p3.set("platform", r.meshes);
     setupBuildingP3(scene, r.meshes, "Platform", { ...opt, casters: [] });
     statics.push(...r.meshes);
     stat("高台與石階", r.meshes);
   });
   await step("knight", async () => {
     const r = await load(`knight_${q}.glb`);
+    p3.set("knight", r.meshes);
     setupKnightP3(scene, r.meshes, opt);
     statics.push(...r.meshes);
     stat("騎士軍團", r.meshes);
   });
   await step("mage", async () => {
     const r = await load(`mage_${q}.glb`);
+    p3.set("mage", r.meshes);
     setupMageP3(scene, r.meshes, opt);
     statics.push(...r.meshes);
     stat("法師軍團", r.meshes);
@@ -133,6 +145,7 @@ export async function loadVillageArtFull(scene: Scene, lite: boolean, shadows: S
   ] as const) {
     await step(file, async () => {
       const r = await load(`${file}_${q}.glb`);
+      p3.set(file, r.meshes);
       setupBuildingP3(scene, r.meshes, prefix, casters ? { ...opt, casters } : opt);
       statics.push(...r.meshes);
       stat(label, r.meshes);
@@ -180,6 +193,7 @@ export async function loadVillageArtFull(scene: Scene, lite: boolean, shadows: S
   });
   await step("portals", async () => {
     const r = await load(`portals_${q}.glb`);
+    p3.set("portals", r.meshes);
     setupPortalsP3(scene, r.meshes, opt);
     for (const m of r.meshes) if (m.name.startsWith("Portal_fx") || m.name.startsWith("Portal_rune")) animated.add(m);
     statics.push(...r.meshes);
@@ -233,6 +247,13 @@ export async function loadVillageArtFull(scene: Scene, lite: boolean, shadows: S
     stat("正式NPC（8位）", ms);
     npcSetUsed = v67 ? "v67" : "v66";
   });
+  // 2026-11-29 星芽村 V3：已交付的正式 Tripo 資產（manifest 空白＝沒有任何資產，P3 美術原樣保留）
+  let v3: V3Report | null = null;
+  await step("v3", async () => {
+    v3 = await loadVillageV3(scene, { baseUrl: `${import.meta.env.BASE_URL}models/village-v3/`, lite, shadows, p3, statics, onProgress });
+    for (const f of v3.failed) errors.push(`v3 ${f.id}: ${f.error}`);
+    if (v3.placed.length) stat("V3 正式資產", statics.filter((m) => m.name.startsWith("v3_")));
+  });
   for (const m of statics) {
     m.isPickable = false;
     if (!animated.has(m)) {
@@ -242,5 +263,5 @@ export async function loadVillageArtFull(scene: Scene, lite: boolean, shadows: S
     }
   }
   for (const m of board) m.isPickable = true;
-  return { merchant, npcs, statics, parts, loadMs: Math.round(performance.now() - t0), errors, board, npcSet: npcSetUsed };
+  return { merchant, npcs, statics, parts, loadMs: Math.round(performance.now() - t0), errors, board, npcSet: npcSetUsed, v3 };
 }

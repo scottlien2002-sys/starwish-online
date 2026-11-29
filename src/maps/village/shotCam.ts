@@ -49,3 +49,39 @@ export function shotTargets(host: unknown): { merchant: { x: number; y: number; 
   const f = m.root.forward;
   return { merchant: { x: m.root.position.x, y: m.root.position.y, z: m.root.position.z, fx: f.x, fz: f.z } };
 }
+
+const orthoSaved = new WeakMap<object, { fog: number }>();
+/**
+ * 2026-11-29 星芽村 V3 美術規劃用：正交俯視截圖（小地圖底圖、資產配置圖）。
+ * half＞0：以 (cx, cz) 為中心、半寬 half 公尺的正交俯視，北（+Z）朝上、東（+X）朝右；暫時關閉霧。
+ * half＝0：還原透視鏡頭與霧（同時請呼叫 shotCam(false) 恢復遊戲）。
+ */
+export function shotOrtho(host: unknown, half: number, cx = 0, cz = 0): boolean {
+  const h = host as ShotHost;
+  const c = h.camera.camera;
+  const scene = c.getScene();
+  if (half <= 0) {
+    const s = orthoSaved.get(h);
+    if (s) scene.fogMode = s.fog;
+    orthoSaved.delete(h);
+    scene.getMeshByName("PH_skyDome")?.setEnabled(true);
+    c.mode = 0; // PERSPECTIVE_CAMERA
+    return true;
+  }
+  shotCam(host, true, cx, 0, cz, -90, 0.001, 90);
+  c.lowerBetaLimit = 0;
+  c.beta = 0.0001;
+  // 天空球跟著鏡頭（infiniteDistance），正交俯視時會蓋住整個畫面 → 暫時隱藏
+  scene.getMeshByName("PH_skyDome")?.setEnabled(false);
+  if (!orthoSaved.has(h)) orthoSaved.set(h, { fog: scene.fogMode });
+  scene.fogMode = 0;
+  c.mode = 1; // ORTHOGRAPHIC_CAMERA
+  const eng = scene.getEngine();
+  const ar = eng.getRenderWidth() / Math.max(1, eng.getRenderHeight());
+  c.orthoTop = half;
+  c.orthoBottom = -half;
+  c.orthoLeft = -half * ar;
+  c.orthoRight = half * ar;
+  c.maxZ = Math.max(c.maxZ, 1000);
+  return true;
+}

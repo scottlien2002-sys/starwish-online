@@ -2,7 +2,7 @@ import { PortalTrigger } from "../../game/portalTrigger.ts";
 import { VILLAGE_SOUTH_PORTAL } from "../../game/worldPortals.ts";
 import { villageInitialCamera } from "./spawnCamera.ts";
 import { Color3, DirectionalLight, type Engine, HemisphericLight, Scene, ShadowGenerator, Vector3 } from "@babylonjs/core";
-import { shotCam, shotTargets } from "./shotCam.ts";
+import { shotCam, shotOrtho, shotTargets } from "./shotCam.ts";
 import { TRIPO_FILL } from "./tripoFill.ts";
 import { type Foliage66, addDetail66, addGrass66, applyLighting66, buildFoliage66, upgradeSky66 } from "./villageArt66.ts";
 import { ENV_SECTORS } from "./EnvP3.ts";
@@ -25,6 +25,7 @@ import { summarizeFrames } from "../../render/benchmark.ts";
 import {
   ARRIVAL_SPOT,
   BUILDINGS,
+  BOARD,
   BOX_COLLIDERS,
   CIRCLE_COLLIDERS,
   FOUNTAIN,
@@ -1092,10 +1093,14 @@ class VillagePage {
       },
       standable: (x: number, z: number) => standable(x, z),
       height: (x: number, z: number) => groundHeight(x, z),
-      layout: () => ({ npcs: NPC_SPOTS, respawn: RESPAWN_SLOTS, arrival: ARRIVAL_SPOT, fountain: FOUNTAIN, portals: PORTALS }),
+      layout: () => ({ npcs: NPC_SPOTS, respawn: RESPAWN_SLOTS, arrival: ARRIVAL_SPOT, fountain: FOUNTAIN, portals: PORTALS, buildings: BUILDINGS, board: BOARD }),
       view: (name: string) => this.view(name),
       shotCam: (on: boolean, tx?: number, ty?: number, tz?: number, a?: number, b?: number, r?: number) => shotCam(this, on, tx, ty, tz, a, b, r),
       shotTargets: () => shotTargets(this),
+      // 2026-11-29 V3 美術規劃：正交俯視（小地圖底圖）
+      shotOrtho: (half: number, cx?: number, cz?: number) => shotOrtho(this, half, cx, cz),
+      /** 2026-11-29 星芽村 V3：正式資產匯入報告（manifest 空白時 placed 為空） */
+      v3: () => this.full?.v3 ?? null,
       /** Stage 6.6 美術升級狀態（外觀開關、草叢小花數量與面數） */
       art66: () => ({ look: this.look66, foliage: this.foliage?.stats ?? null, lighting: { exposure: this.scene.imageProcessingConfiguration.exposure, contrast: this.scene.imageProcessingConfiguration.contrast } }),
       freeze: (on: boolean) => {

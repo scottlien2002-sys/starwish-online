@@ -77,6 +77,12 @@ for (const name of browsers) {
       const art = await V(() => window.__starwishVillage.artFull());
       run.results.art = art;
       check("全村正式美術載入完成（16 組模型＝15 組＋正式NPC、沒有錯誤）", art.status === "loaded" && Object.keys(art.parts).length === 16 && art.merchant, { status: art.status, parts: Object.keys(art.parts), errors: art.errors });
+      // 2026-11-29 星芽村 V3：正式資產匯入（manifest 只列出已交付的資產；空白時不放任何模型，P3 美術原樣保留）
+      {
+        const v3 = await V(() => window.__starwishVillage.v3());
+        run.results.v3 = v3;
+        check("V3 正式資產匯入：manifest 讀取成功、沒有載入失敗；已交付的資產都放到場景（未交付＝保留 P3 美術）", !!v3 && v3.failed.length === 0 && v3.placed.length === v3.manifest.length, v3);
+      }
       const npcInfo = await V(() => window.__starwishVillage.npcs());
       run.results.npcModels = npcInfo.stats;
       const npcIds = ["sword", "knight", "smith", "mage", "church", "circus", "warehouse", "guild"];
