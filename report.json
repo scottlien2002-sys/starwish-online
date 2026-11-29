@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-11-27T18:17:41.603Z",
+  "startedAt": "2026-11-29T06:36:50.607Z",
   "note": "CI 軟體繪圖：FPS 不代表 iPhone 實機",
   "runs": [
     {
@@ -61,20 +61,20 @@
               "hills",
               "central"
             ],
-            "inst": 3183,
+            "inst": 3156,
             "im": 27
           }
         },
-        "各區 Draw Calls ≤ 160（最高 111）": {
+        "各區 Draw Calls ≤ 160（最高 105）": {
           "ok": true,
           "detail": [
             [
               "entry",
-              100
+              105
             ],
             [
               "hills",
-              81
+              83
             ],
             [
               "colossus",
@@ -86,11 +86,11 @@
             ],
             [
               "recycle",
-              111
+              104
             ],
             [
               "walkway",
-              95
+              93
             ],
             [
               "bridge",
@@ -98,72 +98,88 @@
             ],
             [
               "factory",
-              100
+              93
             ],
             [
               "platform",
-              92
+              90
             ],
             [
               "core",
-              85
+              80
             ]
           ]
         },
-        "各區場景三角面（不含玩家角色）≤ 250,000（最高 174,008）": {
+        "各區場景三角面（不含玩家角色）≤ 250,000（最高 175,111）": {
           "ok": true,
           "detail": [
             [
               "entry",
-              164708,
-              367839
+              149498,
+              362426
             ],
             [
               "hills",
-              132356,
-              335487
+              100572,
+              325257
             ],
             [
               "colossus",
-              112332,
-              315463
+              116194,
+              340879
             ],
             [
               "central",
-              174008,
-              377139
+              175111,
+              378242
             ],
             [
               "recycle",
-              140912,
-              344043
+              163993,
+              378563
             ],
             [
               "walkway",
-              99882,
-              303013
+              121896,
+              325027
             ],
             [
               "bridge",
-              95994,
-              299125
+              104703,
+              307834
             ],
             [
               "factory",
-              82564,
-              285695
+              129058,
+              357656
             ],
             [
               "platform",
-              70122,
-              273253
+              114096,
+              342696
             ],
             [
               "core",
-              122772,
-              325903
+              127093,
+              357077
             ]
           ]
+        },
+        "V2：高台鋪面有繪製（回收區／工廠／核心）、地面道具 150 件（各畫質相同）": {
+          "ok": true,
+          "detail": {
+            "paveStops": [
+              "entry",
+              "central",
+              "recycle",
+              "walkway",
+              "bridge",
+              "factory",
+              "platform",
+              "core"
+            ],
+            "props": 150
+          }
         },
         "分區載入與釋放：走遠的區域會釋放（有 unload 紀錄），Boss 區時入口區已釋放": {
           "ok": true,
@@ -189,7 +205,7 @@
               "fired": true,
               "log": [
                 {
-                  "t": 151.82569999999998,
+                  "t": 150.7378,
                   "map": "starsprout",
                   "x": 0,
                   "z": -133.5
@@ -247,21 +263,21 @@
               "idx": 3
             },
             "pos": [
-              11.929599715447518,
-              -99.06831130291678
+              15.971440982326202,
+              -96.84879875656362
             ]
           }
         },
         "沒有 WebGL Context Lost": {
           "ok": true,
           "detail": {
-            "fps": 1.6313568538739252,
-            "draws": 85,
-            "tris": 339363,
+            "fps": 1.9971374363412442,
+            "draws": 90,
+            "tris": 346548,
             "meshes": 80,
-            "textures": 38,
-            "materials": 98,
-            "geometries": 222,
+            "textures": 45,
+            "materials": 133,
+            "geometries": 253,
             "contextLost": 0
           }
         },
@@ -296,7 +312,7 @@
         "chromium_high-portrait_topdown_spawns.png"
       ],
       "results": {
-        "loadSec": 8.712,
+        "loadSec": 16.339,
         "tier": {
           "tier": "high",
           "source": "url",
@@ -354,48 +370,63 @@
         "stats0": {
           "terrainChunks": 36,
           "terrainTris": 73728,
-          "landmarkMeshes": 105,
-          "landmarkTris": 75652,
+          "landmarkMeshes": 71,
+          "landmarkTris": 239023,
           "loadedCells": [
             "entry",
             "hills",
             "central"
           ],
-          "instances": 3183,
+          "instances": 3156,
           "instanceMeshes": 27,
           "particles": 122,
-          "buildMs": 430,
+          "buildMs": 500,
           "scatter": {
-            "mound": 1751,
+            "mound": 1695,
             "debris": 520,
-            "pileItems": 332,
+            "pileItems": 328,
             "tufts": 2400,
-            "flowers": 700
-          }
+            "flowers": 700,
+            "props": 150,
+            "floatRemoved": 60
+          },
+          "fade": {
+            "on": true,
+            "meshes": 18,
+            "total": 2647,
+            "shown": 831,
+            "tris": 50430,
+            "trisFull": 88728
+          },
+          "halos": 108
         },
         "stops": [
           {
             "id": "entry",
             "label": "入口（傳送陣）",
-            "draws": 100,
-            "tris": 367839,
-            "sceneTris": 164708,
+            "draws": 105,
+            "tris": 362426,
+            "sceneTris": 149498,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 203131
+                "meshes": 36,
+                "tris": 212928
               },
               "地形": {
                 "meshes": 14,
                 "tris": 28672
+              },
+              "高台鋪面": {
+                "meshes": 4,
+                "tris": 6128
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 19,
-                "tris": 27034
+                "meshes": 18,
+                "tris": 27494
               },
               "漂浮水晶": {
                 "meshes": 1,
@@ -403,11 +434,11 @@
               },
               "實例化垃圾": {
                 "meshes": 21,
-                "tris": 95514
+                "tris": 80268
               },
               "草叢小花": {
                 "meshes": 6,
-                "tris": 11796
+                "tris": 5244
               }
             },
             "cells": [
@@ -419,21 +450,21 @@
           {
             "id": "hills",
             "label": "廢棄山丘區",
-            "draws": 81,
-            "tris": 335487,
-            "sceneTris": 132356,
+            "draws": 83,
+            "tris": 325257,
+            "sceneTris": 100572,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 203131
+                "meshes": 36,
+                "tris": 224685
               },
               "地形": {
                 "meshes": 8,
                 "tris": 16384
               },
               "地標與機械": {
-                "meshes": 11,
-                "tris": 15428
+                "meshes": 10,
+                "tris": 14188
               },
               "漂浮水晶": {
                 "meshes": 1,
@@ -441,11 +472,11 @@
               },
               "實例化垃圾": {
                 "meshes": 18,
-                "tris": 86572
+                "tris": 75088
               },
               "草叢小花": {
                 "meshes": 6,
-                "tris": 11796
+                "tris": 7368
               }
             },
             "cells": [
@@ -458,20 +489,20 @@
             "id": "colossus",
             "label": "機械巨像遺骸",
             "draws": 72,
-            "tris": 315463,
-            "sceneTris": 112332,
+            "tris": 340879,
+            "sceneTris": 116194,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 203131
+                "meshes": 36,
+                "tris": 224685
               },
               "地形": {
                 "meshes": 4,
                 "tris": 8192
               },
               "地標與機械": {
-                "meshes": 11,
-                "tris": 15544
+                "meshes": 9,
+                "tris": 11944
               },
               "漂浮水晶": {
                 "meshes": 1,
@@ -479,11 +510,11 @@
               },
               "實例化垃圾": {
                 "meshes": 13,
-                "tris": 73400
+                "tris": 65304
               },
               "草叢小花": {
                 "meshes": 4,
-                "tris": 9024
+                "tris": 6960
               }
             },
             "cells": [
@@ -496,8 +527,8 @@
             "id": "central",
             "label": "中央窪地",
             "draws": 102,
-            "tris": 377139,
-            "sceneTris": 174008,
+            "tris": 378242,
+            "sceneTris": 175111,
             "breakdown": {
               "角色與其他": {
                 "meshes": 35,
@@ -507,25 +538,29 @@
                 "meshes": 11,
                 "tris": 22528
               },
+              "高台鋪面": {
+                "meshes": 2,
+                "tris": 3164
+              },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 17,
-                "tris": 36682
+                "meshes": 16,
+                "tris": 35694
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 22,
-                "tris": 97462
+                "meshes": 20,
+                "tris": 82760
               },
               "草叢小花": {
                 "meshes": 7,
-                "tris": 14244
+                "tris": 9012
               }
             },
             "cells": [
@@ -538,37 +573,41 @@
           {
             "id": "recycle",
             "label": "回收處理區",
-            "draws": 111,
-            "tris": 344043,
-            "sceneTris": 140912,
+            "draws": 104,
+            "tris": 378563,
+            "sceneTris": 163993,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 203131
+                "meshes": 36,
+                "tris": 214570
               },
               "地形": {
                 "meshes": 5,
                 "tris": 10240
+              },
+              "高台鋪面": {
+                "meshes": 1,
+                "tris": 2484
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 15,
-                "tris": 11480
+                "meshes": 9,
+                "tris": 9076
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 23,
-                "tris": 98498
+                "meshes": 26,
+                "tris": 86264
               },
               "草叢小花": {
                 "meshes": 8,
-                "tris": 15042
+                "tris": 5274
               }
             },
             "cells": [
@@ -582,9 +621,9 @@
           {
             "id": "walkway",
             "label": "高架金屬步道",
-            "draws": 95,
-            "tris": 303013,
-            "sceneTris": 99882,
+            "draws": 93,
+            "tris": 325027,
+            "sceneTris": 121896,
             "breakdown": {
               "角色與其他": {
                 "meshes": 35,
@@ -594,25 +633,29 @@
                 "meshes": 9,
                 "tris": 18432
               },
+              "高台鋪面": {
+                "meshes": 2,
+                "tris": 4604
+              },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 16,
-                "tris": 11408
+                "meshes": 14,
+                "tris": 11328
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 14,
-                "tris": 58914
+                "meshes": 17,
+                "tris": 51768
               },
               "草叢小花": {
                 "meshes": 4,
-                "tris": 5136
+                "tris": 3390
               }
             },
             "cells": [
@@ -626,8 +669,8 @@
             "id": "bridge",
             "label": "魔法運河大橋",
             "draws": 93,
-            "tris": 299125,
-            "sceneTris": 95994,
+            "tris": 307834,
+            "sceneTris": 104703,
             "breakdown": {
               "角色與其他": {
                 "meshes": 35,
@@ -637,25 +680,29 @@
                 "meshes": 8,
                 "tris": 16384
               },
+              "高台鋪面": {
+                "meshes": 2,
+                "tris": 4604
+              },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 14,
-                "tris": 10836
+                "meshes": 13,
+                "tris": 10688
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 14,
-                "tris": 58914
+                "meshes": 15,
+                "tris": 47552
               },
               "草叢小花": {
                 "meshes": 4,
-                "tris": 5136
+                "tris": 1998
               }
             },
             "cells": [
@@ -668,37 +715,41 @@
           {
             "id": "factory",
             "label": "廢棄工廠區",
-            "draws": 100,
-            "tris": 285695,
-            "sceneTris": 82564,
+            "draws": 93,
+            "tris": 357656,
+            "sceneTris": 129058,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 203131
+                "meshes": 37,
+                "tris": 228598
               },
               "地形": {
                 "meshes": 5,
                 "tris": 10240
+              },
+              "高台鋪面": {
+                "meshes": 1,
+                "tris": 2120
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 16,
-                "tris": 9596
+                "meshes": 11,
+                "tris": 8656
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 13,
-                "tris": 51834
+                "meshes": 12,
+                "tris": 39394
               },
               "草叢小花": {
                 "meshes": 3,
-                "tris": 4338
+                "tris": 1878
               }
             },
             "cells": [
@@ -712,37 +763,41 @@
           {
             "id": "platform",
             "label": "熔爐上方平台",
-            "draws": 92,
-            "tris": 273253,
-            "sceneTris": 70122,
+            "draws": 90,
+            "tris": 342696,
+            "sceneTris": 114096,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 203131
+                "meshes": 38,
+                "tris": 228600
               },
               "地形": {
                 "meshes": 5,
                 "tris": 10240
+              },
+              "高台鋪面": {
+                "meshes": 1,
+                "tris": 2120
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 16,
-                "tris": 10004
+                "meshes": 11,
+                "tris": 9524
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 10,
-                "tris": 43404
+                "meshes": 11,
+                "tris": 38052
               },
               "草叢小花": {
                 "meshes": 2,
-                "tris": 1890
+                "tris": 2118
               }
             },
             "cells": [
@@ -755,37 +810,41 @@
           {
             "id": "core",
             "label": "核心熔煉場（Boss）",
-            "draws": 85,
-            "tris": 325903,
-            "sceneTris": 122772,
+            "draws": 80,
+            "tris": 357077,
+            "sceneTris": 127093,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 203131
+                "meshes": 37,
+                "tris": 229984
               },
               "地形": {
                 "meshes": 4,
                 "tris": 8192
+              },
+              "高台鋪面": {
+                "meshes": 1,
+                "tris": 1044
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 18,
-                "tris": 39640
+                "meshes": 11,
+                "tris": 29266
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 10,
-                "tris": 53684
+                "meshes": 9,
+                "tris": 49956
               },
               "草叢小花": {
-                "meshes": 4,
-                "tris": 3558
+                "meshes": 3,
+                "tris": 696
               }
             },
             "cells": [
@@ -804,10 +863,10 @@
             "idx": 3
           },
           "pos": {
-            "x": 11.929599715447518,
-            "y": 0.28628247509732047,
-            "z": -99.06831130291678,
-            "yaw": 1.183851276231883,
+            "x": 15.971440982326202,
+            "y": 1.006639150463959,
+            "z": -96.84879875656362,
+            "yaw": 1.2014926437288445,
             "walkable": true,
             "char": "loaded",
             "model": "novice_c10b5b_male_hq.glb"
@@ -815,16 +874,16 @@
         },
         "final": {
           "perf": {
-            "fps": 1.6313568538739252,
-            "draws": 85,
-            "tris": 339363,
+            "fps": 1.9971374363412442,
+            "draws": 90,
+            "tris": 346548,
             "meshes": 80,
-            "textures": 38,
-            "materials": 98,
-            "geometries": 222,
+            "textures": 45,
+            "materials": 133,
+            "geometries": 253,
             "contextLost": 0
           },
-          "report": "星願物語 星廢垃圾場（Lv11–20）預覽報告｜2026/11/27 下午6:21:06\n裝置：Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\n畫質：高畫質（來源 url）｜模型 HQ｜陰影 即時（附近大型地標）｜MSAA 4｜後製 開\n解析度：390×844（實際倍率 1.00，DPR 2）\n載入：頁面 0.78 秒（可走格網 256 ms、場景 430 ms）｜角色 loaded\n地圖：300×300 m｜可走面積 50,317 m²｜碰撞物 105\n地形：36 塊、73,728 面｜地標網格 105（75,652 面）\n分區載入中：central、hills、entry｜實例 3,183（27 個實例網格）｜粒子上限 122\n擺放總數：垃圾山 1751、地面碎屑 520、垃圾堆物件 332、草叢 2400、小花 700\n目前畫面：Draw Calls 86、三角形 338,999、FPS 1.8\n（尚未跑巡迴：上方按「巡迴：走完整條路線」）\nWebGL Context Lost：0 次"
+          "report": "星願物語 星廢垃圾場（Lv11–20）預覽報告｜2026/11/29 上午6:40:12\n裝置：Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\n畫質：高畫質（來源 url）｜模型 HQ｜陰影 即時（附近大型地標）｜MSAA 4｜後製 開\n解析度：390×844（實際倍率 1.00，DPR 2）\n載入：頁面 0.76 秒（可走格網 167 ms、場景 500 ms）｜角色 loaded\n地圖：300×300 m｜可走面積 50,317 m²｜碰撞物 390\n地形：36 塊、73,728 面｜地標網格 71（239,023 面）\n分區載入中：central、hills、entry｜實例 3,156（27 個實例網格）｜粒子上限 122\n擺放總數：垃圾山 1695、地面碎屑 520、垃圾堆物件 328、草叢 2400、小花 700\n目前畫面：Draw Calls 91、三角形 347,954、FPS 2.0\n（尚未跑巡迴：上方按「巡迴：走完整條路線」）\nWebGL Context Lost：0 次"
         }
       }
     },
@@ -886,7 +945,7 @@
               "entry",
               "hills"
             ],
-            "inst": 1303,
+            "inst": 1295,
             "im": 18
           }
         },
@@ -895,27 +954,27 @@
           "detail": [
             [
               "entry",
-              91
-            ],
-            [
-              "hills",
-              78
-            ],
-            [
-              "colossus",
-              72
-            ],
-            [
-              "central",
-              90
-            ],
-            [
-              "recycle",
               96
             ],
             [
+              "hills",
+              77
+            ],
+            [
+              "colossus",
+              70
+            ],
+            [
+              "central",
+              91
+            ],
+            [
+              "recycle",
+              85
+            ],
+            [
               "walkway",
-              90
+              86
             ],
             [
               "bridge",
@@ -923,7 +982,7 @@
             ],
             [
               "factory",
-              90
+              87
             ],
             [
               "platform",
@@ -931,64 +990,80 @@
             ],
             [
               "core",
-              78
+              76
             ]
           ]
         },
-        "各區場景三角面（不含玩家角色）≤ 100,000（最高 92,148）": {
+        "各區場景三角面（不含玩家角色）≤ 100,000（最高 87,650）": {
           "ok": true,
           "detail": [
             [
               "entry",
-              83872,
-              126993
+              81256,
+              130482
             ],
             [
               "hills",
-              68940,
-              112061
+              58438,
+              108417
             ],
             [
               "colossus",
-              61268,
-              104389
+              53534,
+              103513
             ],
             [
               "central",
-              92148,
-              135269
+              87650,
+              130771
             ],
             [
               "recycle",
-              56246,
-              99367
+              55539,
+              110099
             ],
             [
               "walkway",
-              58948,
-              102069
+              67847,
+              110968
             ],
             [
               "bridge",
-              57202,
-              100323
+              61721,
+              104842
             ],
             [
               "factory",
-              44526,
-              87647
+              55083,
+              113409
             ],
             [
               "platform",
-              38202,
-              81323
+              53709,
+              112037
             ],
             [
               "core",
-              80616,
-              123737
+              69992,
+              127300
             ]
           ]
+        },
+        "V2：高台鋪面有繪製（回收區／工廠／核心）、地面道具 150 件（各畫質相同）": {
+          "ok": true,
+          "detail": {
+            "paveStops": [
+              "entry",
+              "central",
+              "recycle",
+              "walkway",
+              "bridge",
+              "factory",
+              "platform",
+              "core"
+            ],
+            "props": 150
+          }
         },
         "分區載入與釋放：走遠的區域會釋放（有 unload 紀錄），Boss 區時入口區已釋放": {
           "ok": true,
@@ -1014,7 +1089,7 @@
               "fired": true,
               "log": [
                 {
-                  "t": 52.44910000000004,
+                  "t": 53.959400000000024,
                   "map": "starsprout",
                   "x": 0,
                   "z": -133.5
@@ -1072,21 +1147,21 @@
               "idx": 5
             },
             "pos": [
-              68.63804161603213,
-              -66.54221295126311
+              69.11264000162596,
+              -65.64878819619724
             ]
           }
         },
         "沒有 WebGL Context Lost": {
           "ok": true,
           "detail": {
-            "fps": 10.55112017725885,
-            "draws": 78,
-            "tris": 107599,
-            "meshes": 76,
-            "textures": 27,
-            "materials": 76,
-            "geometries": 222,
+            "fps": 14.152946171627995,
+            "draws": 76,
+            "tris": 111105,
+            "meshes": 71,
+            "textures": 34,
+            "materials": 103,
+            "geometries": 249,
             "contextLost": 0
           }
         },
@@ -1119,7 +1194,7 @@
         "chromium_medium-portrait_spawns_recycle.png"
       ],
       "results": {
-        "loadSec": 3.404,
+        "loadSec": 5.546,
         "tier": {
           "tier": "medium",
           "source": "url",
@@ -1177,47 +1252,62 @@
         "stats0": {
           "terrainChunks": 36,
           "terrainTris": 45000,
-          "landmarkMeshes": 105,
-          "landmarkTris": 75480,
+          "landmarkMeshes": 71,
+          "landmarkTris": 154009,
           "loadedCells": [
             "entry",
             "hills"
           ],
-          "instances": 1303,
+          "instances": 1295,
           "instanceMeshes": 18,
           "particles": 64,
-          "buildMs": 348,
+          "buildMs": 379,
           "scatter": {
-            "mound": 854,
+            "mound": 827,
             "debris": 300,
-            "pileItems": 332,
+            "pileItems": 330,
             "tufts": 1300,
-            "flowers": 400
-          }
+            "flowers": 400,
+            "props": 150,
+            "floatRemoved": 29
+          },
+          "fade": {
+            "on": true,
+            "meshes": 12,
+            "total": 1051,
+            "shown": 355,
+            "tris": 16656,
+            "trisFull": 26810
+          },
+          "halos": 108
         },
         "stops": [
           {
             "id": "entry",
             "label": "入口（傳送陣）",
-            "draws": 91,
-            "tris": 126993,
-            "sceneTris": 83872,
+            "draws": 96,
+            "tris": 130482,
+            "sceneTris": 81256,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 43121
+                "meshes": 36,
+                "tris": 49226
               },
               "地形": {
                 "meshes": 14,
                 "tris": 17500
+              },
+              "高台鋪面": {
+                "meshes": 4,
+                "tris": 4032
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 19,
-                "tris": 26862
+                "meshes": 18,
+                "tris": 27318
               },
               "漂浮水晶": {
                 "meshes": 1,
@@ -1225,11 +1315,11 @@
               },
               "實例化垃圾": {
                 "meshes": 14,
-                "tris": 33342
+                "tris": 29382
               },
               "草叢小花": {
                 "meshes": 4,
-                "tris": 4476
+                "tris": 1332
               }
             },
             "cells": [
@@ -1240,33 +1330,33 @@
           {
             "id": "hills",
             "label": "廢棄山丘區",
-            "draws": 78,
-            "tris": 112061,
-            "sceneTris": 68940,
+            "draws": 77,
+            "tris": 108417,
+            "sceneTris": 58438,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 43121
+                "meshes": 36,
+                "tris": 49979
               },
               "地形": {
                 "meshes": 8,
                 "tris": 10000
               },
               "地標與機械": {
-                "meshes": 11,
-                "tris": 15428
+                "meshes": 10,
+                "tris": 14188
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 17,
-                "tris": 36474
+                "meshes": 16,
+                "tris": 31274
               },
               "草叢小花": {
-                "meshes": 5,
-                "tris": 6030
+                "meshes": 4,
+                "tris": 1968
               }
             },
             "cells": [
@@ -1278,33 +1368,33 @@
           {
             "id": "colossus",
             "label": "機械巨像遺骸",
-            "draws": 72,
-            "tris": 104389,
-            "sceneTris": 61268,
+            "draws": 70,
+            "tris": 103513,
+            "sceneTris": 53534,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 43121
+                "meshes": 36,
+                "tris": 49979
               },
               "地形": {
                 "meshes": 4,
                 "tris": 5000
               },
               "地標與機械": {
-                "meshes": 11,
-                "tris": 15372
+                "meshes": 9,
+                "tris": 11768
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 13,
-                "tris": 29724
+                "meshes": 12,
+                "tris": 26086
               },
               "草叢小花": {
-                "meshes": 4,
-                "tris": 5172
+                "meshes": 3,
+                "tris": 1758
               }
             },
             "cells": [
@@ -1315,9 +1405,9 @@
           {
             "id": "central",
             "label": "中央窪地",
-            "draws": 90,
-            "tris": 135269,
-            "sceneTris": 92148,
+            "draws": 91,
+            "tris": 130771,
+            "sceneTris": 87650,
             "breakdown": {
               "角色與其他": {
                 "meshes": 35,
@@ -1327,25 +1417,29 @@
                 "meshes": 11,
                 "tris": 13750
               },
+              "高台鋪面": {
+                "meshes": 2,
+                "tris": 2100
+              },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 17,
-                "tris": 36510
+                "meshes": 16,
+                "tris": 35518
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 15,
-                "tris": 32590
+                "meshes": 14,
+                "tris": 28886
               },
               "草叢小花": {
-                "meshes": 5,
-                "tris": 6414
+                "meshes": 4,
+                "tris": 894
               }
             },
             "cells": [
@@ -1357,37 +1451,41 @@
           {
             "id": "recycle",
             "label": "回收處理區",
-            "draws": 96,
-            "tris": 99367,
-            "sceneTris": 56246,
+            "draws": 85,
+            "tris": 110099,
+            "sceneTris": 55539,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 43121
+                "meshes": 36,
+                "tris": 54560
               },
               "地形": {
                 "meshes": 5,
                 "tris": 6250
+              },
+              "高台鋪面": {
+                "meshes": 1,
+                "tris": 1608
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 16,
-                "tris": 11752
+                "meshes": 9,
+                "tris": 8900
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 16,
-                "tris": 27102
+                "meshes": 19,
+                "tris": 26946
               },
               "草叢小花": {
-                "meshes": 6,
-                "tris": 6942
+                "meshes": 3,
+                "tris": 330
               }
             },
             "cells": [
@@ -1400,9 +1498,9 @@
           {
             "id": "walkway",
             "label": "高架金屬步道",
-            "draws": 90,
-            "tris": 102069,
-            "sceneTris": 58948,
+            "draws": 86,
+            "tris": 110968,
+            "sceneTris": 67847,
             "breakdown": {
               "角色與其他": {
                 "meshes": 35,
@@ -1412,25 +1510,29 @@
                 "meshes": 9,
                 "tris": 11250
               },
+              "高台鋪面": {
+                "meshes": 2,
+                "tris": 3008
+              },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 16,
-                "tris": 11236
+                "meshes": 14,
+                "tris": 11152
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 14,
-                "tris": 29268
+                "meshes": 16,
+                "tris": 26518
               },
               "草叢小花": {
-                "meshes": 4,
-                "tris": 2814
+                "meshes": 2,
+                "tris": 744
               }
             },
             "cells": [
@@ -1443,8 +1545,8 @@
             "id": "bridge",
             "label": "魔法運河大橋",
             "draws": 89,
-            "tris": 100323,
-            "sceneTris": 57202,
+            "tris": 104842,
+            "sceneTris": 61721,
             "breakdown": {
               "角色與其他": {
                 "meshes": 35,
@@ -1454,25 +1556,29 @@
                 "meshes": 8,
                 "tris": 10000
               },
+              "高台鋪面": {
+                "meshes": 2,
+                "tris": 3008
+              },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 14,
-                "tris": 10664
+                "meshes": 13,
+                "tris": 10512
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 14,
-                "tris": 29268
+                "meshes": 16,
+                "tris": 25412
               },
               "草叢小花": {
-                "meshes": 4,
-                "tris": 2814
+                "meshes": 3,
+                "tris": 408
               }
             },
             "cells": [
@@ -1484,25 +1590,29 @@
           {
             "id": "factory",
             "label": "廢棄工廠區",
-            "draws": 90,
-            "tris": 87647,
-            "sceneTris": 44526,
+            "draws": 87,
+            "tris": 113409,
+            "sceneTris": 55083,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 43121
+                "meshes": 37,
+                "tris": 58326
               },
               "地形": {
                 "meshes": 5,
                 "tris": 6250
+              },
+              "高台鋪面": {
+                "meshes": 1,
+                "tris": 1400
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 16,
-                "tris": 9424
+                "meshes": 11,
+                "tris": 8480
               },
               "漂浮水晶": {
                 "meshes": 1,
@@ -1510,11 +1620,11 @@
               },
               "實例化垃圾": {
                 "meshes": 12,
-                "tris": 23084
+                "tris": 20428
               },
               "草叢小花": {
                 "meshes": 2,
-                "tris": 1044
+                "tris": 336
               }
             },
             "cells": [
@@ -1528,36 +1638,40 @@
             "id": "platform",
             "label": "熔爐上方平台",
             "draws": 87,
-            "tris": 81323,
-            "sceneTris": 38202,
+            "tris": 112037,
+            "sceneTris": 53709,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 43121
+                "meshes": 38,
+                "tris": 58328
               },
               "地形": {
                 "meshes": 5,
                 "tris": 6250
+              },
+              "高台鋪面": {
+                "meshes": 1,
+                "tris": 1400
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 16,
-                "tris": 9832
+                "meshes": 11,
+                "tris": 9348
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 8,
-                "tris": 16832
+                "meshes": 11,
+                "tris": 18106
               },
               "草叢小花": {
                 "meshes": 2,
-                "tris": 1044
+                "tris": 504
               }
             },
             "cells": [
@@ -1570,25 +1684,29 @@
           {
             "id": "core",
             "label": "核心熔煉場（Boss）",
-            "draws": 78,
-            "tris": 123737,
-            "sceneTris": 80616,
+            "draws": 76,
+            "tris": 127300,
+            "sceneTris": 69992,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 43121
+                "meshes": 37,
+                "tris": 57308
               },
               "地形": {
                 "meshes": 4,
                 "tris": 5000
+              },
+              "高台鋪面": {
+                "meshes": 1,
+                "tris": 700
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 18,
-                "tris": 39468
+                "meshes": 11,
+                "tris": 29090
               },
               "漂浮水晶": {
                 "meshes": 1,
@@ -1596,11 +1714,11 @@
               },
               "實例化垃圾": {
                 "meshes": 8,
-                "tris": 20562
+                "tris": 20390
               },
               "草叢小花": {
                 "meshes": 2,
-                "tris": 870
+                "tris": 540
               }
             },
             "cells": [
@@ -1619,10 +1737,10 @@
             "idx": 5
           },
           "pos": {
-            "x": 68.63804161603213,
-            "y": 3.6364428404733995,
-            "z": -66.54221295126311,
-            "yaw": 0.48720971798232016,
+            "x": 69.11264000162596,
+            "y": 4.00520065724938,
+            "z": -65.64878819619724,
+            "yaw": 0.4872147877865965,
             "walkable": true,
             "char": "loaded",
             "model": "novice_c10b5b_female_lite.glb"
@@ -1630,16 +1748,16 @@
         },
         "final": {
           "perf": {
-            "fps": 10.55112017725885,
-            "draws": 78,
-            "tris": 107599,
-            "meshes": 76,
-            "textures": 27,
-            "materials": 76,
-            "geometries": 222,
+            "fps": 14.152946171627995,
+            "draws": 76,
+            "tris": 111105,
+            "meshes": 71,
+            "textures": 34,
+            "materials": 103,
+            "geometries": 249,
             "contextLost": 0
           },
-          "report": "星願物語 星廢垃圾場（Lv11–20）預覽報告｜2026/11/27 下午6:22:26\n裝置：Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\n畫質：中畫質（來源 url）｜模型 Lite｜陰影 即時（附近大型地標）｜MSAA 2｜後製 開\n解析度：390×844（實際倍率 1.00，DPR 2）\n載入：頁面 0.67 秒（可走格網 236 ms、場景 348 ms）｜角色 loaded\n地圖：300×300 m｜可走面積 50,317 m²｜碰撞物 105\n地形：36 塊、45,000 面｜地標網格 105（75,480 面）\n分區載入中：central、entry、hills｜實例 1,774（27 個實例網格）｜粒子上限 64\n擺放總數：垃圾山 854、地面碎屑 300、垃圾堆物件 332、草叢 1300、小花 400\n目前畫面：Draw Calls 78、三角形 107,599、FPS 10.6\n（尚未跑巡迴：上方按「巡迴：走完整條路線」）\nWebGL Context Lost：0 次"
+          "report": "星願物語 星廢垃圾場（Lv11–20）預覽報告｜2026/11/29 上午6:41:33\n裝置：Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\n畫質：中畫質（來源 url）｜模型 Lite｜陰影 即時（附近大型地標）｜MSAA 2｜後製 開\n解析度：390×844（實際倍率 1.00，DPR 2）\n載入：頁面 0.63 秒（可走格網 165 ms、場景 379 ms）｜角色 loaded\n地圖：300×300 m｜可走面積 50,317 m²｜碰撞物 390\n地形：36 塊、45,000 面｜地標網格 71（154,009 面）\n分區載入中：central、entry、hills｜實例 1,766（27 個實例網格）｜粒子上限 64\n擺放總數：垃圾山 827、地面碎屑 300、垃圾堆物件 330、草叢 1300、小花 400\n目前畫面：Draw Calls 77、三角形 112,355、FPS 14.1\n（尚未跑巡迴：上方按「巡迴：走完整條路線」）\nWebGL Context Lost：0 次"
         }
       }
     },
@@ -1701,40 +1819,40 @@
               "entry",
               "hills"
             ],
-            "inst": 805,
+            "inst": 798,
             "im": 18
           }
         },
-        "各區 Draw Calls ≤ 100（最高 85）": {
+        "各區 Draw Calls ≤ 100（最高 88）": {
           "ok": true,
           "detail": [
             [
               "entry",
-              84
+              88
             ],
             [
               "hills",
-              76
+              75
             ],
             [
               "colossus",
-              65
+              62
             ],
             [
               "central",
-              85
+              84
             ],
             [
               "recycle",
-              76
+              73
             ],
             [
               "walkway",
-              70
+              73
             ],
             [
               "bridge",
-              76
+              77
             ],
             [
               "factory",
@@ -1742,7 +1860,7 @@
             ],
             [
               "platform",
-              66
+              71
             ],
             [
               "core",
@@ -1750,60 +1868,76 @@
             ]
           ]
         },
-        "各區場景三角面（不含玩家角色）≤ 100,000（最高 75,018）": {
+        "各區場景三角面（不含玩家角色）≤ 100,000（最高 69,240）": {
           "ok": true,
           "detail": [
             [
               "entry",
-              55438,
-              98985
+              54434,
+              104086
             ],
             [
               "hills",
-              52066,
-              95613
+              44450,
+              94855
             ],
             [
               "colossus",
-              42548,
-              86095
+              34016,
+              84421
             ],
             [
               "central",
-              75018,
-              118565
+              69240,
+              112787
             ],
             [
               "recycle",
-              43974,
-              87521
+              34640,
+              89626
             ],
             [
               "walkway",
-              29638,
-              73185
+              33284,
+              76831
             ],
             [
               "bridge",
-              39836,
-              83383
+              38540,
+              82087
             ],
             [
               "factory",
-              30350,
-              73897
+              26840,
+              85592
             ],
             [
               "platform",
-              25790,
-              69337
+              26788,
+              85542
             ],
             [
               "core",
-              56778,
-              100325
+              45452,
+              103186
             ]
           ]
+        },
+        "V2：高台鋪面有繪製（回收區／工廠／核心）、地面道具 150 件（各畫質相同）": {
+          "ok": true,
+          "detail": {
+            "paveStops": [
+              "entry",
+              "central",
+              "recycle",
+              "walkway",
+              "bridge",
+              "factory",
+              "platform",
+              "core"
+            ],
+            "props": 150
+          }
         },
         "分區載入與釋放：走遠的區域會釋放（有 unload 紀錄），Boss 區時入口區已釋放": {
           "ok": true,
@@ -1829,7 +1963,7 @@
               "fired": true,
               "log": [
                 {
-                  "t": 45.89959999999998,
+                  "t": 43.4335,
                   "map": "starsprout",
                   "x": 0,
                   "z": -133.5
@@ -1887,21 +2021,21 @@
               "idx": 5
             },
             "pos": [
-              68.6826650957233,
-              -66.44741062921787
+              68.89838222378775,
+              -66.04108739638463
             ]
           }
         },
         "沒有 WebGL Context Lost": {
           "ok": true,
           "detail": {
-            "fps": 12.287528158918732,
-            "draws": 71,
-            "tris": 89779,
-            "meshes": 72,
-            "textures": 24,
-            "materials": 76,
-            "geometries": 222,
+            "fps": 17.101812792155318,
+            "draws": 70,
+            "tris": 90997,
+            "meshes": 69,
+            "textures": 29,
+            "materials": 103,
+            "geometries": 249,
             "contextLost": 0
           }
         },
@@ -1934,7 +2068,7 @@
         "chromium_low-portrait_spawns_recycle.png"
       ],
       "results": {
-        "loadSec": 2.817,
+        "loadSec": 4.017,
         "tier": {
           "tier": "low",
           "source": "url",
@@ -1992,47 +2126,62 @@
         "stats0": {
           "terrainChunks": 36,
           "terrainTris": 28800,
-          "landmarkMeshes": 105,
-          "landmarkTris": 75480,
+          "landmarkMeshes": 71,
+          "landmarkTris": 154009,
           "loadedCells": [
             "entry",
             "hills"
           ],
-          "instances": 805,
+          "instances": 798,
           "instanceMeshes": 18,
           "particles": 0,
-          "buildMs": 332,
+          "buildMs": 333,
           "scatter": {
-            "mound": 535,
+            "mound": 520,
             "debris": 180,
-            "pileItems": 332,
+            "pileItems": 325,
             "tufts": 700,
-            "flowers": 200
-          }
+            "flowers": 200,
+            "props": 150,
+            "floatRemoved": 22
+          },
+          "fade": {
+            "on": true,
+            "meshes": 12,
+            "total": 595,
+            "shown": 182,
+            "tris": 10262,
+            "trisFull": 16540
+          },
+          "halos": 108
         },
         "stops": [
           {
             "id": "entry",
             "label": "入口（傳送陣）",
-            "draws": 84,
-            "tris": 98985,
-            "sceneTris": 55438,
+            "draws": 88,
+            "tris": 104086,
+            "sceneTris": 54434,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 43547
+                "meshes": 36,
+                "tris": 49652
               },
               "地形": {
                 "meshes": 12,
                 "tris": 9600
+              },
+              "高台鋪面": {
+                "meshes": 3,
+                "tris": 3332
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 18,
-                "tris": 18276
+                "meshes": 17,
+                "tris": 18732
               },
               "漂浮水晶": {
                 "meshes": 1,
@@ -2040,11 +2189,11 @@
               },
               "實例化垃圾": {
                 "meshes": 14,
-                "tris": 24708
+                "tris": 21980
               },
               "草叢小花": {
                 "meshes": 4,
-                "tris": 2466
+                "tris": 402
               }
             },
             "cells": [
@@ -2055,33 +2204,33 @@
           {
             "id": "hills",
             "label": "廢棄山丘區",
-            "draws": 76,
-            "tris": 95613,
-            "sceneTris": 52066,
+            "draws": 75,
+            "tris": 94855,
+            "sceneTris": 44450,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 43547
+                "meshes": 36,
+                "tris": 50405
               },
               "地形": {
                 "meshes": 8,
                 "tris": 6400
               },
               "地標與機械": {
-                "meshes": 11,
-                "tris": 15428
+                "meshes": 10,
+                "tris": 14188
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 16,
-                "tris": 26452
+                "meshes": 15,
+                "tris": 22698
               },
               "草叢小花": {
-                "meshes": 6,
-                "tris": 3498
+                "meshes": 5,
+                "tris": 876
               }
             },
             "cells": [
@@ -2093,33 +2242,33 @@
           {
             "id": "colossus",
             "label": "機械巨像遺骸",
-            "draws": 65,
-            "tris": 86095,
-            "sceneTris": 42548,
+            "draws": 62,
+            "tris": 84421,
+            "sceneTris": 34016,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 43547
+                "meshes": 36,
+                "tris": 50405
               },
               "地形": {
                 "meshes": 4,
                 "tris": 3200
               },
               "地標與機械": {
-                "meshes": 11,
-                "tris": 15372
+                "meshes": 9,
+                "tris": 11768
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 11,
-                "tris": 20874
+                "meshes": 10,
+                "tris": 17980
               },
               "草叢小花": {
-                "meshes": 4,
-                "tris": 2814
+                "meshes": 2,
+                "tris": 780
               }
             },
             "cells": [
@@ -2130,9 +2279,9 @@
           {
             "id": "central",
             "label": "中央窪地",
-            "draws": 85,
-            "tris": 118565,
-            "sceneTris": 75018,
+            "draws": 84,
+            "tris": 112787,
+            "sceneTris": 69240,
             "breakdown": {
               "角色與其他": {
                 "meshes": 35,
@@ -2142,25 +2291,29 @@
                 "meshes": 11,
                 "tris": 8800
               },
+              "高台鋪面": {
+                "meshes": 2,
+                "tris": 2100
+              },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 17,
-                "tris": 36510
+                "meshes": 16,
+                "tris": 35518
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 15,
-                "tris": 25630
+                "meshes": 13,
+                "tris": 21822
               },
               "草叢小花": {
-                "meshes": 6,
-                "tris": 3690
+                "meshes": 4,
+                "tris": 612
               }
             },
             "cells": [
@@ -2172,37 +2325,41 @@
           {
             "id": "recycle",
             "label": "回收處理區",
-            "draws": 76,
-            "tris": 87521,
-            "sceneTris": 43974,
+            "draws": 73,
+            "tris": 89626,
+            "sceneTris": 34640,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 43547
+                "meshes": 36,
+                "tris": 54986
               },
               "地形": {
                 "meshes": 5,
                 "tris": 4000
+              },
+              "高台鋪面": {
+                "meshes": 1,
+                "tris": 1608
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 16,
-                "tris": 11752
+                "meshes": 9,
+                "tris": 8900
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 13,
-                "tris": 24144
+                "meshes": 14,
+                "tris": 19450
               },
               "草叢小花": {
-                "meshes": 6,
-                "tris": 3690
+                "meshes": 4,
+                "tris": 294
               }
             },
             "cells": [
@@ -2214,9 +2371,9 @@
           {
             "id": "walkway",
             "label": "高架金屬步道",
-            "draws": 70,
-            "tris": 73185,
-            "sceneTris": 29638,
+            "draws": 73,
+            "tris": 76831,
+            "sceneTris": 33284,
             "breakdown": {
               "角色與其他": {
                 "meshes": 35,
@@ -2226,25 +2383,29 @@
                 "meshes": 9,
                 "tris": 7200
               },
+              "高台鋪面": {
+                "meshes": 2,
+                "tris": 3008
+              },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 16,
-                "tris": 11236
+                "meshes": 14,
+                "tris": 11152
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 7,
-                "tris": 9938
+                "meshes": 9,
+                "tris": 11266
               },
               "草叢小花": {
                 "meshes": 2,
-                "tris": 876
+                "tris": 270
               }
             },
             "cells": [
@@ -2255,9 +2416,9 @@
           {
             "id": "bridge",
             "label": "魔法運河大橋",
-            "draws": 76,
-            "tris": 83383,
-            "sceneTris": 39836,
+            "draws": 77,
+            "tris": 82087,
+            "sceneTris": 38540,
             "breakdown": {
               "角色與其他": {
                 "meshes": 35,
@@ -2267,13 +2428,17 @@
                 "meshes": 8,
                 "tris": 6400
               },
+              "高台鋪面": {
+                "meshes": 2,
+                "tris": 3008
+              },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 14,
-                "tris": 10664
+                "meshes": 13,
+                "tris": 10512
               },
               "漂浮水晶": {
                 "meshes": 1,
@@ -2281,11 +2446,11 @@
               },
               "實例化垃圾": {
                 "meshes": 14,
-                "tris": 21064
+                "tris": 17950
               },
               "草叢小花": {
-                "meshes": 4,
-                "tris": 1320
+                "meshes": 3,
+                "tris": 282
               }
             },
             "cells": [
@@ -2298,36 +2463,40 @@
             "id": "factory",
             "label": "廢棄工廠區",
             "draws": 70,
-            "tris": 73897,
-            "sceneTris": 30350,
+            "tris": 85592,
+            "sceneTris": 26840,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 43547
+                "meshes": 37,
+                "tris": 58752
               },
               "地形": {
                 "meshes": 5,
                 "tris": 4000
+              },
+              "高台鋪面": {
+                "meshes": 1,
+                "tris": 1400
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 16,
-                "tris": 9424
+                "meshes": 11,
+                "tris": 8480
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 11,
-                "tris": 16094
+                "meshes": 10,
+                "tris": 12440
               },
               "草叢小花": {
-                "meshes": 2,
-                "tris": 444
+                "meshes": 1,
+                "tris": 132
               }
             },
             "cells": [
@@ -2339,37 +2508,41 @@
           {
             "id": "platform",
             "label": "熔爐上方平台",
-            "draws": 66,
-            "tris": 69337,
-            "sceneTris": 25790,
+            "draws": 71,
+            "tris": 85542,
+            "sceneTris": 26788,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 43547
+                "meshes": 38,
+                "tris": 58754
               },
               "地形": {
                 "meshes": 5,
                 "tris": 4000
+              },
+              "高台鋪面": {
+                "meshes": 1,
+                "tris": 1400
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 16,
-                "tris": 9832
+                "meshes": 11,
+                "tris": 9348
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 7,
-                "tris": 11126
+                "meshes": 9,
+                "tris": 11544
               },
               "草叢小花": {
-                "meshes": 2,
-                "tris": 444
+                "meshes": 1,
+                "tris": 108
               }
             },
             "cells": [
@@ -2383,24 +2556,28 @@
             "id": "core",
             "label": "核心熔煉場（Boss）",
             "draws": 67,
-            "tris": 100325,
-            "sceneTris": 56778,
+            "tris": 103186,
+            "sceneTris": 45452,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 43547
+                "meshes": 37,
+                "tris": 57734
               },
               "地形": {
                 "meshes": 4,
                 "tris": 3200
+              },
+              "高台鋪面": {
+                "meshes": 1,
+                "tris": 700
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 18,
-                "tris": 39468
+                "meshes": 11,
+                "tris": 29090
               },
               "漂浮水晶": {
                 "meshes": 1,
@@ -2408,11 +2585,11 @@
               },
               "實例化垃圾": {
                 "meshes": 7,
-                "tris": 13140
+                "tris": 11798
               },
               "草叢小花": {
                 "meshes": 2,
-                "tris": 582
+                "tris": 276
               }
             },
             "cells": [
@@ -2430,10 +2607,10 @@
             "idx": 5
           },
           "pos": {
-            "x": 68.6826650957233,
-            "y": 3.6729676332055954,
-            "z": -66.44741062921787,
-            "yaw": 0.4873399648056424,
+            "x": 68.89838222378775,
+            "y": 3.8384767051796516,
+            "z": -66.04108739638463,
+            "yaw": 0.48734993121991343,
             "walkable": true,
             "char": "loaded",
             "model": "novice_c10b5b_male_lite.glb"
@@ -2441,16 +2618,16 @@
         },
         "final": {
           "perf": {
-            "fps": 12.287528158918732,
-            "draws": 71,
-            "tris": 89779,
-            "meshes": 72,
-            "textures": 24,
-            "materials": 76,
-            "geometries": 222,
+            "fps": 17.101812792155318,
+            "draws": 70,
+            "tris": 90997,
+            "meshes": 69,
+            "textures": 29,
+            "materials": 103,
+            "geometries": 249,
             "contextLost": 0
           },
-          "report": "星願物語 星廢垃圾場（Lv11–20）預覽報告｜2026/11/27 下午6:23:39\n裝置：Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\n畫質：低畫質（來源 url）｜模型 Lite｜陰影 腳底柔和陰影｜MSAA 1｜後製 關\n解析度：390×844（實際倍率 1.00，DPR 2）\n載入：頁面 0.64 秒（可走格網 239 ms、場景 332 ms）｜角色 loaded\n地圖：300×300 m｜可走面積 50,317 m²｜碰撞物 105\n地形：36 塊、28,800 面｜地標網格 105（75,480 面）\n分區載入中：central、entry、hills｜實例 1,083（27 個實例網格）｜粒子上限 0\n擺放總數：垃圾山 535、地面碎屑 180、垃圾堆物件 332、草叢 700、小花 200\n目前畫面：Draw Calls 71、三角形 89,779、FPS 12.3\n（尚未跑巡迴：上方按「巡迴：走完整條路線」）\nWebGL Context Lost：0 次"
+          "report": "星願物語 星廢垃圾場（Lv11–20）預覽報告｜2026/11/29 上午6:42:43\n裝置：Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\n畫質：低畫質（來源 url）｜模型 Lite｜陰影 腳底柔和陰影｜MSAA 1｜後製 關\n解析度：390×844（實際倍率 1.00，DPR 2）\n載入：頁面 0.56 秒（可走格網 160 ms、場景 333 ms）｜角色 loaded\n地圖：300×300 m｜可走面積 50,317 m²｜碰撞物 390\n地形：36 塊、28,800 面｜地標網格 71（154,009 面）\n分區載入中：central、entry、hills｜實例 1,076（27 個實例網格）｜粒子上限 0\n擺放總數：垃圾山 520、地面碎屑 180、垃圾堆物件 325、草叢 700、小花 200\n目前畫面：Draw Calls 70、三角形 90,997、FPS 17.0\n（尚未跑巡迴：上方按「巡迴：走完整條路線」）\nWebGL Context Lost：0 次"
         }
       }
     },
@@ -2513,20 +2690,20 @@
               "hills",
               "central"
             ],
-            "inst": 3183,
+            "inst": 3156,
             "im": 27
           }
         },
-        "各區 Draw Calls ≤ 160（最高 138）": {
+        "各區 Draw Calls ≤ 160（最高 133）": {
           "ok": true,
           "detail": [
             [
               "entry",
-              120
+              127
             ],
             [
               "hills",
-              98
+              100
             ],
             [
               "colossus",
@@ -2534,88 +2711,105 @@
             ],
             [
               "central",
-              119
+              123
             ],
             [
               "recycle",
-              138
+              133
             ],
             [
               "walkway",
-              128
+              123
             ],
             [
               "bridge",
-              118
+              115
             ],
             [
               "factory",
-              131
+              121
             ],
             [
               "platform",
-              99
+              98
             ],
             [
               "core",
-              95
+              93
             ]
           ]
         },
-        "各區場景三角面（不含玩家角色）≤ 250,000（最高 208,840）": {
+        "各區場景三角面（不含玩家角色）≤ 250,000（最高 207,817）": {
           "ok": true,
           "detail": [
             [
               "entry",
-              195368,
-              398499
+              164202,
+              398684
             ],
             [
               "hills",
-              163622,
-              366753
+              130612,
+              355297
             ],
             [
               "colossus",
-              116428,
-              319559
+              120290,
+              344975
             ],
             [
               "central",
-              208840,
-              411971
+              204785,
+              407916
             ],
             [
               "recycle",
-              193836,
-              396967
+              207817,
+              441981
             ],
             [
               "walkway",
-              158212,
-              361343
+              162058,
+              388384
             ],
             [
               "bridge",
-              150488,
-              353619
+              151589,
+              366476
             ],
             [
               "factory",
-              171150,
-              374281
+              191924,
+              467518
             ],
             [
               "platform",
-              99182,
-              302313
+              142562,
+              371162
             ],
             [
               "core",
-              159612,
-              362743
+              162489,
+              392473
             ]
           ]
+        },
+        "V2：高台鋪面有繪製（回收區／工廠／核心）、地面道具 150 件（各畫質相同）": {
+          "ok": true,
+          "detail": {
+            "paveStops": [
+              "entry",
+              "hills",
+              "central",
+              "recycle",
+              "walkway",
+              "bridge",
+              "factory",
+              "platform",
+              "core"
+            ],
+            "props": 150
+          }
         },
         "分區載入與釋放：走遠的區域會釋放（有 unload 紀錄），Boss 區時入口區已釋放": {
           "ok": true,
@@ -2641,7 +2835,7 @@
               "fired": true,
               "log": [
                 {
-                  "t": 151.67359999999996,
+                  "t": 144.96640000000002,
                   "map": "starsprout",
                   "x": 0,
                   "z": -133.5
@@ -2699,21 +2893,21 @@
               "idx": 3
             },
             "pos": [
-              8.54361914817484,
-              -100.8072460576439
+              13.318699013170503,
+              -98.50226966039786
             ]
           }
         },
         "沒有 WebGL Context Lost": {
           "ok": true,
           "detail": {
-            "fps": 2.351613206659756,
-            "draws": 104,
-            "tris": 369769,
-            "meshes": 97,
-            "textures": 27,
-            "materials": 76,
-            "geometries": 231,
+            "fps": 3.739342872812457,
+            "draws": 106,
+            "tris": 374580,
+            "meshes": 96,
+            "textures": 34,
+            "materials": 111,
+            "geometries": 265,
             "contextLost": 0
           }
         },
@@ -2746,7 +2940,7 @@
         "chromium_high-landscape_spawns_recycle.png"
       ],
       "results": {
-        "loadSec": 9.166,
+        "loadSec": 15.762,
         "tier": {
           "tier": "high",
           "source": "url",
@@ -2804,48 +2998,63 @@
         "stats0": {
           "terrainChunks": 36,
           "terrainTris": 73728,
-          "landmarkMeshes": 105,
-          "landmarkTris": 75652,
+          "landmarkMeshes": 71,
+          "landmarkTris": 239023,
           "loadedCells": [
             "entry",
             "hills",
             "central"
           ],
-          "instances": 3183,
+          "instances": 3156,
           "instanceMeshes": 27,
           "particles": 122,
-          "buildMs": 430,
+          "buildMs": 528,
           "scatter": {
-            "mound": 1751,
+            "mound": 1695,
             "debris": 520,
-            "pileItems": 332,
+            "pileItems": 328,
             "tufts": 2400,
-            "flowers": 700
-          }
+            "flowers": 700,
+            "props": 150,
+            "floatRemoved": 60
+          },
+          "fade": {
+            "on": true,
+            "meshes": 18,
+            "total": 2647,
+            "shown": 831,
+            "tris": 50430,
+            "trisFull": 88728
+          },
+          "halos": 108
         },
         "stops": [
           {
             "id": "entry",
             "label": "入口（傳送陣）",
-            "draws": 120,
-            "tris": 398499,
-            "sceneTris": 195368,
+            "draws": 127,
+            "tris": 398684,
+            "sceneTris": 164202,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 203131
+                "meshes": 37,
+                "tris": 234482
               },
               "地形": {
                 "meshes": 26,
                 "tris": 53248
+              },
+              "高台鋪面": {
+                "meshes": 4,
+                "tris": 6128
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 27,
-                "tris": 33118
+                "meshes": 26,
+                "tris": 32318
               },
               "漂浮水晶": {
                 "meshes": 1,
@@ -2853,11 +3062,11 @@
               },
               "實例化垃圾": {
                 "meshes": 21,
-                "tris": 95514
+                "tris": 80268
               },
               "草叢小花": {
                 "meshes": 6,
-                "tris": 11796
+                "tris": 5244
               }
             },
             "cells": [
@@ -2869,21 +3078,25 @@
           {
             "id": "hills",
             "label": "廢棄山丘區",
-            "draws": 98,
-            "tris": 366753,
-            "sceneTris": 163622,
+            "draws": 100,
+            "tris": 355297,
+            "sceneTris": 130612,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 203131
+                "meshes": 36,
+                "tris": 224685
               },
               "地形": {
                 "meshes": 16,
                 "tris": 32768
               },
+              "高台鋪面": {
+                "meshes": 1,
+                "tris": 1044
+              },
               "地標與機械": {
-                "meshes": 17,
-                "tris": 21368
+                "meshes": 15,
+                "tris": 19316
               },
               "漂浮水晶": {
                 "meshes": 1,
@@ -2891,11 +3104,11 @@
               },
               "實例化垃圾": {
                 "meshes": 21,
-                "tris": 95514
+                "tris": 82572
               },
               "草叢小花": {
                 "meshes": 6,
-                "tris": 11796
+                "tris": 7368
               }
             },
             "cells": [
@@ -2908,20 +3121,20 @@
             "id": "colossus",
             "label": "機械巨像遺骸",
             "draws": 74,
-            "tris": 319559,
-            "sceneTris": 116428,
+            "tris": 344975,
+            "sceneTris": 120290,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 203131
+                "meshes": 36,
+                "tris": 224685
               },
               "地形": {
                 "meshes": 6,
                 "tris": 12288
               },
               "地標與機械": {
-                "meshes": 11,
-                "tris": 15544
+                "meshes": 9,
+                "tris": 11944
               },
               "漂浮水晶": {
                 "meshes": 1,
@@ -2929,11 +3142,11 @@
               },
               "實例化垃圾": {
                 "meshes": 13,
-                "tris": 73400
+                "tris": 65304
               },
               "草叢小花": {
                 "meshes": 4,
-                "tris": 9024
+                "tris": 6960
               }
             },
             "cells": [
@@ -2945,9 +3158,9 @@
           {
             "id": "central",
             "label": "中央窪地",
-            "draws": 119,
-            "tris": 411971,
-            "sceneTris": 208840,
+            "draws": 123,
+            "tris": 407916,
+            "sceneTris": 204785,
             "breakdown": {
               "角色與其他": {
                 "meshes": 35,
@@ -2957,25 +3170,29 @@
                 "meshes": 18,
                 "tris": 36864
               },
+              "高台鋪面": {
+                "meshes": 3,
+                "tris": 5648
+              },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 22,
-                "tris": 38158
+                "meshes": 23,
+                "tris": 40006
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 26,
-                "tris": 115684
+                "meshes": 25,
+                "tris": 91284
               },
               "草叢小花": {
                 "meshes": 8,
-                "tris": 15042
+                "tris": 9030
               }
             },
             "cells": [
@@ -2988,37 +3205,41 @@
           {
             "id": "recycle",
             "label": "回收處理區",
-            "draws": 138,
-            "tris": 396967,
-            "sceneTris": 193836,
+            "draws": 133,
+            "tris": 441981,
+            "sceneTris": 207817,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 203131
+                "meshes": 38,
+                "tris": 234164
               },
               "地形": {
                 "meshes": 9,
                 "tris": 18432
+              },
+              "高台鋪面": {
+                "meshes": 1,
+                "tris": 2484
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 28,
-                "tris": 14296
+                "meshes": 22,
+                "tris": 13320
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 31,
-                "tris": 138524
+                "meshes": 34,
+                "tris": 117550
               },
               "草叢小花": {
                 "meshes": 10,
-                "tris": 16932
+                "tris": 5376
               }
             },
             "cells": [
@@ -3032,37 +3253,41 @@
           {
             "id": "walkway",
             "label": "高架金屬步道",
-            "draws": 128,
-            "tris": 361343,
-            "sceneTris": 158212,
+            "draws": 123,
+            "tris": 388384,
+            "sceneTris": 162058,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 203131
+                "meshes": 37,
+                "tris": 226326
               },
               "地形": {
                 "meshes": 15,
                 "tris": 30720
+              },
+              "高台鋪面": {
+                "meshes": 3,
+                "tris": 5648
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 35,
-                "tris": 39466
+                "meshes": 26,
+                "tris": 36094
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 20,
-                "tris": 72968
+                "meshes": 24,
+                "tris": 61178
               },
               "草叢小花": {
-                "meshes": 6,
-                "tris": 9066
+                "meshes": 4,
+                "tris": 3390
               }
             },
             "cells": [
@@ -3075,37 +3300,41 @@
           {
             "id": "bridge",
             "label": "魔法運河大橋",
-            "draws": 118,
-            "tris": 353619,
-            "sceneTris": 150488,
+            "draws": 115,
+            "tris": 366476,
+            "sceneTris": 151589,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 203131
+                "meshes": 36,
+                "tris": 214887
               },
               "地形": {
                 "meshes": 13,
                 "tris": 26624
+              },
+              "高台鋪面": {
+                "meshes": 3,
+                "tris": 5648
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 26,
-                "tris": 37106
+                "meshes": 20,
+                "tris": 34198
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 20,
-                "tris": 72968
+                "meshes": 21,
+                "tris": 58366
               },
               "草叢小花": {
                 "meshes": 6,
-                "tris": 9066
+                "tris": 3276
               }
             },
             "cells": [
@@ -3118,37 +3347,41 @@
           {
             "id": "factory",
             "label": "廢棄工廠區",
-            "draws": 131,
-            "tris": 374281,
-            "sceneTris": 171150,
+            "draws": 121,
+            "tris": 467518,
+            "sceneTris": 191924,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 203131
+                "meshes": 41,
+                "tris": 275594
               },
               "地形": {
                 "meshes": 9,
                 "tris": 18432
+              },
+              "高台鋪面": {
+                "meshes": 2,
+                "tris": 3164
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 35,
-                "tris": 40698
+                "meshes": 19,
+                "tris": 31586
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 19,
-                "tris": 99458
+                "meshes": 18,
+                "tris": 82748
               },
               "草叢小花": {
-                "meshes": 5,
-                "tris": 6006
+                "meshes": 4,
+                "tris": 1890
               }
             },
             "cells": [
@@ -3162,37 +3395,41 @@
           {
             "id": "platform",
             "label": "熔爐上方平台",
-            "draws": 99,
-            "tris": 302313,
-            "sceneTris": 99182,
+            "draws": 98,
+            "tris": 371162,
+            "sceneTris": 142562,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 203131
+                "meshes": 38,
+                "tris": 228600
               },
               "地形": {
                 "meshes": 6,
                 "tris": 12288
+              },
+              "高台鋪面": {
+                "meshes": 1,
+                "tris": 2120
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 20,
-                "tris": 10700
+                "meshes": 12,
+                "tris": 9824
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 12,
-                "tris": 69720
+                "meshes": 14,
+                "tris": 64170
               },
               "草叢小花": {
                 "meshes": 2,
-                "tris": 1890
+                "tris": 2118
               }
             },
             "cells": [
@@ -3205,37 +3442,41 @@
           {
             "id": "core",
             "label": "核心熔煉場（Boss）",
-            "draws": 95,
-            "tris": 362743,
-            "sceneTris": 159612,
+            "draws": 93,
+            "tris": 392473,
+            "sceneTris": 162489,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 203131
+                "meshes": 37,
+                "tris": 229984
               },
               "地形": {
                 "meshes": 7,
                 "tris": 14336
+              },
+              "高台鋪面": {
+                "meshes": 1,
+                "tris": 1044
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 20,
-                "tris": 39928
+                "meshes": 14,
+                "tris": 31374
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 15,
-                "tris": 84092
+                "meshes": 16,
+                "tris": 77100
               },
               "草叢小花": {
-                "meshes": 4,
-                "tris": 3558
+                "meshes": 3,
+                "tris": 696
               }
             },
             "cells": [
@@ -3254,10 +3495,10 @@
             "idx": 3
           },
           "pos": {
-            "x": 8.54361914817484,
-            "y": 0.06987442065760231,
-            "z": -100.8072460576439,
-            "yaw": 1.175194320236875,
+            "x": 13.318699013170503,
+            "y": 0.5459396075559718,
+            "z": -98.50226966039786,
+            "yaw": 1.1838512762318858,
             "walkable": true,
             "char": "loaded",
             "model": "novice_c10b5b_male_hq.glb"
@@ -3265,16 +3506,16 @@
         },
         "final": {
           "perf": {
-            "fps": 2.351613206659756,
-            "draws": 104,
-            "tris": 369769,
-            "meshes": 97,
-            "textures": 27,
-            "materials": 76,
-            "geometries": 231,
+            "fps": 3.739342872812457,
+            "draws": 106,
+            "tris": 374580,
+            "meshes": 96,
+            "textures": 34,
+            "materials": 111,
+            "geometries": 265,
             "contextLost": 0
           },
-          "report": "星願物語 星廢垃圾場（Lv11–20）預覽報告｜2026/11/27 下午6:26:42\n裝置：Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\n畫質：高畫質（來源 url）｜模型 HQ｜陰影 即時（附近大型地標）｜MSAA 4｜後製 開\n解析度：844×390（實際倍率 1.00，DPR 2）\n載入：頁面 0.75 秒（可走格網 230 ms、場景 430 ms）｜角色 loaded\n地圖：300×300 m｜可走面積 50,317 m²｜碰撞物 105\n地形：36 塊、73,728 面｜地標網格 105（75,652 面）\n分區載入中：central、entry、hills、recycle｜實例 4,043（36 個實例網格）｜粒子上限 174\n擺放總數：垃圾山 1751、地面碎屑 520、垃圾堆物件 332、草叢 2400、小花 700\n目前畫面：Draw Calls 105、三角形 370,165、FPS 2.4\n（尚未跑巡迴：上方按「巡迴：走完整條路線」）\nWebGL Context Lost：0 次"
+          "report": "星願物語 星廢垃圾場（Lv11–20）預覽報告｜2026/11/29 上午6:45:40\n裝置：Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\n畫質：高畫質（來源 url）｜模型 HQ｜陰影 即時（附近大型地標）｜MSAA 4｜後製 開\n解析度：844×390（實際倍率 1.00，DPR 2）\n載入：頁面 0.81 秒（可走格網 191 ms、場景 528 ms）｜角色 loaded\n地圖：300×300 m｜可走面積 50,317 m²｜碰撞物 390\n地形：36 塊、73,728 面｜地標網格 71（239,023 面）\n分區載入中：central、entry、hills、recycle｜實例 4,078（39 個實例網格）｜粒子上限 148\n擺放總數：垃圾山 1695、地面碎屑 520、垃圾堆物件 328、草叢 2400、小花 700\n目前畫面：Draw Calls 106、三角形 374,580、FPS 3.9\n（尚未跑巡迴：上方按「巡迴：走完整條路線」）\nWebGL Context Lost：0 次"
         }
       }
     },
@@ -3337,20 +3578,20 @@
               "hills",
               "central"
             ],
-            "inst": 3183,
+            "inst": 3156,
             "im": 27
           }
         },
-        "各區 Draw Calls ≤ 160（最高 111）": {
+        "各區 Draw Calls ≤ 160（最高 106）": {
           "ok": true,
           "detail": [
             [
               "entry",
-              100
+              105
             ],
             [
               "hills",
-              81
+              82
             ],
             [
               "colossus",
@@ -3362,11 +3603,11 @@
             ],
             [
               "recycle",
-              111
+              106
             ],
             [
               "walkway",
-              95
+              94
             ],
             [
               "bridge",
@@ -3374,7 +3615,7 @@
             ],
             [
               "factory",
-              100
+              94
             ],
             [
               "platform",
@@ -3382,64 +3623,80 @@
             ],
             [
               "core",
-              85
+              81
             ]
           ]
         },
-        "各區場景三角面（不含玩家角色）≤ 250,000（最高 174,008）": {
+        "各區場景三角面（不含玩家角色）≤ 250,000（最高 175,111）": {
           "ok": true,
           "detail": [
             [
               "entry",
-              164708,
-              367839
+              149498,
+              362426
             ],
             [
               "hills",
-              132356,
-              335487
+              100572,
+              325257
             ],
             [
               "colossus",
-              112332,
-              315463
+              116194,
+              340879
             ],
             [
               "central",
-              174008,
-              377139
+              175111,
+              378242
             ],
             [
               "recycle",
-              140912,
-              344043
+              163993,
+              378563
             ],
             [
               "walkway",
-              99882,
-              303013
+              121896,
+              325027
             ],
             [
               "bridge",
-              95994,
-              299125
+              104703,
+              307834
             ],
             [
               "factory",
-              82564,
-              285695
+              129058,
+              357656
             ],
             [
               "platform",
-              70122,
-              273253
+              114096,
+              342696
             ],
             [
               "core",
-              122772,
-              325903
+              127093,
+              357077
             ]
           ]
+        },
+        "V2：高台鋪面有繪製（回收區／工廠／核心）、地面道具 150 件（各畫質相同）": {
+          "ok": true,
+          "detail": {
+            "paveStops": [
+              "entry",
+              "central",
+              "recycle",
+              "walkway",
+              "bridge",
+              "factory",
+              "platform",
+              "core"
+            ],
+            "props": 150
+          }
         },
         "分區載入與釋放：走遠的區域會釋放（有 unload 紀錄），Boss 區時入口區已釋放": {
           "ok": true,
@@ -3465,7 +3722,7 @@
               "fired": true,
               "log": [
                 {
-                  "t": 38.151,
+                  "t": 39.008,
                   "map": "starsprout",
                   "x": 0,
                   "z": -133.5
@@ -3523,21 +3780,21 @@
               "idx": 5
             },
             "pos": [
-              68.38540982951663,
-              -67.0158601463968
+              68.54080589993441,
+              -66.72225419641815
             ]
           }
         },
         "沒有 WebGL Context Lost": {
           "ok": true,
           "detail": {
-            "fps": 10.989010989010987,
-            "draws": 85,
-            "tris": 340105,
-            "meshes": 79,
-            "textures": 27,
-            "materials": 76,
-            "geometries": 231,
+            "fps": 12.391573729863675,
+            "draws": 84,
+            "tris": 358359,
+            "meshes": 78,
+            "textures": 34,
+            "materials": 111,
+            "geometries": 265,
             "contextLost": 0
           }
         },
@@ -3570,7 +3827,7 @@
         "webkit_high-portrait_spawns_recycle.png"
       ],
       "results": {
-        "loadSec": 5.528,
+        "loadSec": 5.476,
         "tier": {
           "tier": "high",
           "source": "url",
@@ -3628,48 +3885,63 @@
         "stats0": {
           "terrainChunks": 36,
           "terrainTris": 73728,
-          "landmarkMeshes": 105,
-          "landmarkTris": 75652,
+          "landmarkMeshes": 71,
+          "landmarkTris": 239023,
           "loadedCells": [
             "entry",
             "hills",
             "central"
           ],
-          "instances": 3183,
+          "instances": 3156,
           "instanceMeshes": 27,
           "particles": 122,
-          "buildMs": 1044,
+          "buildMs": 779,
           "scatter": {
-            "mound": 1751,
+            "mound": 1695,
             "debris": 520,
-            "pileItems": 332,
+            "pileItems": 328,
             "tufts": 2400,
-            "flowers": 700
-          }
+            "flowers": 700,
+            "props": 150,
+            "floatRemoved": 60
+          },
+          "fade": {
+            "on": true,
+            "meshes": 18,
+            "total": 2647,
+            "shown": 831,
+            "tris": 50430,
+            "trisFull": 88728
+          },
+          "halos": 108
         },
         "stops": [
           {
             "id": "entry",
             "label": "入口（傳送陣）",
-            "draws": 100,
-            "tris": 367839,
-            "sceneTris": 164708,
+            "draws": 105,
+            "tris": 362426,
+            "sceneTris": 149498,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 203131
+                "meshes": 36,
+                "tris": 212928
               },
               "地形": {
                 "meshes": 14,
                 "tris": 28672
+              },
+              "高台鋪面": {
+                "meshes": 4,
+                "tris": 6128
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 19,
-                "tris": 27034
+                "meshes": 18,
+                "tris": 27494
               },
               "漂浮水晶": {
                 "meshes": 1,
@@ -3677,11 +3949,11 @@
               },
               "實例化垃圾": {
                 "meshes": 21,
-                "tris": 95514
+                "tris": 80268
               },
               "草叢小花": {
                 "meshes": 6,
-                "tris": 11796
+                "tris": 5244
               }
             },
             "cells": [
@@ -3693,21 +3965,21 @@
           {
             "id": "hills",
             "label": "廢棄山丘區",
-            "draws": 81,
-            "tris": 335487,
-            "sceneTris": 132356,
+            "draws": 82,
+            "tris": 325257,
+            "sceneTris": 100572,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 203131
+                "meshes": 36,
+                "tris": 224685
               },
               "地形": {
                 "meshes": 8,
                 "tris": 16384
               },
               "地標與機械": {
-                "meshes": 11,
-                "tris": 15428
+                "meshes": 10,
+                "tris": 14188
               },
               "漂浮水晶": {
                 "meshes": 1,
@@ -3715,11 +3987,11 @@
               },
               "實例化垃圾": {
                 "meshes": 18,
-                "tris": 86572
+                "tris": 75088
               },
               "草叢小花": {
                 "meshes": 6,
-                "tris": 11796
+                "tris": 7368
               }
             },
             "cells": [
@@ -3732,20 +4004,20 @@
             "id": "colossus",
             "label": "機械巨像遺骸",
             "draws": 72,
-            "tris": 315463,
-            "sceneTris": 112332,
+            "tris": 340879,
+            "sceneTris": 116194,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 203131
+                "meshes": 36,
+                "tris": 224685
               },
               "地形": {
                 "meshes": 4,
                 "tris": 8192
               },
               "地標與機械": {
-                "meshes": 11,
-                "tris": 15544
+                "meshes": 9,
+                "tris": 11944
               },
               "漂浮水晶": {
                 "meshes": 1,
@@ -3753,11 +4025,11 @@
               },
               "實例化垃圾": {
                 "meshes": 13,
-                "tris": 73400
+                "tris": 65304
               },
               "草叢小花": {
                 "meshes": 4,
-                "tris": 9024
+                "tris": 6960
               }
             },
             "cells": [
@@ -3770,8 +4042,8 @@
             "id": "central",
             "label": "中央窪地",
             "draws": 102,
-            "tris": 377139,
-            "sceneTris": 174008,
+            "tris": 378242,
+            "sceneTris": 175111,
             "breakdown": {
               "角色與其他": {
                 "meshes": 35,
@@ -3781,25 +4053,29 @@
                 "meshes": 11,
                 "tris": 22528
               },
+              "高台鋪面": {
+                "meshes": 2,
+                "tris": 3164
+              },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 17,
-                "tris": 36682
+                "meshes": 16,
+                "tris": 35694
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 22,
-                "tris": 97462
+                "meshes": 20,
+                "tris": 82760
               },
               "草叢小花": {
                 "meshes": 7,
-                "tris": 14244
+                "tris": 9012
               }
             },
             "cells": [
@@ -3812,37 +4088,41 @@
           {
             "id": "recycle",
             "label": "回收處理區",
-            "draws": 111,
-            "tris": 344043,
-            "sceneTris": 140912,
+            "draws": 106,
+            "tris": 378563,
+            "sceneTris": 163993,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 203131
+                "meshes": 36,
+                "tris": 214570
               },
               "地形": {
                 "meshes": 5,
                 "tris": 10240
+              },
+              "高台鋪面": {
+                "meshes": 1,
+                "tris": 2484
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 15,
-                "tris": 11480
+                "meshes": 9,
+                "tris": 9076
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 23,
-                "tris": 98498
+                "meshes": 26,
+                "tris": 86264
               },
               "草叢小花": {
                 "meshes": 8,
-                "tris": 15042
+                "tris": 5274
               }
             },
             "cells": [
@@ -3856,9 +4136,9 @@
           {
             "id": "walkway",
             "label": "高架金屬步道",
-            "draws": 95,
-            "tris": 303013,
-            "sceneTris": 99882,
+            "draws": 94,
+            "tris": 325027,
+            "sceneTris": 121896,
             "breakdown": {
               "角色與其他": {
                 "meshes": 35,
@@ -3868,25 +4148,29 @@
                 "meshes": 9,
                 "tris": 18432
               },
+              "高台鋪面": {
+                "meshes": 2,
+                "tris": 4604
+              },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 16,
-                "tris": 11408
+                "meshes": 14,
+                "tris": 11328
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 14,
-                "tris": 58914
+                "meshes": 17,
+                "tris": 51768
               },
               "草叢小花": {
                 "meshes": 4,
-                "tris": 5136
+                "tris": 3390
               }
             },
             "cells": [
@@ -3900,8 +4184,8 @@
             "id": "bridge",
             "label": "魔法運河大橋",
             "draws": 93,
-            "tris": 299125,
-            "sceneTris": 95994,
+            "tris": 307834,
+            "sceneTris": 104703,
             "breakdown": {
               "角色與其他": {
                 "meshes": 35,
@@ -3911,25 +4195,29 @@
                 "meshes": 8,
                 "tris": 16384
               },
+              "高台鋪面": {
+                "meshes": 2,
+                "tris": 4604
+              },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 14,
-                "tris": 10836
+                "meshes": 13,
+                "tris": 10688
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 14,
-                "tris": 58914
+                "meshes": 15,
+                "tris": 47552
               },
               "草叢小花": {
                 "meshes": 4,
-                "tris": 5136
+                "tris": 1998
               }
             },
             "cells": [
@@ -3942,37 +4230,41 @@
           {
             "id": "factory",
             "label": "廢棄工廠區",
-            "draws": 100,
-            "tris": 285695,
-            "sceneTris": 82564,
+            "draws": 94,
+            "tris": 357656,
+            "sceneTris": 129058,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 203131
+                "meshes": 37,
+                "tris": 228598
               },
               "地形": {
                 "meshes": 5,
                 "tris": 10240
+              },
+              "高台鋪面": {
+                "meshes": 1,
+                "tris": 2120
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 16,
-                "tris": 9596
+                "meshes": 11,
+                "tris": 8656
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 13,
-                "tris": 51834
+                "meshes": 12,
+                "tris": 39394
               },
               "草叢小花": {
                 "meshes": 3,
-                "tris": 4338
+                "tris": 1878
               }
             },
             "cells": [
@@ -3987,36 +4279,40 @@
             "id": "platform",
             "label": "熔爐上方平台",
             "draws": 92,
-            "tris": 273253,
-            "sceneTris": 70122,
+            "tris": 342696,
+            "sceneTris": 114096,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 203131
+                "meshes": 38,
+                "tris": 228600
               },
               "地形": {
                 "meshes": 5,
                 "tris": 10240
+              },
+              "高台鋪面": {
+                "meshes": 1,
+                "tris": 2120
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 16,
-                "tris": 10004
+                "meshes": 11,
+                "tris": 9524
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 10,
-                "tris": 43404
+                "meshes": 11,
+                "tris": 38052
               },
               "草叢小花": {
                 "meshes": 2,
-                "tris": 1890
+                "tris": 2118
               }
             },
             "cells": [
@@ -4029,37 +4325,41 @@
           {
             "id": "core",
             "label": "核心熔煉場（Boss）",
-            "draws": 85,
-            "tris": 325903,
-            "sceneTris": 122772,
+            "draws": 81,
+            "tris": 357077,
+            "sceneTris": 127093,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 203131
+                "meshes": 37,
+                "tris": 229984
               },
               "地形": {
                 "meshes": 4,
                 "tris": 8192
+              },
+              "高台鋪面": {
+                "meshes": 1,
+                "tris": 1044
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 18,
-                "tris": 39640
+                "meshes": 11,
+                "tris": 29266
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 10,
-                "tris": 53684
+                "meshes": 9,
+                "tris": 49956
               },
               "草叢小花": {
-                "meshes": 4,
-                "tris": 3558
+                "meshes": 3,
+                "tris": 696
               }
             },
             "cells": [
@@ -4078,10 +4378,10 @@
             "idx": 5
           },
           "pos": {
-            "x": 68.38540982951663,
-            "y": 3.451382115709159,
-            "z": -67.0158601463968,
-            "yaw": 0.4871319301537223,
+            "x": 68.54080589993441,
+            "y": 3.5672765586270367,
+            "z": -66.72225419641815,
+            "yaw": 0.48722974446918554,
             "walkable": true,
             "char": "loaded",
             "model": "novice_c10b5b_male_hq.glb"
@@ -4089,16 +4389,16 @@
         },
         "final": {
           "perf": {
-            "fps": 10.989010989010987,
-            "draws": 85,
-            "tris": 340105,
-            "meshes": 79,
-            "textures": 27,
-            "materials": 76,
-            "geometries": 231,
+            "fps": 12.391573729863675,
+            "draws": 84,
+            "tris": 358359,
+            "meshes": 78,
+            "textures": 34,
+            "materials": 111,
+            "geometries": 265,
             "contextLost": 0
           },
-          "report": "星願物語 星廢垃圾場（Lv11–20）預覽報告｜2026/11/27 下午6:27:52\n裝置：Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6 Safari/605.1.15\n畫質：高畫質（來源 url）｜模型 HQ｜陰影 即時（附近大型地標）｜MSAA 4｜後製 開\n解析度：390×844（實際倍率 1.00，DPR 2）\n載入：頁面 1.43 秒（可走格網 241 ms、場景 1044 ms）｜角色 loaded\n地圖：300×300 m｜可走面積 50,317 m²｜碰撞物 105\n地形：36 塊、73,728 面｜地標網格 105（75,652 面）\n分區載入中：central、entry、hills、recycle｜實例 4,043（36 個實例網格）｜粒子上限 174\n擺放總數：垃圾山 1751、地面碎屑 520、垃圾堆物件 332、草叢 2400、小花 700\n目前畫面：Draw Calls 85、三角形 340,105、FPS 11.0\n（尚未跑巡迴：上方按「巡迴：走完整條路線」）\nWebGL Context Lost：0 次"
+          "report": "星願物語 星廢垃圾場（Lv11–20）預覽報告｜2026/11/29 上午6:46:47\n裝置：Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6 Safari/605.1.15\n畫質：高畫質（來源 url）｜模型 HQ｜陰影 即時（附近大型地標）｜MSAA 4｜後製 開\n解析度：390×844（實際倍率 1.00，DPR 2）\n載入：頁面 1.10 秒（可走格網 180 ms、場景 779 ms）｜角色 loaded\n地圖：300×300 m｜可走面積 50,317 m²｜碰撞物 390\n地形：36 塊、73,728 面｜地標網格 71（239,023 面）\n分區載入中：central、entry、hills、recycle｜實例 4,078（39 個實例網格）｜粒子上限 148\n擺放總數：垃圾山 1695、地面碎屑 520、垃圾堆物件 328、草叢 2400、小花 700\n目前畫面：Draw Calls 84、三角形 358,359、FPS 12.4\n（尚未跑巡迴：上方按「巡迴：走完整條路線」）\nWebGL Context Lost：0 次"
         }
       }
     },
@@ -4160,48 +4460,48 @@
               "entry",
               "hills"
             ],
-            "inst": 1303,
+            "inst": 1295,
             "im": 18
           }
         },
-        "各區 Draw Calls ≤ 120（最高 95）": {
+        "各區 Draw Calls ≤ 120（最高 96）": {
           "ok": true,
           "detail": [
             [
               "entry",
-              91
+              96
             ],
             [
               "hills",
-              78
+              77
             ],
             [
               "colossus",
-              72
+              70
             ],
             [
               "central",
-              90
+              91
             ],
             [
               "recycle",
-              95
+              87
             ],
             [
               "walkway",
-              90
+              87
             ],
             [
               "bridge",
-              89
-            ],
-            [
-              "factory",
               90
             ],
             [
+              "factory",
+              86
+            ],
+            [
               "platform",
-              87
+              88
             ],
             [
               "core",
@@ -4209,60 +4509,76 @@
             ]
           ]
         },
-        "各區場景三角面（不含玩家角色）≤ 100,000（最高 92,148）": {
+        "各區場景三角面（不含玩家角色）≤ 100,000（最高 87,650）": {
           "ok": true,
           "detail": [
             [
               "entry",
-              83872,
-              126993
+              81256,
+              130482
             ],
             [
               "hills",
-              68940,
-              112061
+              58438,
+              108417
             ],
             [
               "colossus",
-              61268,
-              104389
+              53534,
+              103513
             ],
             [
               "central",
-              92148,
-              135269
+              87650,
+              130771
             ],
             [
               "recycle",
-              55802,
-              98923
+              55563,
+              110123
             ],
             [
               "walkway",
-              58948,
-              102069
+              67847,
+              110968
             ],
             [
               "bridge",
-              57202,
-              100323
+              61745,
+              104866
             ],
             [
               "factory",
-              44526,
-              87647
+              55083,
+              113409
             ],
             [
               "platform",
-              38202,
-              81323
+              53709,
+              112037
             ],
             [
               "core",
-              80616,
-              123737
+              69992,
+              127300
             ]
           ]
+        },
+        "V2：高台鋪面有繪製（回收區／工廠／核心）、地面道具 150 件（各畫質相同）": {
+          "ok": true,
+          "detail": {
+            "paveStops": [
+              "entry",
+              "central",
+              "recycle",
+              "walkway",
+              "bridge",
+              "factory",
+              "platform",
+              "core"
+            ],
+            "props": 150
+          }
         },
         "分區載入與釋放：走遠的區域會釋放（有 unload 紀錄），Boss 區時入口區已釋放": {
           "ok": true,
@@ -4288,7 +4604,7 @@
               "fired": true,
               "log": [
                 {
-                  "t": 25.863,
+                  "t": 28.464,
                   "map": "starsprout",
                   "x": 0,
                   "z": -133.5
@@ -4346,21 +4662,21 @@
               "idx": 5
             },
             "pos": [
-              69.20481171113107,
-              -65.46366217050111
+              69.40487366309293,
+              -65.08761514289625
             ]
           }
         },
         "沒有 WebGL Context Lost": {
           "ok": true,
           "detail": {
-            "fps": 20.632737276478665,
-            "draws": 78,
-            "tris": 107599,
-            "meshes": 76,
-            "textures": 27,
-            "materials": 76,
-            "geometries": 222,
+            "fps": 21.05263157894736,
+            "draws": 77,
+            "tris": 112337,
+            "meshes": 72,
+            "textures": 34,
+            "materials": 103,
+            "geometries": 249,
             "contextLost": 0
           }
         },
@@ -4393,7 +4709,7 @@
         "webkit_medium-portrait_spawns_recycle.png"
       ],
       "results": {
-        "loadSec": 2.289,
+        "loadSec": 2.626,
         "tier": {
           "tier": "medium",
           "source": "url",
@@ -4451,47 +4767,62 @@
         "stats0": {
           "terrainChunks": 36,
           "terrainTris": 45000,
-          "landmarkMeshes": 105,
-          "landmarkTris": 75480,
+          "landmarkMeshes": 71,
+          "landmarkTris": 154009,
           "loadedCells": [
             "entry",
             "hills"
           ],
-          "instances": 1303,
+          "instances": 1295,
           "instanceMeshes": 18,
           "particles": 64,
-          "buildMs": 425,
+          "buildMs": 433,
           "scatter": {
-            "mound": 854,
+            "mound": 827,
             "debris": 300,
-            "pileItems": 332,
+            "pileItems": 330,
             "tufts": 1300,
-            "flowers": 400
-          }
+            "flowers": 400,
+            "props": 150,
+            "floatRemoved": 29
+          },
+          "fade": {
+            "on": true,
+            "meshes": 12,
+            "total": 1051,
+            "shown": 355,
+            "tris": 16656,
+            "trisFull": 26810
+          },
+          "halos": 108
         },
         "stops": [
           {
             "id": "entry",
             "label": "入口（傳送陣）",
-            "draws": 91,
-            "tris": 126993,
-            "sceneTris": 83872,
+            "draws": 96,
+            "tris": 130482,
+            "sceneTris": 81256,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 43121
+                "meshes": 36,
+                "tris": 49226
               },
               "地形": {
                 "meshes": 14,
                 "tris": 17500
+              },
+              "高台鋪面": {
+                "meshes": 4,
+                "tris": 4032
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 19,
-                "tris": 26862
+                "meshes": 18,
+                "tris": 27318
               },
               "漂浮水晶": {
                 "meshes": 1,
@@ -4499,11 +4830,11 @@
               },
               "實例化垃圾": {
                 "meshes": 14,
-                "tris": 33342
+                "tris": 29382
               },
               "草叢小花": {
                 "meshes": 4,
-                "tris": 4476
+                "tris": 1332
               }
             },
             "cells": [
@@ -4514,33 +4845,33 @@
           {
             "id": "hills",
             "label": "廢棄山丘區",
-            "draws": 78,
-            "tris": 112061,
-            "sceneTris": 68940,
+            "draws": 77,
+            "tris": 108417,
+            "sceneTris": 58438,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 43121
+                "meshes": 36,
+                "tris": 49979
               },
               "地形": {
                 "meshes": 8,
                 "tris": 10000
               },
               "地標與機械": {
-                "meshes": 11,
-                "tris": 15428
+                "meshes": 10,
+                "tris": 14188
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 17,
-                "tris": 36474
+                "meshes": 16,
+                "tris": 31274
               },
               "草叢小花": {
-                "meshes": 5,
-                "tris": 6030
+                "meshes": 4,
+                "tris": 1968
               }
             },
             "cells": [
@@ -4552,33 +4883,33 @@
           {
             "id": "colossus",
             "label": "機械巨像遺骸",
-            "draws": 72,
-            "tris": 104389,
-            "sceneTris": 61268,
+            "draws": 70,
+            "tris": 103513,
+            "sceneTris": 53534,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 43121
+                "meshes": 36,
+                "tris": 49979
               },
               "地形": {
                 "meshes": 4,
                 "tris": 5000
               },
               "地標與機械": {
-                "meshes": 11,
-                "tris": 15372
+                "meshes": 9,
+                "tris": 11768
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 13,
-                "tris": 29724
+                "meshes": 12,
+                "tris": 26086
               },
               "草叢小花": {
-                "meshes": 4,
-                "tris": 5172
+                "meshes": 3,
+                "tris": 1758
               }
             },
             "cells": [
@@ -4589,9 +4920,9 @@
           {
             "id": "central",
             "label": "中央窪地",
-            "draws": 90,
-            "tris": 135269,
-            "sceneTris": 92148,
+            "draws": 91,
+            "tris": 130771,
+            "sceneTris": 87650,
             "breakdown": {
               "角色與其他": {
                 "meshes": 35,
@@ -4601,25 +4932,29 @@
                 "meshes": 11,
                 "tris": 13750
               },
+              "高台鋪面": {
+                "meshes": 2,
+                "tris": 2100
+              },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 17,
-                "tris": 36510
+                "meshes": 16,
+                "tris": 35518
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 15,
-                "tris": 32590
+                "meshes": 14,
+                "tris": 28886
               },
               "草叢小花": {
-                "meshes": 5,
-                "tris": 6414
+                "meshes": 4,
+                "tris": 894
               }
             },
             "cells": [
@@ -4631,37 +4966,41 @@
           {
             "id": "recycle",
             "label": "回收處理區",
-            "draws": 95,
-            "tris": 98923,
-            "sceneTris": 55802,
+            "draws": 87,
+            "tris": 110123,
+            "sceneTris": 55563,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 43121
+                "meshes": 36,
+                "tris": 54560
               },
               "地形": {
                 "meshes": 5,
                 "tris": 6250
+              },
+              "高台鋪面": {
+                "meshes": 1,
+                "tris": 1608
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 15,
-                "tris": 11308
+                "meshes": 9,
+                "tris": 8900
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 16,
-                "tris": 27102
+                "meshes": 19,
+                "tris": 26946
               },
               "草叢小花": {
-                "meshes": 6,
-                "tris": 6942
+                "meshes": 3,
+                "tris": 330
               }
             },
             "cells": [
@@ -4674,9 +5013,9 @@
           {
             "id": "walkway",
             "label": "高架金屬步道",
-            "draws": 90,
-            "tris": 102069,
-            "sceneTris": 58948,
+            "draws": 87,
+            "tris": 110968,
+            "sceneTris": 67847,
             "breakdown": {
               "角色與其他": {
                 "meshes": 35,
@@ -4686,25 +5025,29 @@
                 "meshes": 9,
                 "tris": 11250
               },
+              "高台鋪面": {
+                "meshes": 2,
+                "tris": 3008
+              },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 16,
-                "tris": 11236
+                "meshes": 14,
+                "tris": 11152
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 14,
-                "tris": 29268
+                "meshes": 16,
+                "tris": 26518
               },
               "草叢小花": {
-                "meshes": 4,
-                "tris": 2814
+                "meshes": 2,
+                "tris": 744
               }
             },
             "cells": [
@@ -4716,9 +5059,9 @@
           {
             "id": "bridge",
             "label": "魔法運河大橋",
-            "draws": 89,
-            "tris": 100323,
-            "sceneTris": 57202,
+            "draws": 90,
+            "tris": 104866,
+            "sceneTris": 61745,
             "breakdown": {
               "角色與其他": {
                 "meshes": 35,
@@ -4728,25 +5071,29 @@
                 "meshes": 8,
                 "tris": 10000
               },
+              "高台鋪面": {
+                "meshes": 2,
+                "tris": 3008
+              },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 14,
-                "tris": 10664
+                "meshes": 13,
+                "tris": 10512
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 14,
-                "tris": 29268
+                "meshes": 16,
+                "tris": 25412
               },
               "草叢小花": {
-                "meshes": 4,
-                "tris": 2814
+                "meshes": 3,
+                "tris": 408
               }
             },
             "cells": [
@@ -4758,25 +5105,29 @@
           {
             "id": "factory",
             "label": "廢棄工廠區",
-            "draws": 90,
-            "tris": 87647,
-            "sceneTris": 44526,
+            "draws": 86,
+            "tris": 113409,
+            "sceneTris": 55083,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 43121
+                "meshes": 37,
+                "tris": 58326
               },
               "地形": {
                 "meshes": 5,
                 "tris": 6250
+              },
+              "高台鋪面": {
+                "meshes": 1,
+                "tris": 1400
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 16,
-                "tris": 9424
+                "meshes": 11,
+                "tris": 8480
               },
               "漂浮水晶": {
                 "meshes": 1,
@@ -4784,11 +5135,11 @@
               },
               "實例化垃圾": {
                 "meshes": 12,
-                "tris": 23084
+                "tris": 20428
               },
               "草叢小花": {
                 "meshes": 2,
-                "tris": 1044
+                "tris": 336
               }
             },
             "cells": [
@@ -4801,37 +5152,41 @@
           {
             "id": "platform",
             "label": "熔爐上方平台",
-            "draws": 87,
-            "tris": 81323,
-            "sceneTris": 38202,
+            "draws": 88,
+            "tris": 112037,
+            "sceneTris": 53709,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 43121
+                "meshes": 38,
+                "tris": 58328
               },
               "地形": {
                 "meshes": 5,
                 "tris": 6250
+              },
+              "高台鋪面": {
+                "meshes": 1,
+                "tris": 1400
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 16,
-                "tris": 9832
+                "meshes": 11,
+                "tris": 9348
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 8,
-                "tris": 16832
+                "meshes": 11,
+                "tris": 18106
               },
               "草叢小花": {
                 "meshes": 2,
-                "tris": 1044
+                "tris": 504
               }
             },
             "cells": [
@@ -4845,24 +5200,28 @@
             "id": "core",
             "label": "核心熔煉場（Boss）",
             "draws": 78,
-            "tris": 123737,
-            "sceneTris": 80616,
+            "tris": 127300,
+            "sceneTris": 69992,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 43121
+                "meshes": 37,
+                "tris": 57308
               },
               "地形": {
                 "meshes": 4,
                 "tris": 5000
+              },
+              "高台鋪面": {
+                "meshes": 1,
+                "tris": 700
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 18,
-                "tris": 39468
+                "meshes": 11,
+                "tris": 29090
               },
               "漂浮水晶": {
                 "meshes": 1,
@@ -4870,11 +5229,11 @@
               },
               "實例化垃圾": {
                 "meshes": 8,
-                "tris": 20562
+                "tris": 20390
               },
               "草叢小花": {
                 "meshes": 2,
-                "tris": 870
+                "tris": 540
               }
             },
             "cells": [
@@ -4893,10 +5252,10 @@
             "idx": 5
           },
           "pos": {
-            "x": 69.20481171113107,
-            "y": 4.083538489583013,
-            "z": -65.46366217050111,
-            "yaw": 0.487345645961382,
+            "x": 69.40487366309293,
+            "y": 4.261369872425518,
+            "z": -65.08761514289625,
+            "yaw": 0.48732921012652297,
             "walkable": true,
             "char": "loaded",
             "model": "novice_c10b5b_female_lite.glb"
@@ -4904,16 +5263,16 @@
         },
         "final": {
           "perf": {
-            "fps": 20.632737276478665,
-            "draws": 78,
-            "tris": 107599,
-            "meshes": 76,
-            "textures": 27,
-            "materials": 76,
-            "geometries": 222,
+            "fps": 21.05263157894736,
+            "draws": 77,
+            "tris": 112337,
+            "meshes": 72,
+            "textures": 34,
+            "materials": 103,
+            "geometries": 249,
             "contextLost": 0
           },
-          "report": "星願物語 星廢垃圾場（Lv11–20）預覽報告｜2026/11/27 下午6:28:44\n裝置：Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6 Safari/605.1.15\n畫質：中畫質（來源 url）｜模型 Lite｜陰影 即時（附近大型地標）｜MSAA 2｜後製 開\n解析度：390×844（實際倍率 1.00，DPR 2）\n載入：頁面 0.80 秒（可走格網 244 ms、場景 425 ms）｜角色 loaded\n地圖：300×300 m｜可走面積 50,317 m²｜碰撞物 105\n地形：36 塊、45,000 面｜地標網格 105（75,480 面）\n分區載入中：central、entry、hills｜實例 1,774（27 個實例網格）｜粒子上限 64\n擺放總數：垃圾山 854、地面碎屑 300、垃圾堆物件 332、草叢 1300、小花 400\n目前畫面：Draw Calls 78、三角形 107,599、FPS 20.6\n（尚未跑巡迴：上方按「巡迴：走完整條路線」）\nWebGL Context Lost：0 次"
+          "report": "星願物語 星廢垃圾場（Lv11–20）預覽報告｜2026/11/29 上午6:47:42\n裝置：Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6 Safari/605.1.15\n畫質：中畫質（來源 url）｜模型 Lite｜陰影 即時（附近大型地標）｜MSAA 2｜後製 開\n解析度：390×844（實際倍率 1.00，DPR 2）\n載入：頁面 0.72 秒（可走格網 158 ms、場景 433 ms）｜角色 loaded\n地圖：300×300 m｜可走面積 50,317 m²｜碰撞物 390\n地形：36 塊、45,000 面｜地標網格 71（154,009 面）\n分區載入中：central、entry、hills｜實例 1,766（27 個實例網格）｜粒子上限 64\n擺放總數：垃圾山 827、地面碎屑 300、垃圾堆物件 330、草叢 1300、小花 400\n目前畫面：Draw Calls 77、三角形 112,337、FPS 21.1\n（尚未跑巡迴：上方按「巡迴：走完整條路線」）\nWebGL Context Lost：0 次"
         }
       }
     },
@@ -4975,109 +5334,125 @@
               "entry",
               "hills"
             ],
-            "inst": 805,
+            "inst": 798,
             "im": 18
           }
         },
-        "各區 Draw Calls ≤ 100（最高 85）": {
+        "各區 Draw Calls ≤ 100（最高 88）": {
           "ok": true,
           "detail": [
             [
               "entry",
-              84
+              88
             ],
             [
               "hills",
-              76
-            ],
-            [
-              "colossus",
-              65
-            ],
-            [
-              "central",
-              85
-            ],
-            [
-              "recycle",
               75
             ],
             [
+              "colossus",
+              62
+            ],
+            [
+              "central",
+              83
+            ],
+            [
+              "recycle",
+              71
+            ],
+            [
               "walkway",
-              70
+              73
             ],
             [
               "bridge",
-              76
+              77
             ],
             [
               "factory",
-              70
+              71
             ],
             [
               "platform",
-              66
+              71
             ],
             [
               "core",
-              67
+              66
             ]
           ]
         },
-        "各區場景三角面（不含玩家角色）≤ 100,000（最高 75,018）": {
+        "各區場景三角面（不含玩家角色）≤ 100,000（最高 69,240）": {
           "ok": true,
           "detail": [
             [
               "entry",
-              55438,
-              98985
+              54434,
+              104086
             ],
             [
               "hills",
-              52066,
-              95613
+              44450,
+              94855
             ],
             [
               "colossus",
-              42548,
-              86095
+              34016,
+              84421
             ],
             [
               "central",
-              75018,
-              118565
+              69240,
+              112787
             ],
             [
               "recycle",
-              43530,
-              87077
+              34640,
+              89626
             ],
             [
               "walkway",
-              29638,
-              73185
+              33284,
+              76831
             ],
             [
               "bridge",
-              39836,
-              83383
+              38540,
+              82087
             ],
             [
               "factory",
-              30350,
-              73897
+              26840,
+              85592
             ],
             [
               "platform",
-              25790,
-              69337
+              26788,
+              85542
             ],
             [
               "core",
-              56778,
-              100325
+              45452,
+              103186
             ]
           ]
+        },
+        "V2：高台鋪面有繪製（回收區／工廠／核心）、地面道具 150 件（各畫質相同）": {
+          "ok": true,
+          "detail": {
+            "paveStops": [
+              "entry",
+              "central",
+              "recycle",
+              "walkway",
+              "bridge",
+              "factory",
+              "platform",
+              "core"
+            ],
+            "props": 150
+          }
         },
         "分區載入與釋放：走遠的區域會釋放（有 unload 紀錄），Boss 區時入口區已釋放": {
           "ok": true,
@@ -5103,7 +5478,7 @@
               "fired": true,
               "log": [
                 {
-                  "t": 25.647,
+                  "t": 26.962,
                   "map": "starsprout",
                   "x": 0,
                   "z": -133.5
@@ -5161,21 +5536,21 @@
               "idx": 5
             },
             "pos": [
-              69.17438748000717,
-              -65.52293769065389
+              69.19434829787276,
+              -65.48527437549282
             ]
           }
         },
         "沒有 WebGL Context Lost": {
           "ok": true,
           "detail": {
-            "fps": 21.8181818181818,
-            "draws": 71,
-            "tris": 89779,
-            "meshes": 72,
-            "textures": 24,
-            "materials": 76,
-            "geometries": 222,
+            "fps": 24.630541871921178,
+            "draws": 70,
+            "tris": 91021,
+            "meshes": 69,
+            "textures": 29,
+            "materials": 103,
+            "geometries": 249,
             "contextLost": 0
           }
         },
@@ -5208,7 +5583,7 @@
         "webkit_low-portrait_spawns_recycle.png"
       ],
       "results": {
-        "loadSec": 2.54,
+        "loadSec": 2.81,
         "tier": {
           "tier": "low",
           "source": "url",
@@ -5266,47 +5641,62 @@
         "stats0": {
           "terrainChunks": 36,
           "terrainTris": 28800,
-          "landmarkMeshes": 105,
-          "landmarkTris": 75480,
+          "landmarkMeshes": 71,
+          "landmarkTris": 154009,
           "loadedCells": [
             "entry",
             "hills"
           ],
-          "instances": 805,
+          "instances": 798,
           "instanceMeshes": 18,
           "particles": 0,
-          "buildMs": 373,
+          "buildMs": 428,
           "scatter": {
-            "mound": 535,
+            "mound": 520,
             "debris": 180,
-            "pileItems": 332,
+            "pileItems": 325,
             "tufts": 700,
-            "flowers": 200
-          }
+            "flowers": 200,
+            "props": 150,
+            "floatRemoved": 22
+          },
+          "fade": {
+            "on": true,
+            "meshes": 12,
+            "total": 595,
+            "shown": 182,
+            "tris": 10262,
+            "trisFull": 16540
+          },
+          "halos": 108
         },
         "stops": [
           {
             "id": "entry",
             "label": "入口（傳送陣）",
-            "draws": 84,
-            "tris": 98985,
-            "sceneTris": 55438,
+            "draws": 88,
+            "tris": 104086,
+            "sceneTris": 54434,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 43547
+                "meshes": 36,
+                "tris": 49652
               },
               "地形": {
                 "meshes": 12,
                 "tris": 9600
+              },
+              "高台鋪面": {
+                "meshes": 3,
+                "tris": 3332
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 18,
-                "tris": 18276
+                "meshes": 17,
+                "tris": 18732
               },
               "漂浮水晶": {
                 "meshes": 1,
@@ -5314,11 +5704,11 @@
               },
               "實例化垃圾": {
                 "meshes": 14,
-                "tris": 24708
+                "tris": 21980
               },
               "草叢小花": {
                 "meshes": 4,
-                "tris": 2466
+                "tris": 402
               }
             },
             "cells": [
@@ -5329,33 +5719,33 @@
           {
             "id": "hills",
             "label": "廢棄山丘區",
-            "draws": 76,
-            "tris": 95613,
-            "sceneTris": 52066,
+            "draws": 75,
+            "tris": 94855,
+            "sceneTris": 44450,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 43547
+                "meshes": 36,
+                "tris": 50405
               },
               "地形": {
                 "meshes": 8,
                 "tris": 6400
               },
               "地標與機械": {
-                "meshes": 11,
-                "tris": 15428
+                "meshes": 10,
+                "tris": 14188
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 16,
-                "tris": 26452
+                "meshes": 15,
+                "tris": 22698
               },
               "草叢小花": {
-                "meshes": 6,
-                "tris": 3498
+                "meshes": 5,
+                "tris": 876
               }
             },
             "cells": [
@@ -5367,33 +5757,33 @@
           {
             "id": "colossus",
             "label": "機械巨像遺骸",
-            "draws": 65,
-            "tris": 86095,
-            "sceneTris": 42548,
+            "draws": 62,
+            "tris": 84421,
+            "sceneTris": 34016,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 43547
+                "meshes": 36,
+                "tris": 50405
               },
               "地形": {
                 "meshes": 4,
                 "tris": 3200
               },
               "地標與機械": {
-                "meshes": 11,
-                "tris": 15372
+                "meshes": 9,
+                "tris": 11768
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 11,
-                "tris": 20874
+                "meshes": 10,
+                "tris": 17980
               },
               "草叢小花": {
-                "meshes": 4,
-                "tris": 2814
+                "meshes": 2,
+                "tris": 780
               }
             },
             "cells": [
@@ -5404,9 +5794,9 @@
           {
             "id": "central",
             "label": "中央窪地",
-            "draws": 85,
-            "tris": 118565,
-            "sceneTris": 75018,
+            "draws": 83,
+            "tris": 112787,
+            "sceneTris": 69240,
             "breakdown": {
               "角色與其他": {
                 "meshes": 35,
@@ -5416,25 +5806,29 @@
                 "meshes": 11,
                 "tris": 8800
               },
+              "高台鋪面": {
+                "meshes": 2,
+                "tris": 2100
+              },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 17,
-                "tris": 36510
+                "meshes": 16,
+                "tris": 35518
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 15,
-                "tris": 25630
+                "meshes": 13,
+                "tris": 21822
               },
               "草叢小花": {
-                "meshes": 6,
-                "tris": 3690
+                "meshes": 4,
+                "tris": 612
               }
             },
             "cells": [
@@ -5446,37 +5840,41 @@
           {
             "id": "recycle",
             "label": "回收處理區",
-            "draws": 75,
-            "tris": 87077,
-            "sceneTris": 43530,
+            "draws": 71,
+            "tris": 89626,
+            "sceneTris": 34640,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 43547
+                "meshes": 36,
+                "tris": 54986
               },
               "地形": {
                 "meshes": 5,
                 "tris": 4000
+              },
+              "高台鋪面": {
+                "meshes": 1,
+                "tris": 1608
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 15,
-                "tris": 11308
+                "meshes": 9,
+                "tris": 8900
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 13,
-                "tris": 24144
+                "meshes": 14,
+                "tris": 19450
               },
               "草叢小花": {
-                "meshes": 6,
-                "tris": 3690
+                "meshes": 4,
+                "tris": 294
               }
             },
             "cells": [
@@ -5488,9 +5886,9 @@
           {
             "id": "walkway",
             "label": "高架金屬步道",
-            "draws": 70,
-            "tris": 73185,
-            "sceneTris": 29638,
+            "draws": 73,
+            "tris": 76831,
+            "sceneTris": 33284,
             "breakdown": {
               "角色與其他": {
                 "meshes": 35,
@@ -5500,25 +5898,29 @@
                 "meshes": 9,
                 "tris": 7200
               },
+              "高台鋪面": {
+                "meshes": 2,
+                "tris": 3008
+              },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 16,
-                "tris": 11236
+                "meshes": 14,
+                "tris": 11152
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 7,
-                "tris": 9938
+                "meshes": 9,
+                "tris": 11266
               },
               "草叢小花": {
                 "meshes": 2,
-                "tris": 876
+                "tris": 270
               }
             },
             "cells": [
@@ -5529,9 +5931,9 @@
           {
             "id": "bridge",
             "label": "魔法運河大橋",
-            "draws": 76,
-            "tris": 83383,
-            "sceneTris": 39836,
+            "draws": 77,
+            "tris": 82087,
+            "sceneTris": 38540,
             "breakdown": {
               "角色與其他": {
                 "meshes": 35,
@@ -5541,13 +5943,17 @@
                 "meshes": 8,
                 "tris": 6400
               },
+              "高台鋪面": {
+                "meshes": 2,
+                "tris": 3008
+              },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 14,
-                "tris": 10664
+                "meshes": 13,
+                "tris": 10512
               },
               "漂浮水晶": {
                 "meshes": 1,
@@ -5555,11 +5961,11 @@
               },
               "實例化垃圾": {
                 "meshes": 14,
-                "tris": 21064
+                "tris": 17950
               },
               "草叢小花": {
-                "meshes": 4,
-                "tris": 1320
+                "meshes": 3,
+                "tris": 282
               }
             },
             "cells": [
@@ -5571,37 +5977,41 @@
           {
             "id": "factory",
             "label": "廢棄工廠區",
-            "draws": 70,
-            "tris": 73897,
-            "sceneTris": 30350,
+            "draws": 71,
+            "tris": 85592,
+            "sceneTris": 26840,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 43547
+                "meshes": 37,
+                "tris": 58752
               },
               "地形": {
                 "meshes": 5,
                 "tris": 4000
+              },
+              "高台鋪面": {
+                "meshes": 1,
+                "tris": 1400
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 16,
-                "tris": 9424
+                "meshes": 11,
+                "tris": 8480
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 11,
-                "tris": 16094
+                "meshes": 10,
+                "tris": 12440
               },
               "草叢小花": {
-                "meshes": 2,
-                "tris": 444
+                "meshes": 1,
+                "tris": 132
               }
             },
             "cells": [
@@ -5613,37 +6023,41 @@
           {
             "id": "platform",
             "label": "熔爐上方平台",
-            "draws": 66,
-            "tris": 69337,
-            "sceneTris": 25790,
+            "draws": 71,
+            "tris": 85542,
+            "sceneTris": 26788,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 43547
+                "meshes": 38,
+                "tris": 58754
               },
               "地形": {
                 "meshes": 5,
                 "tris": 4000
+              },
+              "高台鋪面": {
+                "meshes": 1,
+                "tris": 1400
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 16,
-                "tris": 9832
+                "meshes": 11,
+                "tris": 9348
               },
               "漂浮水晶": {
                 "meshes": 1,
                 "tris": 288
               },
               "實例化垃圾": {
-                "meshes": 7,
-                "tris": 11126
+                "meshes": 9,
+                "tris": 11544
               },
               "草叢小花": {
-                "meshes": 2,
-                "tris": 444
+                "meshes": 1,
+                "tris": 108
               }
             },
             "cells": [
@@ -5656,25 +6070,29 @@
           {
             "id": "core",
             "label": "核心熔煉場（Boss）",
-            "draws": 67,
-            "tris": 100325,
-            "sceneTris": 56778,
+            "draws": 66,
+            "tris": 103186,
+            "sceneTris": 45452,
             "breakdown": {
               "角色與其他": {
-                "meshes": 35,
-                "tris": 43547
+                "meshes": 37,
+                "tris": 57734
               },
               "地形": {
                 "meshes": 4,
                 "tris": 3200
+              },
+              "高台鋪面": {
+                "meshes": 1,
+                "tris": 700
               },
               "水面": {
                 "meshes": 1,
                 "tris": 100
               },
               "地標與機械": {
-                "meshes": 18,
-                "tris": 39468
+                "meshes": 11,
+                "tris": 29090
               },
               "漂浮水晶": {
                 "meshes": 1,
@@ -5682,11 +6100,11 @@
               },
               "實例化垃圾": {
                 "meshes": 7,
-                "tris": 13140
+                "tris": 11798
               },
               "草叢小花": {
                 "meshes": 2,
-                "tris": 582
+                "tris": 276
               }
             },
             "cells": [
@@ -5704,10 +6122,10 @@
             "idx": 5
           },
           "pos": {
-            "x": 69.17438748000717,
-            "y": 4.057220545680743,
-            "z": -65.52293769065389,
-            "yaw": 0.4873237369352371,
+            "x": 69.19434829787276,
+            "y": 4.073687304029079,
+            "z": -65.48527437549282,
+            "yaw": 0.4873238653202457,
             "walkable": true,
             "char": "loaded",
             "model": "novice_c10b5b_male_lite.glb"
@@ -5715,20 +6133,20 @@
         },
         "final": {
           "perf": {
-            "fps": 21.8181818181818,
-            "draws": 71,
-            "tris": 89779,
-            "meshes": 72,
-            "textures": 24,
-            "materials": 76,
-            "geometries": 222,
+            "fps": 24.630541871921178,
+            "draws": 70,
+            "tris": 91021,
+            "meshes": 69,
+            "textures": 29,
+            "materials": 103,
+            "geometries": 249,
             "contextLost": 0
           },
-          "report": "星願物語 星廢垃圾場（Lv11–20）預覽報告｜2026/11/27 下午6:29:36\n裝置：Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6 Safari/605.1.15\n畫質：低畫質（來源 url）｜模型 Lite｜陰影 腳底柔和陰影｜MSAA 1｜後製 關\n解析度：390×844（實際倍率 1.00，DPR 2）\n載入：頁面 0.71 秒（可走格網 238 ms、場景 373 ms）｜角色 loaded\n地圖：300×300 m｜可走面積 50,317 m²｜碰撞物 105\n地形：36 塊、28,800 面｜地標網格 105（75,480 面）\n分區載入中：central、entry、hills｜實例 1,083（27 個實例網格）｜粒子上限 0\n擺放總數：垃圾山 535、地面碎屑 180、垃圾堆物件 332、草叢 700、小花 200\n目前畫面：Draw Calls 71、三角形 89,779、FPS 21.8\n（尚未跑巡迴：上方按「巡迴：走完整條路線」）\nWebGL Context Lost：0 次"
+          "report": "星願物語 星廢垃圾場（Lv11–20）預覽報告｜2026/11/29 上午6:48:36\n裝置：Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6 Safari/605.1.15\n畫質：低畫質（來源 url）｜模型 Lite｜陰影 腳底柔和陰影｜MSAA 1｜後製 關\n解析度：390×844（實際倍率 1.00，DPR 2）\n載入：頁面 0.69 秒（可走格網 164 ms、場景 428 ms）｜角色 loaded\n地圖：300×300 m｜可走面積 50,317 m²｜碰撞物 390\n地形：36 塊、28,800 面｜地標網格 71（154,009 面）\n分區載入中：central、entry、hills｜實例 1,076（27 個實例網格）｜粒子上限 0\n擺放總數：垃圾山 520、地面碎屑 180、垃圾堆物件 325、草叢 700、小花 200\n目前畫面：Draw Calls 70、三角形 91,021、FPS 24.6\n（尚未跑巡迴：上方按「巡迴：走完整條路線」）\nWebGL Context Lost：0 次"
         }
       }
     }
   ],
-  "finishedAt": "2026-11-27T18:29:36.686Z",
+  "finishedAt": "2026-11-29T06:48:36.364Z",
   "failures": 0
 }
