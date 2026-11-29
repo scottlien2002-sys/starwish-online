@@ -250,8 +250,8 @@ export async function startClassFxLab(canvas: HTMLCanvasElement, hudRoot: HTMLEl
       }
     }
     const budget = { ...fx.stats().budget };
-    // 只有其他玩家特效時的中央遮擋（自己不施放；最壞情況：11 人同一刻施放）。同樣的情況再用不透明（remoteAlpha 1）比較一次
-    for (const alpha of [fx.vfx.remoteAlpha, 1]) {
+    // 只有其他玩家特效時的中央遮擋（自己不施放；最壞情況：11 人同一刻施放）：其他玩家特效 60% 透明度（實驗）與預設 1 各量一次
+    for (const alpha of [0.6, 1]) {
       const keep = fx.vfx.remoteAlpha;
       fx.vfx.remoteAlpha = alpha;
       fx.vfx.clear();

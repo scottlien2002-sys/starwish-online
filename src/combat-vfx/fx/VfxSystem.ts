@@ -453,8 +453,12 @@ export class VfxSystem {
   /** 測試／除錯用觀察者：每次要求生成特效時呼叫（是否核准由預算決定） */
   onSpawn: ((key: FxKey, at: Vector3, owner: VfxOwner) => void) | null = null;
 
-  /** 其他玩家一般特效的透明度倍率（第 10 輪；remoteSimplify 開啟時；重要特效不變） */
-  remoteAlpha = 0.6;
+  /**
+   * 其他玩家一般特效的透明度倍率（第 10 輪新增的調整點；remoteSimplify 開啟時才有作用，重要特效不變）。
+   * 預設 1＝和之前完全一樣：量測顯示 11 人同時施放時「強烈遮蓋」只有 3～5%（預算已經先擋掉其他玩家的次要層），
+   * 0.6 和 1 的差距在 0.1 個百分點內，所以不改預設畫面；A 實機覺得太花時可以調低。
+   */
+  remoteAlpha = 1;
   /** spawn() 期間給 startMesh 用的透明度倍率 */
   private spawnAlpha = 1;
 
