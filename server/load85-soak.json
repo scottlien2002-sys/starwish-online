@@ -1,0 +1,102 @@
+{
+  "note": "CI／本機伺服器數據，不是 iPhone 實機結果（iPhone 畫面效能由實機測試填寫）",
+  "limits": {
+    "tickAvgMs": 10,
+    "tickMaxMs": 50,
+    "maxCorrectionCm": 200,
+    "positionMaxCm": 5
+  },
+  "env": {
+    "node": "v22.23.5",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "cores": 4,
+    "memGB": 15.3,
+    "ci": true
+  },
+  "crashed": false,
+  "scenarios": [
+    {
+      "players": 24,
+      "durationS": 300,
+      "joinMs": 1138,
+      "onlineAtStart": 24,
+      "onlineAtEnd": 24,
+      "notOnline": [],
+      "laggedBots": 5,
+      "server": {
+        "cpuPctAvg": 4.3,
+        "cpuPctMax": 11.6,
+        "rssMBMax": 154,
+        "rssGrowthMB": -3.2,
+        "heapGrowthMB": -6.7,
+        "heapMBMax": 41,
+        "tickAvgMs": 0.92,
+        "tickMaxMs": 4.436,
+        "bytesOutPerSecAvg": 458299,
+        "bytesInPerSecAvg": 24906,
+        "msgsOutPerSecAvg": 526,
+        "bytesOutPerPlayerPerSec": 19096
+      },
+      "clients": {
+        "cmdsOk": 1766,
+        "cmdErrors": {
+          "no_combat_here": 283,
+          "out_of_range": 319,
+          "busy": 325,
+          "target_dead": 101,
+          "down": 116
+        },
+        "castsSeen": 1766,
+        "displacements": 1040,
+        "reconnects": 148,
+        "drops": 148,
+        "maxCorrectionCm": 167,
+        "snapCorrections": 0,
+        "duplicateEvents": 0,
+        "positionPairs": 285,
+        "positionMaxCm": 0,
+        "positionMovingAtStop": [
+          {
+            "lastDisp": {
+              "s": "whirlwind",
+              "md": 1517
+            },
+            "dispEndsInMs": 15,
+            "lastSkillMsAgo": 1543
+          },
+          {
+            "lastDisp": {
+              "s": "whirlwind",
+              "md": 1517
+            },
+            "dispEndsInMs": -361,
+            "lastSkillMsAgo": 2190
+          },
+          {
+            "lastDisp": {
+              "s": "whirlwind",
+              "md": 1517
+            },
+            "dispEndsInMs": -338,
+            "lastSkillMsAgo": 1875
+          }
+        ],
+        "positionPairsSettled": 51,
+        "positionMaxCmSettled": 0,
+        "positionSettleMs": 851,
+        "positionUnsettled": 0,
+        "positionDiag": []
+      },
+      "junk": {
+        "sent": 2933,
+        "reopened": 58
+      },
+      "finalStats": {
+        "badMessages": 2933,
+        "kicked": 57
+      },
+      "samples": 299,
+      "pass": true
+    }
+  ]
+}
