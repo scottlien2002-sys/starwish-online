@@ -13,8 +13,8 @@
  * 因此使用外掛管理器支援的正規表示式注入（鍵以 "!" 開頭）在 `vec3 finalDiffuse=`（3 種變體）之前插入重映射。
  * 只支援 GLSL（WebGL2/WebGL1）；WGSL 時外掛自動不注入（getCustomCode 回傳 null）。
  *
- * 只套用在地圖材質：applyStarwishToon(scene, profile, filter) 會排除 disableLighting、
- * 半透明特效、以及名稱符合角色／怪物／特效關鍵字的材質；並監聽之後才載入的地圖材質。
+ * 只套用在地圖：以 metadata 分類（swArt）白名單決定，見下方「美術資產分類」；名稱只用於稽核警告。
+ * disableLighting／unlit 與半透明材質一律不套用。
  * 開關：網址 &toon=0 關閉（對照用），&toon=1 強制開啟。預設值由各地圖頁決定（目前原型預設開）。
  */
 import {
@@ -164,8 +164,8 @@ export class StarwishToonPlugin extends MaterialPluginBase {
     return shaderLanguage === ShaderLanguage.GLSL;
   }
   override prepareDefines(defines: MaterialDefines, _scene: Scene, mesh: AbstractMesh): void {
-    // 逐網格判斷：角色 GLB 可能在材質建立後才掛到 player／npc 節點下，所以在編譯時再檢查一次祖先名稱
-    defines["SWTOON"] = this._on && !excludedNode(mesh);
+    // 逐網格判斷（同一材質可能同時用在地圖與角色上）：只有分類在白名單內的網格開啟
+    defines["SWTOON"] = this._on && toonAllowedNode(mesh as unknown as ArtNode);
   }
   override getUniforms(): { ubo: { name: string; size: number; type: string }[]; fragment: string } {
     return {
@@ -200,8 +200,93 @@ export class StarwishToonPlugin extends MaterialPluginBase {
   }
 }
 
-/** 角色、怪物、特效、UI 不套用（名稱關鍵字，不分大小寫） */
-const EXCLUDE = /(player|hero|novice|char|avatar|npc|pet_|pet\d|PM2_|monster|mob|boss|slime|bird|beak|wingM|tailM|fx|vfx|glow|spark|beam|trail|aura|ringmat|ring_|portalcore|water|glass|falls|foam|rune|label|nav|debug|hud|shadowonly|sky)/i;
+/* ============================================================================================
+ * 美術資產分類（metadata）— 取代長期依賴物件名稱判斷
+ *
+ * 每個節點可標 `node.metadata.swArt = <ArtClass>`；網格的分類＝自己或最近一個有標記的祖先（最近者優先）。
+ * 卡通材質「只套白名單分類」（opt-in）：env（一般地圖環境）／terrain／road／building／landmark／prop／vegetation。
+ * 沒有標記的網格一律不套用 → 新加入的角色、NPC、怪物、寵物、特效就算沒人記得標，也不會被誤套。
+ * 地圖內需要排除的子物件（例如村莊 NPC、寵物商人、水面）標 npc／pet／water 等即可覆蓋上層的地圖分類。
+ *
+ * 誰負責標：
+ *  - 地圖（B）：地圖根節點與各載入器的根節點（地形、建築、地標、道具、植被、水、傳送門光效）。
+ *  - 角色／NPC／怪物／寵物／特效（A／C／D）：建議在各自載入器根節點標 character／npc／monster／pet／fx。
+ *    不標也不會被套用（白名單），標了可讓稽核報表更清楚。
+ *  - GLB 資產：可在 glTF node extras 寫 {"swArt":"building"}，Babylon 載入時會放進 node.metadata.gltf.extras，
+ *    artClassOf 也會讀取（Tripo 匯入工具可自動寫入）。
+ * 名稱關鍵字只保留為「稽核警告」：白名單內的網格若名稱像角色或特效，audit() 會列出，不會影響套用結果。
+ * ========================================================================================== */
+export type ArtClass =
+  | "env"
+  | "terrain"
+  | "road"
+  | "building"
+  | "landmark"
+  | "prop"
+  | "vegetation"
+  | "water"
+  | "character"
+  | "npc"
+  | "monster"
+  | "pet"
+  | "creature"
+  | "fx"
+  | "ui"
+  | "sky";
+
+export const TOON_CLASSES: ReadonlySet<ArtClass> = new Set<ArtClass>(["env", "terrain", "road", "building", "landmark", "prop", "vegetation"]);
+
+interface ArtNode {
+  name: string;
+  parent: unknown;
+  metadata?: unknown;
+}
+
+/** 標記分類（保留節點原有 metadata） */
+export function setArtClass(node: { metadata: unknown } | null | undefined, cls: ArtClass): void {
+  if (!node) return;
+  const md = node.metadata;
+  if (md && typeof md === "object") (md as Record<string, unknown>)["swArt"] = cls;
+  else node.metadata = { swArt: cls };
+}
+
+function ownClass(n: ArtNode): ArtClass | null {
+  const md = n.metadata as { swArt?: ArtClass; gltf?: { extras?: { swArt?: ArtClass } } } | undefined | null;
+  if (!md || typeof md !== "object") return null;
+  return md.swArt ?? md.gltf?.extras?.swArt ?? null;
+}
+
+/** 自己或最近祖先的分類；都沒有標記回傳 null */
+export function artClassOf(node: ArtNode | null | undefined): ArtClass | null {
+  let n: ArtNode | null = node ?? null;
+  for (let d = 0; n && d < 32; d++) {
+    const c = ownClass(n);
+    if (c) return c;
+    n = (n.parent as ArtNode | null) ?? null;
+  }
+  return null;
+}
+
+export function toonAllowedNode(node: ArtNode | null | undefined): boolean {
+  const c = artClassOf(node);
+  return c !== null && TOON_CLASSES.has(c);
+}
+
+/** 把場景中「目前還沒有分類」的根節點（含其下所有物件）標成指定分類；skip 可略過特定根節點（例如玩家） */
+export function tagUntaggedRoots(scene: Scene, cls: ArtClass, skip?: (n: ArtNode) => boolean): number {
+  let k = 0;
+  for (const r of scene.rootNodes) {
+    const n = r as unknown as ArtNode & { metadata: unknown };
+    if (ownClass(n) || skip?.(n)) continue;
+    // 根節點底下若已有子節點自帶分類（例如 NPC），最近者優先，不受影響
+    setArtClass(n, cls);
+    k++;
+  }
+  return k;
+}
+
+/** 稽核用：名稱看起來像角色／特效，卻被歸在卡通白名單內 */
+const SUSPICIOUS = /(player|novice|avatar|npc|monster|slime|boss|pet_|vfx|glow|spark|beam|trail|aura)/i;
 
 export function toonEligible(m: Material): m is StandardMaterial | PBRBaseMaterial {
   if (m instanceof StandardMaterial) {
@@ -210,20 +295,7 @@ export function toonEligible(m: Material): m is StandardMaterial | PBRBaseMateri
     if ((m as unknown as { _unlit?: boolean })._unlit) return false;
   } else return false;
   if (m.needAlphaBlending()) return false;
-  if (EXCLUDE.test(m.name)) return false;
-  // 依使用此材質的網格與其父節點名稱判斷（Tripo 角色 GLB 的材質名通常是 Material_0 之類，看不出是角色）
-  for (const mesh of m.getBindedMeshes()) if (excludedNode(mesh)) return false;
-  return true;
-}
-
-/** 節點本身或 8 層內祖先名稱符合排除關鍵字 */
-export function excludedNode(node: { name: string; parent: unknown } | null | undefined): boolean {
-  let n = node ?? null;
-  for (let d = 0; n && d < 8; d++) {
-    if (EXCLUDE.test(n.name)) return true;
-    n = n.parent as { name: string; parent: unknown } | null;
-  }
-  return false;
+  return m.getBindedMeshes().some((x) => toonAllowedNode(x as unknown as ArtNode));
 }
 
 /** 網址開關：&toon=0 關、&toon=1 開；未指定時回傳 fallback */
@@ -255,55 +327,97 @@ export function toonProfileFromUrl(base: ToonProfile): ToonProfile {
   return out;
 }
 
+export interface ToonAudit {
+  /** 套用卡通材質的網格數 */
+  toonMeshes: number;
+  /** 依分類統計網格數（null＝未分類，不套用） */
+  byClass: Record<string, number>;
+  /** 未分類、且使用受光材質的網格名稱（前 40 個；地圖物件出現在這裡代表漏標） */
+  untagged: string[];
+  /** 名稱像角色／特效卻在白名單內（前 40 個；應檢查是否標錯） */
+  suspicious: string[];
+}
+
 export interface ToonHandle {
   count: () => number;
   names: () => string[];
+  audit: () => ToonAudit;
+  /** 新標記分類後呼叫：重新檢查所有材質 */
+  refresh: () => void;
   setProfile: (p: Partial<ToonProfile>) => void;
   setOn: (on: boolean) => void;
   dispose: () => void;
 }
 
 /**
- * 套用到場景目前所有符合條件的地圖材質，並監聽之後新增的材質（GLB 地標、建築）。
- * extraExclude 可再排除特定材質（例如地圖頁自己的角色預覽）。
+ * 套用到場景中「被白名單分類網格使用」的材質，並監聽之後新增的材質與網格（GLB 地標、建築）。
+ * 尚未綁定網格的新材質會在之後幾秒內持續重試（GLB 載入時材質先建立、網格稍後才指定）。
  */
-export function applyStarwishToon(scene: Scene, profile: ToonProfile, extraExclude?: (m: Material) => boolean): ToonHandle {
+export function applyStarwishToon(scene: Scene, profile: ToonProfile): ToonHandle {
   const live: StarwishToonPlugin[] = [];
   const prof = { ...profile };
-  const attach = (m: Material): void => {
-    if (!toonEligible(m) || extraExclude?.(m)) return;
-    if (m.pluginManager?.getPlugin("StarwishToon")) return;
-    const p = new StarwishToonPlugin(m, prof);
-    live.push(p);
+  const attach = (m: Material): boolean => {
+    if (m.pluginManager?.getPlugin("StarwishToon")) return true;
+    if (!toonEligible(m)) return false;
+    live.push(new StarwishToonPlugin(m, prof));
+    return true;
   };
-  /** 實際生效的材質：至少一個使用中的網格不是角色／怪物／特效（尚未綁定網格的也算） */
-  const effective = (): Material[] =>
-    live
-      .map((p) => (p as unknown as { _material: Material })._material)
-      .filter((m) => {
-        const ms = m.getBindedMeshes();
-        return ms.length === 0 || ms.some((x) => !excludedNode(x));
-      });
-  for (const m of scene.materials) attach(m);
-  // 新材質建立當下名稱／旗標可能尚未設定完成 → 延到下一幀再判斷
-  const pending: Material[] = [];
-  const obsAdd: Observer<Material> = scene.onNewMaterialAddedObservable.add((m) => pending.push(m));
+  const mats = (): Material[] => live.map((p) => (p as unknown as { _material: Material })._material);
+  const effective = (): Material[] => mats().filter((m) => m.getBindedMeshes().some((x) => toonAllowedNode(x as unknown as ArtNode)));
+  const scanAll = (): void => {
+    for (const m of scene.materials) attach(m);
+  };
+  scanAll();
+  // 新材質／新網格：延後重試（最多約 10 秒），等網格綁定與分類標記完成
+  const pending = new Map<Material, number>();
+  const obsMat: Observer<Material> = scene.onNewMaterialAddedObservable.add((m) => pending.set(m, 600));
+  let meshDirty = false;
+  const obsMesh = scene.onNewMeshAddedObservable.add(() => (meshDirty = true));
+  let tick = 0;
   const obsTick = scene.onBeforeRenderObservable.add(() => {
-    if (!pending.length) return;
-    for (const m of pending.splice(0)) if (scene.materials.includes(m)) attach(m);
+    if (meshDirty && ++tick % 30 === 0) {
+      meshDirty = false;
+      scanAll();
+    }
+    if (!pending.size) return;
+    for (const [m, left] of pending) {
+      if (!scene.materials.includes(m) || attach(m) || left <= 1) pending.delete(m);
+      else pending.set(m, left - 1);
+    }
   });
+  const label = (node: ArtNode | undefined): string => {
+    const chain: string[] = [];
+    let n = node;
+    while (n && chain.length < 4) {
+      chain.push(n.name);
+      n = n.parent as ArtNode | undefined;
+    }
+    return chain.reverse().join("/");
+  };
   return {
     count: () => effective().length,
-    names: () =>
-      effective().map((m) => {
-        let n = m.getBindedMeshes()[0] as { name: string; parent: unknown } | undefined;
-        const chain: string[] = [];
-        while (n && chain.length < 4) {
-          chain.push(n.name);
-          n = n.parent as { name: string; parent: unknown } | undefined;
+    names: () => effective().map((m) => `${m.name} @ ${label(m.getBindedMeshes()[0] as unknown as ArtNode | undefined)}`),
+    audit: () => {
+      const byClass: Record<string, number> = {};
+      const untagged: string[] = [];
+      const suspicious: string[] = [];
+      let toonMeshes = 0;
+      for (const mesh of scene.meshes) {
+        const m = mesh.material;
+        if (!m || !(m instanceof StandardMaterial || m instanceof PBRBaseMaterial)) continue;
+        if (m instanceof StandardMaterial && m.disableLighting) continue;
+        const node = mesh as unknown as ArtNode;
+        const c = artClassOf(node);
+        byClass[c ?? "null"] = (byClass[c ?? "null"] ?? 0) + 1;
+        if (c === null && untagged.length < 40) untagged.push(label(node));
+        if (c !== null && TOON_CLASSES.has(c)) {
+          toonMeshes++;
+          if (SUSPICIOUS.test(label(node)) && suspicious.length < 40) suspicious.push(label(node));
         }
-        return `${m.name} @ ${chain.reverse().join("/")}`;
-      }),
+      }
+      return { toonMeshes, byClass, untagged, suspicious };
+    },
+    refresh: scanAll,
     setOn: (on) => {
       for (const p of live) p.setOn(on);
     },
@@ -311,7 +425,8 @@ export function applyStarwishToon(scene: Scene, profile: ToonProfile, extraExclu
       Object.assign(prof, p);
     },
     dispose: () => {
-      scene.onNewMaterialAddedObservable.remove(obsAdd);
+      scene.onNewMaterialAddedObservable.remove(obsMat);
+      scene.onNewMeshAddedObservable.remove(obsMesh);
       scene.onBeforeRenderObservable.remove(obsTick);
       for (const p of live) p.setOn(false);
     },

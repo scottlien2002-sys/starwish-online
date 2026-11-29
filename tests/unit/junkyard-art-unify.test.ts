@@ -1,12 +1,13 @@
 /**
  * 2026-11-29 世界美術統一（星廢垃圾場）：一般垃圾尺寸上限、卡牆、懸空檢查
  * - 道路／坡道／橋／怪物區 12 m 內：單件最大邊 ≤ 角色身高 × 2；遠處 ≤ × 3（地標不在 scatter 內，豁免）
- * - 件數不變（不做 +10%）：上限只改大小，不改擺放位置與數量
+ * - 不做 +10%：上限只改大小與埋深；仍懸空的少數件移除（不補件）
+ * - 懸空：地面上的單件（非刻意疊高）下坡側間隙 ≤ 18% 尺寸
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { groundHeight, insideColliders, SCATTER_COLLIDERS } from "../../src/maps/junkyard/terrain.ts";
-import { CHAR_HEIGHT, JUNK_SIZE, nearPlayArea, SCATTER_OPTS, SCATTER_TIERS, scatterAll } from "../../src/maps/junkyard/scatter.ts";
+import { CHAR_HEIGHT, FLOAT_TOL, JUNK_SIZE, nearPlayArea, SCATTER_OPTS, SCATTER_TIERS, scatterAll } from "../../src/maps/junkyard/scatter.ts";
 
 const blocked = (x: number, z: number, p: number): boolean => insideColliders(SCATTER_COLLIDERS, x, z, p);
 
@@ -16,7 +17,12 @@ for (const tierName of ["high", "medium", "low"] as const) {
     const before = scatterAll(groundHeight, blocked, SCATTER_TIERS[tierName]);
     SCATTER_OPTS.cap = true;
     const r = scatterAll(groundHeight, blocked, SCATTER_TIERS[tierName]);
-    assert.deepEqual(r.counts, before.counts, "件數不變");
+    const { mound, floatRemoved, pileItems, ...rest } = r.counts;
+    const { mound: mound0, floatRemoved: _f0, pileItems: pile0, ...rest0 } = before.counts;
+    assert.deepEqual(rest, rest0, "垃圾山以外的件數不變");
+    assert.equal(mound + pileItems + floatRemoved, mound0 + pile0, "垃圾山＋垃圾堆件數＝原件數－懸空移除");
+    assert.ok(floatRemoved / mound0 < 0.06, `懸空移除 ${floatRemoved} 件（${((floatRemoved / mound0) * 100).toFixed(1)}%）應 < 6%`);
+    console.log(`${tierName}: 垃圾山 ${mound0} → ${mound}（懸空移除 ${floatRemoved}）`);
     let moundItems = 0;
     let floating = 0;
     for (const [, byType] of r.junk)
@@ -35,8 +41,8 @@ for (const tierName of ["high", "medium", "low"] as const) {
             const a = (k / 8) * Math.PI * 2;
             minG = Math.min(minG, groundHeight(it.x + Math.cos(a) * size * 0.5, it.z + Math.sin(a) * size * 0.5));
           }
-          if (it.y - minG > 0.2 * size) floating++;
+          if (it.y - minG > FLOAT_TOL * size + 1e-6) floating++;
         }
-    assert.ok(floating / moundItems < 0.12, `下坡側懸空比例 ${((floating / moundItems) * 100).toFixed(1)}% 應 < 12%`);
+    assert.equal(floating, 0, `下坡側懸空（間隙 > 18% 尺寸）仍有 ${floating} 件`);
   });
 }

@@ -10,6 +10,7 @@
  * - &jylm=0：不載入 GLB（對照用）
  */
 import "@babylonjs/loaders/glTF";
+import { setArtClass } from "../../render/starwishToon.ts";
 import { type AbstractMesh, type AssetContainer, Color3, type Material, Mesh, type Scene, SceneLoader, StandardMaterial, type Texture, TransformNode, type Vector3 } from "@babylonjs/core";
 import { buildCraneRig, type CraneRig } from "./craneRig.ts";
 import { CRANE_SPECS, LANDMARK_LOD_DISTANCE, landmarkFile, MODEL_BOUNDS, MODELS, type ModelKey, PLACEMENTS } from "./landmarkSlots.ts";
@@ -132,6 +133,8 @@ export async function loadLandmarks(world: JunkyardWorld, opts: { baseUrl: strin
     const fx0 = MODELS[pl.model].yawFix;
     const place = new TransformNode(`jylm_${pl.id}`, scene);
     place.parent = world.root;
+    // 美術分類：四大地標＝landmark；Tripo 廠房（加工、分揀、動力）＝building
+    setArtClass(place, pl.model === "machining" || pl.model === "sorting" || pl.model === "power" ? "building" : "landmark");
     const gy = pl.y ?? groundHeight(pl.x, pl.z);
     place.position.set(pl.x, gy, pl.z);
     place.rotation.y = pl.yaw;

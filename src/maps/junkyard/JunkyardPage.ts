@@ -41,8 +41,28 @@ import {
 } from "./layout.ts";
 import { COLLIDERS, groundHeight, resolveMove, simulateRoute, WalkGrid, type RouteSimResult } from "./terrain.ts";
 import { JunkyardWorld, type JyTier } from "./JunkyardWorld.ts";
-import { applyStarwishToon, TOON_PROFILES, type ToonHandle, toonFlag, toonProfileFromUrl } from "../../render/starwishToon.ts";
+import { applyStarwishToon, TOON_PROFILES, setArtClass, type ToonHandle, toonFlag, toonProfileFromUrl } from "../../render/starwishToon.ts";
 import { SCATTER_OPTS, STREAM_CELLS } from "./scatter.ts";
+
+/** 美術分類（卡通材質白名單）：世界根節點＝env，水面＝water、反應爐光環＝fx、植被＝vegetation、垃圾原型＝prop；地標／廠房在載入器標記 */
+function tagJunkyardArt(scene: Scene): void {
+  const classify = (n: { name: string; metadata: unknown }): void => {
+    const nm = n.name;
+    if (nm === "jy_root") setArtClass(n, "env");
+    else if (nm.startsWith("reactor_")) setArtClass(n, "fx");
+    else if (nm === "jy_tuft" || nm === "jy_flower_foliage") setArtClass(n, "vegetation");
+    else if (nm.startsWith("jy_src_")) setArtClass(n, "prop");
+    else if (nm === "PH_skyDome" || nm === "jy_sky") setArtClass(n, "sky");
+    else if (nm === "PH_player") setArtClass(n, "character");
+    else if (nm === "jy_water") setArtClass(n, "water");
+  };
+  for (const n of scene.rootNodes) classify(n);
+  for (const m of scene.meshes) if (m.name === "jy_water") classify(m);
+  // 之後才建立的地圖物件（植被、反應爐光環）
+  scene.onNewMeshAddedObservable.add((m) => {
+    if (!m.parent || m.name === "jy_water") classify(m);
+  });
+}
 
 export function startJunkyardMap(canvas: HTMLCanvasElement, hudRoot: HTMLElement): Promise<void> {
   const page = new JunkyardPage(canvas, hudRoot);
@@ -184,6 +204,7 @@ class JunkyardPage {
     SCATTER_OPTS.cap = params.get("junkcap") !== "0";
     this.world = new JunkyardWorld(scene, jyTier, this.shadows, this.tier === "high" ? 32 : 20);
     // 2026-11-29 世界美術統一：星願共用卡通材質原型（明亮卡通蒸汽龐克設定；&toon=0 關閉對照）
+    tagJunkyardArt(scene);
     if (toonFlag(true)) this.toon = applyStarwishToon(scene, toonProfileFromUrl(TOON_PROFILES.junkyard));
 
     this.pos.set(JUNKYARD_ARRIVAL.x, this.grid.height(JUNKYARD_ARRIVAL.x, JUNKYARD_ARRIVAL.z), JUNKYARD_ARRIVAL.z);
@@ -718,7 +739,7 @@ class JunkyardPage {
       /** 2026-11-29 共用卡通材質：套用數量／名稱、即時開關（對照圖用） */
       toon: (on?: boolean) => {
         if (on !== undefined) this.toon?.setOn(on);
-        return { applied: this.toon?.count() ?? 0, names: this.toon?.names() ?? [] };
+        return { applied: this.toon?.count() ?? 0, names: this.toon?.names() ?? [], audit: this.toon?.audit() ?? null, roots: this.scene.rootNodes.map((r) => r.name) };
       },
       streamLog: () => this.world.streamLog.slice(),
       layout: () => ({ zones: ZONES, spawns: SPAWNS, arena: ARENA, reactor: REACTOR, entry: JUNKYARD_ENTRY_PORTAL, arrival: JUNKYARD_ARRIVAL, fieldPortal: FIELD_NORTH_PORTAL_PROPOSAL, fieldArrival: FIELD_NORTH_ARRIVAL, route: MAIN_ROUTE, tourStops: TOUR_STOPS }),

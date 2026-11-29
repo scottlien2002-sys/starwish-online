@@ -87,7 +87,7 @@ export interface ScatterResult {
   tufts: Map<string, Inst[]>;
   flowers: Map<string, Inst[]>;
   piles: Pile[];
-  counts: { mound: number; debris: number; pileItems: number; tufts: number; flowers: number; props: number };
+  counts: { mound: number; debris: number; pileItems: number; tufts: number; flowers: number; props: number; floatRemoved: number };
 }
 
 type HeightFn = (x: number, z: number) => number;
@@ -130,6 +130,17 @@ export function nearPlayArea(x: number, z: number): boolean {
   for (const k of DECKS) if (segDist(x, z, k.a.x, k.a.z, k.b.x, k.b.z).d < k.w / 2 + d) return true;
   for (const sp of SPAWNS) if (Math.hypot(x - sp.x, z - sp.z) < sp.r + d) return true;
   return false;
+}
+/** 懸空容許：下坡側間隙 ≤ 物件尺寸的 18% */
+export const FLOAT_TOL = 0.18;
+/** 物件底部（y）與周圍 8 方向、半徑 size/2 處最低地面的高度差（> 0 代表該側懸空） */
+export function downhillGap(h: (x: number, z: number) => number, x: number, z: number, y: number, size: number): number {
+  let minG = Infinity;
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    minG = Math.min(minG, h(x + Math.cos(a) * size * 0.5, z + Math.sin(a) * size * 0.5));
+  }
+  return y - minG;
 }
 export function junkCap(type: ScatterJunk, x: number, z: number): number {
   return (nearPlayArea(x, z) ? JUNK_CAP_NEAR : JUNK_CAP_FAR) / JUNK_SIZE[type];
@@ -176,7 +187,7 @@ export function scatterAll(h: HeightFn, blocked: BlockFn, tier: ScatterTier): Sc
   const junk = new Map<string, Map<ScatterJunk, Inst[]>>();
   const tufts = new Map<string, Inst[]>();
   const flowers = new Map<string, Inst[]>();
-  const counts = { mound: 0, debris: 0, pileItems: 0, tufts: 0, flowers: 0, props: 0 };
+  const counts = { mound: 0, debris: 0, pileItems: 0, tufts: 0, flowers: 0, props: 0, floatRemoved: 0 };
   const push = (type: ScatterJunk, inst: Inst): void => {
     const cell = cellOf(inst.x, inst.z);
     let m = junk.get(cell);
@@ -216,17 +227,31 @@ export function scatterAll(h: HeightFn, blocked: BlockFn, tier: ScatterTier): Sc
       // 卡牆檢查：物件半徑（0.45×尺寸）碰到碰撞物（牆、建築、地標）時逐步縮小，最多縮到 0.8 m
       if (SCATTER_OPTS.cap) for (let k = 0; k < 6 && s * JUNK_SIZE[type] > 0.8 && blocked(x, z, s * JUNK_SIZE[type] * 0.45); k++) s *= 0.82;
       // 陡坡上依坡度多埋一點（避免下坡側懸空）：埋深 = 尺寸 ×（0.12 + 0.36 × 坡度），坡度上限 2.0
-      const sink = SCATTER_OPTS.cap ? s * JUNK_SIZE[type] * (0.12 + 0.36 * Math.min(slopeAt(h, x, z), 2.0)) : 0.15 * s;
-      push(type, {
-        x,
-        y: h(x, z) - sink,
-        z,
-        rx: (r1() - 0.5) * 1.2,
-        ry: r1() * Math.PI * 2,
-        rz: (r1() - 0.5) * 1.2,
-        s,
-        c: TINTS[Math.floor(r1() * TINTS.length)]!,
-      });
+      const g0 = h(x, z);
+      let y = g0 - (SCATTER_OPTS.cap ? s * JUNK_SIZE[type] * (0.12 + 0.36 * Math.min(slopeAt(h, x, z), 2.0)) : 0.15 * s);
+      // 2026-11-29 懸空修正：下坡側最低地面比物件底部低超過 18% 尺寸 → 依序加深埋入（最多埋一半）、縮小、仍懸空就移除
+      let keep = true;
+      if (SCATTER_OPTS.cap) {
+        for (let k = 0; k < 8 && downhillGap(h, x, z, y, s * JUNK_SIZE[type]) > FLOAT_TOL * s * JUNK_SIZE[type]; k++) {
+          const size = s * JUNK_SIZE[type];
+          if (g0 - y < 0.5 * size - 1e-6) y = Math.max(g0 - 0.5 * size, y - 0.12 * size);
+          else if (size > 0.9) {
+            s *= 0.8;
+            y = g0 - 0.5 * s * JUNK_SIZE[type];
+          } else break;
+        }
+        keep = downhillGap(h, x, z, y, s * JUNK_SIZE[type]) <= FLOAT_TOL * s * JUNK_SIZE[type];
+      }
+      // 亂數照常取用（移除的件不影響其他件的位置與外觀）
+      const rx = (r1() - 0.5) * 1.2;
+      const ry = r1() * Math.PI * 2;
+      const rz = (r1() - 0.5) * 1.2;
+      const c = TINTS[Math.floor(r1() * TINTS.length)]!;
+      if (!keep) {
+        counts.floatRemoved++;
+        continue;
+      }
+      push(type, { x, y, z, rx, ry, rz, s, c });
       counts.mound++;
     }
   }
@@ -279,7 +304,17 @@ export function scatterAll(h: HeightFn, blocked: BlockFn, tier: ScatterTier): Sc
         const s = 0.75 + r3() * 0.5;
         // 中間的物件疊高一點
         const stack = ir < pr * 0.3 && i > 0 ? 0.85 * s : 0;
-        items.push({ type, inst: { x: ix, y: h(ix, iz) + stack - 0.04, z: iz, rx: (r3() - 0.5) * 0.18, ry: r3() * Math.PI * 2, rz: (r3() - 0.5) * 0.18, s, c: TINTS[Math.floor(r3() * TINTS.length)]! } });
+        const inst = { x: ix, y: h(ix, iz) + stack - 0.04, z: iz, rx: (r3() - 0.5) * 0.18, ry: r3() * Math.PI * 2, rz: (r3() - 0.5) * 0.18, s, c: TINTS[Math.floor(r3() * TINTS.length)]! };
+        // 2026-11-29 懸空修正：堆邊緣的件若下坡側懸空（例如高台邊）→ 最多再埋 30% 尺寸，仍懸空就不放
+        if (SCATTER_OPTS.cap && stack === 0) {
+          const size = s * JUNK_SIZE[type];
+          if (downhillGap(h, ix, iz, inst.y, size) > FLOAT_TOL * size) inst.y = h(ix, iz) - 0.3 * size;
+          if (downhillGap(h, ix, iz, inst.y, size) > FLOAT_TOL * size) {
+            counts.floatRemoved++;
+            continue;
+          }
+        }
+        items.push({ type, inst });
       }
       piles.push({ id: `pile-${cell.id}-${made}`, x, z, r: pr, items });
       for (const it of items) push(it.type, it.inst);
