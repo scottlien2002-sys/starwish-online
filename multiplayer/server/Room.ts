@@ -60,6 +60,27 @@ export interface PlayerCombatState {
   element?: import("./combat/elements.ts").ElementId;
 }
 
+/**
+ * Stage 8.7R2：戰鬥時間（nextAtk、busyUntil、cds、downAt、增益到期）都是「所在房間的時鐘」（秒，從房間建立起算）。
+ * 每個房間的時鐘不同，換房間時要整批平移，剩餘時間才會不變。
+ * 修正前：從時鐘較快的房間換到較慢的房間（例如原野 1 → 原野 2、原野 → 垃圾場），冷卻與施放中會延長「兩個房間時鐘的差距」。
+ */
+export function rebaseCombatClock(cs: PlayerCombatState, delta: number): void {
+  if (!Number.isFinite(delta) || delta === 0) return;
+  cs.nextAtk += delta;
+  cs.busyUntil += delta;
+  cs.downAt += delta;
+  for (const [k, v] of cs.cds) cs.cds.set(k, v + delta);
+  for (const b of cs.buffs.values()) b.until += delta;
+}
+
+/** Stage 8.7R2：還在冷卻中的技能 → 冷卻結束的伺服器時間（Date.now() 毫秒，與 cast.st 同一個時鐘） */
+export function cooldownsWire(cs: PlayerCombatState, roomClock: number, nowMs: number): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [k, v] of cs.cds) if (v > roomClock) out[k] = Math.round(nowMs + (v - roomClock) * 1000);
+  return out;
+}
+
 export function newCombatState(): PlayerCombatState {
   return { hp: 100, maxHp: 100, level: 1, exp: 0, gold: 0, nextAtk: 0, busyUntil: 0, cds: new Map(), downAt: 0, progressDirty: false, statsDirty: true, mp: 40, maxMp: 40, buffs: new Map() };
 }

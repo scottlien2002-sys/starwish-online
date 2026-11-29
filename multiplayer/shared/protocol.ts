@@ -117,6 +117,8 @@ export interface WelcomeMsg {
   /** 自己目前的權威狀態 [x 公分, z 公分, yaw 毫弧度, 動畫] */
   me: [number, number, number, number];
   cfg: { step: number; tickHz: number; snapHz: number; speed: number; graceMs: number };
+  /** Stage 8.7R2（選填）：還在冷卻中的技能 → 冷卻結束的伺服器時間（ms，與 cast.st 同一個時鐘）。新伺服器一律送（沒有就是 {}）；舊伺服器沒有這個欄位 */
+  cds?: Record<string, number>;
 }
 export interface SnapMsg {
   t: "snap";
@@ -197,6 +199,8 @@ export interface MapChangeMsg {
   /** 傳送前最後處理的輸入序號；之後的舊地圖輸入全部作廢 */
   ack: number;
   me: [number, number, number, number];
+  /** Stage 8.7R2（選填）：換地圖後還在冷卻中的技能（同 welcome.cds） */
+  cds?: Record<string, number>;
 }
 export interface PongMsg {
   t: "pong";

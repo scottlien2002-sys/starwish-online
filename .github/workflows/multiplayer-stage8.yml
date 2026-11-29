@@ -132,6 +132,26 @@ jobs:
           set -o pipefail
           node --test --test-reporter=tap --test-concurrency=1 tests/reconnect-visibility.test.ts | tee reports/reconnect-visibility.txt
           cp test-results/reconnect-visibility.json reports/
+      - name: Stage 8.7R2 cooldown sync (welcome/map cds, skill_cooldown until, room clock rebase) x3
+        run: |
+          set -o pipefail
+          mkdir -p reports/cooldown
+          for i in 1 2 3; do
+            node --test --test-reporter=tap --test-concurrency=1 tests/cooldown-sync.test.ts | tee reports/cooldown/cooldown-sync-$i.txt
+            cp test-results/cooldown-sync.json reports/cooldown/cooldown-sync-$i.json
+          done
+      - name: Stage 8.7R2 official junkyard map from Claude B (read-only worktree of dev/junkyard-toon; hashes, 60 spawns, server movement)
+        run: |
+          set -o pipefail
+          mkdir -p reports/junkyard-official
+          git fetch --no-tags --depth=1 origin +refs/heads/dev/junkyard-toon:refs/remotes/origin/dev/junkyard-toon
+          git worktree add --detach "$RUNNER_TEMP/b-junkyard" origin/dev/junkyard-toon
+          git -C "$RUNNER_TEMP/b-junkyard" rev-parse HEAD | tee reports/junkyard-official/b-commit.txt
+          MP_JUNKYARD_SRC="$RUNNER_TEMP/b-junkyard/src/maps/junkyard" node --test --test-reporter=tap --test-concurrency=1 tests/junkyard-official.test.ts | tee reports/junkyard-official/junkyard-official.txt
+          cp test-results/junkyard-official.json reports/junkyard-official/
+          # 被標成 skip 不算通過
+          grep -q '^# skipped 0' reports/junkyard-official/junkyard-official.txt
+          git worktree remove --force "$RUNNER_TEMP/b-junkyard"
       - name: WSS test (self-signed TLS)
         run: npm run test:wss
       - name: PostgreSQL schema / atomicity / server restart persistence

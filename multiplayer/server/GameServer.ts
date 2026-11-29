@@ -17,6 +17,7 @@ import { MAX_MESSAGE_BYTES, MOVE_SPEED, PROTOCOL_VERSION, RECONNECT_GRACE_MS, RO
 import type { ClientMsg, ErrorMsg, Gender, HelloMsg, InvMsg, MapId, ServerMsg } from "../shared/protocol.ts";
 import { EQUIP_SLOTS } from "../../src/core/gameSave.ts";
 import { elementRulesOf } from "./combat/elements.ts";
+import { loadOfficialJunkyard, B_JUNKYARD_HASHES, type OfficialJunkyard } from "./junkyard/officialMap.ts";
 import { FieldCombat } from "./combat/FieldCombat.ts";
 import { AuthService } from "./auth/AuthService.ts";
 import { COMBAT_TEST_RULES, STARTER_KIT_TEST, TRADE_TEST, WEAPON_ITEMS_TEST } from "./combat/rules.ts";
@@ -24,8 +25,8 @@ import { TradeBook, parseSide, type TradeOffer } from "./trade.ts";
 import type { CharacterRecord } from "./persistence/Store.ts";
 import { parseAppearance } from "../../src/core/gameSave.ts";
 import { RESPAWN_SLOTS } from "../../src/maps/village/layout.ts";
-import { getMap } from "../shared/maps.ts";
-import { Room, ServerPlayer } from "./Room.ts";
+import { getMap, registerJytest } from "../shared/maps.ts";
+import { Room, ServerPlayer, cooldownsWire, rebaseCombatClock } from "./Room.ts";
 import { TokenBucket, originAllowed, parseClientMsg, protocolOk, sanitizeName } from "./security.ts";
 import { RequestLedger } from "./RequestLedger.ts";
 import { MemoryStore, type CharacterStore } from "./persistence/Store.ts";
@@ -41,6 +42,8 @@ export interface ServerOptions {
    * 正式伺服器不設定。測試場景的位置、經驗不寫入存檔（測試資料不混入正式資料）。
    */
   junkyardTest?: boolean;
+  /** Stage 8.7R2：jytest 用哪一份地圖。test＝80 m 測試平地（預設）；official＝B 的正式垃圾場（要 dev＋junkyardTest；MP_JUNKYARD_MAP=official） */
+  junkyardMap?: "test" | "official";
   /** Stage 8.7 測試用：屬性規則（"test"＝測試相剋表；未設定＝倍率一律 1.0） */
   elementRules?: "neutral" | "test";
   port: number;
@@ -167,6 +170,13 @@ export class GameServer {
     // 先建立兩張地圖的權威資料（原野地形約 0.3 秒），避免第一位玩家進入時卡頓
     getMap("village");
     getMap("starsprout");
+    if (this.opts.junkyardTest && this.opts.dev && this.opts.junkyardMap === "official") {
+      this.jyOfficial = await loadOfficialJunkyard();
+      registerJytest(this.jyOfficial.authority);
+      const h = this.jyOfficial.hashes;
+      const same = h.heights === B_JUNKYARD_HASHES.heights && h.walk === B_JUNKYARD_HASHES.walk;
+      this.log(`[jytest] official junkyard map from ${this.jyOfficial.source} (${this.jyOfficial.buildMs} ms, ${this.jyOfficial.spawns.length} spawns, hashes ${h.heights}/${h.walk} ${same ? "= B" : "≠ B " + B_JUNKYARD_HASHES.heights + "/" + B_JUNKYARD_HASHES.walk})`);
+    }
     if (this.opts.junkyardTest) getMap("jytest");
     this.startPerfWatch();
     const handler = (req: IncomingMessage, res: ServerResponse): void => this.onHttp(req, res);
@@ -190,11 +200,14 @@ export class GameServer {
     this.log(`Starwish MP server listening on ${this.opts.tls ? "https/wss" : "http/ws"}://${this.opts.host}:${this.port}`);
   }
 
+  /** Stage 8.7R2：B 的正式垃圾場（只有 dev＋junkyardTest＋junkyardMap=official） */
+  jyOfficial: OfficialJunkyard | null = null;
   private stopping = false;
   private readonly inflight = new Set<Promise<void>>();
 
   async stop(): Promise<void> {
     this.stopping = true;
+    if (this.jyOfficial) registerJytest(null);
     this.gcObs?.disconnect();
     this.loopDelay?.disable();
     if (this.tickTimer) clearInterval(this.tickTimer);
@@ -271,6 +284,7 @@ export class GameServer {
       slowTickMs: SLOW_TICK_MS,
       loopDelayMs: this.loopDelay ? { p50: +(this.loopDelay.percentile(50) / 1e6).toFixed(1), p99: +(this.loopDelay.percentile(99) / 1e6).toFixed(1), max: +(this.loopDelay.max / 1e6).toFixed(1) } : null,
       gcRecent: { count: this.gcLog.length, maxMs: this.gcLog.reduce((a, g) => Math.max(a, g.ms), 0), totalMs: +this.gcLog.reduce((a, g) => a + g.ms, 0).toFixed(1) },
+      jytestMap: this.opts.junkyardTest ? (this.jyOfficial ? { kind: "official", hashes: this.jyOfficial.hashes, spawns: this.jyOfficial.spawns.length, colliders: this.jyOfficial.colliders } : { kind: "test" }) : null,
       boss: [...this.rooms.values()].filter((r) => r.combat?.plan === "junkyard_test").map((r) => ({ room: r.key, ...r.combat!.boss.counters })),
       tick: { count: this.stats.ticks, avgMs: tw.length ? +(tw.reduce((a, b) => a + b, 0) / tw.length).toFixed(3) : 0, maxMs: tw.length ? +Math.max(...tw).toFixed(3) : 0 },
       netPerSec: this.rate.perSec,
@@ -289,7 +303,7 @@ export class GameServer {
     const r = new Room(`${map}-${n}`, map, this.opts.roomCapacity);
     r.systems.push(...this.systems);
     if (map === "starsprout" || map === "jytest") {
-      r.combat = new FieldCombat(r, this.store, this.opts.combatSeed, { plan: map === "jytest" ? "junkyard_test" : "starsprout", elements: elementRulesOf(this.opts.elementRules) });
+      r.combat = new FieldCombat(r, this.store, this.opts.combatSeed, { plan: map === "jytest" ? "junkyard_test" : "starsprout", elements: elementRulesOf(this.opts.elementRules), ...(map === "jytest" && this.jyOfficial ? { jySpawns: this.jyOfficial.spawns } : {}) });
       r.combat.onInventory = (p) => void this.sendInventory(p);
     }
     this.rooms.set(r.key, r);
@@ -548,6 +562,8 @@ export class GameServer {
       ack: p.ack,
       me: p.me(),
       cfg: { step: STEP, tickHz: TICK_HZ, snapHz: SNAPSHOT_HZ, speed: MOVE_SPEED, graceMs: this.opts.graceMs },
+      // Stage 8.7R2：重連／重新整理後還在冷卻中的技能（冷卻結束的伺服器時間 ms）；沒有冷卻中的技能時是 {}
+      cds: cooldownsWire(p.cs, live.room.clock, Date.now()),
     });
     p.cs.statsDirty = true;
     void this.sendInventory(p);
@@ -670,11 +686,13 @@ export class GameServer {
     p.state.yaw = sp.yaw;
     p.state.speed = 0;
     const room = this.pickRoom(to.map);
+    // Stage 8.7R2：冷卻、施放中、倒地時間換成新房間的時鐘（剩餘時間不變）
+    rebaseCombatClock(p.cs, room.clock - from.clock);
     room.add(p);
     live.room = room;
     p.persistDirty = true;
     this.stats.transfers++;
-    p.send({ t: "map", map: room.map, room: room.key, e: p.epoch, ack: p.ack, me: p.me() });
+    p.send({ t: "map", map: room.map, room: room.key, e: p.epoch, ack: p.ack, me: p.me(), cds: cooldownsWire(p.cs, room.clock, Date.now()) });
     void this.persist(live);
   }
 
@@ -798,7 +816,11 @@ export class GameServer {
     if (tp && t) return { ok: false, err: "invalid_target", data: { why: "both_targets" } };
     cb.allowUntargetedSkills = this.opts.allowUntargetedSkills === true;
     const r = cb.skill(p, sid, { nid: t, pid: tp }, y, live.room.clock);
-    return r.ok ? { ok: true, data: { c: r.castId, hits: r.hits, dur: Math.round(r.duration * 1000) } } : { ok: false, err: r.err, ...(r.why ? { data: { why: r.why } } : {}) };
+    if (r.ok) return { ok: true, data: { c: r.castId, hits: r.hits, dur: Math.round(r.duration * 1000) } };
+    // Stage 8.7R2：skill_cooldown 帶冷卻結束的伺服器時間（ms，與 cast.st 同一個時鐘）
+    const until = "cdUntil" in r && typeof r.cdUntil === "number" ? Math.round(Date.now() + (r.cdUntil - live.room.clock) * 1000) : undefined;
+    const data = { ...(r.why ? { why: r.why } : {}), ...(until !== undefined ? { until, s: sid } : {}) };
+    return { ok: false, err: r.err, ...(Object.keys(data).length ? { data } : {}) };
   }
 
   private asyncCmd(c: Conn, p: ServerPlayer, live: Live, id: string, k: string, payload: unknown): void {
@@ -965,6 +987,7 @@ export function optionsFromEnv(env: NodeJS.ProcessEnv, store?: CharacterStore): 
     dev: env.MP_DEV === "1",
     // Stage 8.7：星廢垃圾場測試場景（壓力測試用；Render 正式環境不設定）
     junkyardTest: env.MP_JUNKYARD_TEST === "1",
+    junkyardMap: env.MP_JUNKYARD_MAP === "official" ? "official" : "test",
     elementRules: env.MP_ELEMENT_RULES === "test" ? "test" : "neutral",
     graceMs: Number(env.MP_GRACE_MS ?? RECONNECT_GRACE_MS),
     roomCapacity: Number(env.MP_ROOM_CAPACITY ?? ROOM_CAPACITY),

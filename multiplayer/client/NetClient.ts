@@ -456,8 +456,39 @@ export class NetClient {
   }
 
   /** 送出需要防重送的指令；回傳 requestId（重送時用同一個 id） */
+  /**
+   * Stage 8.7R2：自己的技能冷卻（伺服器權威）。skillId → 冷卻結束的伺服器時間（ms，用 serverNow() 換算剩餘）。
+   * 來源：welcome／map 的 cds（整批取代）、自己的 cast 事件（st＋cd）、skill_cooldown 拒絕的 data.until。
+   * 舊伺服器沒有 cds／until 時，只有 cast.cd 這個來源（cooldownSource 記錄 "none"）。
+   */
+  readonly cooldownUntil = new Map<string, number>();
+  cooldownSource: "none" | "server" = "none";
+  readonly cooldownStats = { fromWelcome: 0, fromMap: 0, fromCast: 0, fromReject: 0 };
+  /** 還在冷卻中的技能與剩餘毫秒（已過期的自動略過） */
+  skillCooldowns(): { skill: string; until: number; remainingMs: number }[] {
+    const now = this.serverNow();
+    const out: { skill: string; until: number; remainingMs: number }[] = [];
+    for (const [skill, until] of this.cooldownUntil) {
+      if (until <= now) this.cooldownUntil.delete(skill);
+      else out.push({ skill, until, remainingMs: Math.round(until - now) });
+    }
+    return out;
+  }
+  private pendingSkillCmds = new Map<string, string>();
+  private setServerCooldowns(cds: Record<string, number> | undefined): boolean {
+    if (!cds || typeof cds !== "object") return false;
+    this.cooldownUntil.clear();
+    for (const [k, v] of Object.entries(cds)) if (typeof v === "number" && Number.isFinite(v)) this.cooldownUntil.set(k, v);
+    this.cooldownSource = "server";
+    return true;
+  }
+
   command(kind: string, payload?: unknown, requestId?: string): string {
     const id = requestId ?? `${this.pid.toString(36)}_${Date.now().toString(36)}_${(this.reqCounter++).toString(36)}`.padEnd(8, "0");
+    if (kind === "sk" && payload && typeof (payload as { s?: unknown }).s === "string") {
+      this.pendingSkillCmds.set(id, (payload as { s: string }).s);
+      if (this.pendingSkillCmds.size > 64) this.pendingSkillCmds.delete(this.pendingSkillCmds.keys().next().value!);
+    }
     this.sendRaw({ t: "cmd", id, k: kind, p: payload });
     return id;
   }
@@ -521,6 +552,8 @@ export class NetClient {
         this.awaitingResync = reconnecting;
         this.setState("online");
         this.stats.pid = m.pid;
+        if (this.setServerCooldowns(m.cds)) this.cooldownStats.fromWelcome++;
+        else if (!m.resumed) this.cooldownUntil.clear();
         this.opts.onEvent?.({ type: "welcome", resumed: m.resumed, pid: m.pid, map: m.map });
         return;
       }
@@ -537,6 +570,7 @@ export class NetClient {
         this.metas.clear();
         this.remoteBuf.clear();
         this.clearCombat();
+        if (this.setServerCooldowns(m.cds)) this.cooldownStats.fromMap++;
         this.opts.onEvent?.({ type: "map", map: m.map });
         return;
       }
@@ -547,9 +581,20 @@ export class NetClient {
         this.stats.rttAvgMs = Math.round(this.stats.rttAvgMs ? this.stats.rttAvgMs * 0.8 + rtt * 0.2 : rtt);
         return;
       }
-      case "res":
+      case "res": {
+        const sk = this.pendingSkillCmds.get(m.id);
+        if (sk !== undefined) {
+          this.pendingSkillCmds.delete(m.id);
+          const d = m.data as { until?: unknown; s?: unknown } | undefined;
+          if (!m.ok && m.err === "skill_cooldown" && d && typeof d.until === "number") {
+            this.cooldownUntil.set(typeof d.s === "string" ? d.s : sk, d.until);
+            this.cooldownSource = "server";
+            this.cooldownStats.fromReject++;
+          }
+        }
         this.opts.onEvent?.({ type: "cmd", id: m.id, ok: m.ok, dup: m.dup === 1, data: m.data, err: m.err });
         return;
+      }
       case "trade":
         this.opts.onEvent?.({ type: "trade", msg: m });
         return;
@@ -609,6 +654,10 @@ export class NetClient {
         const b = this.monBuf.get(e.t);
         if (b) b.hp = e.hp;
       } else if (e.k === "mh" && e.p === this.pid && this.self) this.self.hp = e.hp;
+      else if (e.k === "cast" && e.p === this.pid && typeof e.cd === "number" && e.cd > 0) {
+        this.cooldownUntil.set(e.s, e.st + e.cd);
+        this.cooldownStats.fromCast++;
+      }
       else if (e.k === "heal" && e.t === this.pid && this.self) this.self.hp = e.hp;
       else if (e.k === "boss") {
         this.bossStats.starts++;
