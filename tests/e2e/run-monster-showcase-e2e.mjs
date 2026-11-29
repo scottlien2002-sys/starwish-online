@@ -112,7 +112,7 @@ for (const name of browsers) {
     const core = firstLast(tlB.frames, (f) => f.keys.includes("aura"));
     const blasts = [];
     for (let i = 1; i < tlB.frames.length; i++) {
-      // areaBlast（池鍵 blast）：數量增加的那一格＝新的命中爆炸
+      // 命中地裂（池鍵 crack）：數量增加的那一格＝新的命中
       const a = tlB.counts[i - 1] ?? 0, b = tlB.counts[i] ?? 0;
       if (b > a) blasts.push(tlB.frames[i].t);
     }

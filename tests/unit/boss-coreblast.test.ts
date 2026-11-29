@@ -17,7 +17,7 @@ test("M014 魔導核心噴射：時間、掛點與動作檔一致；原本的重
   assert.ok(d.hitTicks.every((h) => h >= d.releaseAt && h <= d.jetEnd));
   assert.ok(d.releaseAt - d.chargeFrom >= 1.0, "蓄力（扇形預警）至少 1 秒");
   for (const k of Object.values(d.sfx)) assert.ok(SFX_KEY_LIST.includes(k));
-  assert.ok(FX_KEY_LIST.includes("chargeAura") && FX_KEY_LIST.includes("areaBlast"));
+  assert.ok(FX_KEY_LIST.includes("chargeAura") && FX_KEY_LIST.includes("groundCrack") && FX_KEY_LIST.includes("dustRing"));
   assert.equal(JUNKYARD_ATTACK_FX.M014!.hitTime, 1.35);
   assert.ok(JUNKYARD_ATTACK_FX.M014!.telegraph);
 });

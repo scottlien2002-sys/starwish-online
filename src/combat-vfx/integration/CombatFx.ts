@@ -785,7 +785,8 @@ export class CombatFx {
       case "hit": {
         // 只有畫面：在扇形中段地面放命中閃光；本地玩家在扇形內（由遊戲／伺服器判定後透過 selfInside 告知）才震動
         const mid = this.groundPoint(apex.x + Math.sin(yaw) * radius * 0.55, apex.z + Math.cos(yaw) * radius * 0.55);
-        this.spawnFor("other", "areaBlast", mid, { palette: pal, scale: 1.2, essential: true });
+        this.spawnFor("other", "groundCrack", mid, { palette: pal, scale: 1.1, essential: true });
+        this.spawnFor("other", "dustRing", mid, { palette: pal, scale: 1.2, essential: true });
         if (self) { this.shake.shake(d.shake); this.audio?.play(d.sfx.hit); }
         break;
       }

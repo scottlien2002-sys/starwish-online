@@ -364,8 +364,8 @@ export async function startMonsterShowcaseLab(canvas: HTMLCanvasElement, hudRoot
     setClip(name);
     loop = false;
     const frames: { t: number; keys: string[]; ps: string[] }[] = [];
-    const counts: number[] = [];   // 作用中的 areaBlast（池鍵 blast）數量：增加的那一格＝新的命中爆炸
-    const nBlast = () => fx.vfx.debugActive().filter((a) => a.key === "blast").length;
+    const counts: number[] = [];   // 作用中的地裂（groundCrack，池鍵 crack）數量：增加的那一格＝新的命中爆炸
+    const nBlast = () => fx.vfx.debugActive().filter((a) => a.key === "crack").length;
     const d = dur(name);
     counts.push(nBlast());
     frames.push({ t: 0, keys: fx.vfx.debugActive().map((a) => a.key), ps: fx.vfx.debugParticles().filter((p) => p.emitting).map((p) => p.key) });

@@ -991,9 +991,10 @@ export class VfxSystem {
     const pal = PALETTES[opt.palette ?? "rose"];
     const ang = Math.round(Math.max(10, Math.min(180, angleDeg)));
     const f = this.takeMesh(`cone${ang}`, () => ({ mesh: this.sectorMesh("fxCone", ang), layers: [this.sectorMesh("fxConeFill", ang), this.sectorMesh("fxConeEdge", ang)] }));
-    this.paint(f.mesh, "glowDisc", pal.main);
-    this.paint(f.layers[0]!, "glowDisc", pal.core);
-    this.paint(f.layers[1]!, "glowDisc", pal.main);
+    // 加算混合在亮地面上容易洗成白色：顏色先壓暗，維持看得出紅色範圍
+    this.paint(f.mesh, "glowDisc", pal.main.scale(0.5));
+    this.paint(f.layers[0]!, "glowDisc", new Color3(pal.p2.r, pal.p2.g, pal.p2.b).scale(0.55));
+    this.paint(f.layers[1]!, "glowDisc", pal.main.scale(0.8));
     const y0 = this.groundY(at.x, at.z) + 0.04;
     f.follow = undefined;
     f.mesh.position.set(at.x, y0, at.z);
@@ -1003,18 +1004,18 @@ export class VfxSystem {
       const fade = Math.min(1, u * 8) * Math.min(1, (1 - u) * 20);
       const blink = 0.75 + 0.25 * Math.sin(u * Math.PI * (6 + 10 * u));    // 越接近命中閃得越快
       ff.mesh.scaling.set(ff.baseScale, 1, ff.baseScale);
-      ff.mesh.visibility = 0.30 * fade * blink;
+      ff.mesh.visibility = 0.45 * fade * blink;
       const fill = ff.layers[0]!;
       fill.position.copyFrom(ff.mesh.position).addInPlaceFromFloats(0, 0.01, 0);
       fill.rotation.copyFrom(ff.mesh.rotation);
       const p = Math.max(0.02, u);
       fill.scaling.set(ff.baseScale * p, 1, ff.baseScale * p);
-      fill.visibility = 0.28 * fade;
+      fill.visibility = 0.4 * fade;
       const edge = ff.layers[1]!;
       edge.position.copyFrom(ff.mesh.position).addInPlaceFromFloats(0, 0.02, 0);
       edge.rotation.copyFrom(ff.mesh.rotation);
       edge.scaling.set(ff.baseScale * 1.02, 1, ff.baseScale * 1.02);
-      edge.visibility = 0.22 * fade * blink;
+      edge.visibility = 0.35 * fade * blink;
     });
   }
 
@@ -1025,11 +1026,11 @@ export class VfxSystem {
     const half = (angleDeg * Math.PI) / 360 * 0.8;
     const dir = (a: number, p: number) => new Vector3(Math.sin(yaw + a) * Math.cos(p), -Math.sin(p), Math.cos(yaw + a) * Math.cos(p));
     const d1 = dir(-half, pitchDown + 0.06), d2 = dir(half, pitchDown - 0.06);
-    const life: [number, number] = [0.42, 0.55];
+    const life: [number, number] = [0.5, 0.62];
     const speed = range / 0.5;
     const common = { owner: opt.owner, distance: opt.distance, essential: opt.essential };
-    this.burst("flameJet", from, { ...common, count: 260, tex: "flare", pal, life, size: [0.35, 0.7], sizeEnd: 1.5, power: [speed * 0.75, speed],
-      emitter: (ps) => ps.createPointEmitter(d1, d2), rate: 320, duration: dur, spin: 2 });
+    this.burst("flameJet", from, { ...common, count: 260, tex: "flare", pal, life, size: [0.6, 1.0], sizeEnd: 2.2, power: [speed * 0.8, speed * 1.05],
+      emitter: (ps) => ps.createPointEmitter(d1, d2), rate: 440, duration: dur, spin: 2 });
     this.burst("flameSmoke", from, { ...common, count: 90, tex: "smoke", pal, life: [0.6, 0.9], size: [0.5, 0.9], sizeEnd: 2.0, power: [speed * 0.45, speed * 0.6],
       emitter: (ps) => ps.createPointEmitter(d1, d2), rate: 100, duration: dur, priority: "secondary", blend: ParticleSystem.BLENDMODE_STANDARD });
     this.burst("flameSparks", from, { ...common, count: 80, tex: "spark", pal, life: [0.25, 0.45], size: [0.08, 0.18], power: [speed, speed * 1.3],
