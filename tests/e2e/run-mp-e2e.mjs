@@ -63,7 +63,7 @@ const pw = await loadPlaywright();
 // 測試公開網址時，測試伺服器在這台測試機（127.0.0.1）：Chromium 預設禁止公開網站連到本機（Local Network Access），測試時關閉此檢查。
 // 實際 iPhone 連的是公開的 Render 網址，不受這個限制。
 const browser = await pw[browserName].launch(
-  TLS && browserName === "chromium" ? { args: ["--ignore-certificate-errors", "--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessSendPreflights,PrivateNetworkAccessRespectPreflightResults"] } : {},
+  (TLS || /\/\/(127\.0\.0\.1|localhost)[:/]/.test(REMOTE)) && browserName === "chromium" ? { args: ["--ignore-certificate-errors", "--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessSendPreflights,PrivateNetworkAccessRespectPreflightResults"] } : {},
 );
 // MP_E2E_SPOOF_SITE（Stage 8.7 RC2）：已部署的伺服器只接受 GitHub Pages 的來源（MP_ALLOWED_ORIGINS）。
 // 前端還沒公開前，用 Playwright 攔截「這個網址底下的所有請求」改由本機 dist 回應，瀏覽器的來源就是 Pages 網址。

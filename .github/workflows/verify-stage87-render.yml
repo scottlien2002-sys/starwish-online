@@ -64,9 +64,9 @@ jobs:
           MP_E2E_REMOTE_SERVER: ${{ steps.target.outputs.server }}
           MP_E2E_SPOOF_SITE: https://scottlien2002-sys.github.io/starwish-online/preview-stage75-novice
         run: node tests/e2e/run-mp-e2e.mjs dist chromium
-      - name: RC2 frontend x server — same flow (WebKit)
+      - name: RC2 frontend x server — same flow (WebKit; remote only — local self-test cannot reach loopback from a Pages origin in WebKit)
         id: rc2webkit
-        if: always()
+        if: always() && steps.target.outputs.mode == 'remote'
         continue-on-error: true
         env:
           MP_E2E_N75: "1"
@@ -110,5 +110,5 @@ jobs:
           git add -A && git commit -qm "stage87 rc2 verify ${GITHUB_SHA::7}"
           git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/results/stage87-rc2-verify-${GITHUB_RUN_ID}"
       - name: Fail if tests failed
-        if: steps.rc2chromium.outcome != 'success' || steps.rc2webkit.outcome != 'success' || steps.compat.outcome == 'failure'
+        if: steps.rc2chromium.outcome != 'success' || steps.rc2webkit.outcome == 'failure' || steps.compat.outcome == 'failure'
         run: exit 1
