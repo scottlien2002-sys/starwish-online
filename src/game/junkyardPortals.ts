@@ -4,7 +4,7 @@
  *
  * - 原野北端傳送門（王冠遺跡 Boss 戰鬥場北側，starsprout layout PORTAL＝(0, 82)、Y 17；Stage 6 起保留給 Lv11～20 地圖）
  *   → 星廢垃圾場入口抵達點 (0, −124)，面向北
- * - 星廢垃圾場入口傳送陣 (0, −134) → 原野北端傳送門南側 7 m 的抵達點 (0, 75)，面向南（在觸發半徑外，不會立刻又被傳回去）
+ * - 星廢垃圾場入口傳送陣 (0, −134) → 原野北端傳送門平台東側抵達點 (5.5, 80.5)，面向南（在 armR 外、也在王冠遺跡 Boss 威脅範圍外；Stage 8.8 由 (0, 75) 修正）
  * 規則與村莊南門相同：踩入自動傳送、沒有按鈕或確認視窗、只觸發一次；在陣內出生要先走出 armR 才啟用。
  */
 import { FIELD_NORTH_ARRIVAL, FIELD_NORTH_PORTAL_PROPOSAL, JUNKYARD_ARRIVAL, JUNKYARD_ENTRY_PORTAL } from "../maps/junkyard/layout.ts";

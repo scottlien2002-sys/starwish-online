@@ -764,11 +764,16 @@ const FIELD_NORTH_PORTAL_PROPOSAL = {
 	triggerR: 2.4,
 	to: JUNKYARD_ARRIVAL
 };
-/** 從垃圾場回到星芽原野時的抵達點：北端傳送門南側 7 m（王冠遺跡戰鬥場北緣與傳送門之間），面向南 */
+/**
+* 從垃圾場回到星芽原野時的抵達點：北端傳送門平台東側（Y 17 平地），面向南。
+* Stage 8.8 修正：舊值 (0, 75) 在王冠遺跡戰鬥場（中心 (0,66)、半徑 12）裡面，也在 Boss 偵測範圍（10＋巡邏 3＝13 m）內，
+* 一抵達就會被 Boss 追擊。改到 (5.5, 80.5)：距戰鬥場中心 15.5 m（Boss 威脅半徑 13 m 外）、距傳送門 5.7 m（armR 3.4、觸發半徑＋3 m 都在外，不會立刻又被傳回去），
+* 伺服器權威 legal（地形可走、不在碰撞物內）且 6 個多人錯開位置全部合法（tests/unit/world-links.test.ts）。
+*/
 const FIELD_NORTH_ARRIVAL = {
 	map: "starsprout",
-	x: 0,
-	z: 75,
+	x: 5.5,
+	z: 80.5,
 	yaw: Math.PI
 };
 const CRANES = [
