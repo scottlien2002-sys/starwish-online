@@ -94,6 +94,9 @@ const base = REMOTE
   ? `${pageUrl}/?play=world&mp=1&lod=lite&quality=low&newgame=1&server=${REMOTE.replace(/^https:/, "wss:").replace(/^http:/, "ws:")}/ws`
   : `${site.url}/?play=world&mp=1&lod=lite&quality=low&newgame=1&server=${TLS ? "wss" : "ws"}://127.0.0.1:${PORT}/ws`;
 const players = [];
+// 已部署伺服器的累計數字基準（這次測試開始前；只用在掉落物增量判斷）
+const cbStart = REMOTE ? (((await metrics().catch(() => ({}))).combat ?? [])[0] ?? {}) : {};
+results.samples.remoteStart = REMOTE ? cbStart : undefined;
 const T0 = Date.now();
 let videoT0 = 0;
 const mark = (k) => ((results.videoMarks ??= {})[k] = +((Date.now() - videoT0) / 1000).toFixed(1));
@@ -519,7 +522,7 @@ try {
   results.samples.loot = { spawned: cb1.lootSpawned, picked: cb1.lootPicked, rejected: cb1.lootPickRejected, killsSettled: cb1.killsSettled, duplicateKillsBlocked: cb1.duplicateKillsBlocked, picksOk: { A: lA.picksOk, B: lB.picksOk }, gold: { A: lA.self?.gold, B: lB.self?.gold }, leftA, leftB, before: { spawned: cb0.lootSpawned, picked: cb0.lootPicked } };
   // 已部署的伺服器（MP_E2E_REMOTE_SERVER）會留著之前測試的累計數字：改用這次測試期間的增量判斷（判定規則不變）
   const lootOk = REMOTE
-    ? cb1.lootSpawned >= 1 && (cb1.lootPicked - (cb0.lootPicked ?? 0)) === lA.picksOk + lB.picksOk && leftA === 0 && leftB === 0
+    ? cb1.lootSpawned - (cbStart.lootSpawned ?? 0) >= 1 && cb1.lootPicked - (cbStart.lootPicked ?? 0) === lA.picksOk + lB.picksOk && leftA === 0 && leftB === 0
     : cb1.lootSpawned >= 1 && cb1.lootPicked === cb1.lootSpawned && lA.picksOk + lB.picksOk === cb1.lootPicked && leftA === 0 && leftB === 0;
   check("掉落物由伺服器產生、撿取後兩邊畫面都消失（每件只入帳一次）", lootOk, results.samples.loot);
   check("擊殺只結算一次（伺服器沒有重複結算）", cb1.killsSettled >= 1 && cb1.duplicateKillsBlocked === 0, { killsSettled: cb1.killsSettled, dup: cb1.duplicateKillsBlocked });

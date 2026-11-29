@@ -54,7 +54,23 @@ jobs:
           fi
           echo "server=$SERVER" >> "$GITHUB_OUTPUT"
           echo "server: $SERVER"
-          curl -s --max-time 90 "$SERVER/health" | tee /tmp/health.json || true
+          for i in $(seq 1 18); do curl -sf --max-time 30 "$SERVER/health" -o /tmp/health.json && break; echo "waiting for server wake-up ($i)"; sleep 10; done
+          cat /tmp/health.json || true
+      - name: Deployed server is the RC2 server (8.7R-level metrics fields, postgres/test, no jytest)
+        id: probe
+        run: |
+          curl -sf --max-time 60 "${{ steps.target.outputs.server }}/metrics" -o /tmp/metrics.json
+          node -e '
+            const m = JSON.parse(require("fs").readFileSync("/tmp/metrics.json","utf8"));
+            const out = { proto: m.proto, store: m.store, hasInternal: "internal" in m, hasSlowTicks: "slowTicks" in m, hasBoss: "boss" in m, rooms: (m.rooms ?? []).map((r) => r.id ?? r.room ?? r) };
+            console.log(JSON.stringify(out));
+            require("fs").writeFileSync("/tmp/probe.json", JSON.stringify(out));
+            const remote = process.env.MODE === "remote";
+            const ok = out.proto === 3 && out.hasInternal && out.hasSlowTicks && out.hasBoss && !JSON.stringify(out.rooms).includes("jytest") && (!remote || (out.store && out.store.kind === "postgres" && out.store.realm === "test"));
+            if (!ok) { console.log("::error::server is not the RC2 (8.7R-level) server, or store is not postgres/test"); process.exit(1); }
+          '
+        env:
+          MODE: ${{ steps.target.outputs.mode }}
       - name: RC2 frontend x server — n75 + Target Lock + combat + cooldown (Chromium)
         id: rc2chromium
         continue-on-error: true
@@ -102,7 +118,7 @@ jobs:
           mkdir -p /tmp/res
           cp -r test-results/. /tmp/res/ 2>/dev/null || true
           rm -rf /tmp/res/mp-e2e/video
-          cp /tmp/health.json /tmp/res/ 2>/dev/null || true
+          cp /tmp/health.json /tmp/probe.json /tmp/metrics.json /tmp/res/ 2>/dev/null || true
           tail -50 /tmp/local-server.log > /tmp/res/local-server-tail.txt 2>/dev/null || true
           echo "{\"commit\":\"${GITHUB_SHA}\",\"mode\":\"${{ steps.target.outputs.mode }}\",\"server\":\"${{ steps.target.outputs.server }}\",\"rc2Chromium\":\"${{ steps.rc2chromium.outcome }}\",\"rc2Webkit\":\"${{ steps.rc2webkit.outcome }}\",\"rc2Retry\":\"${{ steps.rc2retry.outcome }}\",\"compat\":\"${{ steps.compat.outcome }}\"}" > /tmp/res/outcomes.json
           cd /tmp/res
