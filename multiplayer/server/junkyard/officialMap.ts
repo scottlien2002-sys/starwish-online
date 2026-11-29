@@ -44,7 +44,8 @@ export interface OfficialJunkyard {
   /**
    * Stage 8.8：B 的傳送門資料（src/game/junkyardPortals.ts）
    * - fieldNorth：原野北端 (0, 82) → 垃圾場抵達點 (0, −124)
-   * - entry：垃圾場入口 (0, −134) → 原野北端抵達點 (0, 75)
+   * - entry：垃圾場入口 (0, −134) → 原野北端抵達點（B 4f39903a：(0, 75)；B world-links-88 238013a 改為 (5.5, 80.5)，避開 Boss 戰鬥場）
+   *   伺服器直接讀 B 的資料，不寫死座標。
    * 只有伺服器開放垃圾場時才放進地圖（GameServer）；B 的原始資料 open:false 不變。
    */
   portals: { fieldNorth: PortalRule; entry: PortalRule };
@@ -62,6 +63,12 @@ export interface OfficialJunkyard {
 export const B_JUNKYARD_HASHES = { heights: "1fc50062", walk: "65dcbc9e" } as const;
 /** B 的 docs/maps/junkyard_server_map.json parity（B c0413ccd，2026-11-29）：地形、可走、碰撞、出生、連結、行為抽樣 */
 export const B_JUNKYARD_PARITY = { heights: "1fc50062", walk: "65dcbc9e", colliders: "71f06795", spawns: "8eee5acf", links: "aa1b4430", behavior: "9ad9abf0" } as const;
+/**
+ * Stage 8.8：B 核對過的 links 值。B `dev/world-links-88` 238013a 只改了原野北端抵達點（(0, 75) → (5.5, 80.5)），
+ * links 變成 79089ad7，其餘五項不變（B 文件 Starwish_Stage8_8_World_Links_ClaudeB §3）。
+ * A 採用前後兩個版本都要能通過；其他值仍視為資料不一致。
+ */
+export const B_JUNKYARD_LINKS_ACCEPTED: readonly string[] = ["aa1b4430", "79089ad7"];
 
 const fnv = (b: Uint8Array): string => {
   let h = 0x811c9dc5;

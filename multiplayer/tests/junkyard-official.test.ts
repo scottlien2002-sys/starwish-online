@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { existsSync, writeFileSync, mkdirSync } from "node:fs";
 import { Bot, sleep, startServer } from "./helpers.ts";
 import { getMap } from "../shared/maps.ts";
-import { loadOfficialJunkyard, officialJunkyardDir, B_JUNKYARD_HASHES, B_JUNKYARD_PARITY } from "../server/junkyard/officialMap.ts";
+import { loadOfficialJunkyard, officialJunkyardDir, B_JUNKYARD_HASHES, B_JUNKYARD_PARITY, B_JUNKYARD_LINKS_ACCEPTED } from "../server/junkyard/officialMap.ts";
 import { JY_SPAWNS } from "../server/junkyard/junkyardTest.ts";
 
 const dir = officialJunkyardDir();
@@ -35,7 +35,9 @@ test("Stage 8.7R2 B 的正式垃圾場資料：雜湊與 B 文件相同；60 個
   // B 的六個核對值（用伺服器實際使用的 resolve／legal／ground／spawn 計算）
   if (jy.parity) {
     const { counts, ...h } = jy.parity as Record<string, unknown> & { counts: unknown };
-    assert.deepEqual(h, { ...B_JUNKYARD_PARITY }, "B 的 parity（地形、可走、碰撞、出生、連結、行為抽樣）");
+    // links 接受 B 核對過的兩個版本（8.8 抵達點修正前後）；其他五項必須相同
+    assert.ok(B_JUNKYARD_LINKS_ACCEPTED.includes(String(h.links)), `links ${String(h.links)} 是 B 核對過的值`);
+    assert.deepEqual({ ...h, links: B_JUNKYARD_PARITY.links }, { ...B_JUNKYARD_PARITY }, "B 的 parity（地形、可走、碰撞、出生、行為抽樣）");
     results.parity = { ...h, counts };
   } else results.parity = "B 的模組沒有 junkyardParity（舊版）";
   assert.equal(jy.spawns.length, 60);

@@ -69,13 +69,23 @@ function place(srv: GameServer, b: Bot, x: number, z: number): void {
   p.state.z = z;
   p.state.speed = 0;
 }
-/** 每座傳送門的走入起點＝反方向傳送門的抵達點（一定可走、在觸發半徑外） */
-const APPROACH: Record<string, { map: MapId; x: number; z: number }> = {
-  "village-south": { map: "village", x: 0, z: -39 },
-  "field-camp": { map: "starsprout", x: -56, z: -64 },
-  "field-north": { map: "starsprout", x: 0, z: 75 },
-  "junkyard-entry": { map: "junkyard", x: 0, z: -124 },
+/**
+ * 每座傳送門的走入起點＝反方向傳送門的抵達點（一定可走、在觸發半徑外）。
+ * Stage 8.8：直接讀伺服器地圖上反方向傳送門的 to，不寫死座標（B 238013a 把原野北端抵達點改成 (5.5, 80.5)）
+ */
+const REVERSE: Record<string, [MapId, string]> = {
+  "village-south": ["starsprout", "field-camp"],
+  "field-camp": ["village", "village-south"],
+  "field-north": ["junkyard", "junkyard-entry"],
+  "junkyard-entry": ["starsprout", "field-north"],
 };
+const APPROACH = new Proxy({} as Record<string, { map: MapId; x: number; z: number }>, {
+  get(_t, id: string) {
+    const [m, rid] = REVERSE[id]!;
+    const to = getMap(m).portals.find((r) => r.id === rid)!.to;
+    return { map: to.map, x: to.x, z: to.z };
+  },
+});
 /** 走進傳送門（伺服器的傳送門判定，不是直接換房間）；回傳新地圖 */
 async function through(srv: GameServer, bots: Bot[], portalId: string): Promise<void> {
   const a = APPROACH[portalId]!;

@@ -156,6 +156,17 @@ jobs:
             grep -q '^# skipped 0' reports/junkyard-official/$t.txt
           done
           git worktree remove --force "$RUNNER_TEMP/b-junkyard"
+          # Stage 8.8：B dev/world-links-88（原野北端抵達點改為 (5.5, 80.5)）。分支存在才跑，唯讀
+          if git fetch --no-tags --depth=1 origin +refs/heads/dev/world-links-88:refs/remotes/origin/dev/world-links-88; then
+            git worktree add --detach "$RUNNER_TEMP/b-links" origin/dev/world-links-88
+            git -C "$RUNNER_TEMP/b-links" rev-parse HEAD | tee reports/junkyard-official/b-links-commit.txt
+            for t in junkyard-official crossmap; do
+              MP_JUNKYARD_SRC="$RUNNER_TEMP/b-links/src/maps/junkyard" node --test --test-reporter=tap --test-concurrency=1 tests/$t.test.ts | tee reports/junkyard-official/links88-$t.txt
+              cp test-results/$t.json reports/junkyard-official/links88-$t.json
+              grep -q '^# skipped 0' reports/junkyard-official/links88-$t.txt
+            done
+            git worktree remove --force "$RUNNER_TEMP/b-links"
+          fi
       - name: Stage 8.8 duplicate login (A's replaced-session test; memory store here, PostgreSQL in the DB step)
         run: |
           set -o pipefail
