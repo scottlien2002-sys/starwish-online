@@ -18,7 +18,7 @@ import { StarsproutTerrain, resolveMove } from "./terrain.ts";
 import { MAP_COLLIDERS, PLAYER_RADIUS, RouteFollower, routeTable } from "./route.ts";
 import { buildStarsproutWorld, type MapLod, RUINS_ART, type StarsproutWorld } from "./StarsproutWorld.ts";
 import { VEG_ART, VEG_HQ, VEG_LITE, buildVegetation } from "./vegetation.ts";
-import { applyStarwishToon, TOON_PROFILES, type ToonHandle, toonFlag, toonProfileFromUrl } from "../../render/starwishToon.ts";
+import { applyStarwishToon, TOON_PROFILES, type ArtClass, setArtClass, type ToonHandle, toonFlag, toonProfileFromUrl } from "../../render/starwishToon.ts";
 import { buildVegetationView, type VegetationView } from "./StarsproutVegetation.ts";
 import { propColliders, propExclusions } from "./props.ts";
 import { buildPropsView, type PropsView } from "./StarsproutProps.ts";
@@ -103,6 +103,28 @@ export function startStarsproutMap(canvas: HTMLCanvasElement, hudRoot: HTMLEleme
   const page = new StarsproutPage(canvas, hudRoot);
   page.start();
   return Promise.resolve();
+}
+
+/** 美術分類（卡通材質白名單）：原野地圖物件依前綴分類；未列出的（玩家、怪物、特效、標籤）不套用 */
+const STARSPROUT_ART: readonly (readonly [RegExp, ArtClass])[] = [
+  [/^PH_mapGround/, "terrain"],
+  [/^PH_mapWater/, "water"],
+  [/^PH_(bridge|portalFrame)/, "building"],
+  [/^PH_(arena|ruin)/, "landmark"],
+  [/^PH_(camp|farm)/, "prop"],
+  [/^PH_(veg|flowers|grass|tuft)/, "vegetation"],
+  [/^PH_(rune|portalCore|propEmissive)/, "fx"],
+  [/^PH_mapGuide|^PH_label/, "ui"],
+  [/^PH_skyDome/, "sky"],
+  [/^PH_player$/, "character"],
+];
+function tagStarsproutArt(scene: Scene): void {
+  const classify = (n: { name: string; metadata: unknown; parent: unknown }): void => {
+    if (n.parent) return;
+    for (const [re, c] of STARSPROUT_ART) if (re.test(n.name)) return setArtClass(n, c);
+  };
+  for (const n of scene.rootNodes) classify(n);
+  scene.onNewMeshAddedObservable.add((m) => classify(m));
 }
 
 class StarsproutPage {
@@ -238,6 +260,7 @@ class StarsproutPage {
     }
     this.colliders = colliders;
     // 2026-11-29 星願共用卡通材質原型（&toon=0 關閉對照）；只套地圖材質
+    tagStarsproutArt(scene);
     if (toonFlag(true)) this.toon = applyStarwishToon(scene, toonProfileFromUrl(TOON_PROFILES.starsprout));
     // 鏡頭避障：用現有碰撞資料中的大型障礙物（帳篷、涼亭、樹幹、石柱、拱門、傳送門柱）
     this.camObs = new CameraObstacleQuery(cameraObstaclesFrom(colliders, (x, z) => this.terrain.surface(x, z)), TUNING.camera.maxDistance);
@@ -779,7 +802,7 @@ class StarsproutPage {
       lod: this.lod,
       toon: (on?: boolean) => {
         if (on !== undefined) this.toon?.setOn(on);
-        return { applied: this.toon?.count() ?? 0, names: this.toon?.names() ?? [] };
+        return { applied: this.toon?.count() ?? 0, names: this.toon?.names() ?? [], audit: this.toon?.audit() ?? null, roots: this.scene.rootNodes.map((r) => r.name) };
       },
       info: () => ({
         quality: this.quality.level,
