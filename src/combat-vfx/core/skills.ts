@@ -20,7 +20,9 @@ export type FxKey =
 export type SfxKey = "swish" | "swishHeavy" | "staffSwing" | "hit" | "hitHeavy" | "crit" | "cast" | "bolt" | "magicHit" | "explosion" | "groundImpact" | "charge" | "release" | "jump" | "land" | "whirl" | "shieldBash" | "heal";
 export type Palette = "steel" | "azure" | "star" | "gold" | "rose"
   // 怪物屬性（Lv11 起，星廢垃圾場）：水 tide、火 ember、木 leaf、光 radiant、暗 umbra — 只是顏色，不含任何屬性規則
-  | "tide" | "ember" | "leaf" | "radiant" | "umbra";
+  | "tide" | "ember" | "leaf" | "radiant" | "umbra"
+  // 職業辨識色（第 10 輪）：鐵匠鍛爐 forge、祭司聖光 holy、小丑糖果 jester；星芽原野無屬性怪物用的柔和草原色 meadow（不是屬性）
+  | "forge" | "holy" | "jester" | "meadow";
 
 export type HitShape =
   | { type: "cone"; radius: number; angleDeg: number }

@@ -80,6 +80,8 @@ interface MeshFx {
   /** 淡出開始時間（f.t）與長度；undefined＝沒有在淡出 */
   fadeAt?: number;
   fadeDur?: number;
+  /** 透明度倍率：其他玩家的一般特效 0.6（第 10 輪：多人同時施放時減少遮擋）；自己、重要特效 1 */
+  alphaMul: number;
 }
 
 interface PsFx {
@@ -227,7 +229,7 @@ export class VfxSystem {
       const b = build();
       b.mesh.isPickable = false;
       for (const l of b.layers ?? []) l.isPickable = false;
-      f = { key, mesh: b.mesh, layers: b.layers ?? [], t: 0, dur: 1, handle: 0, offset: Vector3.Zero(), baseScale: 1, spin: 0, n: 0, tick: () => {}, group: 0 };
+      f = { key, mesh: b.mesh, layers: b.layers ?? [], t: 0, dur: 1, handle: 0, offset: Vector3.Zero(), baseScale: 1, spin: 0, n: 0, tick: () => {}, group: 0, alphaMul: 1 };
       this.glowAll(f);
       this.stats.pooledMeshes++;
     }
@@ -270,11 +272,13 @@ export class VfxSystem {
 
   private startMesh(f: MeshFx, dur: number, handle: number, tick: MeshFx["tick"]): void {
     f.group = this.currentGroup; f.fadeAt = undefined; f.fadeDur = undefined;
+    f.alphaMul = this.spawnAlpha;
     f.dur = dur;
     f.handle = handle;
     f.tick = tick;
     if (f.follow) f.mesh.position.copyFrom(f.follow.getAbsolutePosition()).addInPlace(f.offset);
     tick(f, 0, 0);
+    if (f.alphaMul < 1) { f.mesh.visibility *= f.alphaMul; for (const l of f.layers) l.visibility *= f.alphaMul; }
     f.tiltOn = !!this.ground && TILT_KEYS.has(f.key);
     this.applyTilt(f);
     this.floor(f);
@@ -449,7 +453,26 @@ export class VfxSystem {
   /** 測試／除錯用觀察者：每次要求生成特效時呼叫（是否核准由預算決定） */
   onSpawn: ((key: FxKey, at: Vector3, owner: VfxOwner) => void) | null = null;
 
+  /**
+   * 其他玩家一般特效的透明度倍率（第 10 輪新增的調整點；remoteSimplify 開啟時才有作用，重要特效不變）。
+   * 預設 1＝和之前完全一樣：量測顯示 11 人同時施放時「強烈遮蓋」只有 3～5%（預算已經先擋掉其他玩家的次要層），
+   * 0.6 和 1 的差距在 0.1 個百分點內，所以不改預設畫面；A 實機覺得太花時可以調低。
+   */
+  remoteAlpha = 1;
+  /** spawn() 期間給 startMesh 用的透明度倍率 */
+  private spawnAlpha = 1;
+
   spawn(key: FxKey, at: Vector3, opt: SpawnOptions = {}): void {
+    const owner = opt.owner ?? "self";
+    this.spawnAlpha = owner !== "self" && this.remoteSimplify && !opt.essential ? this.remoteAlpha : 1;
+    try {
+      this.spawnInner(key, at, opt);
+    } finally {
+      this.spawnAlpha = 1;
+    }
+  }
+
+  private spawnInner(key: FxKey, at: Vector3, opt: SpawnOptions = {}): void {
     this.onSpawn?.(key, at, opt.owner ?? "self");
     const pal = PALETTES[opt.palette ?? "steel"];
     const owner = opt.owner ?? "self";
@@ -1199,6 +1222,7 @@ export class VfxSystem {
       const u = Math.min(1, f.t / f.dur);
       if (f.follow) f.mesh.position.copyFrom(f.follow.getAbsolutePosition()).addInPlace(f.offset);
       f.tick(f, u, dt);
+      if (f.alphaMul < 1) { f.mesh.visibility *= f.alphaMul; for (const l of f.layers) l.visibility *= f.alphaMul; }
       let faded = false;
       if (f.fadeAt !== undefined) {
         const k = Math.max(0, 1 - (f.t - f.fadeAt) / (f.fadeDur ?? 0.18));

@@ -33,7 +33,7 @@ import { ScreenFx } from "../fx/ScreenFx.ts";
 import { CameraFx } from "../fx/CameraFx.ts";
 import { CombatAudio } from "../fx/CombatAudio.ts";
 import { PALETTES } from "../fx/palette.ts";
-import { ELEMENT_PALETTE, scaledTimes, coneApex, skillTimeline, type MonsterAttackFxDef, type BossConeSkillDef, type BossSkillEvent } from "../core/monsterFx.ts";
+import { fxPaletteOf, scaledTimes, coneApex, skillTimeline, type MonsterAttackFxDef, type BossConeSkillDef, type BossSkillEvent } from "../core/monsterFx.ts";
 import { BOSS_SERVER_SKILLS, LATE_HIT_GRACE_S, MIN_REMAINING_S, planBossCast, remainingPlan, type BossCastInfo, type BossPlanEvent } from "../core/bossSync.ts";
 
 export interface CombatFxConfig {
@@ -306,14 +306,20 @@ export class CombatFx {
    * essential：整個技能都是重要戰鬥特效（例如敵方 Boss 技能），不因距離或畫面外省略。
    * 另外：投射物或「目標處」特效如果落在本地玩家附近（1.5 m 內），自動視為重要特效。
    */
-  playSkill(actorId: string, skill: SkillDef, clip: ClipTiming, rate = 1, hooks: SkillHooks = {}, o: { essential?: boolean } = {}): SkillFxHandle | null {
+  playSkill(actorId: string, skill: SkillDef, clip: ClipTiming, rate = 1, hooks: SkillHooks = {},
+    o: { essential?: boolean; /** 多人：同一次施放的唯一編號（例如伺服器 cast 的序號）。重複收到時不重播，回傳原本的 handle */ castKey?: string | number } = {}): SkillFxHandle | null {
     const st = this.actors.get(actorId);
     if (!st) return null;
+    const dk = o.castKey !== undefined ? `${actorId}|${o.castKey}` : null;
+    if (dk) {
+      const prev = this.recentCasts.get(dk);
+      if (prev && this.now - prev.at < 5) { this.dedupeStats.skills++; return prev.handle; }
+    }
     for (const p of this.playing) if (p.actorId === actorId) this.cancelPlaying(p);
     const tl = new SkillTimeline(skill, clip, rate);
     const p: Playing = { actorId, skill, tl, hooks, cancelled: false, essential: !!o.essential, group: ++this.groupSeq };
     this.playing.push(p);
-    return {
+    const handle: SkillFxHandle = {
       timeline: tl,
       hitstop: (ms) => tl.hitstop(ms),
       cancel: (co) => this.cancelPlaying(p, co),
@@ -321,6 +327,18 @@ export class CombatFx {
         return tl.done || p.cancelled;
       },
     };
+    if (dk) this.rememberCast(dk, handle);
+    return handle;
+  }
+
+  private readonly recentMonsterCasts = new Map<string, { at: number; handle: { cancel(o?: { fade?: number }): void } }>();
+  /** 多人去重：最近 5 秒內播過的施放（castKey） */
+  private readonly recentCasts = new Map<string, { at: number; handle: SkillFxHandle }>();
+  /** 統計：重複收到而沒有重播的次數（E2E／除錯） */
+  readonly dedupeStats = { skills: 0, monsterAttacks: 0 };
+  private rememberCast(key: string, handle: SkillFxHandle): void {
+    this.recentCasts.set(key, { at: this.now, handle });
+    if (this.recentCasts.size > 256) for (const [k, v] of this.recentCasts) { if (this.now - v.at >= 5 || this.recentCasts.size > 256) this.recentCasts.delete(k); else break; }
   }
 
   /** 普通攻擊（沒有技能定義時）：拖尾 seconds 秒＋揮擊音效 */
@@ -524,7 +542,14 @@ export class CombatFx {
       /** 多人：伺服器給的危險範圍（中心 m、半徑 m、顯示 from～until 秒，已含倍率）；有給就不用配方的固定值 */
       zone?: { centre: { x: number; z: number }; radius: number; from: number; until: number };
       /** 多人：伺服器的命中時間（秒，已含倍率） */
-      hitTime?: number } = {}): { cancel(o?: { fade?: number }): void } {
+      hitTime?: number;
+      /** 多人：同一次攻擊的唯一編號；重複收到時不重播 */
+      castKey?: string | number } = {}): { cancel(o?: { fade?: number }): void } {
+    const mk = o.castKey !== undefined ? `m|${o.castKey}` : null;
+    if (mk) {
+      const prev = this.recentMonsterCasts.get(mk);
+      if (prev && this.now - prev.at < 5) { this.dedupeStats.monsterAttacks++; return prev.handle; }
+    }
     const ago = Math.max(0, o.startedAgo ?? 0);
     const t0 = this.now - ago;
     const tm = scaledTimes(def, o.rate ?? 1);
@@ -537,7 +562,12 @@ export class CombatFx {
     const hitAt = o.hitTime ?? tm.hitTime;
     if (ago - hitAt <= LATE_HIT_GRACE_S) this.monsterEvents.push({ at: t0 + hitAt, kind: "hit", atk });
     else this.bossSyncStats.skipped++;
-    return { cancel: (co?: { fade?: number }) => { if (atk.cancelled) return; atk.cancelled = true; this.cancelStats.cancels++; this.cancelStats.faded += this.vfx.fadeGroup(atk.group, co?.fade ?? 0.18); } };
+    const mh = { cancel: (co?: { fade?: number }) => { if (atk.cancelled) return; atk.cancelled = true; this.cancelStats.cancels++; this.cancelStats.faded += this.vfx.fadeGroup(atk.group, co?.fade ?? 0.18); } };
+    if (mk) {
+      this.recentMonsterCasts.set(mk, { at: this.now, handle: mh });
+      if (this.recentMonsterCasts.size > 256) for (const [k, v] of this.recentMonsterCasts) { if (this.now - v.at >= 5 || this.recentMonsterCasts.size > 256) this.recentMonsterCasts.delete(k); else break; }
+    }
+    return mh;
   }
 
   /**
@@ -827,6 +857,8 @@ export class CombatFx {
     this.monsterEvents.length = 0;
     this.bossEvents.length = 0;
     this.serverBossEvents.length = 0;
+    this.recentCasts.clear();
+    this.recentMonsterCasts.clear();
     for (const st of this.actors.values()) st.trail?.dispose();
     this.actors.clear();
     this.vfx.dispose();
@@ -838,7 +870,7 @@ export class CombatFx {
   // ------------------------------------------------------------------ 內部
 
   private runBossEvent(e: BossSkillEvent, r: BossSkillRun, late: number): void {
-    const d = r.def; const pal = ELEMENT_PALETTE[d.element];
+    const d = r.def; const pal = fxPaletteOf(d);
     const pos = r.src.position(); const yaw = r.src.yaw();
     const apex2 = coneApex(d, pos, yaw); const apex = this.groundPoint(apex2.x, apex2.z);
     const radius = r.o.radius ?? d.cone.radius; const angle = r.o.angleDeg ?? d.cone.angleDeg;
@@ -887,7 +919,7 @@ export class CombatFx {
     if (c.shape === "circle") {
       const d = map?.slam;
       if (!d) return;
-      const pal = ELEMENT_PALETTE[d.element];
+      const pal = fxPaletteOf(d);
       const centre = this.groundPoint(c.centre.x, c.centre.z);
       const zs = d.telegraph ? c.radius / d.telegraph.radius : 1;
       if (e.kind === "windup" && d.windup) {
@@ -903,7 +935,7 @@ export class CombatFx {
     }
     const d = map?.cone;
     if (!d) return;
-    const pal = ELEMENT_PALETTE[d.element];
+    const pal = fxPaletteOf(d);
     const yaw = c.yaw;
     const apex = this.groundPoint(c.centre.x, c.centre.z);
     const angle = c.angleDeg ?? d.cone.angleDeg;
@@ -939,10 +971,11 @@ export class CombatFx {
   }
 
   private runMonsterEvent(kind: "windup" | "telegraph" | "hit", a: MonsterAttackRun, late: number): void {
-    const d = a.def; const pal = ELEMENT_PALETTE[d.element];
+    const d = a.def; const pal = fxPaletteOf(d);
     const pos = a.src.position(); const y = a.src.yaw();
     const f = new Vector3(Math.sin(y), 0, Math.cos(y));
-    const front = (k: number) => this.groundPoint(pos.x + f.x * k, pos.z + f.z * k);
+    // side：怪物自己的右方（+X）偏移；右方向量＝(cos y, 0, −sin y)
+    const front = (k: number, s = 0) => this.groundPoint(pos.x + f.x * k + Math.cos(y) * s, pos.z + f.z * k - Math.sin(y) * s);
     if (kind === "windup" && d.windup) {
       const w = d.windup;
       const at = w.attach === "ground" ? front(0) : w.attach === "front" ? front(d.reach * 0.6).addInPlaceFromFloats(0, 0.5 * d.scale, 0)
@@ -958,10 +991,11 @@ export class CombatFx {
       const tgt = a.target?.() ?? null;
       // 伺服器範圍技能：地面衝擊放在伺服器給的圓心（與預警圈同一點）
       const zc = a.zone ? this.groundPoint(a.zone.centre.x, a.zone.centre.z) : null;
-      const at = tgt ?? (zc ? zc.add(new Vector3(0, 0.5 * Math.min(d.scale, 1.2), 0)) : front(d.reach).addInPlaceFromFloats(0, 0.5 * Math.min(d.scale, 1.2), 0));
+      const at = tgt ?? (zc ? zc.add(new Vector3(0, 0.5 * Math.min(d.scale, 1.2), 0)) : front(d.reach, d.side ?? 0).addInPlaceFromFloats(0, 0.5 * Math.min(d.scale, 1.2), 0));
       this.hit(at, d.impact, { owner: a.self ? "self" : a.owner, palette: pal, essential: a.self, shake: a.self ? d.shake : 0, sfx: d.sfx });
       if (d.ground?.length) {
-        const g = zc ?? this.groundPoint(at.x, at.z);
+        // 有 side 的砸地攻擊（武器落點固定）：地面特效放在武器落點，不跟著目標
+        const g = zc ?? (d.side !== undefined ? front(d.reach, d.side) : this.groundPoint(at.x, at.z));
         const zs = a.zone && d.telegraph ? a.zone.radius / d.telegraph.radius : 1;
         for (const k of d.ground) this.spawnFor(a.owner, k, g, { palette: pal, yaw: y, scale: d.scale * 0.8 * zs, essential: a.self || !!d.telegraph || !!a.zone });
       }

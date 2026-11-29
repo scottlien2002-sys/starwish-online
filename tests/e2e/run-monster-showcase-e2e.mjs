@@ -21,7 +21,13 @@ const EXPECT = {
   M008: { joints: 10, tris: [10000, 4500] }, M009: { joints: 14, tris: [10000, 4500] }, M010: { joints: 29, tris: [12000, 5000] },
   M011: { joints: 11, tris: [10000, 4500] }, M012: { joints: 14, tris: [12000, 5000] }, M013: { joints: 24, tris: [14000, 6000] },
   M014: { joints: 16, tris: [18000, 8000] }, M014v1: { joints: 16, tris: [18000, 8000] },
+  // 第 10 輪：星芽原野 M002～M007（已驗收版本；HQ／Lite 同面數、Lite 貼圖較小）、M011 V1.1（只改 Death）
+  M002: { joints: 26, tris: [9756, 9756] }, M003: { joints: 19, tris: [9754, 9754] }, M004: { joints: 32, tris: [9737, 9737] },
+  M005: { joints: 26, tris: [9794, 9794] }, M006: { joints: 26, tris: [9528, 9528] }, M007: { joints: 29, tris: [9463, 9463] },
+  M011v11: { joints: 11, tris: [10000, 4500] },
 };
+// 星芽原野攻擊特效落點（monsterFx.ts FIELD_ATTACK_FX：reach／side；沒有目標時特效放在這裡）
+const FIELD_FX = { M002: [0, 0.82, 0.55], M003: [0, 0.7, 0.52], M004: [0, 0.58, 0.5], M005: [0, 0.82, 0.5], M006: [0, 0.97, 0.55], M007: [0.34, 1.27, 1.05] };
 const ALIVE_MIN_Y = -0.02;   // 2 cm：肉眼看得出的穿地才算失敗（毫米級不追）
 const DEATH_MIN_Y = -0.04;
 const HOVER_ALIVE = new Set(["Idle", "Move", "Run", "Attack", "Hurt"]);
@@ -47,7 +53,7 @@ for (const name of browsers) {
     await page.waitForFunction(() => window.__mshow?.ready === true, null, { timeout: 120000 });
     const list = await page.evaluate(() => window.__mshow.list());
     await page.evaluate(() => window.__mshow.showUi(false));   // 截圖不要被按鈕擋住
-    check("list", list.length === 8, list.map((e) => e.key));
+    check("list", list.length === 15, list.map((e) => e.key));
     check("M014_official_V1_1", list.find((e) => e.key === "M014")?.version === "V1.1" && list.find((e) => e.key === "M014v1")?.version === "V1", list);
     const qualities = name === "chromium" ? ["hq", "lite"] : ["hq", "lite"];
     for (const e of list) {
@@ -239,6 +245,39 @@ for (const name of browsers) {
         await page.evaluate(([s, oo, tt]) => { window.__mshow.view(Math.PI / 2 - 0.9, 0.95, 18, 1.5); const e = window.__mshow.serverCast(s, oo); let n = Math.round((tt - (oo.ago ?? 0)) * 60); while (n-- > 0) window.__mshow.step(1 / 60); window.__mshow.render(); return e; }, [skill, o, at]);
         await shot(`server_${label}`);
       }
+    }
+    // ---------------------------------------------------------------- 第 10 輪：M011 V1.1 Death、星芽原野攻擊特效落點與時間
+    {
+      const d1 = await page.evaluate(async () => { await window.__mshow.load("M011", "hq"); window.__mshow.pose("Death", 0); return window.__mshow.minY(); });
+      const d2 = await page.evaluate(async () => { await window.__mshow.load("M011v11", "hq"); const a = []; for (const t of [0, 0.2, 0.4, 0.62, 1.0, 1.6]) { window.__mshow.pose("Death", t); a.push(Math.round(window.__mshow.minY() * 1000) / 1000); } return a; });
+      run.results.m011Death = { v1Start: d1, v11: d2 };
+      check("M011v11_death_starts_hovering", d2[0] >= 0.5 && d2[1] >= 0.5 && d2[3] < 0.05 && d2[5] >= -0.04, { v1Start: d1, v11: d2 });
+      check("M011v1_death_start_on_floor_documented", d1 < 0.05, d1);
+      const fieldFx = {};
+      for (const [id, [sx, rz, ht]] of Object.entries(FIELD_FX)) {
+        const r = await page.evaluate(async ([key, sx_, rz_, ht_]) => {
+          await window.__mshow.load(key, "hq");
+          window.__mshow.setFx(true);
+          window.__mshow.setClip("Attack");
+          const near_ = (m) => Math.abs(m.pos[0] - sx_) < 0.06 && Math.abs(m.pos[2] - rz_) < 0.06;
+          let before = 0, after = 0, keys = [];
+          const n = Math.round((ht_ + 0.05) * 60);
+          for (let i = 1; i <= n; i++) {
+            window.__mshow.step(1 / 60);
+            const act = window.__mshow.fxDebug().mesh;
+            if (i === Math.round((ht_ - 0.05) * 60)) before = act.filter(near_).length;
+            if (i === n) { after = act.filter(near_).length; keys = act.filter(near_).map((m) => m.key); }
+          }
+          const weapon = key === "M007" ? window.__mshow.lowestFront("Attack", ht_) : null;
+          return { before, after, keys, weapon };
+        }, [id, sx, rz, ht]);
+        fieldFx[id] = r;
+        check(`${id}_attack_fx_at_hit`, r.before === 0 && r.after >= 1, r);
+      }
+      // 王冠重錘兔：錘子在命中時間真的在特效落點（驗證 glTF→Babylon 左右鏡像換算）
+      const w = fieldFx.M007?.weapon;
+      check("M007_hammer_at_fx_point", w && Math.abs(w[0] - 0.34) < 0.12 && Math.abs(w[2] - 1.27) < 0.12 && w[1] < 0.06, w);
+      run.results.fieldAttackFx = fieldFx;
     }
     // ---------------------------------------------------------------- 錯誤
     const errs = [...run.errors, ...(await page.evaluate(() => window.__mshow.errors))];

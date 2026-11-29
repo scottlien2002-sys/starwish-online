@@ -27,7 +27,8 @@ const SFX_REC: Record<SfxKey, true> = {
   swish: true, swishHeavy: true, staffSwing: true, hit: true, hitHeavy: true, crit: true, cast: true, bolt: true, magicHit: true, explosion: true,
   groundImpact: true, charge: true, release: true, jump: true, land: true, whirl: true, shieldBash: true, heal: true,
 };
-const PAL_REC: Record<Palette, true> = { steel: true, azure: true, star: true, gold: true, rose: true, tide: true, ember: true, leaf: true, radiant: true, umbra: true };
+const PAL_REC: Record<Palette, true> = { steel: true, azure: true, star: true, gold: true, rose: true, tide: true, ember: true, leaf: true, radiant: true, umbra: true,
+  forge: true, holy: true, jester: true, meadow: true };
 const CLASS_REC: Record<ClassId, true> = { novice: true, swordsman: true, knight: true, blacksmith: true, mage: true, priest: true, clown: true };
 export const FX_KEY_LIST = Object.freeze(Object.keys(FX_REC) as FxKey[]);
 export const SFX_KEY_LIST = Object.freeze(Object.keys(SFX_REC) as SfxKey[]);
@@ -135,7 +136,7 @@ export const CLASS_KITS: readonly ClassKit[] = Object.freeze([
     motionNotes: "穩、重、站姿寬；盾在前，出手幅度比劍士小。",
   },
   {
-    id: "blacksmith", label: "鐵匠", palette: "gold", accent: "rose",
+    id: "blacksmith", label: "鐵匠", palette: "forge", accent: "gold",
     weapons: [W("twoHand", "重錘（規劃）", "blunt", null), W("mainHand", "斧（規劃）", "blade", null)],
     anims: [
       slot("blacksmith", "basicCombo", "錘擊連段", "forward"),
@@ -148,7 +149,7 @@ export const CLASS_KITS: readonly ClassKit[] = Object.freeze([
     motionNotes: "慢起手、重落地；每次命中都有地面衝擊感。",
   },
   {
-    id: "mage", label: "法師", palette: "azure", accent: "star",
+    id: "mage", label: "法師", palette: "star", accent: "azure",
     weapons: [W("mainHand", "法杖（規劃）", "none", "staff"), W("floating", "魔導書（規劃）", "none", null, "hand.L")],
     anims: [
       slot("mage", "basicCombo", "法杖輕擊", "none"),
@@ -161,7 +162,7 @@ export const CLASS_KITS: readonly ClassKit[] = Object.freeze([
     motionNotes: "上半身主導、腳步少；詠唱時手勢清楚，釋放有後座。",
   },
   {
-    id: "priest", label: "祭司", palette: "gold", accent: "star",
+    id: "priest", label: "祭司", palette: "holy", accent: "gold",
     weapons: [W("mainHand", "權杖（規劃）", "none", "staff"), W("floating", "聖典（規劃）", "none", null, "hand.L")],
     anims: [
       slot("priest", "basicCombo", "權杖輕擊", "none"),
@@ -174,7 +175,7 @@ export const CLASS_KITS: readonly ClassKit[] = Object.freeze([
     motionNotes: "柔和、對稱、向上；治療動作節奏慢，避免攻擊性姿勢。",
   },
   {
-    id: "clown", label: "小丑", palette: "rose", accent: "star",
+    id: "clown", label: "小丑", palette: "jester", accent: "rose",
     weapons: [W("mainHand", "短刀（規劃）", "blade", "sword"), W("floating", "撲克牌／道具（規劃）", "none", null, "hand.L")],
     anims: [
       slot("clown", "basicCombo", "快速連擊", "forward"),

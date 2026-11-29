@@ -186,6 +186,18 @@ function main(): void {
         });
       return;
     }
+    // ?lab=classfx：六大職業技能特效辨識度＋多人同時施放檢查（Claude C 第 10 輪）&tier=high|medium|low&manual=1
+    if (lab === "classfx") {
+      document.body.classList.add("lab-mode");
+      void import("./combat-vfx/lab/ClassFxLab.ts")
+        .then((m) => m.startClassFxLab(canvas, hudRoot))
+        .then(() => hideBoot())
+        .catch((err: unknown) => {
+          console.error(err);
+          fail(`職業特效測試頁載入失敗：${err instanceof Error ? err.message : String(err)}`);
+        });
+      return;
+    }
     // ?lab=monsters：怪物展示測試頁（Claude C；星廢垃圾場 M008～M014、M014 V1.1 集中驗收）&m=M008&q=hq|lite&clip=Idle&fx=0&manual=1
     if (lab === "monsters") {
       document.body.classList.add("lab-mode");
