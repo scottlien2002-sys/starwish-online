@@ -468,6 +468,7 @@ export async function startMonsterShowcaseLab(canvas: HTMLCanvasElement, hudRoot
     fxHandle?.cancel();
     fxHandle = null;
     resetServer();
+    fx.vfx.clear();   // 展示頁：上一次施放留下的地裂不要混進這次畫面
     bossYaw = ((o.yawDeg ?? 0) * Math.PI) / 180;
     cur.root.rotation.y = bossYaw;
     clip = clipName;
