@@ -33,11 +33,25 @@ if (TLS) {
 }
 const TAG = process.env.MP_E2E_TAG ?? "";
 const VIDEO = process.env.MP_E2E_VIDEO === "1";
-const srv = spawn(process.execPath, [resolve("multiplayer/server/main.ts")], { env: { ...process.env, ...tlsEnv, PORT: String(PORT), MP_GRACE_MS: "20000" }, stdio: ["ignore", "pipe", "pipe"] });
+// Stage 8.7 RC2 測試部署（Claude A）：MP_E2E_REMOTE_SERVER＝已部署的伺服器（例如 https://xxx.onrender.com）→ 不在測試機啟動伺服器，
+// 前端直接連那台（wss／ws 依網址），/metrics 也讀那台。沒設定時與原本相同
+const REMOTE = (process.env.MP_E2E_REMOTE_SERVER ?? "").replace(/\/$/, "");
+results.remoteServer = REMOTE || null;
+const srv = REMOTE ? { kill() {}, stdout: { on() {} }, stderr: { on() {} } } : spawn(process.execPath, [resolve("multiplayer/server/main.ts")], { env: { ...process.env, ...tlsEnv, PORT: String(PORT), MP_GRACE_MS: "20000" }, stdio: ["ignore", "pipe", "pipe"] });
 let srvLog = "";
 srv.stdout.on("data", (d) => (srvLog += d));
 srv.stderr.on("data", (d) => (srvLog += d));
-for (let i = 0; i < 200 && !srvLog.includes("listening"); i++) await sleep(50);
+if (REMOTE) {
+  // 免費主機休眠時喚醒約 1 分鐘：先打 /health 等它醒來
+  for (let i = 0; i < 60; i++) {
+    const h = await fetch(`${REMOTE}/health`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (h?.ok) {
+      results.remoteHealth = h;
+      break;
+    }
+    await sleep(5000);
+  }
+} else for (let i = 0; i < 200 && !srvLog.includes("listening"); i++) await sleep(50);
 // MP_E2E_SITE：測試已發布的預覽網址（例如 GitHub Pages 的 /preview-mp81）；MP_E2E_ROOT＋MP_E2E_PATH：本機模擬 gh-pages 目錄
 const site = process.env.MP_E2E_SITE
   ? { url: process.env.MP_E2E_SITE.replace(/\/$/, ""), close: () => {} }
@@ -51,13 +65,34 @@ const pw = await loadPlaywright();
 const browser = await pw[browserName].launch(
   TLS && browserName === "chromium" ? { args: ["--ignore-certificate-errors", "--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessSendPreflights,PrivateNetworkAccessRespectPreflightResults"] } : {},
 );
+// MP_E2E_SPOOF_SITE（Stage 8.7 RC2）：已部署的伺服器只接受 GitHub Pages 的來源（MP_ALLOWED_ORIGINS）。
+// 前端還沒公開前，用 Playwright 攔截「這個網址底下的所有請求」改由本機 dist 回應，瀏覽器的來源就是 Pages 網址。
+// 只在測試用的瀏覽器內，不會寫入 gh-pages、不會新增公開預覽
+const SPOOF = (process.env.MP_E2E_SPOOF_SITE ?? "").replace(/\/$/, "");
+results.spoofSite = SPOOF || null;
+if (SPOOF) {
+  const orig = browser.newContext.bind(browser);
+  browser.newContext = async (o) => {
+    const c = await orig(o);
+    await c.route(`${SPOOF}/**`, async (route) => {
+      const u = route.request().url().slice(SPOOF.length);
+      const r = await route.fetch({ url: `${site.url}${u}` });
+      await route.fulfill({ response: r });
+    });
+    return c;
+  };
+}
+const pageUrl = SPOOF || site.url;
 const metrics = async () => {
+  if (REMOTE) return (await fetch(`${REMOTE}/metrics`)).json();
   if (!TLS) return (await fetch(`http://127.0.0.1:${PORT}/metrics`)).json();
   const out = execFileSync("curl", ["-sk", `https://127.0.0.1:${PORT}/metrics`]).toString();
   return JSON.parse(out);
 };
 
-const base = `${site.url}/?play=world&mp=1&lod=lite&quality=low&newgame=1&server=${TLS ? "wss" : "ws"}://127.0.0.1:${PORT}/ws`;
+const base = REMOTE
+  ? `${pageUrl}/?play=world&mp=1&lod=lite&quality=low&newgame=1&server=${REMOTE.replace(/^https:/, "wss:").replace(/^http:/, "ws:")}/ws`
+  : `${site.url}/?play=world&mp=1&lod=lite&quality=low&newgame=1&server=${TLS ? "wss" : "ws"}://127.0.0.1:${PORT}/ws`;
 const players = [];
 const T0 = Date.now();
 let videoT0 = 0;

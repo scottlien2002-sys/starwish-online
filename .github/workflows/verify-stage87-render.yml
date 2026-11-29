@@ -1,0 +1,114 @@
+name: Stage 8.7 RC2 real-server verify (Claude A; CI, not iPhone)
+
+# 只在 verify/stage87-rc2-render 分支：RC2 前端（與部署 commit 302d528 完全相同的 src／public）對「已部署的伺服器」跑真實雙人測試。
+# - verify-target.txt：SERVER=<Render 網址>（https://…onrender.com）；SERVER=local＝在測試機啟動同一份伺服器做自我測試（驗證測試工具）
+# - 伺服器只接受 GitHub Pages 來源：瀏覽器內攔截 Pages 網址、改由本機 dist 回應（不寫 gh-pages、不新增公開預覽）
+# - 舊多人預覽相容：用已發布的 /preview-mp84/ 連同一台伺服器做冒煙測試（只讀）
+# 不部署、不改 gh-pages、不碰其他部門分支
+on:
+  push:
+    branches: [verify/stage87-rc2-render]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: verify-stage87-render
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Frontend equals the deploy commit (src / public / multiplayer / build config unchanged from 302d528)
+        run: |
+          git fetch -q origin 302d528bdc3483041c18308be8ee08fc2548245a
+          git diff --quiet 302d528bdc3483041c18308be8ee08fc2548245a HEAD -- src public multiplayer index.html vite.config.ts package.json package-lock.json tsconfig.json \
+            && echo "front/back code == 302d528" || { git diff --stat 302d528bdc3483041c18308be8ee08fc2548245a HEAD -- src public multiplayer; echo "::error::code differs from 302d528"; exit 1; }
+      - name: Install
+        run: |
+          npm install --no-audit --no-fund
+          (cd multiplayer && npm install --omit=dev --no-audit --no-fund)
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Target server
+        id: target
+        run: |
+          SERVER=$(grep '^SERVER=' verify-target.txt | cut -d= -f2- | tr -d '[:space:]')
+          if [ "$SERVER" = "local" ] || [ -z "$SERVER" ]; then
+            PORT=2711
+            MP_ALLOWED_ORIGINS=https://scottlien2002-sys.github.io PORT=$PORT nohup node multiplayer/server/main.ts > /tmp/local-server.log 2>&1 &
+            for i in $(seq 1 100); do curl -sf http://127.0.0.1:$PORT/health && break; sleep 0.2; done
+            SERVER=http://127.0.0.1:$PORT
+            echo "mode=local" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=remote" >> "$GITHUB_OUTPUT"
+          fi
+          echo "server=$SERVER" >> "$GITHUB_OUTPUT"
+          echo "server: $SERVER"
+          curl -s --max-time 90 "$SERVER/health" | tee /tmp/health.json || true
+      - name: RC2 frontend x server — n75 + Target Lock + combat + cooldown (Chromium)
+        id: rc2chromium
+        continue-on-error: true
+        env:
+          MP_E2E_N75: "1"
+          MP_E2E_TAG: rc2_
+          MP_E2E_REMOTE_SERVER: ${{ steps.target.outputs.server }}
+          MP_E2E_SPOOF_SITE: https://scottlien2002-sys.github.io/starwish-online/preview-stage75-novice
+        run: node tests/e2e/run-mp-e2e.mjs dist chromium
+      - name: RC2 frontend x server — same flow (WebKit)
+        id: rc2webkit
+        if: always()
+        continue-on-error: true
+        env:
+          MP_E2E_N75: "1"
+          MP_E2E_TAG: rc2wk_
+          MP_E2E_REMOTE_SERVER: ${{ steps.target.outputs.server }}
+          MP_E2E_SPOOF_SITE: https://scottlien2002-sys.github.io/starwish-online/preview-stage75-novice
+        run: node tests/e2e/run-mp-e2e.mjs dist webkit
+      - name: RC2 skipped-scenario retry (Chromium, second run — skipped items stay skipped, never counted as passed)
+        id: rc2retry
+        if: always()
+        continue-on-error: true
+        env:
+          MP_E2E_N75: "1"
+          MP_E2E_TAG: rc2r_
+          MP_E2E_REMOTE_SERVER: ${{ steps.target.outputs.server }}
+          MP_E2E_SPOOF_SITE: https://scottlien2002-sys.github.io/starwish-online/preview-stage75-novice
+        run: node tests/e2e/run-mp-e2e.mjs dist chromium
+      - name: Old multiplayer preview compatibility (/preview-mp84/ x server; read only)
+        id: compat
+        if: always() && steps.target.outputs.mode == 'remote'
+        continue-on-error: true
+        env:
+          MP_SMOKE_SITE: https://scottlien2002-sys.github.io/starwish-online/preview-mp84
+          MP_SMOKE_SERVER: ${{ steps.target.outputs.server }}
+        run: |
+          rc=0
+          node tests/e2e/run-mp-compat-smoke.mjs chromium || rc=1
+          node tests/e2e/run-mp-compat-smoke.mjs webkit || rc=1
+          exit $rc
+      - name: Push results branch
+        if: always()
+        run: |
+          mkdir -p /tmp/res
+          cp -r test-results/. /tmp/res/ 2>/dev/null || true
+          rm -rf /tmp/res/mp-e2e/video
+          cp /tmp/health.json /tmp/res/ 2>/dev/null || true
+          tail -50 /tmp/local-server.log > /tmp/res/local-server-tail.txt 2>/dev/null || true
+          echo "{\"commit\":\"${GITHUB_SHA}\",\"mode\":\"${{ steps.target.outputs.mode }}\",\"server\":\"${{ steps.target.outputs.server }}\",\"rc2Chromium\":\"${{ steps.rc2chromium.outcome }}\",\"rc2Webkit\":\"${{ steps.rc2webkit.outcome }}\",\"rc2Retry\":\"${{ steps.rc2retry.outcome }}\",\"compat\":\"${{ steps.compat.outcome }}\"}" > /tmp/res/outcomes.json
+          cd /tmp/res
+          git init -q -b r && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "stage87 rc2 verify ${GITHUB_SHA::7}"
+          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/results/stage87-rc2-verify-${GITHUB_RUN_ID}"
+      - name: Fail if tests failed
+        if: steps.rc2chromium.outcome != 'success' || steps.rc2webkit.outcome != 'success' || steps.compat.outcome == 'failure'
+        run: exit 1
