@@ -1,6 +1,6 @@
 # Claude C → Claude A：星廢垃圾場怪物 M008～M014 完整交付（含給 B、D 的需求）
 
-日期：2026-11-29（V1 交付；同日更新：版本／commit、E2E 結果、M013 精英建議、M014 第二種攻擊 V1.1；第三次更新：施法取消規格、怪物展示測試頁、全動作複查、M014 兩種攻擊特效時間驗證 → §11～§13）
+日期：2026-11-29（V1 交付；同日更新：版本／commit、E2E 結果、M013 精英建議、M014 第二種攻擊 V1.1；第三次更新：施法取消規格、怪物展示測試頁、全動作複查、M014 兩種攻擊特效時間驗證 → §11～§13；第四次更新：**M014 正式採用 V1.1**、配合 D Stage 8.7 的 Boss 伺服器同步 → §15）
 資產分支：`assets/monster-rigs-m008-m014`（從 `assets/monster-rigs-m002-m007` 接續，只有資產、工具與文件，不改遊戲程式）
 特效分支：`feature/combat-vfx-stage3`（C 的戰鬥特效模組，新增屬性特效與 Boss 預警，見 §5）
 原始模型備份：`backup/monster-originals-m008-m014`（使用者 Tripo 原檔，未修改，附 SHA-256）
@@ -17,9 +17,10 @@
 | V1 備份 | V1 | `backup/monster-rigs-m008-m014-v1` | `5f3b44b` | 不再變動 |
 | 原始高精度模型 | 使用者 Tripo 原檔 | `backup/monster-originals-m008-m014`、`art/monsters-jy/source/` | `7bd256a` | 94k～149k 面、4096 貼圖，未修改，附 SHA-256 |
 | 屬性特效＋Boss 重拳預警 | V1 | `feature/combat-vfx-stage3` | `f966b64`＋`dda9de6`（型別修正）＋`6adab4e`（CI 加跑測試） | A 整合 V1 用這個 |
-| M014 第二種攻擊（模型＋動作） | **V1.1（獨立，新檔名）** | `assets/monster-m014-coreblast` | `4d1c35a` | 不影響 V1；A 決定何時採用 |
+| **M014 正式模型（重拳＋核心噴射）** | **V1.1（2026-11-29 使用者指定正式採用）** | `assets/monster-m014-coreblast` | `4d1c35a` | **A 整合 M014 請用 V1.1**；V1 檔案保留不刪 |
 | M014 第二種攻擊（特效＋同步） | V1.1（獨立） | `feature/combat-vfx-m014-coreblast` | `280292e`＋`b179efc`（CI） | 從 `feature/combat-vfx-stage3` 分出，不影響 V1 |
 | 施法取消＋怪物展示測試頁＋核心噴射特效調整 | 特效 V1.2（獨立） | `feature/combat-vfx-cast-cancel` | `c93c67e` | 從 `feature/combat-vfx-m014-coreblast` 分出；見 §11～§13 |
+| **Boss 伺服器同步畫面（D Stage 8.7）** | 特效 V1.3 | `feature/combat-vfx-boss-sync` | `613eddd`（CI 驗證）＋`3bf69bc`（文件、展示頁小修） | 從 `feature/combat-vfx-cast-cancel` 分出；見 §15。**A 統一整合時用這個分支（含 V1.2 全部內容）** |
 
 ### CI 結果（GitHub Actions，桌機 Chromium／WebKit；不是 iPhone）
 
@@ -29,6 +30,7 @@
 | `feature/combat-vfx-stage3`（V1） | 46176521593（`6adab4e`） | ✅ | ✅ 37／37（含新測試 5 項） | ✅ | ✅ failures 0 | ✅ failures 0 | 暫停（hold） |
 | `feature/combat-vfx-m014-coreblast`（V1.1） | 46176519258（`b179efc`） | ✅ | ✅ 40／40（含新測試 8 項） | ✅ | ✅ failures 0 | ✅ failures 0 | 暫停（hold） |
 | `feature/combat-vfx-cast-cancel`（§11～§13） | 46205831709（`c93c67e`） | ✅ | ✅ 40／40 | ✅ | ✅ failures 0 | ✅ failures 0；**怪物展示頁 E2E 203／203（Chromium）＋203／203（WebKit）** | 暫停（hold） |
+| `feature/combat-vfx-boss-sync`（§15） | 46214715565（`613eddd`） | ✅ | ✅ 46／46 | ✅ | ✅ failures 0 | ✅ failures 0；**展示頁 223／223（Chromium）＋223／223（WebKit）**；**D 事件比對 3011 項錯誤 0** | 暫停（hold） |
 
 - E2E 兩組合計 709 項檢查通過（戰鬥特效 340＋n75 相容 369，與 Stage 7.5 相同項目，沒有退步）。n75 的「武器碰到兜帽」警告是 A 的舊項目，不是這次造成的。
 - 測試結果檔：`results/combat-vfx-<run>` 分支。
@@ -50,7 +52,7 @@
 | M011 | 回收無人機 RecycleDrone | 16 | 光 | 一般 | `m011/M011_RecycleDrone_Rig_V1_{HQ,Lite}.glb` | 🆕 同上 |
 | M012 | 垃圾堆巨人 JunkGiant | 17～18 | 木 | 一般 | `m012/M012_JunkGiant_Rig_V1_{HQ,Lite}.glb` | 🆕 同上 |
 | M013 | 廢鐵鐮螂 ScrapMantis | 19 | 暗 | 一般（**精英與否待 A 決定**） | `m013/M013_ScrapMantis_Rig_V1_{HQ,Lite}.glb` | 🆕 同上 |
-| M014 | 廢棄機甲王 ScrapMechKing | 20 | 火 | **Boss** | `m014/M014_ScrapMechKing_Rig_V1_{HQ,Lite}.glb` | 🆕 同上 |
+| M014 | 廢棄機甲王 ScrapMechKing | 20 | 火 | **Boss** | **正式：`m014/M014_ScrapMechKing_Rig_V1_1_{HQ,Lite}.glb`**（V1 檔案保留） | 🆕 同上（V1.1 正式採用） |
 
 - 名稱、等級、屬性、造型以正式美術圖（提案 A）為準。造型、配色、主要形狀都沒有改；只做縮放、轉正、原點、骨架、權重、動畫。
 - `manifest.json` 已加入 14 個新檔案。
@@ -200,7 +202,8 @@ if (def) fx.monsterAttack(def, { position: () => m.pos, yaw: () => m.yaw },
 - M010 下顎只能小幅張合（閉嘴模型沒有口腔）。
 - M012 腿部石塊與桶底交界、M013 鐮刀根部，在近距離有接縫（遊戲鏡頭距離不明顯）。
 - M013：C 建議 Lv19 暗屬性精英（§0.1），數值待 A 確認。
-- M014 第二種攻擊：已做 V1.1（§10），正式數值待 A 確認。
+- M014：正式採用 V1.1（§10、§15），兩招的正式數值待 A 確認。
+- Boss 多人畫面：用 D 的事件格式在展示頁與比對測試驗證；真正連線的遊戲畫面要 A 接上後驗收（未驗證）。
 
 ## 10. M014 第二種攻擊「魔導核心噴射」（V1.1，獨立開發）
 
@@ -311,3 +314,17 @@ if (def) fx.monsterAttack(def, { position: () => m.pos, yaw: () => m.yaw },
   - Boss 取消：伺服器送 Boss 技能取消（被打斷、死亡）時，客戶端呼叫 `cancel()`，預警會 0.18 秒淡出、不再出現噴射與命中。
   - 玩家施放取消：照 §11，不用改。
   - 命中時間與事件表與 §10 相同，展示頁 E2E 已驗證時間一致。
+
+## 15. M014 正式採用 V1.1＋配合 D Stage 8.7 的 Boss 伺服器同步（`feature/combat-vfx-boss-sync`）
+
+完整交接：`docs/combat-vfx/BOSS_SYNC_STAGE8_7.md`（同分支；Project `claude/Starwish_Stage8_7_BossSync_Handoff_ClaudeC_to_A_D_B.md`）。重點：
+- **M014 正式模型＝V1.1**（`M014_ScrapMechKing_Rig_V1_1_{HQ,Lite}.glb`，8 組動作）。模型沒有重做；V1 檔案保留。
+- 新 API `CombatFx.bossCast(cast, src)`／`BossCastSync`（A 每格 `sync(net.bossCastsActive())`）：
+  - 重拳震地：預警圈的中心、半徑、顯示時間、命中時間全部讀伺服器 `boss` 事件（`cx／cz／rad／tf／tu／hs`），不再用固定 4.1 m／0.83 m。
+  - 魔導核心噴射：扇形頂點、方向、半徑、全角、預警、噴射開始、三段命中都跟伺服器一致；範圍開始時鎖定。
+  - 晚加入／重連：依「伺服器現在 − st」只畫剩下的部分，不從頭播；同一個 bc 不重播；動作從「已過時間 × 倍率」開始。
+  - 取消：沿用 §11 的 0.18 秒淡出。
+- 單機：舊的 `monsterAttack()`／`bossSkill()` 不帶新參數時行為不變（原本的 E2E 全部通過）。
+- 自動比對：CI 唯讀取出 D 的 `BossDirector` 產生事件，與 C 的解碼、時間計畫、範圍判定逐項比對：**3011 項錯誤 0**（D `561aba6`）。
+- 給 B：範圍依伺服器事件，地圖不用改；A 的正式半徑若變大，Boss 出生點離牆距離再依新半徑調整。
+- **iPhone 實機、正式遊戲內多人畫面：未驗證。**
