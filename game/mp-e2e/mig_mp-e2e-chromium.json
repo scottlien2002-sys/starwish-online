@@ -1,0 +1,488 @@
+{
+  "browser": "chromium",
+  "checks": [
+    {
+      "name": "兩位玩家進入同一個星芽村房間",
+      "ok": true,
+      "detail": {
+        "room": "village-1"
+      }
+    },
+    {
+      "name": "A 看見 B 的 3D 角色（C1.0-B5b 合併渲染、女、粉紅髮色已套用、法杖）",
+      "ok": true,
+      "detail": {
+        "id": 2,
+        "name": "小願",
+        "loaded": true,
+        "state": "Idle",
+        "pos": [
+          10.8,
+          6.3
+        ],
+        "yaw": -2.094,
+        "link": 1,
+        "parts": 0,
+        "file": "novice_c10b5b_female_remote.glb",
+        "weapon": "staff",
+        "hairTinted": 10888,
+        "lod": "near",
+        "hairColor": "#c0408a",
+        "gender": "female"
+      }
+    },
+    {
+      "name": "B 看見 A 的 3D 角色（C1.0-B5b 合併渲染、男、深棕髮色已套用、短劍）",
+      "ok": true,
+      "detail": {
+        "id": 1,
+        "name": "阿星",
+        "loaded": true,
+        "state": "Idle",
+        "pos": [
+          6.2,
+          10.8
+        ],
+        "yaw": -2.618,
+        "link": 1,
+        "parts": 0,
+        "file": "novice_c10b5b_male_remote.glb",
+        "weapon": "sword",
+        "hairTinted": 13680,
+        "lod": "near",
+        "hairColor": "#3a2a1a",
+        "gender": "male"
+      }
+    },
+    {
+      "name": "本地角色外觀以伺服器資料建立（B 是女性、法杖；不是 Tripo 零件）",
+      "ok": true,
+      "detail": {
+        "gender": "female",
+        "ap": {
+          "hair": "hair01",
+          "hairColor": "#c0408a",
+          "weapon": "staff"
+        },
+        "modular": false
+      }
+    },
+    {
+      "name": "一般移動沒有跳躍按鈕",
+      "ok": true
+    },
+    {
+      "name": "星芽村正式美術（Claude B Stage 6.7：Tripo NPC、N008 佈告欄、洛恩）載入完成",
+      "ok": true,
+      "detail": {
+        "art": "loaded"
+      }
+    },
+    {
+      "name": "B 看到 A 跑步（Run 動畫）",
+      "ok": true,
+      "detail": {
+        "states": [
+          "Idle",
+          "Run"
+        ]
+      }
+    },
+    {
+      "name": "遠端移動沒有瞬移（取樣間最大位移 < 5 m/s 對應距離的 2 倍）",
+      "ok": true,
+      "detail": {
+        "samples": 5,
+        "maxStepM": 1,
+        "maxApparentSpeed": 1.64,
+        "midState": "Run",
+        "midYaw": 1.883
+      }
+    },
+    {
+      "name": "A 停下後 B 看到 Idle",
+      "ok": true,
+      "detail": {
+        "state": "Idle"
+      }
+    },
+    {
+      "name": "B 看到 A 朝東跑（跑步中 yaw≈90°）且停下後朝向＝伺服器朝向",
+      "ok": true,
+      "detail": {
+        "lastRunYaw": 1.576,
+        "remoteYaw": 1.571,
+        "serverYaw": 1.571
+      }
+    },
+    {
+      "name": "B 畫面中 A 的位置＝伺服器權威位置（< 5 cm）",
+      "ok": true,
+      "detail": {
+        "errCm": 0
+      }
+    },
+    {
+      "name": "A 本地預測位置＝伺服器位置（< 5 cm）",
+      "ok": true,
+      "detail": {
+        "errCm": 0
+      }
+    },
+    {
+      "name": "N009 洛恩巡邏：兩位玩家看到的位置一致（< 0.5 m，伺服器時間）",
+      "ok": true,
+      "detail": {
+        "a": {
+          "x": 9.720492511728036,
+          "z": -4.706593813942222,
+          "paused": false
+        },
+        "b": {
+          "x": 9.803757823269363,
+          "z": -4.530599578718557,
+          "paused": true
+        },
+        "gapM": 0.1946974137939096,
+        "server": {
+          "patrolT": 1795944731.541,
+          "at": 1795944731541,
+          "paused": false,
+          "tx": 0,
+          "tz": 0
+        }
+      }
+    },
+    {
+      "name": "A 走入南門自動到星芽原野（伺服器換房間）",
+      "ok": true,
+      "detail": {
+        "room": "starsprout-1"
+      }
+    },
+    {
+      "name": "留在村莊的 B 看不到已到原野的 A（不同地圖互不可見）",
+      "ok": true,
+      "detail": {
+        "remotes": []
+      }
+    },
+    {
+      "name": "換地圖後 A 外觀與角色保留（同一玩家、髮色與短劍套用）",
+      "ok": true,
+      "detail": {
+        "pid": 1,
+        "look": {
+          "weapon": "sword",
+          "hairTinted": 1
+        }
+      }
+    },
+    {
+      "name": "A、B 都在星芽原野，互相看見",
+      "ok": true,
+      "detail": {
+        "room": "starsprout-1"
+      }
+    },
+    {
+      "name": "原野七種怪物 27 隻：兩支手機與伺服器一致",
+      "ok": true,
+      "detail": {
+        "A": {
+          "n": 27,
+          "kinds": {
+            "star_dew_bobo": 6,
+            "moss_horn_beast": 5,
+            "cloud_fluff_bird": 5,
+            "windfeather_fox": 4,
+            "nebula_sheep": 4,
+            "carrot_king": 2,
+            "crown_hammer_rabbit": 1
+          },
+          "detail": {
+            "on": true,
+            "near": 0,
+            "mid": 0,
+            "far": 0,
+            "hidden": 0,
+            "offscreen": 27
+          },
+          "m23": "v1.1",
+          "render": {
+            "near": 1,
+            "far": 0,
+            "culled": 0,
+            "remoteTriangles": 39955
+          }
+        },
+        "B": {
+          "n": 27,
+          "kinds": {
+            "star_dew_bobo": 6,
+            "moss_horn_beast": 5,
+            "cloud_fluff_bird": 5,
+            "windfeather_fox": 4,
+            "nebula_sheep": 4,
+            "carrot_king": 2,
+            "crown_hammer_rabbit": 1
+          },
+          "detail": {
+            "on": false,
+            "near": 0,
+            "mid": 0,
+            "far": 0,
+            "hidden": 0,
+            "offscreen": 0
+          },
+          "m23": "v1.0",
+          "render": {
+            "near": 1,
+            "far": 0,
+            "culled": 0,
+            "remoteTriangles": 40381
+          }
+        },
+        "server": {
+          "starsprout-1": 27
+        }
+      }
+    },
+    {
+      "name": "M002／M003 候選版 V1.1 已載入（A）；&m23=v10 回退到 V1.0（B）",
+      "ok": true,
+      "detail": {
+        "A": [
+          "M002 V1.1 Lite",
+          "M003 V1.1 Lite"
+        ],
+        "B": [
+          "M002 V1.0 Lite",
+          "M003 V1.0 Lite"
+        ]
+      }
+    },
+    {
+      "name": "E2E 執行完成",
+      "ok": false,
+      "detail": "page.evaluate: Execution context was destroyed, most likely because of a navigation\n    at monOf (/home/runner/work/starwish-online/starwish-online/tests/e2e/run-mp-e2e.mjs:301:35)\n    at /home/runner/work/starwish-online/starwish-online/tests/e2e/run-mp-e2e.mjs:397:71"
+    }
+  ],
+  "samples": {
+    "loadRemoteMs": 659,
+    "moveSync": {
+      "samples": 5,
+      "maxStepM": 1,
+      "maxApparentSpeed": 1.64,
+      "midState": "Run",
+      "midYaw": 1.883
+    },
+    "roan": {
+      "a": {
+        "x": 9.720492511728036,
+        "z": -4.706593813942222,
+        "paused": false
+      },
+      "b": {
+        "x": 9.803757823269363,
+        "z": -4.530599578718557,
+        "paused": true
+      },
+      "gapM": 0.1946974137939096,
+      "server": {
+        "patrolT": 1795944731.541,
+        "at": 1795944731541,
+        "paused": false,
+        "tx": 0,
+        "tz": 0
+      }
+    },
+    "portalA": {
+      "seconds": 76.083
+    },
+    "monsters": {
+      "A": {
+        "n": 27,
+        "kinds": {
+          "star_dew_bobo": 6,
+          "moss_horn_beast": 5,
+          "cloud_fluff_bird": 5,
+          "windfeather_fox": 4,
+          "nebula_sheep": 4,
+          "carrot_king": 2,
+          "crown_hammer_rabbit": 1
+        },
+        "detail": {
+          "on": true,
+          "near": 0,
+          "mid": 0,
+          "far": 0,
+          "hidden": 0,
+          "offscreen": 27
+        },
+        "m23": "v1.1",
+        "render": {
+          "near": 1,
+          "far": 0,
+          "culled": 0,
+          "remoteTriangles": 39955
+        }
+      },
+      "B": {
+        "n": 27,
+        "kinds": {
+          "star_dew_bobo": 6,
+          "moss_horn_beast": 5,
+          "cloud_fluff_bird": 5,
+          "windfeather_fox": 4,
+          "nebula_sheep": 4,
+          "carrot_king": 2,
+          "crown_hammer_rabbit": 1
+        },
+        "detail": {
+          "on": false,
+          "near": 0,
+          "mid": 0,
+          "far": 0,
+          "hidden": 0,
+          "offscreen": 0
+        },
+        "m23": "v1.0",
+        "render": {
+          "near": 1,
+          "far": 0,
+          "culled": 0,
+          "remoteTriangles": 40381
+        }
+      },
+      "server": {
+        "starsprout-1": 27
+      }
+    },
+    "coop": {
+      "targetId": "star_dew_bobo#4"
+    }
+  },
+  "consoleErrors": [],
+  "http404": [],
+  "remappedLoads": 0,
+  "startedAt": "2026-11-29T09:30:27.400Z",
+  "site": "http://127.0.0.1:41865/preview-mp84",
+  "navLog": [
+    {
+      "who": "阿星",
+      "s": 0.1,
+      "url": "?play=world&mp=1&lod=lite&quality=low&newgame=1&server=ws://127.0.0.1:2885/ws&name=%E9%98%BF%E6%98%9F&g=male&hairColor=%"
+    },
+    {
+      "who": "小願",
+      "s": 1.1,
+      "url": "?play=world&mp=1&lod=lite&quality=low&newgame=1&server=ws://127.0.0.1:2885/ws&name=%E5%B0%8F%E9%A1%98&g=female&hairColor"
+    },
+    {
+      "who": "阿星",
+      "s": 170.8,
+      "url": "?play=world&mp=1&lod=lite&quality=low&server=ws%3A%2F%2F127.0.0.1%3A2885%2Fws&name=%E9%98%BF%E6%98%9F&hairColor=%233a2a1"
+    },
+    {
+      "who": "小願",
+      "s": 252.9,
+      "url": "?play=world&mp=1&lod=lite&quality=low&server=ws%3A%2F%2F127.0.0.1%3A2885%2Fws&name=%E5%B0%8F%E9%A1%98&hairColor=%23c0408"
+    },
+    {
+      "who": "小願",
+      "s": 485.6,
+      "url": "?play=world&mp=1&lod=lite&quality=low&server=ws%3A%2F%2F127.0.0.1%3A2885%2Fws&name=%E5%B0%8F%E9%A1%98&hairColor=%23c0408"
+    }
+  ],
+  "sharedAssetLoads": 77,
+  "m23Loads": {
+    "阿星": [
+      "M002 V1.1 Lite",
+      "M003 V1.1 Lite"
+    ],
+    "小願": [
+      "M002 V1.0 Lite",
+      "M003 V1.0 Lite"
+    ]
+  },
+  "videoMarks": {
+    "fightApproach": 291.2,
+    "firstHit": 437.9,
+    "fightEnd": 483.7
+  },
+  "failureDiag": {
+    "阿星": {
+      "url": "http://127.0.0.1:41865/preview-mp84/?play=world&mp=1&lod=lite&quality=low&server=ws%3A%2F%2F127.0.0.1%3A2885%2Fws&name=%E9%98%BF%E6%98%9F&hairColor=%233a2a1a&weapon=sword",
+      "boot": null,
+      "village": null,
+      "field": {
+        "pos": [
+          -35.52,
+          2.406458209609985,
+          -58.02
+        ]
+      },
+      "mp": {
+        "state": "online",
+        "map": "starsprout",
+        "room": "starsprout-1",
+        "server": {
+          "x": -35.52,
+          "z": -58.02,
+          "yaw": 0.645
+        },
+        "stats": {
+          "state": "online",
+          "map": "starsprout",
+          "room": "starsprout-1",
+          "pid": 1,
+          "rttMs": 1327,
+          "rttAvgMs": 1277,
+          "jitterMs": 17,
+          "bytesUpPerSec": 26,
+          "bytesDownPerSec": 13382,
+          "msgsUpPerSec": 1,
+          "msgsDownPerSec": 20,
+          "snapsPerSec": 19,
+          "players": 1,
+          "pendingInputs": 0,
+          "corrections": 161,
+          "lastCorrectionCm": 25,
+          "maxCorrectionCm": 99,
+          "snapCorrections": 0,
+          "reconnects": 0,
+          "lastResyncMs": 0,
+          "serverTick": 6314,
+          "fps": 1,
+          "totalBytesUp": 12581,
+          "totalBytesDown": 4045859
+        }
+      }
+    },
+    "小願": {
+      "url": "http://127.0.0.1:41865/preview-mp84/?play=world&mp=1&lod=lite&quality=low&server=ws%3A%2F%2F127.0.0.1%3A2885%2Fws&name=%E5%B0%8F%E9%A1%98&hairColor=%23c0408a&weapon=staff&mlod=0&m23=v10",
+      "boot": "載入中…",
+      "village": null,
+      "field": null,
+      "mp": null
+    }
+  },
+  "passed": 19,
+  "total": 20,
+  "serverLogTail": [
+    "[db] DATABASE_URL not set → in-memory store (data is lost on restart), realm=test",
+    "[2026-11-29T09:30:28.383Z] Starwish MP server listening on http/ws://127.0.0.1:2885",
+    "[2026-11-29T09:30:30.077Z] join pid=1 阿星 room=village-1",
+    "[2026-11-29T09:30:31.102Z] join pid=2 小願 room=village-1",
+    "[2026-11-29T09:33:19.573Z] disconnect pid=1 (grace 20000 ms)",
+    "[2026-11-29T09:33:21.624Z] resume pid=1 阿星 room=starsprout-1",
+    "[2026-11-29T09:34:41.676Z] disconnect pid=2 (grace 20000 ms)",
+    "[2026-11-29T09:34:43.541Z] resume pid=2 小願 room=starsprout-1",
+    "[2026-11-29T09:38:34.428Z] disconnect pid=2 (grace 20000 ms)",
+    "[2026-11-29T09:38:36.988Z] resume pid=2 小願 room=village-1",
+    "[2026-11-29T09:38:38.733Z] disconnect pid=1 (grace 20000 ms)",
+    "[2026-11-29T09:38:38.759Z] disconnect pid=2 (grace 20000 ms)",
+    ""
+  ]
+}
