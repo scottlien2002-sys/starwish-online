@@ -6,7 +6,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { groundHeight, insideColliders, SCATTER_COLLIDERS } from "../../src/maps/junkyard/terrain.ts";
+import { groundHeight, insideColliders, SCATTER_COLLIDERS, TERRAIN_MESH_STEP, terrainMeshHeight } from "../../src/maps/junkyard/terrain.ts";
 import { CHAR_HEIGHT, FLOAT_TOL, JUNK_SIZE, nearPlayArea, SCATTER_OPTS, SCATTER_TIERS, scatterAll } from "../../src/maps/junkyard/scatter.ts";
 
 const blocked = (x: number, z: number, p: number): boolean => insideColliders(SCATTER_COLLIDERS, x, z, p);
@@ -16,7 +16,9 @@ for (const tierName of ["high", "medium", "low"] as const) {
     SCATTER_OPTS.cap = false;
     const before = scatterAll(groundHeight, blocked, SCATTER_TIERS[tierName]);
     SCATTER_OPTS.cap = true;
-    const r = scatterAll(groundHeight, blocked, SCATTER_TIERS[tierName]);
+    // 與遊戲相同：y 貼在該畫質的地形網格上
+    const surf = terrainMeshHeight(TERRAIN_MESH_STEP[tierName]);
+    const r = scatterAll(groundHeight, blocked, SCATTER_TIERS[tierName], surf);
     const { mound, floatRemoved, pileItems, ...rest } = r.counts;
     const { mound: mound0, floatRemoved: _f0, pileItems: pile0, ...rest0 } = before.counts;
     assert.deepEqual(rest, rest0, "垃圾山以外的件數不變");
@@ -33,16 +35,18 @@ for (const tierName of ["high", "medium", "low"] as const) {
           const cap = (nearPlayArea(it.x, it.z) ? 2 : 3) * CHAR_HEIGHT;
           assert.ok(size <= cap + 1e-6, `${type} (${it.x.toFixed(1)},${it.z.toFixed(1)}) 尺寸 ${size.toFixed(2)} m 超過 ${cap} m`);
           if (size > 0.8) assert.ok(!blocked(it.x, it.z, size * 0.45), `${type} (${it.x.toFixed(1)},${it.z.toFixed(1)}) 卡進碰撞物`);
-          const g = groundHeight(it.x, it.z);
+          const g = surf(it.x, it.z);
           if (it.y > g + 0.05) continue; // 垃圾堆刻意疊高的件
           moundItems++;
           let minG = Infinity;
           for (let k = 0; k < 8; k++) {
             const a = (k / 8) * Math.PI * 2;
-            minG = Math.min(minG, groundHeight(it.x + Math.cos(a) * size * 0.5, it.z + Math.sin(a) * size * 0.5));
+            minG = Math.min(minG, surf(it.x + Math.cos(a) * size * 0.5, it.z + Math.sin(a) * size * 0.5));
           }
           if (it.y - minG > FLOAT_TOL * size + 1e-6) floating++;
         }
-    assert.equal(floating, 0, `下坡側懸空（間隙 > 18% 尺寸）仍有 ${floating} 件`);
+    assert.equal(floating, 0, `下坡側懸空（相對畫面上的地形網格，間隙 > 18% 尺寸）仍有 ${floating} 件`);
+    // 物件中心不可高於網格（中心浮空）
+    for (const [, byType] of r.junk) for (const [, list] of byType) for (const it of list) if (!it.small) assert.ok(it.y <= surf(it.x, it.z) + 0.9 * 1.25 + 1e-6);
   });
 }

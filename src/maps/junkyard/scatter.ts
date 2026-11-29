@@ -182,8 +182,11 @@ const TINTS: readonly [number, number, number][] = [
  * 擺放全部垃圾與植被。
  * @param h 地形高度（groundHeight）
  * @param blocked 碰撞物檢查（固定碰撞物；不含垃圾堆本身）
+ * @param surface 貼地高度（選填）：只影響物件的 y 與懸空檢查，不影響擺放位置與件數判斷（垃圾堆碰撞不變）
  */
-export function scatterAll(h: HeightFn, blocked: BlockFn, tier: ScatterTier): ScatterResult {
+export function scatterAll(h: HeightFn, blocked: BlockFn, tier: ScatterTier, surface?: HeightFn): ScatterResult {
+  /** 物件實際貼地用的高度：預設＝h；遊戲端傳入「地形網格的三角面高度」（比解析高度更準，山頂不會浮空） */
+  const hs = surface ?? h;
   const junk = new Map<string, Map<ScatterJunk, Inst[]>>();
   const tufts = new Map<string, Inst[]>();
   const flowers = new Map<string, Inst[]>();
@@ -227,12 +230,12 @@ export function scatterAll(h: HeightFn, blocked: BlockFn, tier: ScatterTier): Sc
       // 卡牆檢查：物件半徑（0.45×尺寸）碰到碰撞物（牆、建築、地標）時逐步縮小，最多縮到 0.8 m
       if (SCATTER_OPTS.cap) for (let k = 0; k < 6 && s * JUNK_SIZE[type] > 0.8 && blocked(x, z, s * JUNK_SIZE[type] * 0.45); k++) s *= 0.82;
       // 陡坡上依坡度多埋一點（避免下坡側懸空）：埋深 = 尺寸 ×（0.12 + 0.36 × 坡度），坡度上限 2.0
-      const g0 = h(x, z);
+      const g0 = hs(x, z);
       let y = g0 - (SCATTER_OPTS.cap ? s * JUNK_SIZE[type] * (0.12 + 0.36 * Math.min(slopeAt(h, x, z), 2.0)) : 0.15 * s);
       // 2026-11-29 懸空修正：下坡側最低地面比物件底部低超過 18% 尺寸 → 依序加深埋入（最多埋一半）、縮小、仍懸空就移除
       let keep = true;
       if (SCATTER_OPTS.cap) {
-        for (let k = 0; k < 8 && downhillGap(h, x, z, y, s * JUNK_SIZE[type]) > FLOAT_TOL * s * JUNK_SIZE[type]; k++) {
+        for (let k = 0; k < 8 && downhillGap(hs, x, z, y, s * JUNK_SIZE[type]) > FLOAT_TOL * s * JUNK_SIZE[type]; k++) {
           const size = s * JUNK_SIZE[type];
           if (g0 - y < 0.5 * size - 1e-6) y = Math.max(g0 - 0.5 * size, y - 0.12 * size);
           else if (size > 0.9) {
@@ -240,7 +243,7 @@ export function scatterAll(h: HeightFn, blocked: BlockFn, tier: ScatterTier): Sc
             y = g0 - 0.5 * s * JUNK_SIZE[type];
           } else break;
         }
-        keep = downhillGap(h, x, z, y, s * JUNK_SIZE[type]) <= FLOAT_TOL * s * JUNK_SIZE[type];
+        keep = downhillGap(hs, x, z, y, s * JUNK_SIZE[type]) <= FLOAT_TOL * s * JUNK_SIZE[type];
       }
       // 亂數照常取用（移除的件不影響其他件的位置與外觀）
       const rx = (r1() - 0.5) * 1.2;
@@ -267,7 +270,7 @@ export function scatterAll(h: HeightFn, blocked: BlockFn, tier: ScatterTier): Sc
     if (blocked(x, z, 0.6)) continue;
     const s = 0.45 + r2() * 0.45;
     const type = FLAT[Math.floor(r2() * FLAT.length)]!;
-    push(type, { x, y: h(x, z) - 0.03, z, rx: (r2() - 0.5) * 0.25, ry: r2() * Math.PI * 2, rz: (r2() - 0.5) * 0.25, s, c: TINTS[Math.floor(r2() * TINTS.length)]!, small: true });
+    push(type, { x, y: hs(x, z) - 0.03, z, rx: (r2() - 0.5) * 0.25, ry: r2() * Math.PI * 2, rz: (r2() - 0.5) * 0.25, s, c: TINTS[Math.floor(r2() * TINTS.length)]!, small: true });
     counts.debris++;
   }
 
@@ -304,12 +307,12 @@ export function scatterAll(h: HeightFn, blocked: BlockFn, tier: ScatterTier): Sc
         const s = 0.75 + r3() * 0.5;
         // 中間的物件疊高一點
         const stack = ir < pr * 0.3 && i > 0 ? 0.85 * s : 0;
-        const inst = { x: ix, y: h(ix, iz) + stack - 0.04, z: iz, rx: (r3() - 0.5) * 0.18, ry: r3() * Math.PI * 2, rz: (r3() - 0.5) * 0.18, s, c: TINTS[Math.floor(r3() * TINTS.length)]! };
+        const inst = { x: ix, y: hs(ix, iz) + stack - 0.04, z: iz, rx: (r3() - 0.5) * 0.18, ry: r3() * Math.PI * 2, rz: (r3() - 0.5) * 0.18, s, c: TINTS[Math.floor(r3() * TINTS.length)]! };
         // 2026-11-29 懸空修正：堆邊緣的件若下坡側懸空（例如高台邊）→ 最多再埋 30% 尺寸，仍懸空就不放
         if (SCATTER_OPTS.cap && stack === 0) {
           const size = s * JUNK_SIZE[type];
-          if (downhillGap(h, ix, iz, inst.y, size) > FLOAT_TOL * size) inst.y = h(ix, iz) - 0.3 * size;
-          if (downhillGap(h, ix, iz, inst.y, size) > FLOAT_TOL * size) {
+          if (downhillGap(hs, ix, iz, inst.y, size) > FLOAT_TOL * size) inst.y = hs(ix, iz) - 0.3 * size;
+          if (downhillGap(hs, ix, iz, inst.y, size) > FLOAT_TOL * size) {
             counts.floatRemoved++;
             continue;
           }
@@ -353,7 +356,7 @@ export function scatterAll(h: HeightFn, blocked: BlockFn, tier: ScatterTier): Sc
       const x = cx + (r4() - 0.5) * 4;
       const z = cz + (r4() - 0.5) * 4;
       if (!vegOk(x, z)) continue;
-      addVeg(tufts, { x, y: h(x, z) - 0.02, z, rx: 0, ry: r4() * Math.PI, rz: 0, s: 0.6 + r4() * 0.7, c: [0.85 + r4() * 0.3, 0.9 + r4() * 0.2, 0.8 + r4() * 0.2] });
+      addVeg(tufts, { x, y: hs(x, z) - 0.02, z, rx: 0, ry: r4() * Math.PI, rz: 0, s: 0.6 + r4() * 0.7, c: [0.85 + r4() * 0.3, 0.9 + r4() * 0.2, 0.8 + r4() * 0.2] });
       counts.tufts++;
     }
   }
@@ -369,7 +372,7 @@ export function scatterAll(h: HeightFn, blocked: BlockFn, tier: ScatterTier): Sc
     const x = (r4() * 2 - 1) * 128;
     const z = (r4() * 2 - 1) * 128;
     if (!vegOk(x, z)) continue;
-    addVeg(flowers, { x, y: h(x, z) + 0.02, z, rx: 0, ry: r4() * Math.PI * 2, rz: 0, s: 0.7 + r4() * 0.6, c: FLOWER[Math.floor(r4() * FLOWER.length)]! });
+    addVeg(flowers, { x, y: hs(x, z) + 0.02, z, rx: 0, ry: r4() * Math.PI * 2, rz: 0, s: 0.7 + r4() * 0.6, c: FLOWER[Math.floor(r4() * FLOWER.length)]! });
     counts.flowers++;
   }
 
@@ -406,18 +409,18 @@ export function scatterAll(h: HeightFn, blocked: BlockFn, tier: ScatterTier): Sc
         const x = cx + Math.cos(baseYaw) * i * 1.1;
         const z = cz + Math.sin(baseYaw) * i * 1.1;
         if (!propOk(x, z, 0.2)) break;
-        push("cone", { x, y: h(x, z) - 0.01, z, rx: 0, ry: r5() * Math.PI, rz: 0, s: 0.9 + r5() * 0.2, c: [1, 1, 1], small: true });
+        push("cone", { x, y: hs(x, z) - 0.01, z, rx: 0, ry: r5() * Math.PI, rz: 0, s: 0.9 + r5() * 0.2, c: [1, 1, 1], small: true });
         counts.props++;
       }
     } else if (type === "pallet") {
       // 1～3 層棧板疊放
       const n = 1 + Math.floor(r5() * 3);
       for (let i = 0; i < n && counts.props < wantProps; i++) {
-        push("pallet", { x: cx + (r5() - 0.5) * 0.12, y: h(cx, cz) - 0.01 + i * 0.21, z: cz + (r5() - 0.5) * 0.12, rx: 0, ry: baseYaw + (r5() - 0.5) * 0.25, rz: 0, s: 1, c: TINTS[Math.floor(r5() * 3)]!, small: true });
+        push("pallet", { x: cx + (r5() - 0.5) * 0.12, y: hs(cx, cz) - 0.01 + i * 0.21, z: cz + (r5() - 0.5) * 0.12, rx: 0, ry: baseYaw + (r5() - 0.5) * 0.25, rz: 0, s: 1, c: TINTS[Math.floor(r5() * 3)]!, small: true });
         counts.props++;
       }
     } else {
-      push("coil", { x: cx, y: h(cx, cz) - 0.01, z: cz, rx: 0, ry: baseYaw, rz: 0, s: 0.9 + r5() * 0.4, c: TINTS[Math.floor(r5() * TINTS.length)]!, small: true });
+      push("coil", { x: cx, y: hs(cx, cz) - 0.01, z: cz, rx: 0, ry: baseYaw, rz: 0, s: 0.9 + r5() * 0.4, c: TINTS[Math.floor(r5() * TINTS.length)]!, small: true });
       counts.props++;
     }
   }

@@ -48,7 +48,7 @@ import {
   type Vec2,
 } from "./layout.ts";
 import { BUILDING_PLACEMENTS } from "./buildingSlots.ts";
-import { COLLIDERS, groundHeight, insideColliders, insideLandmark, pipeSupports, plateauInside, SCATTER_COLLIDERS } from "./terrain.ts";
+import { COLLIDERS, groundHeight, insideColliders, insideLandmark, pipeSupports, plateauInside, SCATTER_COLLIDERS, TERRAIN_MESH_STEP, terrainMeshHeight } from "./terrain.ts";
 import { makeContactAO } from "../../world/contactAO.ts";
 import { GlowHalos } from "../../world/glowHalos.ts";
 import { polyDist, rng, smoothstep } from "./geom.ts";
@@ -242,7 +242,9 @@ export class JunkyardWorld {
     this.tierCfg = SCATTER_TIERS[tier];
     this.mats = createJunkMaterials(scene, tier);
     this.root = new TransformNode("jy_root", scene);
-    this.scatter = dropUnderLandmarks(scatterAll(groundHeight, (x, z, p) => insideColliders(SCATTER_COLLIDERS, x, z, p), this.tierCfg));
+    // 2026-11-29：垃圾的 y 貼在實際顯示的地形網格上（與 buildTerrain 同一格距），山頂不浮空；擺放位置與件數判斷仍用解析高度
+    const meshStep = this.tier === "high" ? TERRAIN_MESH_STEP.high : this.tier === "medium" ? TERRAIN_MESH_STEP.medium : TERRAIN_MESH_STEP.low;
+    this.scatter = dropUnderLandmarks(scatterAll(groundHeight, (x, z, p) => insideColliders(SCATTER_COLLIDERS, x, z, p), this.tierCfg, terrainMeshHeight(meshStep)));
     this.buildTerrain();
     this.buildPavement();
     this.buildWater();
@@ -254,7 +256,7 @@ export class JunkyardWorld {
   // ---------------- 地形 ----------------
   private buildTerrain(): void {
     // 格距：高 1.5625 m（每塊 32 格）、中 2 m（25 格）、低 2.5 m（20 格）
-    const step = this.tier === "high" ? 1.5625 : this.tier === "medium" ? 2 : 2.5;
+    const step = this.tier === "high" ? TERRAIN_MESH_STEP.high : this.tier === "medium" ? TERRAIN_MESH_STEP.medium : TERRAIN_MESH_STEP.low;
     const per = Math.round(CHUNK / step);
     const nC = Math.round((MAP_HALF * 2) / CHUNK);
     for (let cj = 0; cj < nC; cj++) {

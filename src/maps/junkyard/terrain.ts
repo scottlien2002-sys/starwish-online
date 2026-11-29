@@ -96,6 +96,41 @@ export function groundHeight(x: number, z: number): number {
 }
 
 /** 橋／步道／階梯／平台：(x,z) 在範圍內時回傳行走面高度，否則 null */
+/** 地形網格每格邊長（與 JunkyardWorld.buildTerrain 相同）：高 1.5625 m、中 2 m、低 2.5 m */
+export const TERRAIN_MESH_STEP = { high: 1.5625, medium: 2, low: 2.5 } as const;
+
+/**
+ * 地形網格實際顯示的高度（與 JunkyardWorld 的三角面切法相同：每格對角線 (i+1,j)–(i,j+1)）。
+ * 解析高度 groundHeight 在凸起的山頂會比網格高 → 物件用解析高度貼地時，畫面上會浮在網格上方。
+ * 垃圾擺放的 y 用這個函式，物件就貼在玩家看到的地面上。
+ */
+export function terrainMeshHeight(step: number, mapHalf = 150): (x: number, z: number) => number {
+  const cache = new Map<number, number>();
+  const n = Math.round((mapHalf * 2) / step) + 1;
+  const vh = (i: number, j: number): number => {
+    const k = j * n + i;
+    let v = cache.get(k);
+    if (v === undefined) {
+      v = groundHeight(-mapHalf + i * step, -mapHalf + j * step);
+      cache.set(k, v);
+    }
+    return v;
+  };
+  return (x: number, z: number): number => {
+    const fx = (x + mapHalf) / step;
+    const fz = (z + mapHalf) / step;
+    const i = Math.max(0, Math.min(n - 2, Math.floor(fx)));
+    const j = Math.max(0, Math.min(n - 2, Math.floor(fz)));
+    const u = fx - i;
+    const w = fz - j;
+    const a = vh(i, j);
+    const b = vh(i + 1, j);
+    const c = vh(i, j + 1);
+    const d = vh(i + 1, j + 1);
+    return u + w <= 1 ? a + u * (b - a) + w * (c - a) : d + (1 - u) * (c - d) + (1 - w) * (b - d);
+  };
+}
+
 export function deckHeightAt(d: DeckDef, x: number, z: number): number | null {
   const s = segDist(x, z, d.a.x, d.a.z, d.b.x, d.b.z);
   if (s.t < 0 || s.t > 1) return null;
