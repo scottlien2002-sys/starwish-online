@@ -1,0 +1,2066 @@
+{
+  "startedAt": "2026-11-29T09:40:09.658Z",
+  "note": "CI 軟體繪圖，不代表 iPhone",
+  "runs": [
+    {
+      "browser": "chromium",
+      "checks": {
+        "six_classes_18_skills": {
+          "ok": true,
+          "detail": {
+            "classes": [
+              "swordsman",
+              "knight",
+              "blacksmith",
+              "mage",
+              "priest",
+              "clown"
+            ],
+            "skills": 18
+          }
+        },
+        "skills_marked_tbd": {
+          "ok": true,
+          "detail": [
+            [
+              "sc_sword_combo",
+              [
+                "weaponLook",
+                "name",
+                "damage",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_sword_charge",
+              [
+                "weaponLook",
+                "name",
+                "damage",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_sword_wave",
+              [
+                "weaponLook",
+                "name",
+                "damage",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_knight_guard",
+              [
+                "weaponLook",
+                "name",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_knight_thrust",
+              [
+                "weaponLook",
+                "name",
+                "damage",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_knight_combo",
+              [
+                "weaponLook",
+                "name",
+                "damage",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_smith_slam",
+              [
+                "weaponLook",
+                "name",
+                "damage",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_smith_quake",
+              [
+                "weaponLook",
+                "name",
+                "damage",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_smith_forge",
+              [
+                "weaponLook",
+                "name",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_mage_bolt",
+              [
+                "weaponLook",
+                "name",
+                "damage",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_mage_nova",
+              [
+                "weaponLook",
+                "name",
+                "damage",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_mage_meteor",
+              [
+                "weaponLook",
+                "name",
+                "damage",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_priest_heal",
+              [
+                "weaponLook",
+                "name",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_priest_bless",
+              [
+                "weaponLook",
+                "name",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_priest_holy",
+              [
+                "weaponLook",
+                "name",
+                "damage",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_clown_combo",
+              [
+                "weaponLook",
+                "name",
+                "damage",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_clown_prop",
+              [
+                "weaponLook",
+                "name",
+                "damage",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_clown_cards",
+              [
+                "weaponLook",
+                "name",
+                "damage",
+                "cooldown"
+              ]
+            ]
+          ]
+        },
+        "swordsman_visible": {
+          "ok": false,
+          "detail": [
+            [
+              "sc_sword_combo",
+              0
+            ],
+            [
+              "sc_sword_charge",
+              0
+            ],
+            [
+              "sc_sword_wave",
+              0
+            ]
+          ]
+        },
+        "knight_visible": {
+          "ok": false,
+          "detail": [
+            [
+              "sc_knight_guard",
+              0
+            ],
+            [
+              "sc_knight_thrust",
+              0
+            ],
+            [
+              "sc_knight_combo",
+              0
+            ]
+          ]
+        },
+        "blacksmith_visible": {
+          "ok": true,
+          "detail": [
+            [
+              "sc_smith_slam",
+              0.016
+            ],
+            [
+              "sc_smith_quake",
+              0.067
+            ],
+            [
+              "sc_smith_forge",
+              0.016
+            ]
+          ]
+        },
+        "mage_visible": {
+          "ok": true,
+          "detail": [
+            [
+              "sc_mage_bolt",
+              0.009
+            ],
+            [
+              "sc_mage_nova",
+              0.057
+            ],
+            [
+              "sc_mage_meteor",
+              0.049
+            ]
+          ]
+        },
+        "priest_visible": {
+          "ok": true,
+          "detail": [
+            [
+              "sc_priest_heal",
+              0.017
+            ],
+            [
+              "sc_priest_bless",
+              0.015
+            ],
+            [
+              "sc_priest_holy",
+              0.123
+            ]
+          ]
+        },
+        "clown_visible": {
+          "ok": true,
+          "detail": [
+            [
+              "sc_clown_combo",
+              0.029
+            ],
+            [
+              "sc_clown_prop",
+              0.094
+            ],
+            [
+              "sc_clown_cards",
+              0.014
+            ]
+          ]
+        },
+        "class_hues_distinct": {
+          "ok": false,
+          "detail": {
+            "hue": {
+              "swordsman": 0,
+              "knight": 0,
+              "blacksmith": 10,
+              "mage": 253,
+              "priest": 153,
+              "clown": 325
+            },
+            "minPair": {
+              "a": "swordsman",
+              "b": "knight",
+              "d": 0
+            }
+          }
+        },
+        "single_skill_within_medium_budget": {
+          "ok": true,
+          "detail": {
+            "maxActive": 9,
+            "maxParticles": 230
+          }
+        },
+        "stress_medium_caps": {
+          "ok": true,
+          "detail": {
+            "tier": "medium",
+            "others": 11,
+            "seconds": 8,
+            "frames": 241,
+            "caps": {
+              "maxActiveEffects": 32,
+              "maxParticlesTotal": 1200
+            },
+            "maxActive": 23,
+            "maxParticles": 476,
+            "maxRemote": 14,
+            "overCap": 0,
+            "budget": {
+              "granted": 320,
+              "denied": 113,
+              "scaled": 0,
+              "deniedBy": {
+                "remote-share": 77,
+                "secondary-pressure": 71
+              }
+            },
+            "coverageCenterAllMax": 0.425,
+            "coverageCenterOthersOnlyMax": 0.484,
+            "dupSent": 11,
+            "dupSkipped": 11,
+            "updateMsAvg": 0.15,
+            "updateMsWorst": 2.8,
+            "settled": {
+              "active": 0,
+              "projectiles": 0,
+              "playing": 0,
+              "particlesLive": 127
+            },
+            "base0": {
+              "meshes": 38,
+              "materials": 83,
+              "textures": 21,
+              "particles": 30,
+              "transforms": 1
+            },
+            "created": {
+              "meshes": 49,
+              "materials": 83,
+              "textures": 21,
+              "particles": 30,
+              "transforms": 12
+            },
+            "after": {
+              "meshes": 76,
+              "materials": 83,
+              "textures": 21,
+              "particles": 51,
+              "transforms": 1
+            }
+          }
+        },
+        "stress_medium_remote_limited": {
+          "ok": true,
+          "detail": {
+            "granted": 320,
+            "denied": 113,
+            "scaled": 0,
+            "deniedBy": {
+              "remote-share": 77,
+              "secondary-pressure": 71
+            }
+          }
+        },
+        "stress_medium_dedupe": {
+          "ok": true,
+          "detail": {
+            "dupSent": 11,
+            "dupSkipped": 11
+          }
+        },
+        "stress_medium_occlusion": {
+          "ok": false,
+          "detail": {
+            "othersOnly": 0.484,
+            "all": 0.425
+          }
+        },
+        "stress_medium_released": {
+          "ok": false,
+          "detail": {
+            "s1": {
+              "active": 0,
+              "projectiles": 0,
+              "playing": 0,
+              "particlesLive": 127
+            },
+            "s2": {
+              "active": 0,
+              "projectiles": 0,
+              "playing": 0,
+              "particlesLive": 116
+            },
+            "s3": {
+              "active": 0,
+              "projectiles": 0,
+              "playing": 0,
+              "particlesLive": 214
+            }
+          }
+        },
+        "stress_medium_no_growth": {
+          "ok": false,
+          "detail": {
+            "first": {
+              "meshes": 76,
+              "materials": 83,
+              "textures": 21,
+              "particles": 51,
+              "transforms": 1
+            },
+            "second": {
+              "meshes": 75,
+              "materials": 83,
+              "textures": 21,
+              "particles": 54,
+              "transforms": 1
+            },
+            "third": {
+              "meshes": 75,
+              "materials": 83,
+              "textures": 21,
+              "particles": 58,
+              "transforms": 1
+            }
+          }
+        },
+        "stress_low_caps": {
+          "ok": true,
+          "detail": {
+            "tier": "low",
+            "others": 11,
+            "seconds": 8,
+            "frames": 241,
+            "caps": {
+              "maxActiveEffects": 18,
+              "maxParticlesTotal": 500
+            },
+            "maxActive": 12,
+            "maxParticles": 104,
+            "maxRemote": 8,
+            "overCap": 0,
+            "budget": {
+              "granted": 135,
+              "denied": 126,
+              "scaled": 0,
+              "deniedBy": {
+                "secondary-pressure": 95,
+                "remote-share": 75
+              }
+            },
+            "coverageCenterAllMax": 0.324,
+            "coverageCenterOthersOnlyMax": 0.319,
+            "dupSent": 11,
+            "dupSkipped": 11,
+            "updateMsAvg": 0.18,
+            "updateMsWorst": 3.3,
+            "settled": {
+              "active": 0,
+              "projectiles": 0,
+              "playing": 0,
+              "particlesLive": 0
+            },
+            "base0": {
+              "meshes": 2,
+              "materials": 2,
+              "textures": 18,
+              "particles": 0,
+              "transforms": 1
+            },
+            "created": {
+              "meshes": 13,
+              "materials": 2,
+              "textures": 18,
+              "particles": 0,
+              "transforms": 12
+            },
+            "after": {
+              "meshes": 66,
+              "materials": 72,
+              "textures": 34,
+              "particles": 27,
+              "transforms": 1
+            }
+          }
+        },
+        "stress_low_remote_limited": {
+          "ok": true,
+          "detail": {
+            "granted": 135,
+            "denied": 126,
+            "scaled": 0,
+            "deniedBy": {
+              "secondary-pressure": 95,
+              "remote-share": 75
+            }
+          }
+        },
+        "stress_low_dedupe": {
+          "ok": true,
+          "detail": {
+            "dupSent": 11,
+            "dupSkipped": 11
+          }
+        },
+        "stress_low_occlusion": {
+          "ok": true,
+          "detail": {
+            "othersOnly": 0.319,
+            "all": 0.324
+          }
+        },
+        "stress_low_released": {
+          "ok": false,
+          "detail": {
+            "s1": {
+              "active": 0,
+              "projectiles": 0,
+              "playing": 0,
+              "particlesLive": 0
+            },
+            "s2": {
+              "active": 0,
+              "projectiles": 0,
+              "playing": 0,
+              "particlesLive": 0
+            },
+            "s3": {
+              "active": 0,
+              "projectiles": 0,
+              "playing": 0,
+              "particlesLive": 76
+            }
+          }
+        },
+        "stress_low_no_growth": {
+          "ok": false,
+          "detail": {
+            "first": {
+              "meshes": 66,
+              "materials": 72,
+              "textures": 34,
+              "particles": 27,
+              "transforms": 1
+            },
+            "second": {
+              "meshes": 66,
+              "materials": 72,
+              "textures": 34,
+              "particles": 27,
+              "transforms": 1
+            },
+            "third": {
+              "meshes": 66,
+              "materials": 72,
+              "textures": 34,
+              "particles": 32,
+              "transforms": 1
+            }
+          }
+        },
+        "lifecycle_no_growth": {
+          "ok": true,
+          "detail": [
+            {
+              "meshes": 2,
+              "materials": 2,
+              "textures": 34,
+              "particles": 0,
+              "transforms": 1
+            },
+            {
+              "meshes": 2,
+              "materials": 2,
+              "textures": 34,
+              "particles": 0,
+              "transforms": 1
+            },
+            {
+              "meshes": 2,
+              "materials": 2,
+              "textures": 34,
+              "particles": 0,
+              "transforms": 1
+            }
+          ]
+        },
+        "no_page_errors": {
+          "ok": true,
+          "detail": []
+        },
+        "no_failed_requests": {
+          "ok": true,
+          "detail": []
+        }
+      },
+      "errors": [],
+      "results": {
+        "identity": {
+          "swordsman": {
+            "cls": "swordsman",
+            "palette": "steel",
+            "skills": [
+              {
+                "skill": "sc_sword_combo",
+                "peakCoverage": 0,
+                "hueDeg": null,
+                "chroma": 0,
+                "maxActive": 1,
+                "maxParticles": 47,
+                "ms": 0.3
+              },
+              {
+                "skill": "sc_sword_charge",
+                "peakCoverage": 0,
+                "hueDeg": null,
+                "chroma": 0,
+                "maxActive": 9,
+                "maxParticles": 159,
+                "ms": 0.31
+              },
+              {
+                "skill": "sc_sword_wave",
+                "peakCoverage": 0,
+                "hueDeg": null,
+                "chroma": 0,
+                "maxActive": 1,
+                "maxParticles": 77,
+                "ms": 0.21
+              }
+            ]
+          },
+          "knight": {
+            "cls": "knight",
+            "palette": "gold",
+            "skills": [
+              {
+                "skill": "sc_knight_guard",
+                "peakCoverage": 0,
+                "hueDeg": null,
+                "chroma": 0,
+                "maxActive": 4,
+                "maxParticles": 50,
+                "ms": 0.14
+              },
+              {
+                "skill": "sc_knight_thrust",
+                "peakCoverage": 0,
+                "hueDeg": null,
+                "chroma": 0,
+                "maxActive": 5,
+                "maxParticles": 37,
+                "ms": 0.12
+              },
+              {
+                "skill": "sc_knight_combo",
+                "peakCoverage": 0,
+                "hueDeg": null,
+                "chroma": 0,
+                "maxActive": 5,
+                "maxParticles": 64,
+                "ms": 0.14
+              }
+            ]
+          },
+          "blacksmith": {
+            "cls": "blacksmith",
+            "palette": "forge",
+            "skills": [
+              {
+                "skill": "sc_smith_slam",
+                "peakCoverage": 0.016,
+                "hueDeg": 9,
+                "chroma": 1,
+                "maxActive": 9,
+                "maxParticles": 184,
+                "ms": 0.13
+              },
+              {
+                "skill": "sc_smith_quake",
+                "peakCoverage": 0.067,
+                "hueDeg": 8,
+                "chroma": 1,
+                "maxActive": 5,
+                "maxParticles": 222,
+                "ms": 0.26
+              },
+              {
+                "skill": "sc_smith_forge",
+                "peakCoverage": 0.016,
+                "hueDeg": 13,
+                "chroma": 0.99,
+                "maxActive": 3,
+                "maxParticles": 89,
+                "ms": 0.08
+              }
+            ]
+          },
+          "mage": {
+            "cls": "mage",
+            "palette": "star",
+            "skills": [
+              {
+                "skill": "sc_mage_bolt",
+                "peakCoverage": 0.009,
+                "hueDeg": 253,
+                "chroma": 1,
+                "maxActive": 1,
+                "maxParticles": 77,
+                "ms": 0.13
+              },
+              {
+                "skill": "sc_mage_nova",
+                "peakCoverage": 0.057,
+                "hueDeg": 254,
+                "chroma": 0.95,
+                "maxActive": 5,
+                "maxParticles": 216,
+                "ms": 0.08
+              },
+              {
+                "skill": "sc_mage_meteor",
+                "peakCoverage": 0.049,
+                "hueDeg": 252,
+                "chroma": 1,
+                "maxActive": 1,
+                "maxParticles": 77,
+                "ms": 0.08
+              }
+            ]
+          },
+          "priest": {
+            "cls": "priest",
+            "palette": "holy",
+            "skills": [
+              {
+                "skill": "sc_priest_heal",
+                "peakCoverage": 0.017,
+                "hueDeg": 158,
+                "chroma": 0.85,
+                "maxActive": 3,
+                "maxParticles": 83,
+                "ms": 0.1
+              },
+              {
+                "skill": "sc_priest_bless",
+                "peakCoverage": 0.015,
+                "hueDeg": 150,
+                "chroma": 0.92,
+                "maxActive": 3,
+                "maxParticles": 50,
+                "ms": 0.07
+              },
+              {
+                "skill": "sc_priest_holy",
+                "peakCoverage": 0.123,
+                "hueDeg": 152,
+                "chroma": 0.96,
+                "maxActive": 6,
+                "maxParticles": 187,
+                "ms": 0.18
+              }
+            ]
+          },
+          "clown": {
+            "cls": "clown",
+            "palette": "jester",
+            "skills": [
+              {
+                "skill": "sc_clown_combo",
+                "peakCoverage": 0.029,
+                "hueDeg": 319,
+                "chroma": 0.82,
+                "maxActive": 1,
+                "maxParticles": 77,
+                "ms": 0.07
+              },
+              {
+                "skill": "sc_clown_prop",
+                "peakCoverage": 0.094,
+                "hueDeg": 326,
+                "chroma": 0.98,
+                "maxActive": 6,
+                "maxParticles": 230,
+                "ms": 0.08
+              },
+              {
+                "skill": "sc_clown_cards",
+                "peakCoverage": 0.014,
+                "hueDeg": 329,
+                "chroma": 1,
+                "maxActive": 1,
+                "maxParticles": 77,
+                "ms": 0.09
+              }
+            ]
+          }
+        },
+        "classHue": {
+          "swordsman": 0,
+          "knight": 0,
+          "blacksmith": 10,
+          "mage": 253,
+          "priest": 153,
+          "clown": 325
+        },
+        "closestPair": {
+          "a": "swordsman",
+          "b": "knight",
+          "d": 0
+        },
+        "singleSkillPeak": {
+          "maxActive": 9,
+          "maxParticles": 230
+        },
+        "stress_medium": {
+          "tier": "medium",
+          "others": 11,
+          "seconds": 8,
+          "frames": 241,
+          "caps": {
+            "maxActiveEffects": 32,
+            "maxParticlesTotal": 1200
+          },
+          "maxActive": 23,
+          "maxParticles": 476,
+          "maxRemote": 14,
+          "overCap": 0,
+          "budget": {
+            "granted": 320,
+            "denied": 113,
+            "scaled": 0,
+            "deniedBy": {
+              "remote-share": 77,
+              "secondary-pressure": 71
+            }
+          },
+          "coverageCenterAllMax": 0.425,
+          "coverageCenterOthersOnlyMax": 0.484,
+          "dupSent": 11,
+          "dupSkipped": 11,
+          "updateMsAvg": 0.15,
+          "updateMsWorst": 2.8,
+          "settled": {
+            "active": 0,
+            "projectiles": 0,
+            "playing": 0,
+            "particlesLive": 127
+          },
+          "base0": {
+            "meshes": 38,
+            "materials": 83,
+            "textures": 21,
+            "particles": 30,
+            "transforms": 1
+          },
+          "created": {
+            "meshes": 49,
+            "materials": 83,
+            "textures": 21,
+            "particles": 30,
+            "transforms": 12
+          },
+          "after": {
+            "meshes": 76,
+            "materials": 83,
+            "textures": 21,
+            "particles": 51,
+            "transforms": 1
+          }
+        },
+        "stress_medium_repeat": {
+          "second": {
+            "after": {
+              "meshes": 75,
+              "materials": 83,
+              "textures": 21,
+              "particles": 54,
+              "transforms": 1
+            },
+            "settled": {
+              "active": 0,
+              "projectiles": 0,
+              "playing": 0,
+              "particlesLive": 116
+            }
+          },
+          "third": {
+            "after": {
+              "meshes": 75,
+              "materials": 83,
+              "textures": 21,
+              "particles": 58,
+              "transforms": 1
+            },
+            "settled": {
+              "active": 0,
+              "projectiles": 0,
+              "playing": 0,
+              "particlesLive": 214
+            }
+          }
+        },
+        "stress_low": {
+          "tier": "low",
+          "others": 11,
+          "seconds": 8,
+          "frames": 241,
+          "caps": {
+            "maxActiveEffects": 18,
+            "maxParticlesTotal": 500
+          },
+          "maxActive": 12,
+          "maxParticles": 104,
+          "maxRemote": 8,
+          "overCap": 0,
+          "budget": {
+            "granted": 135,
+            "denied": 126,
+            "scaled": 0,
+            "deniedBy": {
+              "secondary-pressure": 95,
+              "remote-share": 75
+            }
+          },
+          "coverageCenterAllMax": 0.324,
+          "coverageCenterOthersOnlyMax": 0.319,
+          "dupSent": 11,
+          "dupSkipped": 11,
+          "updateMsAvg": 0.18,
+          "updateMsWorst": 3.3,
+          "settled": {
+            "active": 0,
+            "projectiles": 0,
+            "playing": 0,
+            "particlesLive": 0
+          },
+          "base0": {
+            "meshes": 2,
+            "materials": 2,
+            "textures": 18,
+            "particles": 0,
+            "transforms": 1
+          },
+          "created": {
+            "meshes": 13,
+            "materials": 2,
+            "textures": 18,
+            "particles": 0,
+            "transforms": 12
+          },
+          "after": {
+            "meshes": 66,
+            "materials": 72,
+            "textures": 34,
+            "particles": 27,
+            "transforms": 1
+          }
+        },
+        "stress_low_repeat": {
+          "second": {
+            "after": {
+              "meshes": 66,
+              "materials": 72,
+              "textures": 34,
+              "particles": 27,
+              "transforms": 1
+            },
+            "settled": {
+              "active": 0,
+              "projectiles": 0,
+              "playing": 0,
+              "particlesLive": 0
+            }
+          },
+          "third": {
+            "after": {
+              "meshes": 66,
+              "materials": 72,
+              "textures": 34,
+              "particles": 32,
+              "transforms": 1
+            },
+            "settled": {
+              "active": 0,
+              "projectiles": 0,
+              "playing": 0,
+              "particlesLive": 76
+            }
+          }
+        },
+        "lifecycle": [
+          {
+            "meshes": 2,
+            "materials": 2,
+            "textures": 34,
+            "particles": 0,
+            "transforms": 1
+          },
+          {
+            "meshes": 2,
+            "materials": 2,
+            "textures": 34,
+            "particles": 0,
+            "transforms": 1
+          },
+          {
+            "meshes": 2,
+            "materials": 2,
+            "textures": 34,
+            "particles": 0,
+            "transforms": 1
+          }
+        ]
+      }
+    },
+    {
+      "browser": "webkit",
+      "checks": {
+        "six_classes_18_skills": {
+          "ok": true,
+          "detail": {
+            "classes": [
+              "swordsman",
+              "knight",
+              "blacksmith",
+              "mage",
+              "priest",
+              "clown"
+            ],
+            "skills": 18
+          }
+        },
+        "skills_marked_tbd": {
+          "ok": true,
+          "detail": [
+            [
+              "sc_sword_combo",
+              [
+                "weaponLook",
+                "name",
+                "damage",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_sword_charge",
+              [
+                "weaponLook",
+                "name",
+                "damage",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_sword_wave",
+              [
+                "weaponLook",
+                "name",
+                "damage",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_knight_guard",
+              [
+                "weaponLook",
+                "name",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_knight_thrust",
+              [
+                "weaponLook",
+                "name",
+                "damage",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_knight_combo",
+              [
+                "weaponLook",
+                "name",
+                "damage",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_smith_slam",
+              [
+                "weaponLook",
+                "name",
+                "damage",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_smith_quake",
+              [
+                "weaponLook",
+                "name",
+                "damage",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_smith_forge",
+              [
+                "weaponLook",
+                "name",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_mage_bolt",
+              [
+                "weaponLook",
+                "name",
+                "damage",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_mage_nova",
+              [
+                "weaponLook",
+                "name",
+                "damage",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_mage_meteor",
+              [
+                "weaponLook",
+                "name",
+                "damage",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_priest_heal",
+              [
+                "weaponLook",
+                "name",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_priest_bless",
+              [
+                "weaponLook",
+                "name",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_priest_holy",
+              [
+                "weaponLook",
+                "name",
+                "damage",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_clown_combo",
+              [
+                "weaponLook",
+                "name",
+                "damage",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_clown_prop",
+              [
+                "weaponLook",
+                "name",
+                "damage",
+                "cooldown"
+              ]
+            ],
+            [
+              "sc_clown_cards",
+              [
+                "weaponLook",
+                "name",
+                "damage",
+                "cooldown"
+              ]
+            ]
+          ]
+        },
+        "swordsman_visible": {
+          "ok": true,
+          "detail": [
+            [
+              "sc_sword_combo",
+              0.99
+            ],
+            [
+              "sc_sword_charge",
+              0.99
+            ],
+            [
+              "sc_sword_wave",
+              0.99
+            ]
+          ]
+        },
+        "knight_visible": {
+          "ok": true,
+          "detail": [
+            [
+              "sc_knight_guard",
+              0.038
+            ],
+            [
+              "sc_knight_thrust",
+              0.017
+            ],
+            [
+              "sc_knight_combo",
+              0.036
+            ]
+          ]
+        },
+        "blacksmith_visible": {
+          "ok": true,
+          "detail": [
+            [
+              "sc_smith_slam",
+              0.02
+            ],
+            [
+              "sc_smith_quake",
+              0.118
+            ],
+            [
+              "sc_smith_forge",
+              0.02
+            ]
+          ]
+        },
+        "mage_visible": {
+          "ok": true,
+          "detail": [
+            [
+              "sc_mage_bolt",
+              0.013
+            ],
+            [
+              "sc_mage_nova",
+              0.132
+            ],
+            [
+              "sc_mage_meteor",
+              0.06
+            ]
+          ]
+        },
+        "priest_visible": {
+          "ok": true,
+          "detail": [
+            [
+              "sc_priest_heal",
+              0.017
+            ],
+            [
+              "sc_priest_bless",
+              0.015
+            ],
+            [
+              "sc_priest_holy",
+              0.123
+            ]
+          ]
+        },
+        "clown_visible": {
+          "ok": true,
+          "detail": [
+            [
+              "sc_clown_combo",
+              0.024
+            ],
+            [
+              "sc_clown_prop",
+              0.094
+            ],
+            [
+              "sc_clown_cards",
+              0.01
+            ]
+          ]
+        },
+        "class_hues_distinct": {
+          "ok": false,
+          "detail": {
+            "hue": {
+              "swordsman": 0,
+              "knight": 41,
+              "blacksmith": 17,
+              "mage": 263,
+              "priest": 153,
+              "clown": 322
+            },
+            "minPair": {
+              "a": "swordsman",
+              "b": "blacksmith",
+              "d": 17
+            }
+          }
+        },
+        "single_skill_within_medium_budget": {
+          "ok": true,
+          "detail": {
+            "maxActive": 9,
+            "maxParticles": 230
+          }
+        },
+        "stress_medium_caps": {
+          "ok": true,
+          "detail": {
+            "tier": "medium",
+            "others": 11,
+            "seconds": 8,
+            "frames": 241,
+            "caps": {
+              "maxActiveEffects": 32,
+              "maxParticlesTotal": 1200
+            },
+            "maxActive": 23,
+            "maxParticles": 444,
+            "maxRemote": 14,
+            "overCap": 0,
+            "budget": {
+              "granted": 313,
+              "denied": 119,
+              "scaled": 0,
+              "deniedBy": {
+                "remote-share": 88,
+                "secondary-pressure": 66
+              }
+            },
+            "coverageCenterAllMax": 0.401,
+            "coverageCenterOthersOnlyMax": 0.486,
+            "dupSent": 11,
+            "dupSkipped": 11,
+            "updateMsAvg": 0.4,
+            "updateMsWorst": 4,
+            "settled": {
+              "active": 0,
+              "projectiles": 0,
+              "playing": 0,
+              "particlesLive": 173
+            },
+            "base0": {
+              "meshes": 40,
+              "materials": 83,
+              "textures": 21,
+              "particles": 30,
+              "transforms": 1
+            },
+            "created": {
+              "meshes": 51,
+              "materials": 83,
+              "textures": 21,
+              "particles": 30,
+              "transforms": 12
+            },
+            "after": {
+              "meshes": 78,
+              "materials": 83,
+              "textures": 21,
+              "particles": 51,
+              "transforms": 1
+            }
+          }
+        },
+        "stress_medium_remote_limited": {
+          "ok": true,
+          "detail": {
+            "granted": 313,
+            "denied": 119,
+            "scaled": 0,
+            "deniedBy": {
+              "remote-share": 88,
+              "secondary-pressure": 66
+            }
+          }
+        },
+        "stress_medium_dedupe": {
+          "ok": true,
+          "detail": {
+            "dupSent": 11,
+            "dupSkipped": 11
+          }
+        },
+        "stress_medium_occlusion": {
+          "ok": false,
+          "detail": {
+            "othersOnly": 0.486,
+            "all": 0.401
+          }
+        },
+        "stress_medium_released": {
+          "ok": false,
+          "detail": {
+            "s1": {
+              "active": 0,
+              "projectiles": 0,
+              "playing": 0,
+              "particlesLive": 173
+            },
+            "s2": {
+              "active": 0,
+              "projectiles": 0,
+              "playing": 0,
+              "particlesLive": 203
+            },
+            "s3": {
+              "active": 0,
+              "projectiles": 0,
+              "playing": 0,
+              "particlesLive": 225
+            }
+          }
+        },
+        "stress_medium_no_growth": {
+          "ok": false,
+          "detail": {
+            "first": {
+              "meshes": 78,
+              "materials": 83,
+              "textures": 21,
+              "particles": 51,
+              "transforms": 1
+            },
+            "second": {
+              "meshes": 78,
+              "materials": 83,
+              "textures": 21,
+              "particles": 58,
+              "transforms": 1
+            },
+            "third": {
+              "meshes": 78,
+              "materials": 83,
+              "textures": 21,
+              "particles": 59,
+              "transforms": 1
+            }
+          }
+        },
+        "stress_low_caps": {
+          "ok": true,
+          "detail": {
+            "tier": "low",
+            "others": 11,
+            "seconds": 8,
+            "frames": 241,
+            "caps": {
+              "maxActiveEffects": 18,
+              "maxParticlesTotal": 500
+            },
+            "maxActive": 12,
+            "maxParticles": 104,
+            "maxRemote": 8,
+            "overCap": 0,
+            "budget": {
+              "granted": 135,
+              "denied": 126,
+              "scaled": 0,
+              "deniedBy": {
+                "secondary-pressure": 95,
+                "remote-share": 75
+              }
+            },
+            "coverageCenterAllMax": 0.284,
+            "coverageCenterOthersOnlyMax": 0.251,
+            "dupSent": 11,
+            "dupSkipped": 11,
+            "updateMsAvg": 1.52,
+            "updateMsWorst": 72,
+            "settled": {
+              "active": 0,
+              "projectiles": 0,
+              "playing": 0,
+              "particlesLive": 40
+            },
+            "base0": {
+              "meshes": 5,
+              "materials": 3,
+              "textures": 18,
+              "particles": 0,
+              "transforms": 1
+            },
+            "created": {
+              "meshes": 16,
+              "materials": 3,
+              "textures": 18,
+              "particles": 0,
+              "transforms": 12
+            },
+            "after": {
+              "meshes": 69,
+              "materials": 73,
+              "textures": 34,
+              "particles": 27,
+              "transforms": 1
+            }
+          }
+        },
+        "stress_low_remote_limited": {
+          "ok": true,
+          "detail": {
+            "granted": 135,
+            "denied": 126,
+            "scaled": 0,
+            "deniedBy": {
+              "secondary-pressure": 95,
+              "remote-share": 75
+            }
+          }
+        },
+        "stress_low_dedupe": {
+          "ok": true,
+          "detail": {
+            "dupSent": 11,
+            "dupSkipped": 11
+          }
+        },
+        "stress_low_occlusion": {
+          "ok": true,
+          "detail": {
+            "othersOnly": 0.251,
+            "all": 0.284
+          }
+        },
+        "stress_low_released": {
+          "ok": false,
+          "detail": {
+            "s1": {
+              "active": 0,
+              "projectiles": 0,
+              "playing": 0,
+              "particlesLive": 40
+            },
+            "s2": {
+              "active": 0,
+              "projectiles": 0,
+              "playing": 0,
+              "particlesLive": 76
+            },
+            "s3": {
+              "active": 0,
+              "projectiles": 0,
+              "playing": 0,
+              "particlesLive": 76
+            }
+          }
+        },
+        "stress_low_no_growth": {
+          "ok": false,
+          "detail": {
+            "first": {
+              "meshes": 69,
+              "materials": 73,
+              "textures": 34,
+              "particles": 27,
+              "transforms": 1
+            },
+            "second": {
+              "meshes": 69,
+              "materials": 73,
+              "textures": 34,
+              "particles": 32,
+              "transforms": 1
+            },
+            "third": {
+              "meshes": 69,
+              "materials": 73,
+              "textures": 34,
+              "particles": 35,
+              "transforms": 1
+            }
+          }
+        },
+        "lifecycle_no_growth": {
+          "ok": true,
+          "detail": [
+            {
+              "meshes": 5,
+              "materials": 3,
+              "textures": 34,
+              "particles": 0,
+              "transforms": 1
+            },
+            {
+              "meshes": 5,
+              "materials": 3,
+              "textures": 34,
+              "particles": 0,
+              "transforms": 1
+            },
+            {
+              "meshes": 5,
+              "materials": 3,
+              "textures": 34,
+              "particles": 0,
+              "transforms": 1
+            }
+          ]
+        },
+        "no_page_errors": {
+          "ok": true,
+          "detail": []
+        },
+        "no_failed_requests": {
+          "ok": true,
+          "detail": []
+        }
+      },
+      "errors": [],
+      "results": {
+        "identity": {
+          "swordsman": {
+            "cls": "swordsman",
+            "palette": "steel",
+            "skills": [
+              {
+                "skill": "sc_sword_combo",
+                "peakCoverage": 0.99,
+                "hueDeg": null,
+                "chroma": 0,
+                "maxActive": 1,
+                "maxParticles": 47,
+                "ms": 1.26
+              },
+              {
+                "skill": "sc_sword_charge",
+                "peakCoverage": 0.99,
+                "hueDeg": null,
+                "chroma": 0,
+                "maxActive": 9,
+                "maxParticles": 159,
+                "ms": 0.58
+              },
+              {
+                "skill": "sc_sword_wave",
+                "peakCoverage": 0.99,
+                "hueDeg": null,
+                "chroma": 0,
+                "maxActive": 1,
+                "maxParticles": 77,
+                "ms": 14.18
+              }
+            ]
+          },
+          "knight": {
+            "cls": "knight",
+            "palette": "gold",
+            "skills": [
+              {
+                "skill": "sc_knight_guard",
+                "peakCoverage": 0.038,
+                "hueDeg": 42,
+                "chroma": 0.99,
+                "maxActive": 4,
+                "maxParticles": 50,
+                "ms": 2.24
+              },
+              {
+                "skill": "sc_knight_thrust",
+                "peakCoverage": 0.017,
+                "hueDeg": 39,
+                "chroma": 0.99,
+                "maxActive": 5,
+                "maxParticles": 37,
+                "ms": 0.48
+              },
+              {
+                "skill": "sc_knight_combo",
+                "peakCoverage": 0.036,
+                "hueDeg": 42,
+                "chroma": 0.98,
+                "maxActive": 5,
+                "maxParticles": 64,
+                "ms": 0.14
+              }
+            ]
+          },
+          "blacksmith": {
+            "cls": "blacksmith",
+            "palette": "forge",
+            "skills": [
+              {
+                "skill": "sc_smith_slam",
+                "peakCoverage": 0.02,
+                "hueDeg": 11,
+                "chroma": 1,
+                "maxActive": 9,
+                "maxParticles": 184,
+                "ms": 2.63
+              },
+              {
+                "skill": "sc_smith_quake",
+                "peakCoverage": 0.118,
+                "hueDeg": 25,
+                "chroma": 0.97,
+                "maxActive": 5,
+                "maxParticles": 222,
+                "ms": 0.46
+              },
+              {
+                "skill": "sc_smith_forge",
+                "peakCoverage": 0.02,
+                "hueDeg": 16,
+                "chroma": 0.99,
+                "maxActive": 3,
+                "maxParticles": 89,
+                "ms": 0.24
+              }
+            ]
+          },
+          "mage": {
+            "cls": "mage",
+            "palette": "star",
+            "skills": [
+              {
+                "skill": "sc_mage_bolt",
+                "peakCoverage": 0.013,
+                "hueDeg": 257,
+                "chroma": 0.99,
+                "maxActive": 1,
+                "maxParticles": 77,
+                "ms": 0.29
+              },
+              {
+                "skill": "sc_mage_nova",
+                "peakCoverage": 0.132,
+                "hueDeg": 277,
+                "chroma": 0.86,
+                "maxActive": 5,
+                "maxParticles": 216,
+                "ms": 0.11
+              },
+              {
+                "skill": "sc_mage_meteor",
+                "peakCoverage": 0.06,
+                "hueDeg": 257,
+                "chroma": 1,
+                "maxActive": 1,
+                "maxParticles": 77,
+                "ms": 0.11
+              }
+            ]
+          },
+          "priest": {
+            "cls": "priest",
+            "palette": "holy",
+            "skills": [
+              {
+                "skill": "sc_priest_heal",
+                "peakCoverage": 0.017,
+                "hueDeg": 158,
+                "chroma": 0.85,
+                "maxActive": 3,
+                "maxParticles": 83,
+                "ms": 0.57
+              },
+              {
+                "skill": "sc_priest_bless",
+                "peakCoverage": 0.015,
+                "hueDeg": 150,
+                "chroma": 0.91,
+                "maxActive": 3,
+                "maxParticles": 50,
+                "ms": 0.16
+              },
+              {
+                "skill": "sc_priest_holy",
+                "peakCoverage": 0.123,
+                "hueDeg": 152,
+                "chroma": 0.96,
+                "maxActive": 6,
+                "maxParticles": 187,
+                "ms": 0.16
+              }
+            ]
+          },
+          "clown": {
+            "cls": "clown",
+            "palette": "jester",
+            "skills": [
+              {
+                "skill": "sc_clown_combo",
+                "peakCoverage": 0.024,
+                "hueDeg": 319,
+                "chroma": 0.95,
+                "maxActive": 1,
+                "maxParticles": 77,
+                "ms": 0.12
+              },
+              {
+                "skill": "sc_clown_prop",
+                "peakCoverage": 0.094,
+                "hueDeg": 323,
+                "chroma": 0.96,
+                "maxActive": 6,
+                "maxParticles": 230,
+                "ms": 0.09
+              },
+              {
+                "skill": "sc_clown_cards",
+                "peakCoverage": 0.01,
+                "hueDeg": 324,
+                "chroma": 0.98,
+                "maxActive": 1,
+                "maxParticles": 77,
+                "ms": 0.31
+              }
+            ]
+          }
+        },
+        "classHue": {
+          "swordsman": 0,
+          "knight": 41,
+          "blacksmith": 17,
+          "mage": 263,
+          "priest": 153,
+          "clown": 322
+        },
+        "closestPair": {
+          "a": "swordsman",
+          "b": "blacksmith",
+          "d": 17
+        },
+        "singleSkillPeak": {
+          "maxActive": 9,
+          "maxParticles": 230
+        },
+        "stress_medium": {
+          "tier": "medium",
+          "others": 11,
+          "seconds": 8,
+          "frames": 241,
+          "caps": {
+            "maxActiveEffects": 32,
+            "maxParticlesTotal": 1200
+          },
+          "maxActive": 23,
+          "maxParticles": 444,
+          "maxRemote": 14,
+          "overCap": 0,
+          "budget": {
+            "granted": 313,
+            "denied": 119,
+            "scaled": 0,
+            "deniedBy": {
+              "remote-share": 88,
+              "secondary-pressure": 66
+            }
+          },
+          "coverageCenterAllMax": 0.401,
+          "coverageCenterOthersOnlyMax": 0.486,
+          "dupSent": 11,
+          "dupSkipped": 11,
+          "updateMsAvg": 0.4,
+          "updateMsWorst": 4,
+          "settled": {
+            "active": 0,
+            "projectiles": 0,
+            "playing": 0,
+            "particlesLive": 173
+          },
+          "base0": {
+            "meshes": 40,
+            "materials": 83,
+            "textures": 21,
+            "particles": 30,
+            "transforms": 1
+          },
+          "created": {
+            "meshes": 51,
+            "materials": 83,
+            "textures": 21,
+            "particles": 30,
+            "transforms": 12
+          },
+          "after": {
+            "meshes": 78,
+            "materials": 83,
+            "textures": 21,
+            "particles": 51,
+            "transforms": 1
+          }
+        },
+        "stress_medium_repeat": {
+          "second": {
+            "after": {
+              "meshes": 78,
+              "materials": 83,
+              "textures": 21,
+              "particles": 58,
+              "transforms": 1
+            },
+            "settled": {
+              "active": 0,
+              "projectiles": 0,
+              "playing": 0,
+              "particlesLive": 203
+            }
+          },
+          "third": {
+            "after": {
+              "meshes": 78,
+              "materials": 83,
+              "textures": 21,
+              "particles": 59,
+              "transforms": 1
+            },
+            "settled": {
+              "active": 0,
+              "projectiles": 0,
+              "playing": 0,
+              "particlesLive": 225
+            }
+          }
+        },
+        "stress_low": {
+          "tier": "low",
+          "others": 11,
+          "seconds": 8,
+          "frames": 241,
+          "caps": {
+            "maxActiveEffects": 18,
+            "maxParticlesTotal": 500
+          },
+          "maxActive": 12,
+          "maxParticles": 104,
+          "maxRemote": 8,
+          "overCap": 0,
+          "budget": {
+            "granted": 135,
+            "denied": 126,
+            "scaled": 0,
+            "deniedBy": {
+              "secondary-pressure": 95,
+              "remote-share": 75
+            }
+          },
+          "coverageCenterAllMax": 0.284,
+          "coverageCenterOthersOnlyMax": 0.251,
+          "dupSent": 11,
+          "dupSkipped": 11,
+          "updateMsAvg": 1.52,
+          "updateMsWorst": 72,
+          "settled": {
+            "active": 0,
+            "projectiles": 0,
+            "playing": 0,
+            "particlesLive": 40
+          },
+          "base0": {
+            "meshes": 5,
+            "materials": 3,
+            "textures": 18,
+            "particles": 0,
+            "transforms": 1
+          },
+          "created": {
+            "meshes": 16,
+            "materials": 3,
+            "textures": 18,
+            "particles": 0,
+            "transforms": 12
+          },
+          "after": {
+            "meshes": 69,
+            "materials": 73,
+            "textures": 34,
+            "particles": 27,
+            "transforms": 1
+          }
+        },
+        "stress_low_repeat": {
+          "second": {
+            "after": {
+              "meshes": 69,
+              "materials": 73,
+              "textures": 34,
+              "particles": 32,
+              "transforms": 1
+            },
+            "settled": {
+              "active": 0,
+              "projectiles": 0,
+              "playing": 0,
+              "particlesLive": 76
+            }
+          },
+          "third": {
+            "after": {
+              "meshes": 69,
+              "materials": 73,
+              "textures": 34,
+              "particles": 35,
+              "transforms": 1
+            },
+            "settled": {
+              "active": 0,
+              "projectiles": 0,
+              "playing": 0,
+              "particlesLive": 76
+            }
+          }
+        },
+        "lifecycle": [
+          {
+            "meshes": 5,
+            "materials": 3,
+            "textures": 34,
+            "particles": 0,
+            "transforms": 1
+          },
+          {
+            "meshes": 5,
+            "materials": 3,
+            "textures": 34,
+            "particles": 0,
+            "transforms": 1
+          },
+          {
+            "meshes": 5,
+            "materials": 3,
+            "textures": 34,
+            "particles": 0,
+            "transforms": 1
+          }
+        ]
+      }
+    }
+  ]
+}
