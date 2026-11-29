@@ -73,11 +73,17 @@ import { FIELD_RIGGED_SPAWNS } from "../monsters/rigged/riggedSpec.ts";
 import { riggedAssetAvailable, RiggedMonsterVisual } from "../monsters/rigged/RiggedMonsterVisual.ts";
 import { noviceVersionFor } from "./noviceVersion.ts";
 import { MpFieldCombat } from "../net/MpFieldCombat.ts";
-import { applyNoviceLook, type AppliedLook } from "../net/mpAppearance.ts";
+import { applyNoviceLook, tintNoviceHair, type AppliedLook } from "../net/mpAppearance.ts";
 import { FIELD_CAMP_ARRIVAL } from "../maps/village/mapLinks.ts";
 import { PortalTrigger } from "./portalTrigger.ts";
 import { registerStarsprout } from "../../multiplayer/shared/maps.ts";
-import { FIELD_CAMP_PORTAL } from "./worldPortals.ts";
+import { FIELD_CAMP_PORTAL, FIELD_NORTH_PORTAL_OPEN, JUNKYARD_ENTRY_PORTAL } from "./worldPortals.ts";
+import { JunkyardField, type FieldGround, type FieldScenery } from "./junkyardField.ts";
+import { JUNKYARD_RIGS } from "../monsters/rigged/junkyardRigs.ts";
+import { riggedProfile } from "../monsters/rigged/riggedProfile.ts";
+import { MAP_NAME } from "../core/gameSave.ts";
+import type { TerrainQuery } from "../combat-vfx/core/terrain.ts";
+import type { PortalSpec } from "./portalTrigger.ts";
 import { buildCampPortal, type CampPortal } from "./CampPortal.ts";
 import { RESPAWN_SLOTS } from "../maps/village/layout.ts";
 import { nextLootUid } from "../core/gameSave.ts";
@@ -235,6 +241,8 @@ class StarsproutGame {
   /** Stage 8.2：多人模式的伺服器權威戰鬥（單機為 null） */
   private mpField: MpFieldCombat | null = null;
   private look: AppliedLook | null = null;
+  /** Stage 8.8：單機髮色染色的材質數（n75＝0） */
+  hairTinted = 0;
   /** 倒地：多人模式以伺服器為準 */
   private get isDownNow(): boolean {
     const c = this.mpField?.client;
@@ -247,8 +255,14 @@ class StarsproutGame {
   private readonly quality: QualitySettings;
   private readonly engine: Engine;
   private readonly scene: Scene;
-  private readonly terrain = new StarsproutTerrain();
-  private readonly world: StarsproutWorld;
+  /** Stage 8.8：這張野外地圖（星芽原野／星廢垃圾場；同一套野外遊戲） */
+  private readonly mapId: "starsprout" | "junkyard";
+  /** 星廢垃圾場轉接（B 的地形、碰撞、場景）；星芽原野為 null */
+  private readonly jy: JunkyardField | null;
+  /** 星芽原野地形（移動用 resolveMove）；垃圾場為 null */
+  private readonly fieldTerrain: StarsproutTerrain | null;
+  private readonly terrain: FieldGround;
+  private readonly world: FieldScenery;
   private readonly sun: DirectionalLight;
   private readonly shadows: ShadowGenerator;
   private readonly render: RenderSetup;
@@ -283,10 +297,15 @@ class StarsproutGame {
   private knockbacks = 0;
   private knockSkipped = 0;
   private readonly kb = new FieldKnockback();
-  private get tq(): FieldTerrainQuery {
-    return (this._tq ??= new FieldTerrainQuery(this.terrain, this.colliders));
+  private get tq(): TerrainQuery {
+    return (this._tq ??= this.jy ? this.jy.tq : new FieldTerrainQuery(this.terrain, this.colliders));
   }
-  private _tq: FieldTerrainQuery | null = null;
+  private _tq: TerrainQuery | null = null;
+  /** Stage 8.8：一步移動（地圖各自的碰撞與坡度規則） */
+  private moveStep(x0: number, z0: number, x1: number, z1: number): { x: number; z: number } {
+    if (this.jy) return this.jy.move(x0, z0, x1, z1);
+    return resolveMove(this.fieldTerrain!, this.colliders, PLAYER_RADIUS, x0, z0, x1, z1);
+  }
   /** 沒有世界存檔（舊預覽）時的等級與經驗 */
   private readonly localProgress = { level: 1, exp: 0 };
   private expGained = 0;
@@ -334,6 +353,10 @@ class StarsproutGame {
   constructor(canvas: HTMLCanvasElement, hudRoot: HTMLElement, ws: WorldSession | null = null) {
     this.hudRoot = hudRoot;
     this.ws = ws;
+    this.mapId = ws?.save.character.map === "junkyard" ? "junkyard" : "starsprout";
+    this.jy = this.mapId === "junkyard" ? new JunkyardField() : null;
+    this.fieldTerrain = this.jy ? null : new StarsproutTerrain();
+    this.terrain = this.jy ? this.jy.ground : this.fieldTerrain!;
     if (ws) {
       this.gender = ws.gender;
       this.version = noviceVersionFor(this.gender, this.params);
@@ -346,7 +369,7 @@ class StarsproutGame {
     this.engine.onContextLostObservable.add(() => this.contextLost++);
     const scene = new Scene(this.engine);
     this.scene = scene;
-    createSkyDome(scene);
+    const dome = createSkyDome(scene);
     scene.ambientColor = new Color3(0.35, 0.33, 0.4);
     scene.fogMode = Scene.FOGMODE_LINEAR;
     scene.fogStart = this.lod === "hq" ? 55 : 40;
@@ -374,16 +397,19 @@ class StarsproutGame {
     const contactQ = contactShadowQuality(this.quality.shadows.filter, "v38r", renderExperimentsFromSearch(location.search));
     if (contactQ && this.shadows.useContactHardeningShadow) this.shadows.filteringQuality = contactQ === "medium" ? ShadowGenerator.QUALITY_MEDIUM : ShadowGenerator.QUALITY_HIGH;
 
+    // Stage 8.8：星廢垃圾場的霧與天空色（B 的預覽頁數值）
+    const jyFogEnd = this.jy ? JunkyardField.sceneLook(scene, this.quality.level) : 0;
     this.pos.set(START.x, this.terrain.surface(START.x, START.z), START.z);
     this.yaw = Math.atan2(MAIN_ROUTE[1]!.x - START.x, MAIN_ROUTE[1]!.z - START.z);
     if (ws) {
-      // Stage 7：存檔位置（原野）或從村莊南門抵達的營地出生點
+      // Stage 7：存檔位置（同一張地圖）或傳送抵達點（原野＝營地；垃圾場＝入口傳送陣北側）
       const c = ws.save.character;
-      const saved = c.map === "starsprout" && c.x !== null && c.z !== null;
-      const x = saved ? c.x! : FIELD_CAMP_ARRIVAL.x;
-      const z = saved ? c.z! : FIELD_CAMP_ARRIVAL.z;
+      const arrival = this.mapId === "junkyard" ? JUNKYARD_ENTRY_PORTAL.arrival : FIELD_CAMP_ARRIVAL;
+      const saved = c.map === this.mapId && c.x !== null && c.z !== null && (!this.jy || this.jy.grid.walkable(c.x, c.z));
+      const x = saved ? c.x! : arrival.x;
+      const z = saved ? c.z! : arrival.z;
       this.pos.set(x, this.terrain.surface(x, z), z);
-      this.yaw = saved && c.yaw !== null ? c.yaw : FIELD_CAMP_ARRIVAL.yaw;
+      this.yaw = saved && c.yaw !== null ? c.yaw : arrival.yaw;
     }
     this.camera = new ThirdPersonCamera(scene, this.pos, (x, z) => this.terrain.surface(x, z), {
       keepPitch: true,
@@ -392,18 +418,28 @@ class StarsproutGame {
     scene.activeCamera = this.camera.camera;
     this.camera.snap(this.pos, this.alphaBehind(this.yaw), TUNING.camera.defaultBeta, TUNING.camera.distance);
     this.render = setupRendering(scene, this.camera.camera, this.quality);
-    this.world = buildStarsproutWorld(scene, this.terrain, this.shadows, this.render.glow, this.lod);
-    const contactShadows = this.quality.shadows.filter === "contact" ? this.shadows : null;
-    let colliders: Collider[] = [...MAP_COLLIDERS];
-    this.props = buildPropsView(scene, this.terrain, this.lod, contactShadows);
-    colliders = colliders.concat(propColliders());
-    const layout = buildVegetation(this.terrain, this.lod === "hq" ? VEG_HQ : VEG_LITE, undefined, propExclusions());
-    this.veg = buildVegetationView(scene, layout, this.lod, contactShadows);
-    colliders = colliders.concat(layout.colliders);
-    this.colliders = colliders;
-    // Stage 8.1：多人模式的移動預測直接沿用這份地形與碰撞（與伺服器相同的 MAP_COLLIDERS＋道具＋植被）
-    if (ws?.mp) registerStarsprout(this.terrain, colliders);
-    this.camObs = new CameraObstacleQuery(cameraObstaclesFrom(colliders, (x, z) => this.terrain.surface(x, z)), TUNING.camera.maxDistance);
+    if (this.jy) {
+      // Stage 8.8：星廢垃圾場（B 的 JunkyardWorld＋地標＋卡通材質）；天空球縮到遠裁切面以內（與 B 的預覽頁相同）
+      this.camera.camera.maxZ = jyFogEnd + 30;
+      dome.scaling.setAll(((jyFogEnd + 30) * 0.9) / 300);
+      if (this.render.glow) this.render.glow.isEnabled = false;
+      this.world = this.jy.build(scene, this.quality.level, this.shadows, this.pos.x, this.pos.z);
+      this.colliders = this.jy.circles;
+    } else {
+      const fieldTerrain = this.fieldTerrain!;
+      this.world = buildStarsproutWorld(scene, fieldTerrain, this.shadows, this.render.glow, this.lod);
+      const contactShadows = this.quality.shadows.filter === "contact" ? this.shadows : null;
+      let colliders: Collider[] = [...MAP_COLLIDERS];
+      this.props = buildPropsView(scene, fieldTerrain, this.lod, contactShadows);
+      colliders = colliders.concat(propColliders());
+      const layout = buildVegetation(fieldTerrain, this.lod === "hq" ? VEG_HQ : VEG_LITE, undefined, propExclusions());
+      this.veg = buildVegetationView(scene, layout, this.lod, contactShadows);
+      colliders = colliders.concat(layout.colliders);
+      this.colliders = colliders;
+      // Stage 8.1：多人模式的移動預測直接沿用這份地形與碰撞（與伺服器相同的 MAP_COLLIDERS＋道具＋植被）
+      if (ws?.mp) registerStarsprout(fieldTerrain, colliders);
+    }
+    this.camObs = new CameraObstacleQuery(cameraObstaclesFrom(this.colliders as Collider[], (x, z) => this.terrain.surface(x, z)), TUNING.camera.maxDistance);
     this.world.setLabels(false);
 
     // 寵物：預設測試設定（明確標示）；&pets=official → 正式設定（缺值時停用，遊戲照常）
@@ -423,7 +459,7 @@ class StarsproutGame {
     this.hud = new Hud(hudRoot);
     this.hud.setLevel(1);
     const build = hudRoot.querySelector<HTMLSpanElement>(".hud-build");
-    if (build) build.textContent = ws ? `Stage 7 星芽原野 ${this.gender === "male" ? "男" : "女"}・${this.lod === "hq" ? "HQ" : "Lite"}${ws.mode === "test" ? "・測試設定" : ""}` : `Stage 5.6 整合測試 ${this.gender === "male" ? "男" : "女"}・${this.lod === "hq" ? "HQ" : "Lite"}・${this.version.toUpperCase()}`;
+    if (build) build.textContent = ws ? `Stage 8.8 ${MAP_NAME[this.mapId]} ${this.gender === "male" ? "男" : "女"}・${this.lod === "hq" ? "HQ" : "Lite"}${ws.mode === "test" ? "・測試設定" : ""}` : `Stage 5.6 整合測試 ${this.gender === "male" ? "男" : "女"}・${this.lod === "hq" ? "HQ" : "Lite"}・${this.version.toUpperCase()}`;
     const relabel = (cls: string, text: string, hide = false): void => {
       const b = hudRoot.querySelector<HTMLButtonElement>(cls);
       if (b) {
@@ -469,7 +505,7 @@ class StarsproutGame {
       if (e.code === "KeyJ" || e.code === "Enter") this.tryAttack(true);
     });
     this.perf = new PerfOverlay(this.engine, scene, this.quality, hudRoot);
-    if (ws) this.perf.setLabels({ model: MODEL_LOD_LABEL[this.lod], map: "星芽原野" });
+    if (ws) this.perf.setLabels({ model: MODEL_LOD_LABEL[this.lod], map: MAP_NAME[this.mapId] });
     window.addEventListener("resize", () => this.engine.resize());
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) this.engine.stopRenderLoop(this.frame);
@@ -494,8 +530,10 @@ class StarsproutGame {
           };
           btn(`模型 LOD：${MODEL_LOD_LABEL[this.lod]} → 換 ${this.lod === "hq" ? "Lite" : "HQ"}`, () => go("lod", this.lod === "hq" ? "lite" : "hq"));
           btn(this.charShadow === "blob" ? "角色即時陰影" : "腳下柔邊陰影", () => go("charshadow", this.charShadow === "blob" ? "realtime" : null));
-          btn("傳送到星露草坪", () => this.toZone01());
-          btn("回營地", () => this.teleport(FIELD_CAMP_ARRIVAL.x, FIELD_CAMP_ARRIVAL.z));
+          if (!this.jy) {
+            btn("傳送到星露草坪", () => this.toZone01());
+            btn("回營地", () => this.teleport(FIELD_CAMP_ARRIVAL.x, FIELD_CAMP_ARRIVAL.z));
+          } else btn("回垃圾場入口", () => this.teleport(JUNKYARD_ENTRY_PORTAL.arrival.x, JUNKYARD_ENTRY_PORTAL.arrival.z));
           for (const sec of [60, 180]) btn(`實玩效能測試 ${sec} 秒`, () => {
             this.wpanel?.close();
             void this.bench(sec);
@@ -517,7 +555,8 @@ class StarsproutGame {
   /** Stage 7：記錄目前位置與生命（切換頁面、定期） */
   private rememberPos(): void {
     if (!this.ws || this.leaving) return;
-    this.ws.remember("starsprout", this.pos.x, this.pos.z, this.yaw, this.combat.isDown ? null : this.combat.hp);
+    this.saveCooldowns();
+    this.ws.remember(this.mapId, this.pos.x, this.pos.z, this.yaw, this.combat.isDown ? null : this.combat.hp);
     this.ws.persist();
   }
 
@@ -536,6 +575,7 @@ class StarsproutGame {
     // Stage 8.2：多人模式套用伺服器保存的外觀（髮色、武器）；與其他玩家看到的一致
     // n75 是單一網格（沒有分開的頭髮／武器零件）→ 不套 C1.0-B5b 的外觀零件；武器改用骨骼掛點（Weapon_R），種類沿用伺服器保存的外觀
     if (this.ws?.mp && !useNew && this.version !== "n75") this.look = await applyNoviceLook(scene, this.avatar, this.gender, this.ws.save.character.appearance);
+    if (this.ws && !this.ws.mp && !useNew) this.hairTinted = tintNoviceHair(this.avatar, this.ws.save.character.appearance.hairColor);
     if (this.ws?.mp && this.version === "n75") this.equipTestWeapon(this.ws.save.character.appearance.weapon === "staff" ? "staff" : "sword", "R");
     const sky = scene.getMeshByName("PH_skyDome");
     if (sky) {
@@ -552,32 +592,36 @@ class StarsproutGame {
     const quality = this.quality.level;
     const registry = registerBabylonVisuals(createMonsterRegistry({ legacyAggressive: !this.ws }), { scene, shadows: this.shadows, quality });
     const factory = new MonsterFactory(registry);
-    this.monsters = zoneSpawnPoints(ZONE01.x, ZONE01.z, ZONE01.r, FIELD_TEST.boboCount).map((p) =>
-      factory.create("star_dew_bobo", { x: p.x, y: this.terrain.surface(p.x, p.z), z: p.z }, { modelId: BOBO_MODEL_IDS.v38r, animationProfileId: BOBO_PROFILE_IDS.v38r, ...(this.ws?.mp ? { ai: false } : {}) }),
-    );
-    // ---------- Stage 7.2：骨骼動畫怪物（M004～M007；GLB 列在 models/monsters/manifest.json 才會出現，沒交付的區域保持空的） ----------
-    // &rigfixture=1（只供自動測試）：風羽狐檔案還沒交付時，用灰色方塊的接口測試替身驗證 AI、命中與重生（只放羽風高地）
-    // Stage 7.3 效能：原野同時有 6 種骨骼動畫怪物（21 隻）。HQ 每種 3 張 2048 貼圖，6 種約 18 張 → iPhone 記憶體風險高；
-    // 怪物一律用 Lite（貼圖 1024／512、量化頂點，外觀與動畫相同）。&monlod=hq 可切回 HQ 比較。
-    const rigLod = this.params.get("monlod") === "hq" ? "hq" : this.params.get("monlod") === "lite" ? "lite" : this.ws ? "lite" : this.lod;
-    const rigReg = registerBabylonVisuals(createMonsterRegistry({ legacyAggressive: !this.ws }), { scene, shadows: this.shadows, quality, modelLod: rigLod });
-    const rigFactory = new MonsterFactory(rigReg);
-    for (const { zoneId, spec } of FIELD_RIGGED_SPAWNS) {
-      const zone = ZONES.find((z) => z.id === zoneId)!;
-      const ok = await riggedAssetAvailable(import.meta.env.BASE_URL, spec, rigLod);
-      const id = ok ? spec.monsterId : zoneId === "04" && this.params.get("rigfixture") === "1" ? "rig_contract_fixture" : null;
-      const name = rigReg.definition(spec.monsterId).name;
-      const status = ok ? `${spec.label} ${rigLod === "hq" ? "HQ" : "Lite"}` : id ? `接口測試替身（${name}檔案未交付）` : `${name}檔案未交付（${zone.name}暫時沒有怪物）`;
-      if (zoneId === "04") this.foxStatus = ok ? `M004 風羽狐 ${rigLod === "hq" ? "HQ" : "Lite"}` : status;
-      let count = 0;
-      if (id) {
-        const pts = zoneSpawnPoints(zone.x, zone.z, zone.r * (zone.cap === 1 ? 0 : 0.75), zone.cap ?? 1);
-        for (const p of pts) {
-          this.monsters.push(rigFactory.create(id, { x: p.x, y: this.terrain.surface(p.x, p.z), z: p.z }, { brain: { seed: Math.round(p.x * 31 + p.z * 17) }, ...(this.ws?.mp ? { ai: false } : {}) }));
-          count++;
+    if (this.jy) {
+      await this.spawnJunkyard(scene, quality);
+    } else {
+      this.monsters = zoneSpawnPoints(ZONE01.x, ZONE01.z, ZONE01.r, FIELD_TEST.boboCount).map((p) =>
+        factory.create("star_dew_bobo", { x: p.x, y: this.terrain.surface(p.x, p.z), z: p.z }, { modelId: BOBO_MODEL_IDS.v38r, animationProfileId: BOBO_PROFILE_IDS.v38r, ...(this.ws?.mp ? { ai: false } : {}) }),
+      );
+      // ---------- Stage 7.2：骨骼動畫怪物（M004～M007；GLB 列在 models/monsters/manifest.json 才會出現，沒交付的區域保持空的） ----------
+      // &rigfixture=1（只供自動測試）：風羽狐檔案還沒交付時，用灰色方塊的接口測試替身驗證 AI、命中與重生（只放羽風高地）
+      // Stage 7.3 效能：原野同時有 6 種骨骼動畫怪物（21 隻）。HQ 每種 3 張 2048 貼圖，6 種約 18 張 → iPhone 記憶體風險高；
+      // 怪物一律用 Lite（貼圖 1024／512、量化頂點，外觀與動畫相同）。&monlod=hq 可切回 HQ 比較。
+      const rigLod = this.params.get("monlod") === "hq" ? "hq" : this.params.get("monlod") === "lite" ? "lite" : this.ws ? "lite" : this.lod;
+      const rigReg = registerBabylonVisuals(createMonsterRegistry({ legacyAggressive: !this.ws }), { scene, shadows: this.shadows, quality, modelLod: rigLod });
+      const rigFactory = new MonsterFactory(rigReg);
+      for (const { zoneId, spec } of FIELD_RIGGED_SPAWNS) {
+        const zone = ZONES.find((z) => z.id === zoneId)!;
+        const ok = await riggedAssetAvailable(import.meta.env.BASE_URL, spec, rigLod);
+        const id = ok ? spec.monsterId : zoneId === "04" && this.params.get("rigfixture") === "1" ? "rig_contract_fixture" : null;
+        const name = rigReg.definition(spec.monsterId).name;
+        const status = ok ? `${spec.label} ${rigLod === "hq" ? "HQ" : "Lite"}` : id ? `接口測試替身（${name}檔案未交付）` : `${name}檔案未交付（${zone.name}暫時沒有怪物）`;
+        if (zoneId === "04") this.foxStatus = ok ? `M004 風羽狐 ${rigLod === "hq" ? "HQ" : "Lite"}` : status;
+        let count = 0;
+        if (id) {
+          const pts = zoneSpawnPoints(zone.x, zone.z, zone.r * (zone.cap === 1 ? 0 : 0.75), zone.cap ?? 1);
+          for (const p of pts) {
+            this.monsters.push(rigFactory.create(id, { x: p.x, y: this.terrain.surface(p.x, p.z), z: p.z }, { brain: { seed: Math.round(p.x * 31 + p.z * 17) }, ...(this.ws?.mp ? { ai: false } : {}) }));
+            count++;
+          }
         }
+        this.fieldStatus.push({ zone: zoneId, zoneName: zone.name, monster: name, delivered: ok, count, status });
       }
-      this.fieldStatus.push({ zone: zoneId, zoneName: zone.name, monster: name, delivered: ok, count, status });
     }
     await Promise.all(this.monsters.map((m) => m.visual?.load() ?? Promise.resolve()));
     // Stage 7.3：戰鬥特效（Claude C Combat VFX Stage 2）：命中火花、傷害數字、受傷紅框、重生光柱。完整遊戲才開；&fx=0 關閉（比較用）
@@ -633,7 +677,7 @@ class StarsproutGame {
     if (mp) {
       mp.attach(scene, this.lod, (x, z) => this.terrain.surface(x, z), () => this.perf.avgFps(2));
       mp.onMap((map, me) => {
-        if (map === "starsprout" || !this.ws) return;
+        if (map === this.mapId || !this.ws) return;
         this.leaving = true;
         this.mpCastEnd(-1, true);
         this.bossSync = null;
@@ -716,7 +760,8 @@ class StarsproutGame {
     this.loopStarted = true;
     this.engine.runRenderLoop(this.frame);
     const petNote = this.pets.enabled ? (this.pets.mode === "preview" ? "寵物：測試設定" : "寵物：正式設定") : this.pets.disabledReason;
-    if (this.ws) this.hud.toast("星芽原野：往東走到「星露草坪」打星露啵啵。回星芽村：走進營地的藍色傳送陣", 4000);
+    if (this.ws && this.jy) this.hud.toast("星廢垃圾場（Lv11～20，怪物數值為測試設定）：回星芽原野走進南端入口傳送陣", 4000);
+    else if (this.ws) this.hud.toast("星芽原野：往東走到「星露草坪」打星露啵啵。回星芽村：走進營地的藍色傳送陣；北端傳送門通往星廢垃圾場", 4000);
     else this.hud.toast(`星芽原野整合測試：往東走到「星露草坪」打星露啵啵，撿掉落物、培育寵物（${petNote}）`, 4500);
   }
 
@@ -760,7 +805,7 @@ class StarsproutGame {
       const sp = TUNING.player.moveSpeed * speed01;
       const nx = this.pos.x + mx * sp * dt;
       const nz = this.pos.z + mz * sp * dt;
-      const r = resolveMove(this.terrain, this.colliders, PLAYER_RADIUS, this.pos.x, this.pos.z, nx, nz);
+      const r = this.moveStep(this.pos.x, this.pos.z, nx, nz);
       this.curSpeed = Math.hypot(r.x - this.pos.x, r.z - this.pos.z) / Math.max(dt, 1e-4);
       this.pos.x = r.x;
       this.pos.z = r.z;
@@ -1138,10 +1183,27 @@ class StarsproutGame {
 
   // ---------------- Stage 7：星願石（返回星芽村）、死亡復活、定期存檔 ----------------
   private campPortal: CampPortal | null = null;
-  private readonly portal = new PortalTrigger(FIELD_CAMP_PORTAL);
+  /**
+   * Stage 8.8 三地圖：這張地圖的傳送陣（踩入自動傳送、只觸發一次）。
+   * 星芽原野：營地傳送陣 → 星芽村、北端傳送門 → 星廢垃圾場；星廢垃圾場：入口傳送陣 → 星芽原野北端。
+   * portal（第一個）沿用舊名稱給測試 API。
+   */
+  private _portals: { trig: PortalTrigger; to: { map: "village" | "starsprout" | "junkyard"; x: number; z: number; yaw: number } }[] | null = null;
+  private get portals(): { trig: PortalTrigger; to: { map: "village" | "starsprout" | "junkyard"; x: number; z: number; yaw: number } }[] {
+    if (!this._portals) {
+      const list: { spec: PortalSpec; to: { map: "village" | "starsprout" | "junkyard"; x: number; z: number; yaw: number } }[] =
+        this.mapId === "junkyard" ? [{ spec: JUNKYARD_ENTRY_PORTAL, to: JUNKYARD_ENTRY_PORTAL.to }] : [{ spec: FIELD_CAMP_PORTAL, to: FIELD_CAMP_PORTAL.to }, { spec: FIELD_NORTH_PORTAL_OPEN, to: FIELD_NORTH_PORTAL_OPEN.to }];
+      this._portals = list.map((q) => ({ trig: new PortalTrigger(q.spec), to: q.to }));
+    }
+    return this._portals;
+  }
+  private get portal(): PortalTrigger {
+    return this.portals[0]!.trig;
+  }
 
-  /** Stage 7.1：營地傳送陣（取代星願石；踩入自動回星芽村） */
+  /** Stage 7.1：營地傳送陣（取代星願石；踩入自動回星芽村）。垃圾場的入口傳送陣外觀在 B 的 JunkyardWorld 裡 */
   private async buildCampPortal(): Promise<void> {
+    if (this.jy) return;
     this.campPortal = await buildCampPortal(this.scene, {
       x: FIELD_CAMP_PORTAL.x,
       z: FIELD_CAMP_PORTAL.z,
@@ -1153,10 +1215,29 @@ class StarsproutGame {
   }
 
   private toVillage(): void {
+    if (this.mapId === "junkyard") return;
+    this.travelVia(this.portals[0]!.to);
+  }
+
+  /** Stage 8.8：走進傳送陣 → 先存檔（位置、生命、冷卻）再換地圖 */
+  private travelVia(to: { map: "village" | "starsprout" | "junkyard"; x: number; z: number; yaw: number }): void {
     if (!this.ws || this.leaving || this.ws.leaving || this.ws.mp) return;
     this.leaving = true;
+    this.saveCooldowns();
     this.fx?.dispose();
-    this.ws.travelTo({ ...FIELD_CAMP_PORTAL.to }, this.combat.hp);
+    this.ws.travelTo({ ...to }, this.combat.hp);
+  }
+
+  /** Stage 8.8：單機技能冷卻寫進存檔（實際時間）；換地圖、重新整理後還原 */
+  private saveCooldowns(): void {
+    if (!this.ws || this.ws.mp || !this.skills) return;
+    const out: Record<string, number> = {};
+    const now = Date.now();
+    for (const d of FieldSkills.list()) {
+      const left = this.skills.cooldownLeft(d.id);
+      if (left > 0) out[d.id] = now + Math.round(left * 1000);
+    }
+    this.ws.save.character.cooldowns = out;
   }
 
   private respawnInVillage(): void {
@@ -1178,11 +1259,18 @@ class StarsproutGame {
     this.campPortal?.update(dt);
     // 踩進營地傳送陣 → 直接回星芽村（先存檔；倒地時不觸發；只觸發一次）
     // 多人模式：傳送陣由伺服器判定
-    if (!this.ws?.mp && !this.isDownNow && this.portal.update(this.pos.x, this.pos.z)) this.toVillage();
+    // Stage 8.8：每個傳送陣各自判定（多人模式由伺服器判定；伺服器還沒有垃圾場正式地圖 → 北端傳送門在多人模式不開放）
+    if (!this.ws?.mp && !this.isDownNow) {
+      for (const q of this.portals) if (q.trig.update(this.pos.x, this.pos.z)) {
+        this.travelVia(q.to);
+        break;
+      }
+    }
     this.rememberT += dt;
     if (this.rememberT >= 5 && !this.isDownNow) {
       this.rememberT = 0;
-      this.ws!.remember("starsprout", this.pos.x, this.pos.z, this.yaw, this.combat.hp);
+      this.saveCooldowns();
+      this.ws!.remember(this.mapId, this.pos.x, this.pos.z, this.yaw, this.combat.hp);
     }
   }
 
@@ -1254,7 +1342,7 @@ class StarsproutGame {
         this.yaw = y;
       },
       move: (dx, dz) => {
-        const r = resolveMove(this.terrain, this.colliders, PLAYER_RADIUS, this.pos.x, this.pos.z, this.pos.x + dx, this.pos.z + dz);
+        const r = this.moveStep(this.pos.x, this.pos.z, this.pos.x + dx, this.pos.z + dz);
         const d = Math.hypot(r.x - this.pos.x, r.z - this.pos.z);
         this.pos.x = r.x;
         this.pos.z = r.z;
@@ -1333,6 +1421,11 @@ class StarsproutGame {
       },
     };
     this.skills = new FieldSkills(host, clips);
+    // Stage 8.8：單機冷卻還原（存檔的實際結束時間 → 剩餘秒數）；多人模式以伺服器為準（MpFieldCombat）
+    if (this.ws && !this.ws.mp) {
+      const now = Date.now();
+      for (const [id, until] of Object.entries(this.ws.save.character.cooldowns)) this.skills.restoreCooldown(id, (until - now) / 1000);
+    }
     this.buildSkillBar();
   }
 
@@ -1959,6 +2052,39 @@ class StarsproutGame {
     this.camera.snap(this.pos, this.alphaBehind(this.yaw), TUNING.camera.defaultBeta, TUNING.camera.distance);
   }
 
+  /**
+   * Stage 8.8：星廢垃圾場 M008～M014（C 的 GLB＋D 的測試參數；單機與多人同一份資料，見 junkyardRigs.ts）。
+   * 出生點＝B 的 authority.monsterSpawnPoints（與 D 的伺服器正式垃圾場相同的 60 個固定點，種子固定）。
+   * 怪物一律用 Lite（與原野相同的 iPhone 記憶體規則；&monlod=hq 可比較）。
+   */
+  private async spawnJunkyard(scene: Scene, quality: "high" | "medium" | "low"): Promise<void> {
+    const jy = this.jy!;
+    const rigLod = this.params.get("monlod") === "hq" ? "hq" : "lite";
+    const reg = createMonsterRegistry({ legacyAggressive: false });
+    reg.addDefinitions(JUNKYARD_RIGS.map((r) => r.definition));
+    for (const r of JUNKYARD_RIGS) {
+      reg.addProfile(riggedProfile(r.spec));
+      reg.addVisual(r.spec.modelId, () => new RiggedMonsterVisual({ scene, baseUrl: import.meta.env.BASE_URL, spec: r.spec, lod: rigLod, shadows: this.shadows }));
+    }
+    void quality;
+    const factory = new MonsterFactory(reg);
+    const only = this.params.get("jymon");
+    const avail = new Map<string, boolean>();
+    for (const r of JUNKYARD_RIGS) avail.set(r.code, await riggedAssetAvailable(import.meta.env.BASE_URL, r.spec, rigLod));
+    const counts = new Map<string, number>();
+    for (const p of jy.authority.monsterSpawnPoints) {
+      const rig = JUNKYARD_RIGS.find((r) => r.code === p.monster);
+      if (!rig || !avail.get(rig.code) || (only && !only.split(",").includes(rig.code))) continue;
+      this.monsters.push(factory.create(rig.definition.monsterId, { x: p.x, y: this.terrain.surface(p.x, p.z), z: p.z }, { brain: { seed: Math.round(p.x * 31 + p.z * 17) }, ...(this.ws?.mp ? { ai: false } : {}) }));
+      counts.set(rig.code, (counts.get(rig.code) ?? 0) + 1);
+    }
+    for (const r of JUNKYARD_RIGS) {
+      const n = counts.get(r.code) ?? 0;
+      const zone = jy.authority.monsterZones.find((z) => z.monster === r.code);
+      this.fieldStatus.push({ zone: zone?.zone ?? "?", zoneName: zone?.zone ?? "?", monster: r.definition.name, delivered: !!avail.get(r.code), count: n, status: avail.get(r.code) ? `${r.spec.label} ${rigLod === "hq" ? "HQ" : "Lite"}` : `${r.definition.name}檔案未交付` });
+    }
+  }
+
   toZone01(): void {
     // 草坪西南邊緣，面向草坪中心
     const x = ZONE01.x - 9;
@@ -2317,7 +2443,12 @@ class StarsproutGame {
             info: () => {
               const ws = self.ws!;
               return {
-                map: "starsprout",
+                map: self.mapId,
+                name: ws.save.character.name,
+                hairTinted: self.hairTinted,
+                job: ws.save.character.job,
+                portals: self.portals.map((q) => ({ id: q.trig.spec.id, open: q.trig.spec.open, to: q.to.map, x: q.trig.spec.x, z: q.trig.spec.z, dist: q.trig.distance(self.pos.x, self.pos.z), fired: q.trig.hasFired })),
+                pos: { x: self.pos.x, z: self.pos.z },
                 gold: ws.save.wallet.balance,
                 deaths: ws.save.character.deaths,
                 level: ws.progress.level,

@@ -135,10 +135,25 @@ export class MpFieldCombat {
   /** 剩餘冷卻（秒）與總長；沒有伺服器資料時回傳 null */
   cooldown(skill: string): { left: number; total: number } | null {
     const c = this.cooldownUntil.get(skill);
-    if (!c) return null;
-    const left = Math.max(0, (c.until - this.client.serverNow()) / 1000);
-    return { left, total: c.total / 1000 };
+    // Stage 8.8：D 8.7R2 的 NetClient 合併了 welcome／map 的 cds、自己的 cast.cd、skill_cooldown 拒絕的 until
+    // （重新整理、重連、換地圖後也有）。總長只有 cast 事件才有：沒有時用剩餘時間當總長（遮罩從滿格開始倒數），不假造長度
+    const nc = this.client as { cooldownUntil?: Map<string, number> };
+    const srvUntil = nc.cooldownUntil instanceof Map ? nc.cooldownUntil.get(skill) : undefined;
+    const until = srvUntil ?? c?.until;
+    if (until === undefined) return null;
+    const now = this.client.serverNow();
+    const left = Math.max(0, (until - now) / 1000);
+    if (c && Math.abs(c.until - until) < 2) return { left, total: c.total / 1000 };
+    const known = this.cdTotalSeen.get(skill);
+    const total = known ?? Math.max(left, this.cdFirstLeft.get(skill) ?? 0);
+    if (!known && !this.cdFirstLeft.has(skill) && left > 0) this.cdFirstLeft.set(skill, left);
+    if (left <= 0) this.cdFirstLeft.delete(skill);
+    return { left, total };
   }
+  /** 看過的伺服器冷卻總長（秒，來自 cast.cd） */
+  private readonly cdTotalSeen = new Map<string, number>();
+  /** 沒有總長時第一次看到的剩餘秒數（遮罩用） */
+  private readonly cdFirstLeft = new Map<string, number>();
   /** Stage 8.7：星隕外觀落點（x,z）與當時目標位置（tx,tz）；測試用來確認外觀落點＝伺服器判定位置 */
   /** 星隕外觀統計（d＝這裡的簡化畫面；a＝A 的 CombatFx） */
   /** Stage 8.7 診斷：最近的施放（自己／其他玩家、有沒有時間軸、誰畫、處理了幾個畫面事件） */
@@ -420,6 +435,8 @@ export class MpFieldCombat {
         if (self) {
           if (typeof e.cd === "number" && e.cd > 0) {
             this.cooldownUntil.set(e.s, { until: e.st + e.cd, total: e.cd });
+            this.cdTotalSeen.set(e.s, e.cd / 1000);
+            this.cdFirstLeft.delete(e.s);
             this.stats.cdFromServer++;
           } else if (e.s !== "attack") this.stats.cdMissing++;
           // Stage 8.7R：方向由伺服器決定（cast.y）→ 自己的角色也轉向伺服器的方向，所有人看到的一致

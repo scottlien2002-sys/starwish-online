@@ -45,7 +45,16 @@ function main(): void {
       void import("./game/worldSession.ts")
         .then(async (ws) => {
           const params = new URLSearchParams(location.search);
+          // Stage 8.8：單機新存檔 → 創角畫面（名稱、性別、髮型、髮色），之後在星芽村星願之泉出生。
+          // 網址已指定 &g=（自動測試、舊連結）時略過畫面；多人模式的創角在伺服器
+          let created: import("./ui/CharacterCreate.ts").CreatedCharacter | null = null;
+          if (params.get("mp") !== "1" && !params.has("g") && ws.WorldSession.needsCreation(params)) {
+            hideBoot();
+            created = await (await import("./ui/CharacterCreate.ts")).showCharacterCreate(document.body);
+            params.set("g", created.gender);
+          }
           const world = new ws.WorldSession(params);
+          if (created && world.isNew) world.applyCreation(created);
           // Stage 8.1：多人模式（?mp=1）— 先連線，地圖與位置以伺服器為準
           if (params.get("mp") === "1") {
             const mpm = await import("./net/mpBoot.ts");
@@ -53,7 +62,8 @@ function main(): void {
               if (status) status.textContent = s;
             });
           }
-          if (world.save.character.map === "starsprout") {
+          // Stage 8.8：星芽原野與星廢垃圾場共用同一套野外遊戲（地圖由存檔決定）
+          if (world.save.character.map === "starsprout" || world.save.character.map === "junkyard") {
             const m = await import("./game/StarsproutGame.ts");
             await m.startStarsproutGame(canvas, hudRoot, world);
           } else {

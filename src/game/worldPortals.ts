@@ -29,3 +29,25 @@ export const FIELD_CAMP_PORTAL: PortalSpec & { visualR: number; to: { map: "vill
   open: true,
   to: { map: "village", x: ARRIVAL_SPOT.x, z: ARRIVAL_SPOT.z, yaw: ARRIVAL_SPOT.yaw },
 };
+
+// ---------------- Stage 8.8 三地圖可玩版：星芽原野 ↔ 星廢垃圾場（沿用 B 的 junkyardPortals.ts 規格） ----------------
+import { FIELD_NORTH_PORTAL, JUNKYARD_ENTRY } from "./junkyardPortals.ts";
+import { JUNKYARD_ARRIVAL } from "../maps/junkyard/layout.ts";
+
+/**
+ * 原野北端傳送門（王冠遺跡後方，B 的 FIELD_NORTH_PORTAL；B 交付時 open:false＝由 A 決定開放）→ 垃圾場入口北側 10 m。
+ * 單機：開放。多人：伺服器尚未有垃圾場正式地圖（D 的 jytest 只供測試）→ 伺服器判定傳送，前端不觸發（見 StarsproutGame）。
+ * 傳送門外觀沿用原野既有的北端傳送門模型（StarsproutWorld）。
+ */
+export const FIELD_NORTH_PORTAL_OPEN: PortalSpec & { visualR: number; to: { map: "junkyard"; x: number; z: number; yaw: number }; label: string } = {
+  ...FIELD_NORTH_PORTAL,
+  open: true,
+  to: { map: "junkyard", x: FIELD_NORTH_PORTAL.to.x, z: FIELD_NORTH_PORTAL.to.z, yaw: FIELD_NORTH_PORTAL.to.yaw },
+};
+
+/** 垃圾場入口傳送陣（南端）→ 原野北端傳送門南側 7 m；arrival＝從原野抵達垃圾場的位置 */
+export const JUNKYARD_ENTRY_PORTAL: PortalSpec & { visualR: number; to: { map: "starsprout"; x: number; z: number; yaw: number }; label: string; arrival: { x: number; z: number; yaw: number } } = {
+  ...JUNKYARD_ENTRY,
+  to: { map: "starsprout", x: JUNKYARD_ENTRY.to.x, z: JUNKYARD_ENTRY.to.z, yaw: JUNKYARD_ENTRY.to.yaw },
+  arrival: { x: JUNKYARD_ARRIVAL.x, z: JUNKYARD_ARRIVAL.z, yaw: JUNKYARD_ARRIVAL.yaw },
+};

@@ -27,7 +27,7 @@ import { VILLAGE_SOUTH_PORTAL } from "./worldPortals.ts";
 import { FIELD_TEST } from "./fieldRules.ts";
 import { combatTuningFromStats } from "./fieldRules.ts";
 import { noviceVersionFor } from "./noviceVersion.ts";
-import { applyNoviceLook } from "../net/mpAppearance.ts";
+import { applyNoviceLook, tintNoviceHair } from "../net/mpAppearance.ts";
 
 /**
  * Stage 7：星芽村（完整遊戲循環的起點）。?play=world
@@ -72,6 +72,8 @@ class VillageGame {
   private readonly pos = new Vector3();
   private yaw = 0;
   private avatar!: NoviceAvatar;
+  /** Stage 8.8：單機髮色染色的材質數 */
+  hairTinted = 0;
   private readonly follower: PetFollower;
   private readonly w: WorldSession;
   private readonly panel: WorldPanel;
@@ -215,6 +217,7 @@ class VillageGame {
     this.avatar.setupShadow(this.charShadow, scene, this.shadows);
     // Stage 8.2：多人模式套用伺服器保存的外觀（髮色、武器）
     if (w.mp && !useNew && this.avatar.version !== "n75") await applyNoviceLook(scene, this.avatar, w.gender, w.save.character.appearance);
+    else if (!w.mp && !useNew) this.hairTinted = tintNoviceHair(this.avatar, w.save.character.appearance.hairColor);
     const sky = scene.getMeshByName("PH_skyDome");
     if (sky) {
       const probe = new ReflectionProbe("villageEnv", 128, scene, true, true);
@@ -278,7 +281,7 @@ class VillageGame {
   start(): void {
     this.engine.runRenderLoop(this.frame);
     const c = this.w.save.character;
-    const first = this.w.isNew ? "歡迎來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。" : `回到星芽村（${this.w.gold} 金幣）`;
+    const first = this.w.isNew ? `歡迎${this.w.save.character.name ? `，${this.w.save.character.name}` : ""}！` + "來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。" : `回到星芽村（${this.w.gold} 金幣）`;
     this.hud.toast(first + (this.w.mode === "test" ? "（測試設定・非正式數值）" : ""), 4000);
     if (c.deaths > 0 && this.params.get("respawned") === "1") this.hud.toast("你在星願之泉復活了", 2500);
   }
@@ -416,6 +419,9 @@ class VillageGame {
         level: self.w.progress.level,
         exp: self.w.progress.exp,
         appearance: { ...self.w.save.character.appearance },
+        name: self.w.save.character.name,
+        job: self.w.save.character.job,
+        hairTinted: self.hairTinted,
         art: self.artStatus,
         interact: self.interact?.state() ?? null,
         portal: { armed: self.portal.isArmed, fired: self.portal.hasFired, dist: self.portal.distance(self.pos.x, self.pos.z), triggerR: self.portal.spec.triggerR },

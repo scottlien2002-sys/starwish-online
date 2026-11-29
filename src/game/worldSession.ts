@@ -6,7 +6,7 @@
 import petCfgJson from "../config/pets.json";
 import economyJson from "../config/economy.json";
 import { createRng, type Rng } from "../core/rng.ts";
-import { GAME_SAVE_KEY, loadGameSave, newGameSave, travel, writeGameSave, type GameSave, type Gender, type MapId } from "../core/gameSave.ts";
+import { GAME_SAVE_KEY, MAP_NAME, parseAppearance, parseCharName, loadGameSave, newGameSave, travel, writeGameSave, type GameSave, type Gender, type MapId } from "../core/gameSave.ts";
 import { PetManager } from "../pets/PetManager.ts";
 import type { PetConfig } from "../pets/petSystem.ts";
 import { createPetAppraisalService, type PetAppraisalService } from "../pets/petAppraisalService.ts";
@@ -83,6 +83,24 @@ export class WorldSession {
     if (this.isNew) this.persist();
   }
 
+  /** Stage 8.8：沒有存檔（或 &newgame=1）→ 需要創角 */
+  static needsCreation(params: URLSearchParams): boolean {
+    try {
+      if (params.get("newgame") === "1") return true;
+      return !loadGameSave(window.localStorage);
+    } catch {
+      return false;
+    }
+  }
+
+  /** Stage 8.8：套用創角結果（名稱、髮型、髮色；性別在建立存檔時已決定）。出生點＝星芽村星願之泉（新存檔沒有位置） */
+  applyCreation(c: { name: string; hair: string; hairColor: string | null }): void {
+    const ch = this.save.character;
+    ch.name = parseCharName(c.name);
+    ch.appearance = parseAppearance({ ...ch.appearance, hair: c.hair, hairColor: c.hairColor });
+    this.persist();
+  }
+
   get gender(): Gender {
     return this.save.character.gender;
   }
@@ -151,7 +169,7 @@ export class WorldSession {
       const o = document.createElement("div");
       o.className = "world-travel";
       o.style.cssText = "position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(70,110,230,.55),rgba(20,24,70,.9));color:#fbf6ea;font:700 20px 'PingFang TC',system-ui,sans-serif;letter-spacing:2px;opacity:0;transition:opacity .25s;pointer-events:auto";
-      o.textContent = to.map === "village" ? "✦ 傳送到星芽村…" : "✦ 傳送到星芽原野…";
+      o.textContent = `✦ 傳送到${MAP_NAME[to.map]}…`;
       document.body.appendChild(o);
       requestAnimationFrame(() => (o.style.opacity = "1"));
     } catch {

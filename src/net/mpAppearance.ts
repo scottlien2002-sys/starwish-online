@@ -47,6 +47,22 @@ export interface AppliedLook {
 let seq = 0;
 
 /** 把外觀套到已載入的 C1.0-B5b 角色上。回傳的 dispose 只移除武器（角色本身由呼叫端釋放） */
+/** Stage 8.8：單機模式只套髮色（不加武器零件，避免改變單機已驗收的外觀）；回傳染色的材質數。n75（單一網格）沒有獨立頭髮材質 → 0 */
+export function tintNoviceHair(avatar: NoviceAvatar, hairColor: string | null): number {
+  if (!hairColor || !/^#[0-9a-f]{6}$/i.test(hairColor)) return 0;
+  const c = Color3.FromHexString(hairColor);
+  let n = 0;
+  for (const m of avatar.meshes) {
+    const mat = m.material;
+    if (!mat || !HAIR_MAT.test(mat.name)) continue;
+    if (mat instanceof PBRMaterial) mat.albedoColor = c;
+    else if (mat instanceof StandardMaterial) mat.diffuseColor = c;
+    else continue;
+    n++;
+  }
+  return n;
+}
+
 export async function applyNoviceLook(scene: Scene, avatar: NoviceAvatar, gender: "male" | "female", ap: MpAppearance): Promise<AppliedLook> {
   let hairTinted = 0;
   if (ap.hairColor && /^#[0-9a-f]{6}$/i.test(ap.hairColor)) {

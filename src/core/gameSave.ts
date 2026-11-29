@@ -8,7 +8,10 @@ import { newWallet, parseWallet, type WalletState } from "../economy/wallet.ts";
 
 import { sanitizeProgress } from "./progression.ts";
 export const GAME_SAVE_KEY = "starwish.stage7.save.v1";
-export type MapId = "village" | "starsprout";
+/** Stage 8.8：三地圖連續世界（星芽村 ↔ 星芽原野 ↔ 星廢垃圾場） */
+export type MapId = "village" | "starsprout" | "junkyard";
+export const MAP_IDS: readonly MapId[] = ["village", "starsprout", "junkyard"];
+export const MAP_NAME: Readonly<Record<MapId, string>> = { village: "星芽村", starsprout: "星芽原野", junkyard: "星廢垃圾場" };
 export type Gender = "male" | "female";
 /** 裝備欄（企劃確認的 7 格；裝備系統尚未接入，先保留欄位） */
 export const EQUIP_SLOTS = ["weapon", "headwear", "clothes", "pants", "shoes", "earrings", "back"] as const;
@@ -35,6 +38,19 @@ export function parseAppearance(v: unknown): Appearance {
     hairColor: typeof a.hairColor === "string" && /^#[0-9a-f]{6}$/i.test(a.hairColor) ? a.hairColor.toLowerCase() : null,
     weapon: a.weapon === "staff" ? "staff" : "sword",
   };
+}
+
+/** 角色名稱：去頭尾空白、1～12 字、不含控制字元與 <>；不合法 → null */
+export function parseCharName(v: unknown): string | null {
+  if (typeof v !== "string") return null;
+  const t = v.replace(/[\u0000-\u001f<>]/g, "").trim();
+  return t.length >= 1 && [...t].length <= 12 ? t : null;
+}
+function parseCooldowns(v: unknown): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (!v || typeof v !== "object") return out;
+  for (const [k, t] of Object.entries(v as Record<string, unknown>)) if (typeof t === "number" && Number.isFinite(t) && /^[a-z0-9_]{1,32}$/i.test(k)) out[k] = t;
+  return out;
 }
 
 export interface LocalListing {
@@ -67,6 +83,12 @@ export interface GameSave {
     exp: number;
     /** Stage 7.2：模組化外觀（髮型、髮色、武器類型）；切換地圖保留 */
     appearance: Appearance;
+    /** Stage 8.8：角色名稱（創角時輸入；舊存檔為 null → 畫面顯示「冒險者」） */
+    name: string | null;
+    /** Stage 8.8：職業（目前只有初心者；轉職系統尚未實作） */
+    job: "novice";
+    /** Stage 8.8：技能冷卻結束的實際時間（epoch ms）；換地圖、重新整理後還原（單機） */
+    cooldowns: Record<string, number>;
   };
   equipment: Record<EquipSlot, string | null>;
   wallet: WalletState;
@@ -82,7 +104,7 @@ export function newGameSave(gender: Gender, startingGold: number, now = Date.now
     version: 1,
     createdAt: now,
     updatedAt: now,
-    character: { gender, hp: null, map: "village", x: null, z: null, yaw: null, deaths: 0, level: 1, exp: 0, appearance: defaultAppearance() },
+    character: { gender, hp: null, map: "village", x: null, z: null, yaw: null, deaths: 0, level: 1, exp: 0, appearance: defaultAppearance(), name: null, job: "novice", cooldowns: {} },
     equipment: Object.fromEntries(EQUIP_SLOTS.map((s) => [s, null])) as Record<EquipSlot, string | null>,
     wallet: newWallet(startingGold),
     pets: newPetSave(),
@@ -99,7 +121,7 @@ export function parseGameSave(json: string | null): GameSave | null {
     if (v.version !== 1 || !v.character || !v.wallet || !v.pets) return null;
     const base = newGameSave(v.character.gender === "female" ? "female" : "male", 0, Number(v.createdAt) || Date.now());
     const c = v.character;
-    const map: MapId = c.map === "starsprout" ? "starsprout" : "village";
+    const map: MapId = (MAP_IDS as readonly string[]).includes(String(c.map)) ? (c.map as MapId) : "village";
     return {
       ...base,
       updatedAt: Number(v.updatedAt) || base.updatedAt,
@@ -113,6 +135,9 @@ export function parseGameSave(json: string | null): GameSave | null {
         deaths: Math.max(0, Math.floor(Number(c.deaths) || 0)),
         ...sanitizeProgress(c.level, c.exp),
         appearance: parseAppearance(c.appearance),
+        name: parseCharName(c.name),
+        job: "novice",
+        cooldowns: parseCooldowns(c.cooldowns),
       },
       equipment: { ...base.equipment, ...(v.equipment ?? {}) },
       wallet: parseWallet(v.wallet),

@@ -141,6 +141,13 @@ export class FieldSkills {
     return Math.max(0, (this.readyAt.get(id) ?? 0) - this.host.now());
   }
 
+  /** Stage 8.8：換地圖／重新整理後還原冷卻（剩餘秒數；最多到技能本身的冷卻長度） */
+  restoreCooldown(id: string, leftSec: number): void {
+    const def = skillById(id);
+    if (!def || !(leftSec > 0)) return;
+    this.readyAt.set(id, this.host.now() + Math.min(def.cooldown, leftSec));
+  }
+
   get busy(): boolean {
     return this.active !== null;
   }
