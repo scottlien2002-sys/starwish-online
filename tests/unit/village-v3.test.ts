@@ -196,3 +196,43 @@ test("V3 市集、推車、路標：不壓道路、廣場、NPC、出生點、�
   assert.equal(byId("VL-PR05").placements.length, 2);
   assert.equal(byId("VL-WL06").placements.length, 20);
 });
+
+test("V3 通行總檢查（所有 V3 碰撞都假設已啟用）：洛恩巡走、建築入口、傳送門入口、出生點、NPC 都通", async () => {
+  const L = await import("../../src/maps/village/layout.ts");
+  const PM = await import("../../src/maps/village/petMerchant.ts");
+  const { V3_ASSETS } = await import("../../src/maps/village/v3/assetCatalog.ts");
+  const extra: ((x: number, z: number, pad: number) => boolean)[] = [
+    ...L.V3_MARKET_BOXES.map((m) => (x: number, z: number, pad: number) => L.insideBox({ kind: m.id, x: m.x, z: m.z, hw: m.hw, hd: m.hd, rot: m.rot, y0: 0, y1: m.h }, x, z, pad)),
+    ...L.V3_SIGNPOSTS.map((g) => (x: number, z: number, pad: number) => Math.hypot(x - g.x, z - g.z) <= g.r + pad),
+    (x: number, z: number, pad: number) => Math.hypot(x - L.V3_WINDMILL.x, z - L.V3_WINDMILL.z) <= L.V3_WINDMILL.r + pad,
+  ];
+  const blocked = (x: number, z: number, r = L.PLAYER_RADIUS) => !L.standable(x, z, r) || extra.some((t) => t(x, z, r));
+  // 1. 洛恩巡走圈（r 10.8）：每 1° 取樣，半徑 0.45（洛恩＋小寵物）都可站
+  const R = (PM as unknown as { PET_MERCHANT?: { patrolR: number } }).PET_MERCHANT?.patrolR ?? 10.8;
+  for (let a = 0; a < 360; a += 1) { const p = L.polar(a, R); assert.ok(!blocked(p.x, p.z, 0.45), `洛恩巡走路線 ${a}° 被擋住`); }
+  // 2. 建築門口：正門外 1.2 m 的 3 m 寬地帶可站（門口道具都在建築碰撞箱內）
+  for (const b of L.BUILDINGS) {
+    const t = (b.bearing * Math.PI) / 180;
+    for (const off of [-1, 0, 1]) {
+      const r = b.front - 1.2;
+      const x = r * Math.sin(t) + Math.cos(t) * off, z = r * Math.cos(t) - Math.sin(t) * off;
+      assert.ok(!blocked(x, z), `${b.id} 門口 (${x.toFixed(1)},${z.toFixed(1)}) 被擋住`);
+    }
+  }
+  // 門口道具全部在建築碰撞箱內（不會出現在通道上）
+  for (const a of V3_ASSETS) for (const p of a.placements) if (p.attach) {
+    const box = L.BOX_COLLIDERS.find((c) => c.kind === `building:${p.attach}`)!;
+    assert.ok(L.insideBox(box, p.x, p.z, -0.05), `${a.id} ${p.tag} 不在 ${p.attach} 碰撞箱內`);
+  }
+  // 3. 傳送門：入口（前柱間 7 m，扣柱半徑與玩家半徑後中心可走 ±2.5 m）、從圓台中心往村莊方向 6 m 都可站
+  for (const p of L.PORTALS) {
+    const inward = ((p.bearing + 180) * Math.PI) / 180;
+    for (let d = 0; d <= 6; d += 0.5) for (const w of [-2.5, 0, 2.5]) {
+      const x = p.x + Math.sin(inward) * d + Math.cos(inward) * w, z = p.z + Math.cos(inward) * d - Math.sin(inward) * w;
+      assert.ok(!blocked(x, z), `傳送門 ${p.id} 入口 (${x.toFixed(1)},${z.toFixed(1)}) 被擋住`);
+    }
+  }
+  // 4. 出生點、NPC 站位都可站（NPC 用 0.4 m 半徑）
+  for (const s of L.RESPAWN_SLOTS) assert.ok(!blocked(s.x, s.z), "出生點被擋住");
+  for (const n of L.NPC_SPOTS) assert.ok(!extra.some((t) => t(n.x, n.z, 0.6)), `NPC ${n.id} 被 V3 新碰撞擋住`);
+});
