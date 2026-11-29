@@ -34,6 +34,7 @@ import { CameraFx } from "../fx/CameraFx.ts";
 import { CombatAudio } from "../fx/CombatAudio.ts";
 import { PALETTES } from "../fx/palette.ts";
 import { ELEMENT_PALETTE, scaledTimes, coneApex, skillTimeline, type MonsterAttackFxDef, type BossConeSkillDef, type BossSkillEvent } from "../core/monsterFx.ts";
+import { BOSS_SERVER_SKILLS, LATE_HIT_GRACE_S, MIN_REMAINING_S, planBossCast, remainingPlan, type BossCastInfo, type BossPlanEvent } from "../core/bossSync.ts";
 
 export interface CombatFxConfig {
   scene: Scene;
@@ -158,6 +159,22 @@ interface MonsterAttackRun {
   owner: VfxOwner;
   cancelled: boolean;
   group: number;
+  /** 施放開始的 CombatFx 時間（晚加入時往前推） */
+  t0: number;
+  rateUsed: number;
+  /** 伺服器提供的危險範圍（中心固定、不跟著 Boss 轉身）；沒有就用配方的建議值 */
+  zone: { centre: { x: number; z: number }; radius: number; from: number; until: number } | null;
+}
+
+/** Stage 8.7：伺服器 Boss 施放（bossCast）的畫面排程；幾何全部固定為伺服器事件的值 */
+interface ServerBossRun {
+  cast: BossCastInfo;
+  src: { position(): Vector3; yaw(): number; core?: () => Vector3 };
+  selfInside?: () => boolean;
+  onEvent?: (e: BossPlanEvent) => void;
+  t0: number;
+  cancelled: boolean;
+  group: number;
 }
 
 export class CombatFx {
@@ -190,6 +207,10 @@ export class CombatFx {
   private readonly bossEvents: { at: number; e: BossSkillEvent; run: BossSkillRun }[] = [];
   /** 怪物攻擊特效排程（monsterAttack）：時間到了在 updateVisuals 產生 */
   private readonly monsterEvents: { at: number; kind: "windup" | "telegraph" | "hit"; atk: MonsterAttackRun }[] = [];
+  /** 伺服器 Boss 施放排程（bossCast） */
+  private readonly serverBossEvents: { at: number; e: BossPlanEvent; run: ServerBossRun }[] = [];
+  /** 統計（E2E／除錯）：晚加入時略過的事件 */
+  readonly bossSyncStats = { casts: 0, lateJoins: 0, skipped: 0, cancels: 0 };
 
   constructor(cfg: CombatFxConfig) {
     this.scene = cfg.scene;
@@ -315,6 +336,8 @@ export class CombatFx {
   }
 
   private now = 0;
+  /** CombatFx 內部時間（秒；updateVisuals 累加） */
+  get time(): number { return this.now; }
   private groupSeq = 0;
   /** 統計：取消施放次數、淡出的特效數（E2E／單元測試用） */
   readonly cancelStats = { cancels: 0, faded: 0, droppedEvents: 0 };
@@ -495,12 +518,25 @@ export class CombatFx {
    * targetIsSelf：打的是本地玩家 → 命中特效一定顯示並震動鏡頭。rate：攻速倍率（與動作播放速度相同）。
    */
   monsterAttack(def: MonsterAttackFxDef, src: { position(): Vector3; yaw(): number },
-    o: { rate?: number; target?: () => Vector3 | null; targetIsSelf?: boolean; owner?: VfxOwner } = {}): { cancel(o?: { fade?: number }): void } {
-    const atk: MonsterAttackRun = { def, src, target: o.target ?? null, self: !!o.targetIsSelf, owner: o.owner ?? "other", cancelled: false, group: ++this.groupSeq };
+    o: { rate?: number; target?: () => Vector3 | null; targetIsSelf?: boolean; owner?: VfxOwner;
+      /** 多人：伺服器現在 − 開始時間（秒）；晚加入只畫剩下的部分 */
+      startedAgo?: number;
+      /** 多人：伺服器給的危險範圍（中心 m、半徑 m、顯示 from～until 秒，已含倍率）；有給就不用配方的固定值 */
+      zone?: { centre: { x: number; z: number }; radius: number; from: number; until: number };
+      /** 多人：伺服器的命中時間（秒，已含倍率） */
+      hitTime?: number } = {}): { cancel(o?: { fade?: number }): void } {
+    const ago = Math.max(0, o.startedAgo ?? 0);
+    const t0 = this.now - ago;
     const tm = scaledTimes(def, o.rate ?? 1);
-    if (tm.windupAt !== null) this.monsterEvents.push({ at: this.now + tm.windupAt, kind: "windup", atk });
-    if (tm.telegraph) this.monsterEvents.push({ at: this.now + tm.telegraph.from, kind: "telegraph", atk });
-    this.monsterEvents.push({ at: this.now + tm.hitTime, kind: "hit", atk });
+    const zone = o.zone ?? null;
+    const atk: MonsterAttackRun = { def, src, target: o.target ?? null, self: !!o.targetIsSelf, owner: o.owner ?? "other", cancelled: false, group: ++this.groupSeq, t0, zone, rateUsed: o.rate ?? 1 };
+    const r = o.rate && o.rate > 0 ? o.rate : 1;
+    if (tm.windupAt !== null && def.windup && tm.windupAt + def.windup.duration / r - ago >= MIN_REMAINING_S) this.monsterEvents.push({ at: t0 + tm.windupAt, kind: "windup", atk });
+    const tel = zone ? { from: zone.from, until: zone.until } : tm.telegraph;
+    if (tel && (def.telegraph || zone) && tel.until - ago >= MIN_REMAINING_S) this.monsterEvents.push({ at: t0 + tel.from, kind: "telegraph", atk });
+    const hitAt = o.hitTime ?? tm.hitTime;
+    if (ago - hitAt <= LATE_HIT_GRACE_S) this.monsterEvents.push({ at: t0 + hitAt, kind: "hit", atk });
+    else this.bossSyncStats.skipped++;
     return { cancel: (co?: { fade?: number }) => { if (atk.cancelled) return; atk.cancelled = true; this.cancelStats.cancels++; this.cancelStats.faded += this.vfx.fadeGroup(atk.group, co?.fade ?? 0.18); } };
   }
 
@@ -533,9 +569,47 @@ export class CombatFx {
       onEvent?: (e: BossSkillEvent) => void } = {}): { cancel(o?: { fade?: number }): void; events: BossSkillEvent[] } {
     const run: BossSkillRun = { def, src, o, cancelled: false, group: ++this.groupSeq };
     const events = skillTimeline(def, o.rate ?? 1);
-    const t0 = this.now - (o.startedAgo ?? 0);
-    for (const e of events) this.bossEvents.push({ at: t0 + e.t, e, run });
+    const ago = Math.max(0, o.startedAgo ?? 0);
+    const t0 = this.now - ago;
+    for (const e of events) {
+      // 晚加入：已經過去太久的命中不補畫（持續型特效在 runBossEvent 依剩餘時間畫）
+      if (e.kind === "hit" && ago - e.t > LATE_HIT_GRACE_S) { this.bossSyncStats.skipped++; continue; }
+      const r = o.rate && o.rate > 0 ? o.rate : 1;
+      if ((e.kind === "chargeStart" || e.kind === "telegraphStart") && def.releaseAt / r - ago < MIN_REMAINING_S) { this.bossSyncStats.skipped++; continue; }
+      if (e.kind === "release" && def.jetEnd / r - ago < MIN_REMAINING_S) { this.bossSyncStats.skipped++; continue; }
+      this.bossEvents.push({ at: t0 + e.t, e, run });
+    }
     return { cancel: (co?: { fade?: number }) => { if (run.cancelled) return; run.cancelled = true; this.cancelStats.cancels++; this.cancelStats.faded += this.vfx.fadeGroup(run.group, co?.fade ?? 0.18); }, events };
+  }
+
+  /**
+   * Stage 8.7：伺服器 Boss 範圍技能（D 的 `boss` 事件；A 用 NetClient.bossCastsActive() 的項目或 decodeBossEvent() 解碼後傳入）。
+   * 圓形（M014_Slam 重拳震地）、扇形（M014_CoreBlast 魔導核心噴射）都用伺服器的中心／頂點、方向、半徑、角度、預警與命中時間；
+   * 範圍在開始時鎖定，Boss 之後轉身不會改變。startedAgoS＞0（晚加入、重連）只畫剩下的部分。
+   * src.position()／yaw() 只用來放胸口核心的蓄力光；core 有給就用骨骼掛點。
+   * 只有畫面：不判定、不扣血。selfInside：伺服器 mh 說打到自己時回傳 true → 鏡頭震動與音效。
+   * 回傳的 cancel()：收到 bcancel 時呼叫，已出現的預警、蓄力光 0.18 秒淡出，之後的噴射與命中不再出現。
+   */
+  bossCast(cast: BossCastInfo, src: { position(): Vector3; yaw(): number; core?: () => Vector3 },
+    o: { selfInside?: () => boolean; onEvent?: (e: BossPlanEvent) => void } = {}): { cancel(o?: { fade?: number }): void; plan: BossPlanEvent[] } {
+    const ago = Math.max(0, cast.startedAgoS);
+    const run: ServerBossRun = { cast, src, selfInside: o.selfInside, onEvent: o.onEvent, t0: this.now - ago, cancelled: false, group: ++this.groupSeq };
+    const full = planBossCast(cast);
+    const plan = remainingPlan(full, ago);
+    this.bossSyncStats.casts++;
+    if (ago > 0.02) this.bossSyncStats.lateJoins++;
+    this.bossSyncStats.skipped += full.length - plan.length;
+    for (const e of plan) this.serverBossEvents.push({ at: run.t0 + e.at, e, run });
+    return {
+      plan,
+      cancel: (co?: { fade?: number }) => {
+        if (run.cancelled) return;
+        run.cancelled = true;
+        this.cancelStats.cancels++;
+        this.bossSyncStats.cancels++;
+        this.cancelStats.faded += this.vfx.fadeGroup(run.group, co?.fade ?? 0.18);
+      },
+    };
   }
 
   /** 怪物受傷（沒有傷害數字的輕微受擊，例如其他玩家打的） */
@@ -644,6 +718,14 @@ export class CombatFx {
         for (const b of due) if (!b.run.cancelled) { this.vfx.currentGroup = b.run.group; this.runBossEvent(b.e, b.run, this.now - b.at); this.vfx.currentGroup = 0; }
       }
     }
+    if (this.serverBossEvents.length) {
+      const due = this.serverBossEvents.filter((b) => b.run.cancelled || this.now + 1e-6 >= b.at);
+      if (due.length) {
+        for (const b of due) this.serverBossEvents.splice(this.serverBossEvents.indexOf(b), 1);
+        due.sort((a, b) => a.at - b.at);
+        for (const b of due) if (!b.run.cancelled) { this.vfx.currentGroup = b.run.group; this.runServerBossEvent(b.e, b.run); this.vfx.currentGroup = 0; }
+      }
+    }
     for (const st of this.actors.values()) {
       if (st.trail && st.trailEnd >= 0 && this.now >= st.trailEnd) {
         st.trail.stop();
@@ -744,6 +826,7 @@ export class CombatFx {
     this.deferred.length = 0;
     this.monsterEvents.length = 0;
     this.bossEvents.length = 0;
+    this.serverBossEvents.length = 0;
     for (const st of this.actors.values()) st.trail?.dispose();
     this.actors.clear();
     this.vfx.dispose();
@@ -795,6 +878,66 @@ export class CombatFx {
     }
   }
 
+  private runServerBossEvent(e: BossPlanEvent, r: ServerBossRun): void {
+    const c = r.cast;
+    const map = BOSS_SERVER_SKILLS[c.skill];
+    r.onEvent?.(e);
+    const left = (until: number | undefined) => Math.max(MIN_REMAINING_S, r.t0 + (until ?? e.at) - this.now);
+    const self = !!r.selfInside?.();
+    if (c.shape === "circle") {
+      const d = map?.slam;
+      if (!d) return;
+      const pal = ELEMENT_PALETTE[d.element];
+      const centre = this.groundPoint(c.centre.x, c.centre.z);
+      const zs = d.telegraph ? c.radius / d.telegraph.radius : 1;
+      if (e.kind === "windup" && d.windup) {
+        const pos = r.src.position();
+        this.spawnFor("other", d.windup.key, pos.add(new Vector3(0, 0.55 * d.scale, 0)), { palette: pal, yaw: c.yaw, scale: d.windup.scale, duration: left(e.until), essential: true });
+      } else if (e.kind === "telegraph") {
+        this.zone("bossWarning", centre, c.radius, { owner: "other", duration: left(e.until) });
+      } else if (e.kind === "hit") {
+        this.hit(centre.add(new Vector3(0, 0.5 * Math.min(d.scale, 1.2), 0)), d.impact, { owner: self ? "self" : "other", palette: pal, essential: true, shake: self ? d.shake : 0, sfx: d.sfx });
+        for (const k of d.ground ?? []) this.spawnFor("other", k, centre, { palette: pal, yaw: c.yaw, scale: d.scale * 0.8 * zs, essential: true });
+      }
+      return;
+    }
+    const d = map?.cone;
+    if (!d) return;
+    const pal = ELEMENT_PALETTE[d.element];
+    const yaw = c.yaw;
+    const apex = this.groundPoint(c.centre.x, c.centre.z);
+    const angle = c.angleDeg ?? d.cone.angleDeg;
+    const pos = r.src.position();
+    // 核心：骨骼掛點優先；沒有就從伺服器原點、朝向推算
+    const core = r.src.core?.() ?? new Vector3(c.origin.x + Math.sin(yaw) * d.coreFallback.forward, pos.y + d.coreFallback.up, c.origin.z + Math.cos(yaw) * d.coreFallback.forward);
+    switch (e.kind) {
+      case "charge":
+        this.spawnFor("other", "chargeAura", core, { palette: pal, scale: 1.6, duration: left(e.until), essential: true });
+        this.spawnFor("other", "chargeRings", core, { palette: pal, scale: 1.2, duration: left(e.until), essential: true });
+        if (this.audio && Vector3.Distance(core, this.listener) < this.remoteCullDistance) this.audio.play(d.sfx.charge, 0.6, this.panOf(core));
+        break;
+      case "telegraph":
+        this.zoneCone("bossWarning", apex, yaw, c.radius, angle, { owner: "other", duration: left(e.until) });
+        break;
+      case "release":
+        this.essentialCount++;
+        this.vfx.flameJet(core, yaw, (d.jetPitchDownDeg * Math.PI) / 180, c.radius, angle, { owner: "other", palette: pal, duration: left(e.until), essential: true,
+          distance: Vector3.Distance(core, this.listener) });
+        this.audio?.play(d.sfx.release, 0.8, this.panOf(core));
+        break;
+      case "hit": {
+        const mid = this.groundPoint(apex.x + Math.sin(yaw) * c.radius * 0.55, apex.z + Math.cos(yaw) * c.radius * 0.55);
+        const k = c.radius / d.cone.radius;
+        this.spawnFor("other", "groundCrack", mid, { palette: pal, scale: 1.1 * k, essential: true });
+        this.spawnFor("other", "dustRing", mid, { palette: pal, scale: 1.2 * k, essential: true });
+        if (self) { this.shake.shake(d.shake); this.audio?.play(d.sfx.hit); }
+        break;
+      }
+      default:
+        break;
+    }
+  }
+
   private runMonsterEvent(kind: "windup" | "telegraph" | "hit", a: MonsterAttackRun, late: number): void {
     const d = a.def; const pal = ELEMENT_PALETTE[d.element];
     const pos = a.src.position(); const y = a.src.yaw();
@@ -805,16 +948,22 @@ export class CombatFx {
       const at = w.attach === "ground" ? front(0) : w.attach === "front" ? front(d.reach * 0.6).addInPlaceFromFloats(0, 0.5 * d.scale, 0)
         : pos.add(new Vector3(0, 0.55 * d.scale, 0));
       this.spawnFor(a.owner, w.key, at, { palette: pal, yaw: y, scale: w.scale, duration: Math.max(0.05, w.duration - late), essential: a.self });
-    } else if (kind === "telegraph" && d.telegraph) {
+    } else if (kind === "telegraph" && (d.telegraph || a.zone)) {
       const t = d.telegraph;
-      this.zone("bossWarning", front(t.centreForward), t.radius, { owner: a.owner, duration: Math.max(0.1, t.until - t.from - late) });
+      const z = a.zone;
+      const until = z ? z.until : scaledUntil(t!.until, a);
+      const centre = z ? this.groundPoint(z.centre.x, z.centre.z) : front(t!.centreForward);
+      this.zone("bossWarning", centre, z ? z.radius : t!.radius, { owner: a.owner, duration: Math.max(0.1, a.t0 + until - this.now) });
     } else if (kind === "hit") {
       const tgt = a.target?.() ?? null;
-      const at = tgt ?? front(d.reach).addInPlaceFromFloats(0, 0.5 * Math.min(d.scale, 1.2), 0);
+      // 伺服器範圍技能：地面衝擊放在伺服器給的圓心（與預警圈同一點）
+      const zc = a.zone ? this.groundPoint(a.zone.centre.x, a.zone.centre.z) : null;
+      const at = tgt ?? (zc ? zc.add(new Vector3(0, 0.5 * Math.min(d.scale, 1.2), 0)) : front(d.reach).addInPlaceFromFloats(0, 0.5 * Math.min(d.scale, 1.2), 0));
       this.hit(at, d.impact, { owner: a.self ? "self" : a.owner, palette: pal, essential: a.self, shake: a.self ? d.shake : 0, sfx: d.sfx });
       if (d.ground?.length) {
-        const g = this.groundPoint(at.x, at.z);
-        for (const k of d.ground) this.spawnFor(a.owner, k, g, { palette: pal, yaw: y, scale: d.scale * 0.8, essential: a.self || !!d.telegraph });
+        const g = zc ?? this.groundPoint(at.x, at.z);
+        const zs = a.zone && d.telegraph ? a.zone.radius / d.telegraph.radius : 1;
+        for (const k of d.ground) this.spawnFor(a.owner, k, g, { palette: pal, yaw: y, scale: d.scale * 0.8 * zs, essential: a.self || !!d.telegraph || !!a.zone });
       }
     }
   }
@@ -868,4 +1017,7 @@ export class CombatFx {
   }
 }
 
-
+/** 配方時間（原速）→ 這次施放的時間（÷ 倍率）；monsterAttack 沒有伺服器範圍時用 */
+function scaledUntil(t: number, a: MonsterAttackRun): number {
+  return t / (a.rateUsed > 0 ? a.rateUsed : 1);
+}

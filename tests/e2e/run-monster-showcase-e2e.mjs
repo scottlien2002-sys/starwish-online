@@ -1,5 +1,5 @@
 // 怪物展示測試頁 E2E（Claude C）：?lab=monsters 在 Chromium／WebKit 實際載入。
-// 檢查：七隻（＋M014 V1.1）HQ／Lite 載入、動作名稱與長度、面數與關節數、每組動作的蒙皮最低點（穿地／懸浮）、
+// 檢查：七隻（M014 正式＝V1.1；V1 保留為 M014v1）HQ／Lite 載入、動作名稱與長度、面數與關節數、每組動作的蒙皮最低點（穿地／懸浮）、
 // M014 重拳震地與魔導核心噴射的特效時間軸（預警、攻擊、命中、收招）、取消施放（施法圈 0.15～0.2 秒淡出、不再觸發命中）。
 // 截圖：每隻每組動作 4 格（HQ，Chromium）＋ M014 兩種攻擊的特效關鍵格。CI 沒有 GPU，畫面是軟體繪圖；不代表 iPhone。
 // 用法：node tests/e2e/run-monster-showcase-e2e.mjs dist [chromium,webkit]
@@ -20,7 +20,7 @@ const STD = ["Idle", "Move", "Run", "Attack", "Hurt", "Death", "Respawn"];
 const EXPECT = {
   M008: { joints: 10, tris: [10000, 4500] }, M009: { joints: 14, tris: [10000, 4500] }, M010: { joints: 29, tris: [12000, 5000] },
   M011: { joints: 11, tris: [10000, 4500] }, M012: { joints: 14, tris: [12000, 5000] }, M013: { joints: 24, tris: [14000, 6000] },
-  M014: { joints: 16, tris: [18000, 8000] }, M014b: { joints: 16, tris: [18000, 8000] },
+  M014: { joints: 16, tris: [18000, 8000] }, M014v1: { joints: 16, tris: [18000, 8000] },
 };
 const ALIVE_MIN_Y = -0.02;   // 2 cm：肉眼看得出的穿地才算失敗（毫米級不追）
 const DEATH_MIN_Y = -0.04;
@@ -48,6 +48,7 @@ for (const name of browsers) {
     const list = await page.evaluate(() => window.__mshow.list());
     await page.evaluate(() => window.__mshow.showUi(false));   // 截圖不要被按鈕擋住
     check("list", list.length === 8, list.map((e) => e.key));
+    check("M014_official_V1_1", list.find((e) => e.key === "M014")?.version === "V1.1" && list.find((e) => e.key === "M014v1")?.version === "V1", list);
     const qualities = name === "chromium" ? ["hq", "lite"] : ["hq", "lite"];
     for (const e of list) {
       for (const q of qualities) {
@@ -56,7 +57,7 @@ for (const name of browsers) {
         const info = await page.evaluate(() => window.__mshow.info());
         const clips = await page.evaluate(() => window.__mshow.clips());
         const ex = await page.evaluate(() => window.__mshow.extras());
-        const want = e.key === "M014b" ? [...STD.slice(0, 4), "AttackCoreBlast", ...STD.slice(4)] : STD;
+        const want = e.key === "M014" ? [...STD.slice(0, 4), "AttackCoreBlast", ...STD.slice(4)] : STD;
         const names = clips.map((c) => c.name);
         check(`${k}_load`, ok && info && info.skeletons === 1 && info.meshes >= 1, info);
         check(`${k}_clips`, want.every((c) => names.includes(c)) && names.length === want.length, names);
@@ -93,7 +94,7 @@ for (const name of browsers) {
       }
     }
     // ---------------------------------------------------------------- M014 特效時間軸
-    await page.evaluate(() => window.__mshow.load("M014b", "hq"));
+    await page.evaluate(() => window.__mshow.load("M014", "hq"));
     await page.evaluate(() => window.__mshow.setFx(true));
     const firstLast = (frames, pred) => {
       const on = frames.filter(pred);
@@ -119,11 +120,11 @@ for (const name of browsers) {
     }
     const ev = Object.fromEntries(tlB.events.filter((e) => !e.kind.includes(":")).map((e, i) => [`${e.kind}${e.kind === "hit" ? i : ""}`, e.t]));
     run.results.m014_coreblast = { cone, jet, core, blasts, events: tlB.events, duration: tlB.duration };
-    check("M014b_coreblast_telegraph", cone[0] !== null && near(cone[0], 0.2, 0.04) && near(cone[1], 1.6, 0.06), { cone, want: [0.2, 1.6] });
-    check("M014b_coreblast_charge", core[0] !== null && near(core[0], 0.2, 0.04) && core[1] <= 1.7, { core });
-    check("M014b_coreblast_jet", jet[0] !== null && near(jet[0], 1.6, 0.04) && near(jet[1], 2.3, 0.08), { jet, want: [1.6, 2.3] });
-    check("M014b_coreblast_hits", blasts.length >= 1 && near(blasts[0], 1.65, 0.04), { blasts, want: [1.65, 1.9, 2.15] });
-    check("M014b_coreblast_events", tlB.events.some((e) => e.kind === "end"), tlB.events);
+    check("M014_coreblast_telegraph", cone[0] !== null && near(cone[0], 0.2, 0.04) && near(cone[1], 1.6, 0.06), { cone, want: [0.2, 1.6] });
+    check("M014_coreblast_charge", core[0] !== null && near(core[0], 0.2, 0.04) && core[1] <= 1.7, { core });
+    check("M014_coreblast_jet", jet[0] !== null && near(jet[0], 1.6, 0.04) && near(jet[1], 2.3, 0.08), { jet, want: [1.6, 2.3] });
+    check("M014_coreblast_hits", blasts.length >= 1 && near(blasts[0], 1.65, 0.04), { blasts, want: [1.65, 1.9, 2.15] });
+    check("M014_coreblast_events", tlB.events.some((e) => e.kind === "end"), tlB.events);
     // （areaBlast 數量由 fxTimeline 的 counts 提供）
     // 特效關鍵格截圖
     if (name === "chromium") {
@@ -142,12 +143,103 @@ for (const name of browsers) {
     run.results.cancel = cancel;
     check("cancel_circles_fade", cancel.circlesBefore >= 1 && cancel.goneAfterS > 0 && cancel.goneAfterS <= 0.2 + 1 / 60 + 1e-6 && cancel.goneAfterS >= 0.15 - 1 / 60 - 1e-6, cancel);
     check("cancel_no_later_hits", cancel.hitsAfter === 0 && cancel.projectilesAfter === 0, cancel);
-    await page.evaluate(() => window.__mshow.load("M014b", "hq"));
+    await page.evaluate(() => window.__mshow.load("M014", "hq"));
     await page.evaluate(() => window.__mshow.setFx(true));
     const bc = await page.evaluate(() => window.__mshow.bossCancelTest(0.8));
     run.results.bossCancel = bc;
     check("boss_cancel_cone_fade", bc.conesBefore >= 1 && bc.goneAfterS > 0 && bc.goneAfterS <= 0.2 + 1 / 60 + 1e-6, bc);
     check("boss_cancel_no_later_events", Array.isArray(bc.eventsAfterCancel) && bc.eventsAfterCancel.length === 0 && bc.jetSystemsAfter === 0, bc);
+    // ---------------------------------------------------------------- Stage 8.7：伺服器 boss 事件（D 的格式）→ 畫面
+    await page.evaluate(() => window.__mshow.load("M014", "hq"));
+    await page.evaluate(() => window.__mshow.setFx(true));
+    const srv = (skill, o) => page.evaluate(([s, oo]) => window.__mshow.serverTimeline(s, oo), [skill, o]);
+    const span = (tl, pred) => firstLast(tl.frames, pred);
+    const rises = (tl) => { const r = []; for (let i = 1; i < tl.frames.length; i++) if (tl.frames[i].cracks > tl.frames[i - 1].cracks) r.push(tl.frames[i].t); return r; };
+    const zoneOf = (tl, pred) => { for (const f of tl.frames) { const z = f.zones.find(pred); if (z) return { ...z, t: f.t }; } return null; };
+    const isCircle = (z) => z.key === "circleBig", isCone = (z) => z.key.startsWith("cone");
+    const T = 1 / 60 + 0.02;
+    const sv = {};
+    // S1 重拳（預設＝C 的建議值，倍率 1）
+    const s1 = await srv("M014_Slam", {});
+    const s1z = span(s1, (f) => f.zones.some(isCircle)), s1i = span(s1, (f) => f.keys.includes("shock") || f.keys.includes("blast"));
+    const s1c = zoneOf(s1, isCircle);
+    sv.slam = { zone: s1z, impact: s1i[0], circle: s1c, stats: s1.stats };
+    check("srv_slam_telegraph_time", s1z[0] !== null && near(s1z[0], 0.15, T) && near(s1z[1], 1.35, 0.06), s1z);
+    check("srv_slam_hit_time", s1i[0] !== null && near(s1i[0], 1.35, T), s1i);
+    check("srv_slam_centre", s1c && near(s1c.pos[0], 0, 0.02) && near(s1c.pos[2], 0.83, 0.02), s1c);
+    // S2 重拳：伺服器給的半徑 5.5 m、中心 1.2 m、Boss 朝向 30°
+    const s2 = await srv("M014_Slam", { radius: 5.5, forward: 1.2, yawDeg: 30 });
+    const s2c = zoneOf(s2, isCircle);
+    sv.slamServerRadius = { circle: s2c, ratio: s2c && s1c ? s2c.baseScale / s1c.baseScale : null };
+    check("srv_slam_server_radius", s2c && s1c && near(s2c.baseScale / s1c.baseScale, 5.5 / 4.1, 0.02), sv.slamServerRadius);
+    check("srv_slam_server_centre", s2c && near(s2c.pos[0], Math.sin(Math.PI / 6) * 1.2, 0.02) && near(s2c.pos[2], Math.cos(Math.PI / 6) * 1.2, 0.02), s2c);
+    // S3 重拳晚加入 0.6 s：預警立刻出現、到 1.35 結束；命中照樣在 1.35
+    const s3 = await srv("M014_Slam", { ago: 0.6 });
+    const s3z = span(s3, (f) => f.zones.some(isCircle)), s3i = span(s3, (f) => f.keys.includes("shock") || f.keys.includes("blast"));
+    sv.slamLate = { zone: s3z, impact: s3i[0], anim0: s3.frames[0].anim, stats: s3.stats };
+    check("srv_slam_late_join", s3z[0] !== null && near(s3z[0], 0.6, T) && near(s3z[1], 1.35, 0.06) && near(s3i[0] ?? -1, 1.35, T) && s3.stats.lateJoins === 1, sv.slamLate);
+    check("srv_slam_late_anim", near(s3.frames[0].anim, 0.6, 0.02), s3.frames[0].anim);
+    // S4 重拳晚加入 1.8 s（已命中）：不補畫預警與命中
+    const s4 = await srv("M014_Slam", { ago: 1.8 });
+    const s4z = span(s4, (f) => f.zones.some(isCircle)), s4i = span(s4, (f) => f.keys.includes("shock") || f.keys.includes("blast"));
+    sv.slamAfterHit = { zone: s4z, impact: s4i, stats: s4.stats };
+    check("srv_slam_after_hit_no_replay", s4z[0] === null && s4i[0] === null && s4.stats.skipped >= 2, sv.slamAfterHit);
+    // S5 噴射（預設）
+    const s5 = await srv("M014_CoreBlast", {});
+    const s5c = span(s5, (f) => f.zones.some(isCone)), s5j = span(s5, (f) => f.ps.includes("flameJet")), s5h = rises(s5);
+    sv.blast = { cone: s5c, jet: s5j, hits: s5h };
+    check("srv_blast_telegraph", s5c[0] !== null && near(s5c[0], 0.2, T) && near(s5c[1], 1.6, 0.06), s5c);
+    check("srv_blast_jet", s5j[0] !== null && near(s5j[0], 1.6, T) && near(s5j[1], 2.3, 0.08), s5j);
+    check("srv_blast_hits", s5h.length === 3 && near(s5h[0], 1.65, T) && near(s5h[1], 1.9, T) && near(s5h[2], 2.15, T), s5h);
+    // S6 噴射：伺服器的朝向 40°、半徑 7 m、全角 35°
+    const s6 = await srv("M014_CoreBlast", { yawDeg: 40, radius: 7, angleDeg: 35 });
+    const s6c = zoneOf(s6, isCone);
+    const y40 = (40 * Math.PI) / 180;
+    sv.blastServerShape = s6c;
+    check("srv_blast_server_shape", s6c && s6c.key === "cone35" && near(s6c.rotY, y40, 0.002) && near(s6c.baseScale, 7, 0.01) &&
+      near(s6c.pos[0], Math.sin(y40) * 1.24, 0.02) && near(s6c.pos[2], Math.cos(y40) * 1.24, 0.02), s6c);
+    // S7 噴射：倍率 1.25（時間都跟著伺服器縮短；動作＝已過 × 1.25）
+    const s7 = await srv("M014_CoreBlast", { rate: 1.25 });
+    const s7c = span(s7, (f) => f.zones.some(isCone)), s7j = span(s7, (f) => f.ps.includes("flameJet")), s7h = rises(s7);
+    const s7rel = s7.frames.find((f) => f.t >= 1.28);
+    sv.blastRate = { cone: s7c, jet: s7j, hits: s7h, animAtRelease: s7rel?.anim };
+    check("srv_blast_rate_times", s7c[0] !== null && near(s7c[0], 0.16, T) && near(s7c[1], 1.28, 0.06) && near(s7j[0] ?? -1, 1.28, T) &&
+      s7h.length === 3 && near(s7h[0], 1.32, T) && near(s7h[1], 1.52, T) && near(s7h[2], 1.72, T), sv.blastRate);
+    check("srv_blast_rate_anim", s7rel && near(s7rel.anim, 1.6, 0.04), s7rel?.anim);
+    // S8 噴射晚加入 0.9 s：預警與蓄力光剩下的部分、三段命中都在
+    const s8 = await srv("M014_CoreBlast", { ago: 0.9 });
+    const s8c = span(s8, (f) => f.zones.some(isCone)), s8h = rises(s8);
+    sv.blastLate = { cone: s8c, hits: s8h, anim0: s8.frames[0].anim, aura0: s8.frames[1]?.auras };
+    check("srv_blast_late_join", s8c[0] !== null && near(s8c[0], 0.9, T) && near(s8c[1], 1.6, 0.06) && s8h.length === 3 && near(s8h[0], 1.65, T) && near(s8.frames[0].anim, 0.9, 0.02), sv.blastLate);
+    // S9 噴射晚加入 1.95 s：預警不再出現；噴射剩下的部分；第 1 段（已過 0.30 s）不補，第 2 段（0.05 s）補、第 3 段照常
+    const s9 = await srv("M014_CoreBlast", { ago: 1.95 });
+    const s9c = span(s9, (f) => f.zones.some(isCone)), s9j = span(s9, (f) => f.ps.includes("flameJet")), s9h = rises(s9);
+    sv.blastLate2 = { cone: s9c, jet: s9j, hits: s9h, stats: s9.stats };
+    check("srv_blast_late_after_release", s9c[0] === null && s9j[0] !== null && near(s9j[0], 1.95, T) && s9h.length === 2 && near(s9h[0], 1.95, T) && near(s9h[1], 2.15, T), sv.blastLate2);
+    // S10 重連：1.0 s 時完整同步又送了同一個 bc → 不重播
+    const s10 = await srv("M014_CoreBlast", { resendAt: 1.0 });
+    const s10h = rises(s10);
+    sv.reconnect = { hits: s10h, sync: s10.sync, stats: s10.stats, maxAura: Math.max(...s10.frames.map((f) => f.auras)) };
+    check("srv_reconnect_no_duplicate", s10.stats.casts === 1 && s10h.length === 3 && sv.reconnect.maxAura <= 1, sv.reconnect);
+    // S10b 斷線重連：0.95 s 清單被清空（已淡出）、1.0 s 完整同步再送同一個 bc → 從剩下的時間重新顯示，命中不重複
+    const s10b = await srv("M014_CoreBlast", { removeAt: 0.95, resendAt: 1.0 });
+    const s10bh = rises(s10b);
+    const s10bCone = s10b.frames.filter((f) => f.t > 1.05 && f.t < 1.55 && f.zones.some(isCone)).length;
+    sv.reconnectGap = { hits: s10bh, coneFramesAfter: s10bCone, stats: s10b.stats, sync: s10b.sync };
+    check("srv_reconnect_gap_resume", s10b.stats.casts === 2 && s10b.stats.lateJoins === 1 && s10bCone > 20 && s10bh.length === 3 && near(s10bh[0], 1.65, T), sv.reconnectGap);
+    // S11 取消：0.8 s 時伺服器送 bcancel（清單拿掉）→ 0.18 s 淡出、之後沒有噴射與命中
+    const s11 = await srv("M014_CoreBlast", { removeAt: 0.8 });
+    const s11c = span(s11, (f) => f.zones.some(isCone)), s11j = span(s11, (f) => f.ps.includes("flameJet")), s11h = rises(s11);
+    sv.cancel = { cone: s11c, jet: s11j, hits: s11h, stats: s11.stats, sync: s11.sync };
+    check("srv_cancel_fade", s11c[1] !== null && s11c[1] - 0.8 > 0.1 && s11c[1] - 0.8 <= 0.2 + T && s11j[0] === null && s11h.length === 0 && s11.stats.cancels === 1, sv.cancel);
+    run.results.serverSync = sv;
+    if (name === "chromium") {
+      for (const [skill, o, at, label] of [["M014_Slam", { radius: 5.5, yawDeg: 30 }, 1.0, "slam_r55_yaw30"], ["M014_CoreBlast", { yawDeg: 40, radius: 7, angleDeg: 35 }, 1.2, "blast_r7_a35_yaw40"],
+        ["M014_CoreBlast", { yawDeg: 40, radius: 7, angleDeg: 35 }, 1.85, "blast_r7_a35_yaw40_jet"], ["M014_CoreBlast", { ago: 0.9 }, 1.0, "blast_latejoin_0.9"]]) {
+        await page.evaluate(([s, oo, tt]) => { window.__mshow.view(Math.PI / 2 - 0.9, 0.95, 18, 1.5); const e = window.__mshow.serverCast(s, oo); let n = Math.round((tt - (oo.ago ?? 0)) * 60); while (n-- > 0) window.__mshow.step(1 / 60); window.__mshow.render(); return e; }, [skill, o, at]);
+        await shot(`server_${label}`);
+      }
+    }
     // ---------------------------------------------------------------- 錯誤
     const errs = [...run.errors, ...(await page.evaluate(() => window.__mshow.errors))];
     check("no_page_errors", errs.length === 0, errs);

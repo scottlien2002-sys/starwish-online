@@ -1,8 +1,9 @@
 /**
  * 怪物展示測試頁（Claude C）：?lab=monsters
- * 星廢垃圾場 M008～M014（V1）＋ M014 V1.1（第二種攻擊）集中驗收用：切換怪物、HQ／Lite、每組動作，
+ * 星廢垃圾場 M008～M013（V1）＋ M014（正式採用 V1.1，含第二種攻擊；V1 保留為 M014v1）集中驗收用：切換怪物、HQ／Lite、每組動作，
  * 可暫停、逐格、改速度、開關攻擊特效（屬性色、Boss 預警、魔導核心噴射）、顯示地面格線與碰撞圈。
- * 網址參數：&m=M008～M014|M014b（預設 M008）、&q=hq|lite、&clip=Idle、&fx=0（關特效）、&manual=1（不自動播放；E2E 逐格控制）、
+ * Stage 8.7：「伺服器事件」按鈕用 D 的 boss 事件格式（公分／毫弧度／毫秒）模擬伺服器施放：可改半徑、角度、朝向、倍率、晚加入秒數、取消。
+ * 網址參數：&m=M008～M014|M014v1（M014b＝M014，舊網址相容；預設 M008）、&q=hq|lite、&clip=Idle、&fx=0（關特效）、&manual=1（不自動播放；E2E 逐格控制）、
  *          &tier=high|medium|low（特效品質）、&mute=1
  * 本頁只看模型與動作外觀；怪物數值、技能傷害、範圍正式值都不在這裡決定。
  */
@@ -28,6 +29,8 @@ import {
 import { GLTFFileLoader, GLTFLoaderAnimationStartMode } from "@babylonjs/loaders/glTF";
 import { CombatFx } from "../integration/CombatFx.ts";
 import { attackFxFor, BOSS_SKILL_FX } from "../core/monsterFx.ts";
+import { BossCastSync } from "../integration/BossCastSync.ts";
+import { BOSS_SERVER_SKILLS, decodeBossEvent, type BossCastInfo, type BossServerEvent } from "../core/bossSync.ts";
 import { SKILLS } from "../core/skills.ts";
 import type { ClipTiming } from "../core/timeline.ts";
 import { parseTier, type VfxTier } from "../core/quality.ts";
@@ -51,8 +54,9 @@ export const SHOWCASE: ShowcaseEntry[] = [
   { key: "M011", id: "M011", name: "回收無人機", version: "V1", file: "monsters/m011/M011_RecycleDrone_Rig_V1", clips: [] },
   { key: "M012", id: "M012", name: "垃圾堆巨人", version: "V1", file: "monsters/m012/M012_JunkGiant_Rig_V1", clips: [] },
   { key: "M013", id: "M013", name: "廢鐵鐮螂", version: "V1", file: "monsters/m013/M013_ScrapMantis_Rig_V1", clips: [] },
-  { key: "M014", id: "M014", name: "廢棄機甲王", version: "V1", file: "monsters/m014/M014_ScrapMechKing_Rig_V1", clips: [] },
-  { key: "M014b", id: "M014", name: "廢棄機甲王（魔導核心噴射）", version: "V1.1", file: "monsters/m014/M014_ScrapMechKing_Rig_V1_1", clips: [] },
+  // M014 正式採用 V1.1（使用者 2026-11-29 指定）：重拳震地＋魔導核心噴射都在這個檔案；V1 保留比對用
+  { key: "M014", id: "M014", name: "廢棄機甲王", version: "V1.1", file: "monsters/m014/M014_ScrapMechKing_Rig_V1_1", clips: [] },
+  { key: "M014v1", id: "M014", name: "廢棄機甲王（V1 舊版，保留）", version: "V1", file: "monsters/m014/M014_ScrapMechKing_Rig_V1", clips: [] },
 ];
 const STD_ORDER = ["Idle", "Move", "Run", "Attack", "AttackCoreBlast", "Hurt", "Death", "Respawn"];
 const LOOPING = new Set(["Idle", "Move", "Run"]);
@@ -137,7 +141,55 @@ export async function startMonsterShowcaseLab(canvas: HTMLCanvasElement, hudRoot
   let fxHandle: { cancel(o?: { fade?: number }): void } | null = null;
   const fxLog: { t: number; kind: string }[] = [];
   const bossPos = new Vector3(0, 0, 0);
-  const src = { position: () => bossPos, yaw: () => 0 };
+  let bossYaw = 0;
+  const src = { position: () => bossPos, yaw: () => bossYaw };
+
+  // ------------------------------------------------------------------ Stage 8.7：模擬伺服器 boss 事件（D 的格式）
+  const SERVER_EPOCH_MS = 1_700_000_000_000;
+  const serverNow = () => SERVER_EPOCH_MS + Math.round(fx.time * 1000);
+  let serverSeq = 0;
+  const serverEvents = new Map<number, BossServerEvent>();
+  const coreFn = (): (() => Vector3) | undefined => {
+    const chest = cur?.chest;
+    if (!chest) return undefined;
+    const off = cur!.extras.bossAttack2?.coreSocket?.localOffsetM ?? BOSS_SKILL_FX.M014_CoreBlast!.coreSocket.localOffset;
+    return () => Vector3.TransformCoordinates(new Vector3(off[0] ?? 0, off[1] ?? 0, off[2] ?? 0), chest.getWorldMatrix());
+  };
+  const bossSync = new BossCastSync(fx, () => (cur?.entry.id === "M014" ? { position: src.position, yaw: src.yaw, core: coreFn() } : null), {
+    onStart: (c, clipName, ct) => { fxLog.push({ t: Math.round(ct * 1000) / 1000, kind: `bossCast:${c.skill}:${clipName}` }); },
+  });
+  /** 與 D 的 BossDirector.start 相同的編碼（伺服器的範圍值由參數決定；預設＝C 的建議值） */
+  function makeServerEvent(skill: "M014_Slam" | "M014_CoreBlast", o: { rate?: number; yawDeg?: number; radius?: number; angleDeg?: number; forward?: number; ago?: number } = {}): BossServerEvent {
+    const r = o.rate && o.rate > 0 ? o.rate : 1;
+    const yaw = ((o.yawDeg ?? 0) * Math.PI) / 180;
+    const slam = skill === "M014_Slam";
+    const a = BOSS_SERVER_SKILLS[skill]!;
+    const fwd = o.forward ?? (slam ? a.slam!.telegraph!.centreForward : a.cone!.cone.apexForward);
+    const tel = slam ? { from: a.slam!.telegraph!.from, until: a.slam!.telegraph!.until } : { from: a.cone!.chargeFrom, until: a.cone!.releaseAt };
+    const hits = slam ? [a.slam!.hitTime] : a.cone!.hitTicks;
+    const duration = slam ? 2.6 : a.cone!.clipEnd;
+    const radius = o.radius ?? (slam ? a.slam!.telegraph!.radius : a.cone!.cone.radius);
+    const cm = (m: number) => Math.round(m * 100);
+    return {
+      k: "boss", bc: ++serverSeq, m: 14, s: skill, st: serverNow() - Math.round((o.ago ?? 0) * 1000),
+      x: cm(bossPos.x), z: cm(bossPos.z), y: Math.round(Math.atan2(Math.sin(yaw), Math.cos(yaw)) * 1000), r: Math.round(r * 1000),
+      sh: slam ? 1 : 2, cx: cm(bossPos.x + Math.sin(yaw) * fwd), cz: cm(bossPos.z + Math.cos(yaw) * fwd), rad: cm(radius),
+      ...(slam ? {} : { ang: o.angleDeg ?? a.cone!.cone.angleDeg }),
+      tf: Math.round((tel.from / r) * 1000), tu: Math.round((tel.until / r) * 1000), hs: hits.map((h) => Math.round((h / r) * 1000)), dur: Math.round((duration / r) * 1000),
+    };
+  }
+  /** NetClient.bossCastsActive() 的模擬：已結束的移除 */
+  function syncServer(): BossCastInfo[] {
+    const now = serverNow();
+    const list: BossCastInfo[] = [];
+    for (const [bc, e] of serverEvents) {
+      if (now - e.st > e.dur) { serverEvents.delete(bc); continue; }
+      list.push(decodeBossEvent(e, now));
+    }
+    bossSync.sync(list);
+    return list;
+  }
+  let serverAnim: { e: BossServerEvent; clip: string } | null = null;
 
   const dur = (name: string): number => {
     const g = cur?.groups.get(name);
@@ -180,8 +232,17 @@ export async function startMonsterShowcaseLab(canvas: HTMLCanvasElement, hudRoot
     }
   }
 
+  function resetServer(): void {
+    serverEvents.clear();
+    serverAnim = null;
+    bossSync.sync([]);
+    bossYaw = 0;
+    if (cur) cur.root.rotation.y = 0;
+  }
+
   function setClip(name: string): void {
     if (!cur || !cur.groups.has(name)) return;
+    resetServer();
     clip = name;
     t = 0;
     loop = LOOPING.has(name);
@@ -193,10 +254,11 @@ export async function startMonsterShowcaseLab(canvas: HTMLCanvasElement, hudRoot
   }
 
   async function load(key: string, q: "hq" | "lite"): Promise<boolean> {
-    const entry = SHOWCASE.find((e) => e.key === key);
+    const entry = SHOWCASE.find((e) => e.key === (key === "M014b" ? "M014" : key));
     if (!entry) return false;
     fxHandle?.cancel();
     fxHandle = null;
+    resetServer();
     fx.vfx.clear();
     if (cur) {
       cur.root.dispose(false, true);
@@ -261,6 +323,16 @@ export async function startMonsterShowcaseLab(canvas: HTMLCanvasElement, hudRoot
     const adv = nt >= t ? nt - t : nt;
     t = nt;
     fx.advance(adv);
+    if (serverEvents.size || bossSync.active().length) {
+      syncServer();
+      if (serverAnim) {
+        // 動作跟著伺服器時間（晚加入從已過時間開始；倍率＝伺服器的 r）
+        const e = serverAnim.e;
+        const ago = (serverNow() - e.st) / 1000;
+        t = Math.min(dur(serverAnim.clip), Math.max(0, ago) * (e.r / 1000));
+        if (ago > e.dur / 1000) serverAnim = null;
+      }
+    }
     applyPose();
     fx.updateVisuals(adv);
   }
@@ -294,6 +366,17 @@ export async function startMonsterShowcaseLab(canvas: HTMLCanvasElement, hudRoot
     for (const s of [0.25, 0.5, 1]) row3.appendChild(btn(`${s}×`, () => { speed = s; refreshUi(); }, speed === s));
     row3.appendChild(btn(loop ? "循環：開" : "循環：關", () => { loop = !loop; refreshUi(); }, loop));
     row3.appendChild(btn(fxOn ? "特效：開" : "特效：關", () => { fxOn = !fxOn; setClip(clip); }, fxOn));
+    if (cur?.entry.id === "M014" && cur.groups.has("AttackCoreBlast")) {
+      // Stage 8.7：用 D 的 boss 事件格式模擬伺服器施放（範圍、時間都從事件讀）
+      const row4 = document.createElement("div");
+      row4.appendChild(btn("伺服器：重拳", () => { serverCast("M014_Slam"); }));
+      row4.appendChild(btn("重拳 半徑 5.5 m", () => { serverCast("M014_Slam", { radius: 5.5 }); }));
+      row4.appendChild(btn("伺服器：噴射", () => { serverCast("M014_CoreBlast"); }));
+      row4.appendChild(btn("噴射 7 m／35° 轉 40°", () => { serverCast("M014_CoreBlast", { radius: 7, angleDeg: 35, yawDeg: 40 }); }));
+      row4.appendChild(btn("晚加入 +0.9 s", () => { serverCast("M014_CoreBlast", { ago: 0.9 }); }));
+      row4.appendChild(btn("取消（bcancel）", () => { serverEvents.clear(); serverAnim = null; }));
+      ui.appendChild(row4);
+    }
     ui.appendChild(row3);
     if (cur) {
       const x = cur.extras;
@@ -377,6 +460,63 @@ export async function startMonsterShowcaseLab(canvas: HTMLCanvasElement, hudRoot
     return { clip: name, duration: d, frames, counts, events: [...fxLog] };
   }
 
+  /** 開始一次模擬的伺服器施放（Boss 動作與特效都依伺服器時間；ago＞0＝晚加入／重連） */
+  function serverCast(skill: "M014_Slam" | "M014_CoreBlast", o: { rate?: number; yawDeg?: number; radius?: number; angleDeg?: number; forward?: number; ago?: number } = {}): BossServerEvent | null {
+    if (!cur || cur.entry.id !== "M014") return null;
+    const clipName = BOSS_SERVER_SKILLS[skill]!.clip;
+    if (!cur.groups.has(clipName)) return null;
+    fxHandle?.cancel();
+    fxHandle = null;
+    resetServer();
+    bossYaw = ((o.yawDeg ?? 0) * Math.PI) / 180;
+    cur.root.rotation.y = bossYaw;
+    clip = clipName;
+    loop = false;
+    fxLog.length = 0;
+    const e = makeServerEvent(skill, o);
+    serverEvents.set(e.bc, e);
+    serverAnim = { e, clip: clipName };
+    syncServer();
+    t = Math.min(dur(clipName), ((serverNow() - e.st) / 1000) * (e.r / 1000));
+    applyPose();
+    refreshUi();
+    return e;
+  }
+
+  /** E2E：模擬伺服器施放並逐格記錄（時間＝伺服器施放開始起算的秒數） */
+  function serverTimeline(skill: "M014_Slam" | "M014_CoreBlast", o: { rate?: number; yawDeg?: number; radius?: number; angleDeg?: number; forward?: number; ago?: number;
+    resendAt?: number; removeAt?: number } = {}, dt = 1 / 60) {
+    fx.vfx.clear();
+    speed = 1;
+    paused = true;
+    const s0 = { ...fx.bossSyncStats };
+    const e = serverCast(skill, o);
+    if (!e) return null;
+    const ago0 = o.ago ?? 0;
+    const frames: { t: number; keys: string[]; ps: string[]; zones: { key: string; pos: number[]; rotY: number; baseScale: number; vis: number }[]; anim: number; cracks: number; auras: number }[] = [];
+    const snap = (tt: number) => {
+      const act = fx.vfx.debugActive();
+      frames.push({ t: Math.round(tt * 1000) / 1000, keys: [...new Set(act.map((a) => a.key))], ps: [...new Set(fx.vfx.debugParticles().filter((p) => p.emitting).map((p) => p.key))],
+        zones: act.filter((a) => a.key === "circleBig" || a.key.startsWith("cone")).map((a) => ({ key: a.key, pos: a.pos, rotY: a.rotY, baseScale: a.baseScale, vis: a.vis })), anim: Math.round(t * 1000) / 1000,
+        cracks: act.filter((a) => a.key === "crack").length, auras: act.filter((a) => a.key === "aura").length });
+    };
+    snap(ago0);
+    let tt = ago0;
+    const end = e.dur / 1000 + 0.3;
+    let resent = false, removed = false;
+    while (tt < end) {
+      if (o.resendAt !== undefined && !resent && tt >= o.resendAt) { resent = true; serverEvents.set(e.bc, { ...e }); }    // 重連：完整同步補送同一個 bc
+      if (o.removeAt !== undefined && !removed && tt >= o.removeAt) { removed = true; serverEvents.delete(e.bc); }       // bcancel：清單拿掉
+      step(dt);
+      tt += dt;
+      snap(tt);
+    }
+    const counts = frames.map((f) => f.cracks);
+    const st = fx.bossSyncStats;
+    return { event: e, decoded: decodeBossEvent(e, e.st + ago0 * 1000), frames, counts, log: [...fxLog], sync: { ...bossSync.stats },
+      stats: { casts: st.casts - s0.casts, lateJoins: st.lateJoins - s0.lateJoins, skipped: st.skipped - s0.skipped, cancels: st.cancels - s0.cancels } };
+  }
+
   (window as unknown as Record<string, unknown>).__mshow = {
     ready: false,
     errors,
@@ -398,6 +538,9 @@ export async function startMonsterShowcaseLab(canvas: HTMLCanvasElement, hudRoot
     fxDebug: () => ({ mesh: fx.vfx.debugActive(), ps: fx.vfx.debugParticles(), log: [...fxLog] }),
     cancelTest,
     bossCancelTest,
+    serverCast,
+    serverTimeline,
+    serverEvent: makeServerEvent,
     render: () => scene.render(),
     showUi: (on: boolean) => { ui.style.display = on ? "" : "none"; },
   };

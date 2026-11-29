@@ -45,7 +45,17 @@ jobs:
         id: unit
         continue-on-error: true
         run: |
-          node --test tests/unit/combat-vfx.test.ts tests/unit/stage72.test.ts tests/unit/shared-assets-compat.test.ts tests/unit/junkyard-monster-fx.test.ts tests/unit/boss-coreblast.test.ts 2>&1 | tee test-results/combat-vfx/unit.txt
+          node --test tests/unit/combat-vfx.test.ts tests/unit/stage72.test.ts tests/unit/shared-assets-compat.test.ts tests/unit/junkyard-monster-fx.test.ts tests/unit/boss-coreblast.test.ts tests/unit/boss-sync.test.ts 2>&1 | tee test-results/combat-vfx/unit.txt
+          exit ${PIPESTATUS[0]}
+
+      # Stage 8.7：C 的 Boss 畫面同步 vs D 的伺服器事件（D 的分支只在 CI 唯讀取出到暫存資料夾，不修改、不提交）
+      - name: Boss sync compat vs D (read-only)
+        id: dsync
+        continue-on-error: true
+        run: |
+          mkdir -p test-results/combat-vfx
+          git fetch -q --depth 1 origin "+refs/heads/integration/multiplayer-stage8-7:refs/remotes/origin/integration/multiplayer-stage8-7"
+          node tests/boss-sync-compat/check.mjs origin/integration/multiplayer-stage8-7 test-results/combat-vfx/boss-sync-compat.json 2>&1 | tee test-results/combat-vfx/boss-sync-compat.txt
           exit ${PIPESTATUS[0]}
 
       # A 的新版男性初心者 n75（Stage 7.5）：只在 CI 唯讀取出，用於 C 的相容性測試；不提交到 C 的分支、不部署
@@ -95,7 +105,7 @@ jobs:
           if [ "${{ contains(github.event.head_commit.message, '[mshow-only]') }}" = "true" ]; then echo "skip (mshow-only)"; exit 0; fi
           node tests/e2e/run-n75-compat-e2e.mjs dist chromium,webkit 2>&1 | tee test-results/combat-vfx/e2e-n75.txt; exit ${PIPESTATUS[0]}
 
-      - name: Monster showcase E2E (M008-M014 + M014 V1.1, cast cancel)
+      - name: Monster showcase E2E (M008-M014, M014 V1.1 official, cast cancel, server boss events)
         id: e2e_mshow
         if: steps.build.outcome == 'success'
         continue-on-error: true
@@ -174,7 +184,7 @@ jobs:
         run: |
           mkdir -p /tmp/res && cp -r test-results/. /tmp/res/ 2>/dev/null || true
           cat > /tmp/res/outcome.json <<EOF
-          {"commit":"${GITHUB_SHA}","run":"${GITHUB_RUN_ID}","typecheck":"${{ steps.typecheck.outcome }}","unit":"${{ steps.unit.outcome }}","build":"${{ steps.build.outcome }}","e2e":"${{ steps.e2e.outcome }}","n75":"${{ steps.n75.outcome }}","e2eN75":"${{ steps.e2e_n75.outcome }}","e2eMonsters":"${{ steps.e2e_mshow.outcome }}","deploy":"${{ steps.deploy.outcome }}","verify":"${{ steps.verify.outcome }}","pagesBeforeMb":"${{ steps.deploy.outputs.pages_before_mb }}","pagesTotalMb":"${{ steps.deploy.outputs.pages_total_mb }}"}
+          {"commit":"${GITHUB_SHA}","run":"${GITHUB_RUN_ID}","typecheck":"${{ steps.typecheck.outcome }}","unit":"${{ steps.unit.outcome }}","build":"${{ steps.build.outcome }}","e2e":"${{ steps.e2e.outcome }}","n75":"${{ steps.n75.outcome }}","e2eN75":"${{ steps.e2e_n75.outcome }}","e2eMonsters":"${{ steps.e2e_mshow.outcome }}","dSync":"${{ steps.dsync.outcome }}","deploy":"${{ steps.deploy.outcome }}","verify":"${{ steps.verify.outcome }}","pagesBeforeMb":"${{ steps.deploy.outputs.pages_before_mb }}","pagesTotalMb":"${{ steps.deploy.outputs.pages_total_mb }}"}
           EOF
           cd /tmp/res
           git init -q -b "results/combat-vfx-${GITHUB_RUN_ID}"
@@ -184,5 +194,5 @@ jobs:
           git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/results/combat-vfx-${GITHUB_RUN_ID}"
 
       - name: Fail if checks failed
-        if: steps.typecheck.outcome != 'success' || steps.unit.outcome != 'success' || steps.build.outcome != 'success' || steps.e2e.outcome != 'success' || steps.e2e_n75.outcome == 'failure' || steps.e2e_mshow.outcome == 'failure'
+        if: steps.typecheck.outcome != 'success' || steps.unit.outcome != 'success' || steps.build.outcome != 'success' || steps.e2e.outcome != 'success' || steps.e2e_n75.outcome == 'failure' || steps.e2e_mshow.outcome == 'failure' || steps.dsync.outcome != 'success'
         run: exit 1

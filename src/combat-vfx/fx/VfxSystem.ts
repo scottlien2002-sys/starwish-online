@@ -1248,9 +1248,11 @@ export class VfxSystem {
     return this.psActive.map((f) => ({ key: f.key, started: f.ps.isStarted(), emitting: f.ps.isStarted() && this.time < f.stopAt, count: f.ps.getActiveCount(), group: f.group }));
   }
 
-  debugActive(): { key: string; enabled: boolean; pos: number[]; scale: number; vis: number; layers: number; group: number; fading: boolean }[] {
+  debugActive(): { key: string; enabled: boolean; pos: number[]; scale: number; vis: number; layers: number; group: number; fading: boolean; rotY: number; baseScale: number }[] {
     return this.active.map((f) => ({
       key: f.key,
+      rotY: Math.round(f.mesh.rotation.y * 1000) / 1000,
+      baseScale: Math.round((f.baseScale ?? 0) * 1000) / 1000,
       group: f.group,
       fading: f.fadeAt !== undefined,
       enabled: f.mesh.isEnabled(),
