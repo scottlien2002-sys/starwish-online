@@ -1237,6 +1237,9 @@ class StarsproutGame {
       const left = this.skills.cooldownLeft(d.id);
       if (left > 0) out[d.id] = now + Math.round(left * 1000);
     }
+    // 施放中（冷卻在技能結束時才開始計算）：先記成「現在起滿冷卻」，避免施放中重新整理就跳過冷卻
+    const act = this.skills.active;
+    if (act) out[act.def.id] = Math.max(out[act.def.id] ?? 0, now + Math.round(act.def.cooldown * 1000));
     this.ws.save.character.cooldowns = out;
   }
 

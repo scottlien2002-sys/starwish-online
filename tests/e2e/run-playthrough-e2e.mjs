@@ -42,8 +42,13 @@ for (const name of browsers) {
   const wait = (ms) => page.waitForTimeout(ms);
   const V = (fn, arg) => page.evaluate(fn, arg);
   const waitVillage = () => page.waitForFunction(() => window.__starwishWorld?.ready === true && !!window.__starwishWorld.info().interact, null, { timeout: 240000 });
-  const waitField = () => page.waitForFunction(() => window.__starwishPlay?.ready === true && !!window.__starwishPlay.world, null, { timeout: 240000 });
-  const fieldInfo = () => V(() => ({ ...window.__starwishPlay.world.info(), play: (({ pos, hp, maxHp, kills, gender, file, picked, loot }) => ({ pos, hp, maxHp, kills, gender, file, picked, loot }))(window.__starwishPlay.info()) }));
+  // 遊戲迴圈開始跑之後才算進入地圖（傳送陣在第一格判定「是否在陣外出生」；迴圈還沒跑就移動會被當成在陣內出生）
+  const waitField = () => page.waitForFunction(() => window.__starwishPlay?.ready === true && !!window.__starwishPlay.world && window.__starwishPlay.info().gameTime > 0.5, null, { timeout: 240000 });
+  const fieldInfo = () => V(() => {
+    const w = window.__starwishPlay.world.info();
+    const stack = Object.values(w.items ?? {}).reduce((a, b) => a + (Number(b) || 0), 0);
+    return { ...w, owned: w.bag + stack, play: (({ pos, hp, maxHp, kills, gender, file, picked, loot }) => ({ pos, hp, maxHp, kills, gender, file, picked, loot }))(window.__starwishPlay.info()) };
+  });
   /** 野外地圖：一步一步走進傳送陣 */
   const walkInto = async (id, steps) => {
     const nav = page.waitForNavigation({ timeout: 120000 }).catch(() => null);
@@ -146,7 +151,12 @@ for (const name of browsers) {
           const exp0 = api.world.info().exp;
           const lv0 = api.world.info().level;
           const kills0 = api.info().kills;
-          const bag0 = api.world.info().bag;
+          const owned = () => {
+            const w = api.world.info();
+            return w.bag + Object.values(w.items ?? {}).reduce((a, b) => a + (Number(b) || 0), 0);
+          };
+          const bag0 = owned();
+          const picked0 = api.info().picked;
           let target = null;
           let killedAt = null;
           const step = () => {
@@ -171,7 +181,7 @@ for (const name of browsers) {
             const done = killedAt !== null && (w.loot.length === 0 || performance.now() - killedAt > 15000);
             if (done || performance.now() - t0 > 240000) {
               const w2 = api.world.info();
-              res({ kills: api.info().kills - kills0, expBefore: exp0, levelBefore: lv0, expAfter: w2.exp, levelAfter: w2.level, expGained: w2.expGained, bagBefore: bag0, bagAfter: w2.bag, picked: api.info().picked, lootLeft: w2.loot.length });
+              res({ kills: api.info().kills - kills0, expBefore: exp0, levelBefore: lv0, expAfter: w2.exp, levelAfter: w2.level, expGained: w2.expGained, bagBefore: bag0, bagAfter: owned(), picked: api.info().picked - picked0, lootLeft: w2.loot.length });
             } else setTimeout(step, 120);
           };
           step();
@@ -179,7 +189,8 @@ for (const name of browsers) {
     );
     run.results.fight = fight;
     check("垃圾場：擊敗 M008 垃圾史萊姆，得到經驗 22（D 的測試參數，單機與伺服器相同）", fight.kills >= 1 && fight.expGained === 22 * fight.kills, fight);
-    check("垃圾場：掉落物撿起後放進背包（每個掉落只入一次）", fight.lootLeft === 0 && fight.bagAfter >= fight.bagBefore, fight);
+    if (fight.picked > 0) check("垃圾場：掉落物撿起後放進背包（撿幾個、背包＋道具就多幾個，每個只入一次）", fight.lootLeft === 0 && fight.bagAfter - fight.bagBefore === fight.picked, fight);
+    else run.skipped.push("這次擊敗的 M008 沒有掉落物（測試掉落機率）→ 拾取沒有驗證（不算通過）");
     await shot("05_junkyard_fight");
 
     // ---------- 6. 技能冷卻（男性 n75 有技能）＋ 重新整理：垃圾場位置、等級、經驗、HP 保留 ----------
@@ -194,15 +205,27 @@ for (const name of browsers) {
           api.lockTarget(m.id);
         }
         api.heal();
-        const r = api.skill("whirlwind");
-        await new Promise((ok) => setTimeout(ok, 300));
-        return { cast: r, cds: api.skillState().cooldowns };
+        const r = api.skill("charge_burst");
+        // 冷卻在技能結束時開始：等施放結束
+        const t0 = performance.now();
+        while (api.skillState().busy && performance.now() - t0 < 20000) await new Promise((ok) => setTimeout(ok, 100));
+        return { cast: r, cds: api.skillState().cooldowns, at: Date.now() };
       });
       run.results.cooldownBefore = cdBefore;
     } else run.skipped.push("女性 C1.0-B5b 沒有技能動作（技能只接在男性 n75）→ 冷卻跨地圖保存只在 Chromium 男性驗證");
-    await V(() => window.__starwishPlay.world.setHp(Math.round(window.__starwishPlay.info().maxHp * 0.7)));
-    await wait(300);
+    // 重新整理前站到安全位置（抵達點附近 30 m 內沒有怪物），避免重新整理途中被主動怪攻擊而改變 HP
+    await V(() => {
+      window.__starwishPlay.teleport(0.8, -123.2);
+      window.__starwishPlay.world.setHp(Math.round(window.__starwishPlay.info().maxHp * 0.7));
+    });
+    await wait(1500);
     const beforeReload = await fieldInfo();
+    const savedCd = await V(() => {
+      window.dispatchEvent(new Event("pagehide"));
+      const raw = localStorage.getItem("starwish.stage7.save.v1");
+      return raw ? JSON.parse(raw).character.cooldowns ?? null : null;
+    });
+    run.results.savedCooldowns = savedCd;
     await page.reload({ waitUntil: "load" });
     await waitField();
     await page.waitForFunction(() => window.__starwishPlay.info().monsters.length > 0, null, { timeout: 180000 }).catch(() => {});
@@ -210,11 +233,17 @@ for (const name of browsers) {
     run.results.reload = { before: { pos: beforeReload.pos, hp: beforeReload.play.hp, level: beforeReload.level, exp: beforeReload.exp }, after: { pos: afterReload.pos, hp: afterReload.play.hp, level: afterReload.level, exp: afterReload.exp, map: afterReload.map } };
     check("重新整理（垃圾場）：仍在垃圾場、位置（< 1.5 m）、等級、經驗、HP、名稱保留", afterReload.map === "junkyard" && Math.hypot(afterReload.pos.x - beforeReload.pos.x, afterReload.pos.z - beforeReload.pos.z) < 1.5 && afterReload.level === beforeReload.level && afterReload.exp === beforeReload.exp && Math.abs(afterReload.play.hp - beforeReload.play.hp) <= 1 && afterReload.name === "小星", run.results.reload);
     if (g === "male") {
-      const cdAfter = await V(() => window.__starwishPlay.skillState().cooldowns);
+      const cdAfter = await V(() => ({ cds: window.__starwishPlay.skillState().cooldowns, now: Date.now() }));
       run.results.cooldownAfter = cdAfter;
       const castOk = cdBefore?.cast?.ok === true;
-      if (castOk) check("技能冷卻：重新整理後旋風斬仍在冷卻中（存檔的實際結束時間還原）", cdAfter.whirlwind > 0 && cdAfter.whirlwind <= cdBefore.cds.whirlwind + 0.05, { before: cdBefore.cds.whirlwind, after: cdAfter.whirlwind });
-      else run.skipped.push(`旋風斬沒有施放成功（${JSON.stringify(cdBefore?.cast)}）→ 冷卻還原沒有驗證（不算通過）`);
+      const until = savedCd?.charge_burst ?? null;
+      if (!castOk) run.skipped.push(`蓄力爆發沒有施放成功（${JSON.stringify(cdBefore?.cast)}）→ 冷卻還原沒有驗證（不算通過）`);
+      else {
+        check("技能冷卻：離開頁面時寫進存檔（冷卻結束的實際時間）", typeof until === "number" && until > cdBefore.at, { until, castAt: cdBefore.at, cdAtSave: cdBefore.cds.charge_burst });
+        const expect = until ? Math.max(0, (until - cdAfter.now) / 1000) : null;
+        if (expect !== null && expect > 0.3) check("技能冷卻：重新整理後依存檔還原（剩餘秒數＝存檔結束時間 − 現在，誤差 0.5 秒內）", Math.abs(cdAfter.cds.charge_burst - expect) < 0.5 && cdAfter.cds.charge_burst > 0, { restored: cdAfter.cds.charge_burst, expect });
+        else run.skipped.push(`重新整理花的時間超過冷卻 4 秒（剩 ${expect}）→ 還原後的剩餘冷卻沒有驗證（CI 載入慢；不算通過）`);
+      }
     }
 
     // ---------- 7. 垃圾場入口傳送陣 → 原野北端 ----------
