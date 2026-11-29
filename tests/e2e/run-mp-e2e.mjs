@@ -414,30 +414,43 @@ try {
   await shot(A, "05_field_coop_kill_A");
   // 伺服器判定 B 被怪物打倒（B 傷害最高 → 怪物反擊 B，屬正常規則；CI 畫面很慢時戰鬥拉長就會發生）
   // → B 在村莊復活：等 B 上線後走回原野，回程路線重新記錄
-  const bInField = async () => (await B.page.evaluate(() => window.__mpWorld?.client?.stats?.map ?? "reloading").catch(() => "reloading")) === "starsprout";
-  async function ensureBInField(when) {
-    // 倒地中（還在原野、3 秒後回村）：等它回村再處理
+  const inField = async (P) => (await P.page.evaluate(() => window.__mpWorld?.client?.stats?.map ?? "reloading").catch(() => "reloading")) === "starsprout";
+  const bInField = () => inField(B);
+  /**
+   * 斷線、重生等檢查需要兩人都在原野。慢速 CI（1～5 FPS）上合作戰拖到 2 分鐘以上時，A 或 B 可能被怪物打倒、由伺服器送回村莊：
+   * 倒地中先等它回村，再走南門回到原野。Stage 8.7R3：A 也一起確認（之前只處理 B，A 回村時兩人在不同地圖，斷線檢查必定失敗）。
+   */
+  async function bringBack(P, who, when) {
     for (let i = 0; i < 80; i++) {
-      const down = await B.page.evaluate(() => !!(window.__mpWorld?.client?.down || window.__mpWorld?.client?.self?.down)).catch(() => false);
-      if (!down || !(await bInField())) break;
+      const down = await P.page.evaluate(() => !!(window.__mpWorld?.client?.down || window.__mpWorld?.client?.self?.down)).catch(() => false);
+      if (!down || !(await inField(P))) break;
       await sleep(500);
     }
-    if (await bInField()) return;
-    ((results.samples.bDownedByServer ??= [])).push({ when, monsterHits: fldB.monsterHitsTaken });
-    B.recording = false;
-    await waitVillage(B);
-    await toSouth(B);
-    await waitField(B);
-    fb = await finfo(B);
-    for (let i = 0; i < 40 && !fb; i++) {
+    if (await inField(P)) return false;
+    ((results.samples.downedByServer ??= [])).push({ who, when, monsterHits: who === "B" ? fldB.monsterHitsTaken : fldA.monsterHitsTaken });
+    if (who === "B") ((results.samples.bDownedByServer ??= [])).push({ when, monsterHits: fldB.monsterHitsTaken });
+    P.recording = false;
+    await waitVillage(P);
+    await toSouth(P);
+    await waitField(P);
+    let f = await finfo(P);
+    for (let i = 0; i < 40 && !f; i++) {
       await sleep(250);
-      fb = await finfo(B).catch(() => null);
+      f = await finfo(P).catch(() => null);
     }
-    B.trail = [{ x: -56, z: -64 }, { x: fb.pos[0], z: fb.pos[2] }];
-    B.recording = true;
-    // Stage 8.7：A 這時也可能正在換頁（被打倒回村）→ finfo(A) 是 null，當作「還沒看到」繼續等（8.6R／8.7 CI 的 TypeError）
+    P.trail = [{ x: -56, z: -64 }, { x: f.pos[0], z: f.pos[2] }];
+    P.recording = true;
+    return true;
+  }
+  async function ensureBInField(when) {
+    await bringBack(B, "B", when);
+    await bringBack(A, "A", when);
+    fb = (await finfo(B).catch(() => null)) ?? fb;
+    // A、B 都在原野之後，等 A 看到 B（換頁中 finfo 是 null，當作「還沒看到」繼續等）
     for (let i = 0; i < 100 && !(await finfo(A).catch(() => null))?.mp?.remotes?.some((r) => r.id === fb?.mp?.pid && r.loaded); i++) await sleep(300);
     await B.page.waitForFunction(() => window.__mpWorld?.client?.state === "online", null, { timeout: 60000 });
+    await A.page.waitForFunction(() => window.__mpWorld?.client?.state === "online", null, { timeout: 60000 });
+    fa = (await finfo(A).catch(() => null)) ?? fa;
   }
   // ---------- 掉落物：伺服器產生（UUID、歸屬＝傷害最高者）；歸屬者靠近自動撿（伺服器判定） ----------
   const m0 = await metrics();
