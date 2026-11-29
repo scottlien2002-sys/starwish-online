@@ -112,13 +112,15 @@ for (const name of browsers) {
           const start = wp;
           // 剛起步時由 0 緩加速（播放速度接近下限是正確的）→ 繼續取樣到真的走出 0.5 m 再量穩定步行速度
           //   （CI 軟體繪圖幀率低，7 位 NPC 也播動作後，2 秒可能只走了幾幀，不代表 iPhone）
-          if (wp && wp.anim === "Walk") {
+          // 取樣到「穩定步行」的一刻為止；起步加速、到站減速時播放速度本來就接近下限（不算失敗）
+          const steadyOk = (w) => w && w.anim === "Walk" && w.walkRate >= 0.25 && w.walkRate <= 1.25;
+          if (wp && wp.anim === "Walk" && !steadyOk(wp)) {
             for (let i = 0; i < 12; i++) {
               await page.waitForTimeout(1000);
               const w2 = await V(() => window.__starwishVillage.merchantPose());
               if (!w2 || w2.anim !== "Walk") break;
               wp = w2;
-              if (Math.hypot(w2.x - start.x, w2.z - start.z) > 0.5 && w2.walkRate >= 0.25) break;
+              if (steadyOk(w2)) break;
             }
           }
           run.results.merchantWalk = { start, steady: wp };
