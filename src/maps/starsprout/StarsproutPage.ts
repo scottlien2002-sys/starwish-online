@@ -16,8 +16,9 @@ import { summarizeFrames } from "../../render/benchmark.ts";
 import { ARENA, BRIDGES, MAIN_ROUTE, POIS, PORTAL, WALK_SPEED, ZONES } from "./layout.ts";
 import { StarsproutTerrain, resolveMove } from "./terrain.ts";
 import { MAP_COLLIDERS, PLAYER_RADIUS, RouteFollower, routeTable } from "./route.ts";
-import { buildStarsproutWorld, type MapLod, type StarsproutWorld } from "./StarsproutWorld.ts";
-import { VEG_HQ, VEG_LITE, buildVegetation } from "./vegetation.ts";
+import { buildStarsproutWorld, type MapLod, RUINS_ART, type StarsproutWorld } from "./StarsproutWorld.ts";
+import { VEG_ART, VEG_HQ, VEG_LITE, buildVegetation } from "./vegetation.ts";
+import { applyStarwishToon, TOON_PROFILES, type ArtClass, setArtClass, type ToonHandle, toonFlag, toonProfileFromUrl } from "../../render/starwishToon.ts";
 import { buildVegetationView, type VegetationView } from "./StarsproutVegetation.ts";
 import { propColliders, propExclusions } from "./props.ts";
 import { buildPropsView, type PropsView } from "./StarsproutProps.ts";
@@ -104,6 +105,28 @@ export function startStarsproutMap(canvas: HTMLCanvasElement, hudRoot: HTMLEleme
   return Promise.resolve();
 }
 
+/** 美術分類（卡通材質白名單）：原野地圖物件依前綴分類；未列出的（玩家、怪物、特效、標籤）不套用 */
+const STARSPROUT_ART: readonly (readonly [RegExp, ArtClass])[] = [
+  [/^PH_mapGround/, "terrain"],
+  [/^PH_mapWater/, "water"],
+  [/^PH_(bridge|portalFrame)/, "building"],
+  [/^PH_(arena|ruin)/, "landmark"],
+  [/^PH_(camp|farm)/, "prop"],
+  [/^PH_(veg|flowers|grass|tuft)/, "vegetation"],
+  [/^PH_(rune|portalCore|propEmissive)/, "fx"],
+  [/^PH_mapGuide|^PH_label/, "ui"],
+  [/^PH_skyDome/, "sky"],
+  [/^PH_player$/, "character"],
+];
+function tagStarsproutArt(scene: Scene): void {
+  const classify = (n: { name: string; metadata: unknown; parent: unknown }): void => {
+    if (n.parent) return;
+    for (const [re, c] of STARSPROUT_ART) if (re.test(n.name)) return setArtClass(n, c);
+  };
+  for (const n of scene.rootNodes) classify(n);
+  scene.onNewMeshAddedObservable.add((m) => classify(m));
+}
+
 class StarsproutPage {
   private readonly quality: QualitySettings;
   private readonly lod: MapLod;
@@ -111,6 +134,7 @@ class StarsproutPage {
   private readonly scene: Scene;
   private readonly terrain: StarsproutTerrain;
   private readonly world: StarsproutWorld;
+  private toon: ToonHandle | null = null;
   private readonly player: PlayerAvatar;
   private readonly camera: ThirdPersonCamera;
   private readonly sun: DirectionalLight;
@@ -208,6 +232,9 @@ class StarsproutPage {
     // 效能對照：&glow=0 關閉發光層（遺跡符文、傳送門不發光暈）
     this.glowOff = params.get("glow") === "0" || this.diag.has("noglow");
     if (this.glowOff && this.render.glow) this.render.glow.isEnabled = false;
+    // 2026-11-29 世界美術統一：王冠遺跡方案 B（&ruins=v1 關）、出生區花草 −30%（&spawnthin=0 關）
+    RUINS_ART.enhance = params.get("ruins") !== "v1";
+    VEG_ART.spawnThin = params.get("spawnthin") === "0" ? 0 : 0.3;
     this.world = buildStarsproutWorld(scene, this.terrain, this.shadows, this.render.glow, this.lod, {
       legacy: this.fxLegacy,
       runeOff: this.diag.has("norune"),
@@ -232,6 +259,9 @@ class StarsproutPage {
       this.veg.update(this.pos.x, this.pos.z, false);
     }
     this.colliders = colliders;
+    // 2026-11-29 星願共用卡通材質原型（&toon=0 關閉對照）；只套地圖材質
+    tagStarsproutArt(scene);
+    if (toonFlag(true)) this.toon = applyStarwishToon(scene, toonProfileFromUrl(TOON_PROFILES.starsprout));
     // 鏡頭避障：用現有碰撞資料中的大型障礙物（帳篷、涼亭、樹幹、石柱、拱門、傳送門柱）
     this.camObs = new CameraObstacleQuery(cameraObstaclesFrom(colliders, (x, z) => this.terrain.surface(x, z)), TUNING.camera.maxDistance);
     this.camera.obstructEnabled = params.get("camcol") !== "0";
@@ -770,6 +800,10 @@ class StarsproutPage {
     const api = {
       ready: true,
       lod: this.lod,
+      toon: (on?: boolean) => {
+        if (on !== undefined) this.toon?.setOn(on);
+        return { applied: this.toon?.count() ?? 0, names: this.toon?.names() ?? [], audit: this.toon?.audit() ?? null, roots: this.scene.rootNodes.map((r) => r.name) };
+      },
       info: () => ({
         quality: this.quality.level,
         lod: this.lod,
@@ -876,6 +910,11 @@ class StarsproutPage {
       shadowInfo: () => ({ q: this.shadowQ, filtering: this.shadows.filteringQuality, contact: this.shadows.useContactHardeningShadow, mapSize: this.quality.shadows.mapSize }),
       setNav: (on: boolean) => this.world.setNav(on),
       view: (name: string) => this.view(name),
+      /** 2026-11-29 對照截圖用：任意位置固定視角（角度：度；beta：弧度） */
+      viewAt: (x: number, z: number, yawDeg: number, beta: number, radius: number) => {
+        this.teleport(x, z, (yawDeg * Math.PI) / 180);
+        this.camera.snap(this.pos, this.alphaBehind(this.yaw), beta, radius);
+      },
       startRoute: (loops: number) => this.startRoute(loops),
       routeState: () => ({ phase: this.run?.phase ?? null, loop: this.run?.loop ?? 0, t: this.run?.loopT ?? 0, result: this.lastResult }),
       report: () => this.report(),
