@@ -44,7 +44,7 @@ import { artCameraDistance } from "./artCamera.ts";
 import { TourRunner, tourPoints, type TourEvent } from "./tour.ts";
 import type { VillageArtState } from "./VillageArtP3.ts";
 import type { VillageArtFull } from "./VillageArtFull.ts";
-import { applyStarwishToon, TOON_PROFILES, type ArtClass, setArtClass, type ToonHandle, toonFlag, toonProfileFromUrl } from "../../render/starwishToon.ts";
+import { applyStarwishToon, TOON_PROFILES, artClassOf, type ArtClass, setArtClass, type ToonHandle, toonFlag, toonProfileFromUrl } from "../../render/starwishToon.ts";
 import type { VillageInteract } from "./VillageInteract.ts";
 import { type DiagStep, diagSteps, type FrameMark, type FrameSummary, SHADOW_LABEL, splitFrameStats, type VillagePerfConfig, villagePerfConfig } from "./villagePerf.ts";
 import { VillageShadows } from "./villageShadows.ts";
@@ -1147,6 +1147,28 @@ class VillagePage {
         return { place: [place.position.x, place.position.y, place.position.z], yaw: place.rotation.y, min, max, meshes: ms.length, lods, nose: noseC ? [noseC.x, noseC.y, noseC.z] : null, art: (place.metadata as { swArt?: string } | null)?.swArt ?? null };
       },
       /** 2026-11-29 共用卡通材質：套用數量、即時開關（對照圖用） */
+      /** 2026-11-29 效能分類：目前畫面上（可見網格）各美術分類的三角面與繪製數（未分類＝玩家、寵物等尚未標記的角色） */
+      triBreakdown: () => {
+        const out: Record<string, { tris: number; meshes: number; top: string[] }> = {};
+        for (const m of this.scene.getActiveMeshes().data) {
+          let c: string | null = artClassOf(m as unknown as { name: string; parent: unknown; metadata?: unknown });
+          if (!c) c = /player|rig_/i.test(m.name) || m.parent?.name === "player" ? "player" : /pet|bird|beak|wing|tail|pal/i.test(m.name) ? "pet" : "untagged";
+          const e = (out[c] ??= { tris: 0, meshes: 0, top: [] as string[] });
+          const n = Math.round(m.getTotalIndices() / 3);
+          e.tris += n;
+          e.meshes++;
+          if (n > 5000 && e.top.length < 6) {
+            let r: { name: string; parent: unknown } | null = m as unknown as { name: string; parent: unknown };
+            const chain: string[] = [];
+            while (r && chain.length < 4) {
+              chain.push(r.name);
+              r = r.parent as { name: string; parent: unknown } | null;
+            }
+            e.top.push(`${chain.reverse().join("/")}:${n}`);
+          }
+        }
+        return out;
+      },
       perfNow: () => ({ draws: this.perf.drawCalls, tris: Math.round(this.scene.getActiveIndices() / 3), materials: this.scene.materials.length, textures: this.scene.textures.length, meshes: this.scene.getActiveMeshes().length }),
       toon: (on?: boolean) => {
         if (on !== undefined) this.toon?.setOn(on);

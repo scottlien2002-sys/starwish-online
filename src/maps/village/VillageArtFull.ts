@@ -56,6 +56,7 @@ export interface ArtPerfOptions {
 
 /** 村莊 GLB 檔 → 美術分類（env＝環境、building＝建築與廣場、prop＝佈告欄、npc／pet＝人物） */
 export function artClassForFile(file: string, npcDir: boolean): ArtClass {
+  if (file.startsWith("pet_merchant")) return "npc"; // 寵物商人洛恩是人物 NPC（小寵物零件由 setupPetMerchantV2 另外處理）
   if (file.startsWith("pet_")) return "pet";
   if (file.startsWith("board")) return "prop";
   if (npcDir) return "npc";
