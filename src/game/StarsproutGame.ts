@@ -1604,7 +1604,7 @@ class StarsproutGame {
         const q = mc.instance.currentPosition;
         const gy = this.terrain.surface(q.x, q.z);
         const dest = new Vector3(q.x, s.sky ? gy : gy + 0.6, q.z);
-        s.vis.steer(dest, s.sky ? 0.35 : 0.2);
+        s.vis.steer(dest, s.sky ? 1 : 0.2);
         if (!s.sky && Vector3.Distance(s.vis.pos, dest) < 0.45) s.life = 0;
       }
       if (s.sky && s.vis.pos.y <= this.terrain.surface(s.vis.pos.x, s.vis.pos.z) + 0.15) s.life = 0;

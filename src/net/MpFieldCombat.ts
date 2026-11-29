@@ -648,7 +648,8 @@ export class MpFieldCombat {
       if (t && P.targetNid) {
         const q = t.instance.currentPosition;
         const dest = new Vector3(q.x, this.host.surface(q.x, q.z) + (P.sky ? 0 : 0.6), q.z);
-        P.p.steer(dest, P.sky ? 0.35 : 0.2);
+        // 星隕：每格直接對準目標目前的位置（k＝1），落地時才不會落後移動中的目標（CI 實測 0.35 會差到 1.9 m）
+        P.p.steer(dest, P.sky ? 1 : 0.2);
         if (!P.sky && Vector3.Distance(P.p.pos, dest) < 0.45) P.life = 0;
       }
       if (P.sky && P.p.pos.y <= this.host.surface(P.p.pos.x, P.p.pos.z) + 0.15) P.life = 0;
