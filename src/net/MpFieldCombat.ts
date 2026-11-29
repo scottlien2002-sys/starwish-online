@@ -75,6 +75,8 @@ interface ActiveCast {
   dur: number;
   /** 自己的施放由 A 的 CombatFx 播放（selfCast） */
   viaHost: boolean;
+  /** 伺服器已送 end，等畫面時間軸播完再收尾 */
+  serverEnded?: boolean;
 }
 
 interface LootView {
@@ -411,10 +413,15 @@ export class MpFieldCombat {
         const c = this.casts.get(e.c);
         const dg = this.castDiag.find((x) => x.c === e.c);
         if (dg) dg.ended = `end@${c ? c.age.toFixed(2) : "-"}`;
-        if (c && !c.self) this.host.remoteSkillEnd?.(c.pid);
         if (c?.viaHost) this.host.selfCastEnd?.(e.c, false);
-        c?.trail?.dispose();
-        this.casts.delete(e.c);
+        // Stage 8.7：伺服器的 end 可能比畫面時間軸早到（網路延遲、手機畫面掉格時遊戲時間變慢）。
+        // 以前收到 end 就刪掉這次施放 → 還沒播到的投射物（星隕、魔法彈）外觀整個不見。
+        // 現在時間軸還沒播完就先標記，等時間軸播完（最多 dur＋3 秒）再收尾；命中、傷害仍只看伺服器的 hit 事件
+        if (c && c.tl && !c.tl.done) {
+          c.serverEnded = true;
+          return;
+        }
+        if (c) this.finishCast(c);
         return;
       }
       case "hit": {
@@ -535,12 +542,17 @@ export class MpFieldCombat {
     return this.host.remotePose(c.pid) ?? { x: c.x, z: c.z, yaw: c.yaw };
   }
 
+  private finishCast(c: ActiveCast): void {
+    if (!c.self) this.host.remoteSkillEnd?.(c.pid);
+    c.trail?.dispose();
+    this.casts.delete(c.c);
+  }
+
   private updateCasts(dt: number): void {
     for (const c of [...this.casts.values()]) {
       c.age += dt;
-      if (c.age > c.dur + 3) {
-        c.trail?.dispose();
-        this.casts.delete(c.c);
+      if (c.age > c.dur + 3 || (c.serverEnded && (!c.tl || c.tl.done))) {
+        this.finishCast(c);
         continue;
       }
       c.trail?.update(dt);

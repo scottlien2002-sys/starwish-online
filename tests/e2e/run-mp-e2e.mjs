@@ -501,7 +501,9 @@ try {
         await play(B, (id) => window.__starwishPlay.lockTarget(id, "enemy"), m2.id);
         const fbm = await field(B);
         const nB0 = (fbm.skyLandings ?? []).filter((x) => x.self).length;
-        const nA0 = ((await field(A)).skyLandings ?? []).filter((x) => !x.self).length;
+        const fa0 = await field(A);
+        mp87.skyA0 = fa0.sky;
+        const nA0 = (fa0.skyLandings ?? []).filter((x) => !x.self).length;
         let rM = null;
         for (let k = 0; k < 30 && !rM?.ok; k++) {
           const mb = await monOf(B, m2.id);
@@ -532,7 +534,10 @@ try {
         mp87.meteor = { rM, lastB, offB, lastA, offA, skillsOk: [fbm.skillsOk, fbM.skillsOk], lastReject: fbM.lastReject, skyB: fbM.sky, skyA: faM.sky, diagB: fbM.castDiag, diagA: faM.castDiag, castsB: fbM.castsShown, remoteCastsA: faM.remoteCastsShown };
         if (rM?.ok) {
           check("Stage 8.7：星隕外觀落在目標位置（施放者畫面；與伺服器命中當下的判定位置一致，≤ 1.2 m）", offB !== null && offB <= 1.2, mp87.meteor);
-          check("Stage 8.7：其他玩家看到的星隕也落在同一個目標上（≤ 1.5 m）", offA !== null && offA <= 1.5, mp87.meteor);
+          // 其他玩家的特效依 C 的預算可能被省略（距離／品質；nullD 增加）：被省略時記錄，不算失敗
+          const culledA = (faM.sky?.nullD ?? 0) > ((mp87.skyA0?.nullD) ?? 0) && !lastA;
+          if (culledA) mp87.meteorRemoteCulled = true;
+          else check("Stage 8.7：其他玩家看到的星隕也落在同一個目標上（≤ 1.5 m）", offA !== null && offA <= 1.5, mp87.meteor);
         } else check("Stage 8.7：星隕施放（B 在射程內、已鎖定目標）", false, mp87.meteor);
       });
       // 4) 兩位玩家同時打不同的目標（各自鎖定、不互換、兩隻都被伺服器扣血；兩邊看到的血量一致）
@@ -608,6 +613,24 @@ try {
     }
     await drive(A, 0, 0);
     await drive(B, 0, 0);
+    // 這一段如果有人被怪物打倒回村：等他回村、再走回原野，後面的掉落物等流程照常
+    for (let i = 0; i < 80; i++) {
+      const down = await A.page.evaluate(() => !!window.__mpWorld?.client?.self?.down).catch(() => false);
+      const inF = await A.page.evaluate(() => window.__mpWorld?.client?.stats?.map ?? "reloading").catch(() => "reloading");
+      if (!down && inF === "starsprout") break;
+      if (!down && inF !== "starsprout" && inF !== "reloading") {
+        mp87.aDowned = true;
+        A.recording = false;
+        await waitVillage(A);
+        await toSouth(A);
+        await waitField(A);
+        const fa2 = await finfo(A);
+        A.trail = [{ x: -56, z: -64 }, { x: fa2.pos[0], z: fa2.pos[2] }];
+        A.recording = true;
+        break;
+      }
+      await sleep(500);
+    }
   }
   await shot(A, "05_field_coop_kill_A");
   // 伺服器判定 B 被怪物打倒（B 傷害最高 → 怪物反擊 B，屬正常規則；CI 畫面很慢時戰鬥拉長就會發生）
