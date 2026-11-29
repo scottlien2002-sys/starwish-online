@@ -114,6 +114,15 @@ jobs:
           mkdir -p test-results/r11
           node tests/e2e/run-r11-e2e.mjs dist chromium,webkit 2>&1 | tee test-results/r11/e2e.txt; exit ${PIPESTATUS[0]}
 
+      # 整合支援：A 的怪物記憶體修正（讀 A 的 integration/stage88-playable，唯讀；原樣重現漏洞、套用修正後消失）
+      - name: A memory fix patch check (A's branch read-only)
+        id: memfix
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        run: |
+          mkdir -p test-results/a-memfix
+          bash tests/e2e/a-memfix/run.sh integration/stage88-playable 2>&1 | tee test-results/a-memfix/run.txt; exit ${PIPESTATUS[0]}
+
       # 第 10 輪：六大職業特效辨識度、多人同時施放（預算、遮擋、重複事件、資源釋放）
       - name: Class FX identity + multi-cast E2E
         id: e2e_cfx
@@ -202,7 +211,7 @@ jobs:
         run: |
           mkdir -p /tmp/res && cp -r test-results/. /tmp/res/ 2>/dev/null || true
           cat > /tmp/res/outcome.json <<EOF
-          {"commit":"${GITHUB_SHA}","run":"${GITHUB_RUN_ID}","typecheck":"${{ steps.typecheck.outcome }}","unit":"${{ steps.unit.outcome }}","build":"${{ steps.build.outcome }}","e2e":"${{ steps.e2e.outcome }}","n75":"${{ steps.n75.outcome }}","e2eN75":"${{ steps.e2e_n75.outcome }}","e2eMonsters":"${{ steps.e2e_mshow.outcome }}","e2eClassFx":"${{ steps.e2e_cfx.outcome }}","e2eR11":"${{ steps.e2e_r11.outcome }}","dSync":"${{ steps.dsync.outcome }}","deploy":"${{ steps.deploy.outcome }}","verify":"${{ steps.verify.outcome }}","pagesBeforeMb":"${{ steps.deploy.outputs.pages_before_mb }}","pagesTotalMb":"${{ steps.deploy.outputs.pages_total_mb }}"}
+          {"commit":"${GITHUB_SHA}","run":"${GITHUB_RUN_ID}","typecheck":"${{ steps.typecheck.outcome }}","unit":"${{ steps.unit.outcome }}","build":"${{ steps.build.outcome }}","e2e":"${{ steps.e2e.outcome }}","n75":"${{ steps.n75.outcome }}","e2eN75":"${{ steps.e2e_n75.outcome }}","e2eMonsters":"${{ steps.e2e_mshow.outcome }}","e2eClassFx":"${{ steps.e2e_cfx.outcome }}","e2eR11":"${{ steps.e2e_r11.outcome }}","memfix":"${{ steps.memfix.outcome }}","dSync":"${{ steps.dsync.outcome }}","deploy":"${{ steps.deploy.outcome }}","verify":"${{ steps.verify.outcome }}","pagesBeforeMb":"${{ steps.deploy.outputs.pages_before_mb }}","pagesTotalMb":"${{ steps.deploy.outputs.pages_total_mb }}"}
           EOF
           cd /tmp/res
           git init -q -b "results/combat-vfx-${GITHUB_RUN_ID}"
@@ -212,5 +221,5 @@ jobs:
           git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/results/combat-vfx-${GITHUB_RUN_ID}"
 
       - name: Fail if checks failed
-        if: steps.typecheck.outcome != 'success' || steps.unit.outcome != 'success' || steps.build.outcome != 'success' || steps.e2e.outcome != 'success' || steps.e2e_n75.outcome == 'failure' || steps.e2e_mshow.outcome == 'failure' || steps.e2e_cfx.outcome == 'failure' || steps.e2e_r11.outcome == 'failure' || steps.dsync.outcome != 'success'
+        if: steps.typecheck.outcome != 'success' || steps.unit.outcome != 'success' || steps.build.outcome != 'success' || steps.e2e.outcome != 'success' || steps.e2e_n75.outcome == 'failure' || steps.e2e_mshow.outcome == 'failure' || steps.e2e_cfx.outcome == 'failure' || steps.e2e_r11.outcome == 'failure' || steps.memfix.outcome == 'failure' || steps.dsync.outcome != 'success'
         run: exit 1

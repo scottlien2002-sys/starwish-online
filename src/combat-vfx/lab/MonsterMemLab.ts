@@ -141,5 +141,32 @@ export async function startMonsterMemLab(canvas: HTMLCanvasElement): Promise<voi
     return { n, fix, gcAvailable: canGc, containersStillAlive: canGc ? alive : null, heapStartMb: heap0, heapEndMb: heapMb() };
   }
 
-  (window as unknown as Record<string, unknown>).__mmem = { ready: true, errors, lodCompare, share, mapSwitch, list: MONSTER_FILES.map((m) => m.id) };
+  /**
+   * 共用 GPU 貼圖安全檢查（給 A 的記憶體修正用）：同一種怪物 n 隻，移除 n−1 隻後，
+   * 剩下那一隻的貼圖仍然有效（GPU 貼圖存在、參考數 > 0），而且還能正常繪製。
+   */
+  async function keepOneSafe(n = 6) {
+    const s = mkScene();
+    const asset = await loadRiggedAsset(s, BASE, M004_WINDFEATHER_FOX, "lite");
+    const vis: RiggedMonsterVisual[] = [];
+    for (let i = 0; i < n; i++) {
+      const v = new RiggedMonsterVisual({ scene: s, baseUrl: BASE, spec: M004_WINDFEATHER_FOX, lod: "lite", hpBar: false });
+      await v.load();
+      vis.push(v);
+    }
+    s.render();
+    for (const v of vis.slice(0, n - 1)) v.dispose();
+    const last = vis[n - 1]!;
+    const tex = last.root.getChildMeshes(false).flatMap((m) => m.material?.getActiveTextures() ?? []);
+    const ok = tex.length > 0 && tex.every((t) => { const it = t.getInternalTexture() as unknown as { _references?: number; isReady?: boolean } | null; return !!it && (it._references ?? 1) > 0; });
+    const containerOk = asset.container.textures.every((t) => !!t.getInternalTexture());
+    let renderOk = true;
+    try { s.render(); s.render(); } catch { renderOk = false; }
+    last.dispose();
+    asset.dispose();
+    s.dispose();
+    return { n, remainingTextures: tex.length, remainingValid: ok, containerTexturesValid: containerOk, renderOk };
+  }
+
+  (window as unknown as Record<string, unknown>).__mmem = { ready: true, errors, lodCompare, share, mapSwitch, keepOneSafe, list: MONSTER_FILES.map((m) => m.id) };
 }
