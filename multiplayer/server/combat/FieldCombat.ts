@@ -70,6 +70,8 @@ export interface ServerMonster {
 export interface FieldCombatOptions {
   plan?: "starsprout" | "junkyard_test";
   elements?: ElementRules;
+  /** Stage 8.7R2：jytest 的怪物出生點（B 的正式垃圾場 60 點）；沒給就用 JY_SPAWNS（80 m 測試平地） */
+  jySpawns?: readonly { code: string; x: number; z: number }[];
 }
 
 export interface LootEntity {
@@ -238,7 +240,7 @@ export class FieldCombat {
       reg.addDefinitions(JY_ANIM.map(jyDefinition));
       for (const a of JY_ANIM) reg.addProfile(riggedProfile(jySpec(a)));
       const jyFactory = new MonsterFactory(reg);
-      for (const sp of JY_SPAWNS) {
+      for (const sp of opts.jySpawns ?? JY_SPAWNS) {
         const a = jyAnimOf(sp.code);
         add(jyFactory.create(a.monsterId, { x: sp.x, y: 0, z: sp.z }, { visual: false, brain: { seed: Math.round(sp.x * 31 + sp.z * 17) } }));
       }
@@ -324,7 +326,7 @@ export class FieldCombat {
   }
 
   // ---------------- 技能（Claude C 的展示技能資料；技能不代表正式職業技能） ----------------
-  skill(p: ServerPlayer, skillId: string, ref: TargetRef | number, yawMrad: number | null, nowS: number): { ok: true; castId: number; hits: number; duration: number } | { ok: false; err: string; why?: string } {
+  skill(p: ServerPlayer, skillId: string, ref: TargetRef | number, yawMrad: number | null, nowS: number): { ok: true; castId: number; hits: number; duration: number } | { ok: false; err: string; why?: string; cdUntil?: number } {
     const tref: TargetRef = typeof ref === "number" ? { nid: ref, pid: 0 } : ref;
     const why = this.canAct(p, nowS);
     if (why) return this.reject(why);
@@ -353,7 +355,7 @@ export class FieldCombat {
     } else return this.rejectTarget("invalid_target", "unsupported_target_type");
     const targetNid = target?.nid ?? 0;
     const cdUntil = p.cs.cds.get(def.id) ?? 0;
-    if (nowS < cdUntil - R.cooldownSlack) return this.reject("skill_cooldown");
+    if (nowS < cdUntil - R.cooldownSlack) return { ...this.reject("skill_cooldown"), cdUntil };
     if (p.cs.mp < tg.mpCost) return this.reject("no_mp");
     const clip = this.data.clips[p.gender][def.clip];
     if (!clip) return this.reject("no_clip");
@@ -423,7 +425,7 @@ export class FieldCombat {
    * Stage 8.6：輔助技能（測試替身 test_heal／test_guard）。驗證順序與攻擊技能相同：
    * 狀態 → 冷卻 → 目標類型（玩家／自己）→ 目標存在、在同一張地圖、在線、未倒地 → 距離 → MP；全部通過才扣 MP、進冷卻。
    */
-  private supportSkill(p: ServerPlayer, s: SupportSkillTest, ref: TargetRef, nowS: number): { ok: true; castId: number; hits: number; duration: number } | { ok: false; err: string; why?: string } {
+  private supportSkill(p: ServerPlayer, s: SupportSkillTest, ref: TargetRef, nowS: number): { ok: true; castId: number; hits: number; duration: number } | { ok: false; err: string; why?: string; cdUntil?: number } {
     // A §3＋§6.6：ally_single 目標必須是同地圖的友方玩家（allowSelf 時可以是自己）；self 不需要目標
     const tg = s.targeting;
     let target: ServerPlayer | undefined;
@@ -442,7 +444,7 @@ export class FieldCombat {
       if (target !== p && Math.hypot(target.x - p.x, target.z - p.z) > s.range + R.latencySlack) return this.rejectTarget("out_of_range", "out_of_range");
     }
     const cdUntil = p.cs.cds.get(s.id) ?? 0;
-    if (nowS < cdUntil - R.cooldownSlack) return this.reject("skill_cooldown");
+    if (nowS < cdUntil - R.cooldownSlack) return { ...this.reject("skill_cooldown"), cdUntil };
     if (p.cs.mp < tg.mpCost) return this.reject("no_mp");
     const base = supportBase(s);
     const clip = this.data.clips[p.gender][base.clip];

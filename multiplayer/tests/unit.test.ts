@@ -4,7 +4,7 @@ import { MOVE_SPEED, STEP, INPUT_BUDGET_MAX_S } from "../shared/constants.ts";
 import { ANIM, quantizeDir, dequantizeDir } from "../shared/protocol.ts";
 import { getMap } from "../shared/maps.ts";
 import { stepMove, runLength, type MoveState } from "../shared/sim.ts";
-import { Room, ServerPlayer } from "../server/Room.ts";
+import { Room, ServerPlayer, newCombatState, rebaseCombatClock, cooldownsWire } from "../server/Room.ts";
 import { parseClientMsg, sanitizeName, originAllowed, TokenBucket } from "../server/security.ts";
 import { RequestLedger } from "../server/RequestLedger.ts";
 import { MemoryStore } from "../server/persistence/Store.ts";
@@ -174,6 +174,26 @@ test("重複請求防護：同 requestId 只執行一次", () => {
   assert.equal(b.dup, true);
   assert.deepEqual(b.entry.data, 1);
   assert.equal(c.dup, false);
+});
+
+test("Stage 8.7R2 換房間時戰鬥時間整批平移：剩餘時間不變；cooldownsWire 只列冷卻中的技能", () => {
+  const cs = newCombatState();
+  // 舊房間時鐘 100 秒：普攻 0.5 秒後、施放到 101、倒地於 99、旋風斬到 102、星隕已結束、增益到 108
+  cs.nextAtk = 100.5;
+  cs.busyUntil = 101;
+  cs.downAt = 99;
+  cs.cds.set("whirlwind", 102);
+  cs.cds.set("star_meteor", 95);
+  cs.buffs.set("guard", { until: 108, damageTakenMul: 0.7, from: 1 });
+  rebaseCombatClock(cs, 20 - 100); // 新房間時鐘 20 秒
+  assert.equal(cs.nextAtk, 20.5);
+  assert.equal(cs.busyUntil, 21);
+  assert.equal(cs.downAt, 19);
+  assert.equal(cs.cds.get("whirlwind"), 22);
+  assert.equal(cs.buffs.get("guard")!.until, 28);
+  assert.deepEqual(cooldownsWire(cs, 20, 1_000_000), { whirlwind: 1_002_000 });
+  rebaseCombatClock(cs, Number.NaN);
+  assert.equal(cs.busyUntil, 21, "非數字的差距不動");
 });
 
 test("Stage 8.7R 重複請求紀錄：過期項目會被清掉、未過期的保留且仍防重複", () => {

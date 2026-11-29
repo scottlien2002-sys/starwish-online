@@ -117,6 +117,15 @@ export function getMap(id: MapId): MapAuthority {
 }
 
 /**
+ * Stage 8.7R2：測試場景 jytest 換成另一份權威資料（B 的正式垃圾場，見 server/junkyard/officialMap.ts）；傳 null 還原成 80 m 測試平地。
+ * 注意：快取是整個程序共用的；同一個程序裡的所有伺服器都會看到同一份 jytest。
+ */
+export function registerJytest(m: MapAuthority | null): void {
+  if (m) cache.set("jytest", m);
+  else cache.delete("jytest");
+}
+
+/**
  * 遊戲端已經建好原野地形與碰撞時直接沿用（不重算一次，省記憶體與載入時間）。
  * 碰撞必須是 MAP_COLLIDERS＋道具＋植被（HQ 與 Lite 植被碰撞相同，已有測試）。
  */
