@@ -89,7 +89,7 @@ export class BossDirector {
   private readonly active = new Map<number, BossCast>();
   private readonly lastAttackId = new Map<number, number>();
   private readonly rotation = new Map<number, number>();
-  readonly counters = { started: 0, ended: 0, cancelled: 0, hitTicks: 0, playersHit: 0, bySkill: {} as Record<string, number> };
+  readonly counters = { started: 0, ended: 0, cancelled: 0, hitTicks: 0, playersHit: 0, bySkill: {} as Record<string, number>, cancelWhy: {} as Record<string, number> };
   /** 最近 32 次施放的紀錄（測試、稽核） */
   readonly log: { b: number; nid: number; skill: BossSkillId; startMs: number; ended: "end" | "dead" | "interrupted" | "reset" | null; hits: { i: number; pids: number[] }[] }[] = [];
 
@@ -189,6 +189,7 @@ export class BossDirector {
   cancel(c: BossCast, why: "dead" | "interrupted" | "reset"): Extract<CombatEvent, { k: "bcancel" }> {
     this.active.delete(c.b);
     this.counters.cancelled++;
+    this.counters.cancelWhy[why] = (this.counters.cancelWhy[why] ?? 0) + 1;
     const l = this.log.find((x) => x.b === c.b);
     if (l) l.ended = why;
     return { k: "bcancel", bc: c.b, m: c.nid, why };

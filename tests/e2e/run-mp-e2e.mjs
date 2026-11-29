@@ -429,9 +429,14 @@ try {
     await toSouth(B);
     await waitField(B);
     fb = await finfo(B);
+    for (let i = 0; i < 40 && !fb; i++) {
+      await sleep(250);
+      fb = await finfo(B).catch(() => null);
+    }
     B.trail = [{ x: -56, z: -64 }, { x: fb.pos[0], z: fb.pos[2] }];
     B.recording = true;
-    for (let i = 0; i < 100 && !(await finfo(A)).mp.remotes.some((r) => r.id === fb.mp.pid && r.loaded); i++) await sleep(300);
+    // Stage 8.7：A 這時也可能正在換頁（被打倒回村）→ finfo(A) 是 null，當作「還沒看到」繼續等（8.6R／8.7 CI 的 TypeError）
+    for (let i = 0; i < 100 && !(await finfo(A).catch(() => null))?.mp?.remotes?.some((r) => r.id === fb?.mp?.pid && r.loaded); i++) await sleep(300);
     await B.page.waitForFunction(() => window.__mpWorld?.client?.state === "online", null, { timeout: 60000 });
   }
   // ---------- 掉落物：伺服器產生（UUID、歸屬＝傷害最高者）；歸屬者靠近自動撿（伺服器判定） ----------
