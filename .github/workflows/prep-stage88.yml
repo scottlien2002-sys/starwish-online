@@ -1,0 +1,31 @@
+name: Prep Stage 8.8 (Claude A, stale-session test)
+# 只在 prep/stage88-** 執行；不部署、不碰 main、不取消他人 CI。
+on:
+  push:
+    branches: ["prep/stage88-**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: prep-stage88-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  stale-session:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: multiplayer
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run typecheck
+      - name: Stale session (duplicate login) test
+        run: node --test --test-concurrency=1 tests/replaced-session.test.ts
+      - name: Auth tests (regression)
+        run: npm run test:auth
+      - name: Integration tests (regression)
+        run: npm run test:integration
