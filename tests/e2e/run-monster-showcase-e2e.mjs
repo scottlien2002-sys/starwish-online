@@ -46,6 +46,7 @@ for (const name of browsers) {
     await page.goto(`${server.url}/?lab=monsters&manual=1&mute=1&tier=high`, { waitUntil: "load", timeout: 120000 });
     await page.waitForFunction(() => window.__mshow?.ready === true, null, { timeout: 120000 });
     const list = await page.evaluate(() => window.__mshow.list());
+    await page.evaluate(() => window.__mshow.showUi(false));   // 截圖不要被按鈕擋住
     check("list", list.length === 8, list.map((e) => e.key));
     const qualities = name === "chromium" ? ["hq", "lite"] : ["hq", "lite"];
     for (const e of list) {
@@ -84,7 +85,7 @@ for (const name of browsers) {
           const r = Math.max(2.4, h * 2.8 + (e.key.startsWith("M014") ? 3 : 0));
           for (const c of clips) {
             for (const [fi, f] of [0, 0.33, 0.66, 1].entries()) {
-              await page.evaluate(([n, t, rr, hh, hv]) => { window.__mshow.view(Math.PI / 2 - 0.75, 1.25, rr, hh * 0.5 + hv * 0.5); window.__mshow.setFx(false); window.__mshow.pose(n, t); window.__mshow.render(); }, [c.name, c.duration * f, r, h, hover]);
+              await page.evaluate(([n, t, rr, hh, hv]) => { window.__mshow.view(Math.PI / 2 - 0.75, 1.3, rr, hh * 0.5 + hv); window.__mshow.setFx(false); window.__mshow.pose(n, t); window.__mshow.render(); }, [c.name, c.duration * f, r, h, hover]);
               await shot(`${e.key}_${c.name}_${fi}`);
             }
           }

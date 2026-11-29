@@ -399,6 +399,7 @@ export async function startMonsterShowcaseLab(canvas: HTMLCanvasElement, hudRoot
     cancelTest,
     bossCancelTest,
     render: () => scene.render(),
+    showUi: (on: boolean) => { ui.style.display = on ? "" : "none"; },
   };
 
   await load(qs.get("m") ?? "M008", qs.get("q") === "lite" ? "lite" : "hq");
