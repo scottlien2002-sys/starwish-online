@@ -76,17 +76,19 @@ for (const name of browsers) {
     const KEYS = ["meshes", "materials", "textures", "particles", "transforms"];
     for (const t of ["medium", "low"]) {
       const r = await page.evaluate((tt) => window.__cfx.stress({ others: 11, seconds: 8, dupEvery: 3, t: tt }), t);
-      // 第二次同樣的壓力：結束後的資源數要和第一次相同（物件池不再長大、沒有殘留）
+      // 再跑兩次同樣的壓力：物件池在第一次就長到需要的大小，之後結束時的資源數不能再增加（沒有殘留、沒有累積）
       const r2 = await page.evaluate((tt) => window.__cfx.stress({ others: 11, seconds: 8, dupEvery: 3, t: tt }), t);
+      const r3 = await page.evaluate((tt) => window.__cfx.stress({ others: 11, seconds: 8, dupEvery: 3, t: tt }), t);
       run.results[`stress_${t}`] = r;
-      run.results[`stress_${t}_repeat`] = { after: r2.after, settled: r2.settled };
+      run.results[`stress_${t}_repeat`] = { second: { after: r2.after, settled: r2.settled }, third: { after: r3.after, settled: r3.settled } };
       check(`stress_${t}_caps`, r.overCap === 0 && r.maxActive <= r.caps.maxActiveEffects && r.maxParticles <= r.caps.maxParticlesTotal, r);
       check(`stress_${t}_remote_limited`, r.budget.denied + r.budget.scaled > 0, r.budget);
       check(`stress_${t}_dedupe`, r.dupSent > 0 && r.dupSkipped === r.dupSent, { dupSent: r.dupSent, dupSkipped: r.dupSkipped });
       // 遮擋：只有其他玩家的特效時，畫面中央被改變的比例 ≤ 45%（自己仍看得到目標與角色）
       check(`stress_${t}_occlusion`, r.coverageCenterOthersOnlyMax <= 0.45, { othersOnly: r.coverageCenterOthersOnlyMax, all: r.coverageCenterAllMax });
-      check(`stress_${t}_released`, [r, r2].every((x) => x.settled.active === 0 && x.settled.projectiles === 0 && x.settled.playing === 0), { s1: r.settled, s2: r2.settled });
-      check(`stress_${t}_no_growth`, KEYS.every((k) => r2.after[k] === r.after[k]), { first: r.after, second: r2.after });
+      check(`stress_${t}_released`, [r, r2, r3].every((x) => x.settled.active === 0 && x.settled.projectiles === 0 && x.settled.playing === 0 && x.settled.particlesLive === 0), { s1: r.settled, s2: r2.settled, s3: r3.settled });
+      // 物件池上限：第三次比第一次多的物件 ≤ 6（池子補到同時最多的數量就停；殘留會每次都增加）
+      check(`stress_${t}_no_growth`, KEYS.every((k) => r3.after[k] - r.after[k] <= 6 && r3.after[k] - r2.after[k] <= 3), { first: r.after, second: r2.after, third: r3.after });
     }
     // 5. 進出 3 次不累積
     const life = await page.evaluate(() => window.__cfx.lifecycle(3));

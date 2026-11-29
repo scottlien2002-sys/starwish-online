@@ -20,6 +20,7 @@ import {
   Vector3,
 } from "@babylonjs/core";
 import { CombatFx, type FxActor, type SkillFxHandle } from "../integration/CombatFx.ts";
+import type { Projectile } from "../fx/VfxSystem.ts";
 import { CLASS_SHOWCASE, classPalette, type ShowcaseSkill } from "../core/classShowcase.ts";
 import { CLASS_KITS } from "../core/classKits.ts";
 import { VFX_QUALITY, parseTier, type VfxTier } from "../core/quality.ts";
@@ -86,21 +87,38 @@ export async function startClassFxLab(canvas: HTMLCanvasElement, hudRoot: HTMLEl
   const self = mkCaster("me", "self", new Vector3(0, 0, 0), 0);
   const handles: SkillFxHandle[] = [];
 
+  // 投射物由「遊戲」負責追蹤與結束（CombatFx 不自己收掉）：這頁扮演遊戲，飛到目標或超過射程就結束
+  const flying: { p: Projectile; to: Vector3; max: number }[] = [];
   const cast = (c: Caster, s: ShowcaseSkill, castKey?: string): SkillFxHandle | null => {
-    const h = fx.playSkill(c.id, s.skill, s.clip, 1, {}, castKey !== undefined ? { castKey } : {});
+    const h = fx.playSkill(c.id, s.skill, s.clip, 1, {
+      onProjectile: (ev, visual) => { if (visual) flying.push({ p: visual, to: c.target.clone(), max: ev.maxRange }); },
+    }, castKey !== undefined ? { castKey } : {});
     if (h) handles.push(h);
     return h;
   };
-  const step = (dt: number) => {
+  const upd = (dt: number) => {
     fx.update(dt);
+    for (let i = flying.length - 1; i >= 0; i--) {
+      const f = flying[i]!;
+      if (!f.p.alive) { flying.splice(i, 1); continue; }
+      f.p.steer(f.to, 0.25);
+      if (Vector3.Distance(f.p.pos, f.to) < 0.6 || f.p.travelled > f.max) { f.p.dispose(true); flying.splice(i, 1); }
+    }
+  };
+  const step = (dt: number) => {
+    upd(dt);
     scene.render();
   };
 
   /** 讀畫面像素（RGBA），回傳一個縮小的取樣 */
+  const c2d = document.createElement("canvas");
   const readPixels = async (): Promise<{ w: number; h: number; data: Uint8Array }> => {
-    const w = engine.getRenderWidth(), h = engine.getRenderHeight();
-    const px = (await engine.readPixels(0, 0, w, h)) as Uint8Array;
-    return { w, h, data: new Uint8Array(px.buffer.slice(0)) };
+    scene.render();
+    const w = Math.max(1, Math.floor(canvas.width / 2)), h = Math.max(1, Math.floor(canvas.height / 2));
+    c2d.width = w; c2d.height = h;
+    const g = c2d.getContext("2d", { willReadFrequently: true })!;
+    g.drawImage(canvas, 0, 0, w, h);
+    return { w, h, data: new Uint8Array(g.getImageData(0, 0, w, h).data.buffer) };
   };
   /** 和空白畫面比較：有特效的像素比例、平均色相（只看中央區域 center=true 時） */
   const diffStats = (base: { w: number; h: number; data: Uint8Array }, cur: { w: number; h: number; data: Uint8Array }, centerOnly = false) => {
@@ -114,8 +132,8 @@ export async function startClassFxLab(canvas: HTMLCanvasElement, hudRoot: HTMLEl
       const dr = cur.data[i]! - base.data[i]!, dg = cur.data[i + 1]! - base.data[i + 1]!, db = cur.data[i + 2]! - base.data[i + 2]!;
       if (Math.abs(dr) + Math.abs(dg) + Math.abs(db) < 60) continue;
       changed++;
-      // 特效本身的顏色＝加算混合增加的量（負值當 0）
-      const r = Math.max(0, dr) / 255, g = Math.max(0, dg) / 255, b = Math.max(0, db) / 255;
+      // 特效的顏色：辨識度檢查在中灰色背景上做，直接用畫面上的顏色（灰色背景沒有色相）
+      const r = cur.data[i]! / 255, g = cur.data[i + 1]! / 255, b = cur.data[i + 2]! / 255;
       const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
       if (mx - mn < 0.05) continue;
       let hue = 0;
@@ -133,6 +151,12 @@ export async function startClassFxLab(canvas: HTMLCanvasElement, hudRoot: HTMLEl
 
   /** 單一職業辨識度：每個技能從頭播到尾，取特效最多的那一格的覆蓋率與色相 */
   async function identity(cls: CombatClassId) {
+    // 中灰色背景（沒有色相），量到的色相只來自特效
+    const oldClear = scene.clearColor.clone(), oldGround = gm.diffuseColor.clone();
+    scene.clearColor = new Color4(0.42, 0.42, 0.42, 1);
+    gm.diffuseColor = new Color3(0.42, 0.42, 0.42);
+    hemi.groundColor = new Color3(0.5, 0.5, 0.5);
+    markMat.alpha = 0;
     fx.vfx.clear();
     step(1 / 60);
     const base = await readPixels();
@@ -144,7 +168,7 @@ export async function startClassFxLab(canvas: HTMLCanvasElement, hudRoot: HTMLEl
       let maxActive = 0, maxParticles = 0, ms = 0, n = 0;
       for (let t = 0; t < s.clip.duration + 0.6; t += 1 / 30) {
         const t0 = performance.now();
-        fx.update(1 / 30);
+        upd(1 / 30);
         ms += performance.now() - t0; n++;
         scene.render();
         const st = fx.stats();
@@ -159,6 +183,10 @@ export async function startClassFxLab(canvas: HTMLCanvasElement, hudRoot: HTMLEl
         maxActive, maxParticles, ms: Math.round((ms / n) * 100) / 100 });
     }
     fx.vfx.clear();
+    scene.clearColor = oldClear;
+    gm.diffuseColor = oldGround;
+    hemi.groundColor = new Color3(0.45, 0.5, 0.4);
+    markMat.alpha = 0.35;
     return { cls, palette: classPalette(cls), skills: out };
   }
 
@@ -201,7 +229,7 @@ export async function startClassFxLab(canvas: HTMLCanvasElement, hudRoot: HTMLEl
       }
       if (frames % 36 === 0) cast(self, CLASS_SHOWCASE[(frames / 36) % CLASS_SHOWCASE.length | 0]!);
       const t0 = performance.now();
-      fx.update(1 / 30);
+      upd(1 / 30);
       const dt = performance.now() - t0;
       updMs += dt; worstMs = Math.max(worstMs, dt); frames++;
       scene.render();
@@ -220,12 +248,12 @@ export async function startClassFxLab(canvas: HTMLCanvasElement, hudRoot: HTMLEl
     fx.vfx.clear();
     for (let i = 0; i < others_.length; i++) cast(others_[i]!, CLASS_SHOWCASE[(i * 5) % CLASS_SHOWCASE.length]!, `solo${i}`);
     for (let t = 0; t < 1.6; t += 1 / 30) {
-      fx.update(1 / 30);
+      upd(1 / 30);
       scene.render();
       if (Math.round(t * 30) % 6 === 0) coverageOthersMax = Math.max(coverageOthersMax, diffStats(pxBase, await readPixels(), true).coverage);
     }
     // 結束：全部播完、移除其他玩家 → 資源回到起始值（池化網格允許留在池裡，但不能隨次數增加）
-    for (let t = 0; t < 4; t += 1 / 30) fx.update(1 / 30);
+    for (let t = 0; t < 4; t += 1 / 30) upd(1 / 30);
     const settled = { active: fx.stats().vfx.meshFx, projectiles: fx.stats().vfx.projectiles, playing: fx.stats().playing, particlesLive: fx.stats().budget.particles };
     for (const c of casters.splice(1)) { fx.unregister(c.id); c.root.dispose(); }
     step(1 / 60);
@@ -265,7 +293,7 @@ export async function startClassFxLab(canvas: HTMLCanvasElement, hudRoot: HTMLEl
       fx = new CombatFx({ scene, camera: cam, hudRoot, tier, env: "bright", audio: false });
       for (const c of casters) fx.register({ id: c.id, owner: c.owner, root: c.root, position: () => c.pos, yaw: () => c.yaw, target: () => c.target });
       for (const s of CLASS_SHOWCASE) { cast(self, s); for (let t = 0; t < 0.2; t += 1 / 30) step(1 / 30); }
-      for (let t = 0; t < 3; t += 1 / 30) fx.update(1 / 30);
+      for (let t = 0; t < 3; t += 1 / 30) upd(1 / 30);
       for (const c of casters) fx.unregister(c.id);
       fx.dispose();
       step(1 / 60);
@@ -301,7 +329,7 @@ export async function startClassFxLab(canvas: HTMLCanvasElement, hudRoot: HTMLEl
   ui.appendChild(note);
   hudRoot.appendChild(ui);
 
-  if (!manual) engine.runRenderLoop(() => { fx.update(engine.getDeltaTime() / 1000); scene.render(); });
+  if (!manual) engine.runRenderLoop(() => { upd(engine.getDeltaTime() / 1000); scene.render(); });
   window.addEventListener("resize", () => engine.resize());
 
   (window as unknown as Record<string, unknown>).__cfx = {
@@ -321,7 +349,7 @@ export async function startClassFxLab(canvas: HTMLCanvasElement, hudRoot: HTMLEl
       if (!s) return false;
       fx.vfx.clear();
       cast(self, s);
-      for (let t = 0; t < at; t += 1 / 30) fx.update(1 / 30);
+      for (let t = 0; t < at; t += 1 / 30) upd(1 / 30);
       scene.render();
       return true;
     },
