@@ -7,7 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { createJunkyardAuthority } from "../../src/maps/junkyard/authority.ts";
+import { createJunkyardAuthority, junkyardParity } from "../../src/maps/junkyard/authority.ts";
 import { SPAWNS, JUNKYARD_ARRIVAL } from "../../src/maps/junkyard/layout.ts";
 import { pushOut, WalkGrid } from "../../src/maps/junkyard/terrain.ts";
 
@@ -104,4 +104,15 @@ test("resolve 與客戶端同一個移動函式：不會走進碰撞物或不可
     z = q.z;
     assert.ok(grid.walkable(x, z), `走到不可走格 (${x},${z})`);
   }
+});
+
+test("一致性核對值＝docs/maps/junkyard_server_map.json（地形、碰撞、出生點、傳送門、移動行為有任何改動都會被發現；改動後請重新匯出）", () => {
+  const doc = JSON.parse(readFileSync("docs/maps/junkyard_server_map.json", "utf8")) as { parity: unknown };
+  assert.deepEqual(junkyardParity(A, grid), doc.parity);
+});
+
+test("打包檔 docs/maps/junkyard_authority.bundle.mjs 與原始碼結果相同（給 D 在正式地圖合併前核對用）", async () => {
+  const m = (await import("../../docs/maps/junkyard_authority.bundle.mjs")) as { WalkGrid: new () => WalkGrid; createJunkyardAuthority: typeof createJunkyardAuthority; junkyardParity: typeof junkyardParity };
+  const g2 = new m.WalkGrid();
+  assert.deepEqual(m.junkyardParity(m.createJunkyardAuthority("junkyard", g2), g2), junkyardParity(A, grid));
 });

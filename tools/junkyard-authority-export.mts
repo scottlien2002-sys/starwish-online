@@ -5,7 +5,7 @@
  *  - 地形不輸出整張高度圖（伺服器直接 import 同一份 terrain.ts 計算）；只輸出格網規格與雜湊，讓伺服器確認算出的結果與客戶端逐位元相同。
  */
 import { writeFileSync } from "node:fs";
-import { createJunkyardAuthority } from "../src/maps/junkyard/authority.ts";
+import { createJunkyardAuthority, junkyardParity } from "../src/maps/junkyard/authority.ts";
 import { GRID_STEP, WalkGrid } from "../src/maps/junkyard/terrain.ts";
 import { JUNKYARD_ARRIVAL, MAX_WALK_SLOPE, PLAYER_RADIUS, WALK_SPEED } from "../src/maps/junkyard/layout.ts";
 
@@ -37,6 +37,7 @@ const out = {
     walkFnv: fnv(grid.walk),
     buildMs: Math.round(ms),
   },
+  parity: junkyardParity(A, grid),
   arrival: JUNKYARD_ARRIVAL,
   spawnSlots: [0, 1, 2, 3, 4, 5].map((i) => A.spawn(i)),
   portals: A.portals,
