@@ -107,12 +107,12 @@ iPhone 上要看兩件事：
 
 | 資產編號 | 建議名稱 | 物種 | 階段 | 高度 | HQ／Lite 面數 |
 |---|---|---|---|---|---|
-| PET01_StarSprout_Initial | 芽芽 | 星芽 | 初始 | 0.075 m | 2500／1200 |
-| PET01_StarSprout_Complete | 星花靈 | 星芽 | 完成體 | 0.22 m | 4000／2000 |
-| PET02_StarWisp_Initial | 光點點 | 星光 | 初始 | 0.075 m | 2500／1200 |
-| PET02_StarWisp_Complete | 星冠精靈 | 星光 | 完成體 | 0.22 m | 4000／2000 |
-| PET03_StarFeather_Initial | 啾啾 | 星羽 | 初始 | 0.075 m | 2500／1200 |
-| PET03_StarFeather_Complete | 星翎鳥 | 星羽 | 完成體 | 0.22 m | 4000／2000 |
+| PET01_StarSprout_Initial | 芽芽 | 星芽靈 | 初始 | 0.075 m | 2500／1200 |
+| PET01_StarSprout_Complete | 星花靈 | 星芽靈 | 完成體 | 0.22 m | 4000／2000 |
+| PET02_StarWisp_Initial | 光點點 | 星光精靈 | 初始 | 0.075 m | 2500／1200 |
+| PET02_StarWisp_Complete | 星冠精靈 | 星光精靈 | 完成體 | 0.22 m | 4000／2000 |
+| PET03_StarFeather_Initial | 啾啾 | 星羽鳥 | 初始 | 0.075 m | 2500／1200 |
+| PET03_StarFeather_Complete | 星翎鳥 | 星羽鳥 | 完成體 | 0.22 m | 4000／2000 |
 
 - 高度直接用 `pets.json` 的 `visual.stageSize`，沒有改任何數值。
 - 一張圖只畫一個模型，不合併不同寵物或階段。
