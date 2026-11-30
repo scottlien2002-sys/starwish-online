@@ -220,6 +220,30 @@ function main(): void {
         });
       return;
     }
+    // ?lab=pets：星靈寵物正式模型到貨前的測試頁（Claude C 第 11 輪）&manual=1
+    if (lab === "pets") {
+      document.body.classList.add("lab-mode");
+      void import("./pets-c/PetLab.ts")
+        .then((m) => m.startPetLab(canvas, hudRoot))
+        .then(() => hideBoot())
+        .catch((err: unknown) => {
+          console.error(err);
+          fail(`寵物測試頁載入失敗：${err instanceof Error ? err.message : String(err)}`);
+        });
+      return;
+    }
+    // ?lab=monstermem：怪物貼圖共用、重複載入、資源釋放、換地圖記憶體（Claude C 第 11 輪）
+    if (lab === "monstermem") {
+      document.body.classList.add("lab-mode");
+      void import("./combat-vfx/lab/MonsterMemLab.ts")
+        .then((m) => m.startMonsterMemLab(canvas))
+        .then(() => hideBoot())
+        .catch((err: unknown) => {
+          console.error(err);
+          fail(`怪物記憶體測試頁載入失敗：${err instanceof Error ? err.message : String(err)}`);
+        });
+      return;
+    }
     // ?lab=classfx：六大職業技能特效辨識度＋多人同時施放檢查（Claude C 第 10 輪）&tier=high|medium|low&manual=1
     if (lab === "classfx") {
       document.body.classList.add("lab-mode");
