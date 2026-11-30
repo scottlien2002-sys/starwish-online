@@ -192,7 +192,7 @@ for (const name of browsers) {
         }),
     );
     run.results.fieldPickup = pick;
-    check("原野：打倒星露啵啵 3 隻，掉落全部撿起（每個只入一次：道具數＋金幣都對上）", pick.kills >= 3 && pick.lootLeft === 0 && pick.picked >= 1, pick);
+    check("原野：打倒星露啵啵 3 隻，掉落（道具＋金幣）全部撿起、地上沒有剩下", pick.kills >= 3 && pick.lootLeft === 0 && pick.picked >= 1, pick);
     const goldNow = (await fieldInfo()).gold;
     const bagNow = (await fieldInfo()).bag;
     await V(() => window.__starwishPlay.teleport(-56, -64));

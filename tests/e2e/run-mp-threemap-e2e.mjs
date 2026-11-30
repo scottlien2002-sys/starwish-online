@@ -91,7 +91,7 @@ async function walkTo(p, tx, tz, { r = 0.8, ms = 90000, until } = {}) {
     if (l < r) break;
     if (Date.now() - (p.lastLog ?? 0) > 10000) {
       p.lastLog = Date.now();
-      const d = await E(p, () => ({ fps: window.__starwishPlay?.info?.().fps ?? null, drive: window.__mpWorld?.driveOverride ?? null, st: window.__mpWorld?.client?.state, down: window.__mpWorld?.client?.down ?? null, pend: window.__mpWorld?.client?.stats?.pending ?? null })).catch(() => null);
+      const d = await E(p, () => ({ fps: window.__starwishPlay?.info?.().render?.fps ?? null, frames: window.__starwishPlay?.skillState?.().loop?.frames ?? null, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, rtt: window.__mpWorld?.client?.stats?.rttMs ?? null, drive: window.__mpWorld?.driveOverride ?? null, st: window.__mpWorld?.client?.state, down: window.__mpWorld?.client?.down ?? null, pend: window.__mpWorld?.client?.stats?.pending ?? null })).catch(() => null);
       ((results.samples.walkTrace ??= [])).push({ who: p.name, t: Math.round((Date.now() - t0) / 1000), at: [+s.x.toFixed(2), +s.z.toFixed(2), s.map], to: [tx, tz], d });
     }
     if (l < best - 0.3) {
@@ -115,14 +115,14 @@ async function through(p, portal, to) {
   const log = ((results.samples.walkLog ??= []));
   const t0 = Date.now();
   const s0 = await st(p);
-  const nav = p.page.waitForNavigation({ timeout: 240000 }).catch(() => null);
-  await walkTo(p, portal.x, portal.z, { r: 0.3, ms: 120000, until: (s) => s?.map === to });
+  const nav = p.page.waitForNavigation({ timeout: 420000 }).catch(() => null);
+  await walkTo(p, portal.x, portal.z, { r: 0.3, ms: 360000, until: (s) => s?.map === to });
   const s1 = await st(p);
   log.push({ who: p.name, to, from: s0 ? [s0.map, +s0.x.toFixed(2), +s0.z.toFixed(2)] : null, end: s1 ? [s1.map, +s1.x.toFixed(2), +s1.z.toFixed(2), s1.state] : null, walkS: Math.round((Date.now() - t0) / 1000) });
   if (log.length > 60) log.splice(0, log.length - 60);
   await nav;
   try {
-    await waitWild(p, to, 300000);
+    await waitWild(p, to, 420000);
   } catch (e) {
     const s2 = await st(p);
     log.push({ who: p.name, to, stuck: s2 ? [s2.map, s2.x, s2.z, s2.state] : null, url: p.page.url().slice(-80) });
@@ -219,10 +219,21 @@ try {
       if (!ms) return { ok: false, why: "no monsters" };
       const m = ms.find((x) => x.id === target.id);
       if (!m || m.hp <= 0 || m.s === "death" || m.s === "dead") return { ok: true, id: target.id, ms: Date.now() - t0 };
+      // 合作：兩人都在射程內才開始打（伺服器只給有造成傷害的玩家經驗）
+      const both = [];
+      for (const P of [A, B]) {
+        const s0 = await st(P);
+        both.push(s0 ? Math.hypot(m.x - s0.x, m.z - s0.z) : Infinity);
+      }
+      const ready = both.every((d) => d <= 1.5);
       for (const P of [A, B]) {
         const s = await st(P);
         if (!s) continue;
         const d = Math.hypot(m.x - s.x, m.z - s.z);
+        if (d <= 1.5 && !ready) {
+          await drive(P, 0, 0);
+          continue;
+        }
         if (d > 1.5) {
           const k = (P.stuck ??= { best: Infinity, at: Date.now(), side: 1 });
           if (d < k.best - 0.3) {
