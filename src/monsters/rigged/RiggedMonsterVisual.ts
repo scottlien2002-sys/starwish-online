@@ -14,6 +14,7 @@ import {
   type AbstractMesh,
   type AnimationGroup,
   type AssetContainer,
+  type BaseTexture,
   Color3,
   type Material,
   Mesh,
@@ -57,6 +58,25 @@ export interface RiggedAsset {
 }
 
 const cache = new Map<string, Promise<RiggedAsset>>();
+/** 記憶體修正 ①（Claude C 第 11 輪）：已掛上「場景釋放時清快取」的場景 */
+const hookedScenes = new WeakSet<Scene>();
+
+/**
+ * 場景釋放時，釋放這個場景載入過的所有怪物資產並清掉快取。
+ * 只在場景本身被釋放時執行，那時這個場景的怪物已經全部跟著場景釋放，不會誤釋放還在用的共用貼圖。
+ */
+function releaseSceneAssetsOnDispose(scene: Scene): void {
+  if (hookedScenes.has(scene)) return;
+  hookedScenes.add(scene);
+  scene.onDisposeObservable.addOnce(() => {
+    const prefix = `${scene.uid}|`;
+    for (const [k, p] of [...cache]) {
+      if (!k.startsWith(prefix)) continue;
+      cache.delete(k);
+      p.then((a) => a.dispose(), () => undefined);
+    }
+  });
+}
 
 function findExtras(container: AssetContainer): RigExtras | null {
   for (const n of [...container.transformNodes, ...container.meshes]) {
@@ -135,6 +155,7 @@ export function loadRiggedAsset(scene: Scene, baseUrl: string, spec: RiggedMonst
         errors,
         loadMs: Math.round(performance.now() - t0),
       };
+      let disposed = false;
       return {
         spec: applyExtras(spec, extras).spec,
         lod,
@@ -142,13 +163,16 @@ export function loadRiggedAsset(scene: Scene, baseUrl: string, spec: RiggedMonst
         check,
         durations,
         dispose() {
+          if (disposed) return;
+          disposed = true;
           container.dispose();
-          cache.delete(key);
+          if (cache.get(key) === p) cache.delete(key);
         },
       };
     })();
     cache.set(key, p);
     p.catch(() => cache.delete(key));
+    releaseSceneAssetsOnDispose(scene);
   }
   return p;
 }
@@ -205,6 +229,8 @@ export class RiggedMonsterVisual implements IMonsterVisual {
   skeleton: Skeleton | null = null;
   meshes: AbstractMesh[] = [];
   private materials: Material[] = [];
+  /** 記憶體修正 ②：材質 clone 時複製出來、只屬於這一隻的貼圖物件（不含共用容器的原始貼圖） */
+  private ownTextures: BaseTexture[] = [];
   private readonly groups = new Map<RigClipKey, AnimationGroup>();
   private readonly fader = new CrossFader();
   private state: MonsterState = "idle";
@@ -268,7 +294,17 @@ export class RiggedMonsterVisual implements IMonsterVisual {
       this.opts.shadows?.addShadowCaster(m, false);
     }
     this.castShadow = !!this.opts.shadows;
-    this.materials = [...cloned.values()];
+    // 只記錄真正 clone 出來的材質；clone 失敗退回原始材質時不能在 dispose 釋放（那是共用容器的）
+    // 貼圖只有「clone 新做出來的」才算這一隻的：不在共用容器裡、也不是原始材質本來就引用的那一個
+    const shared = new Set<BaseTexture>(a.container.textures);
+    const pairs = [...cloned.entries()].filter(([src, c]) => c !== src);
+    this.materials = pairs.map(([, c]) => c);
+    const own = new Set<BaseTexture>();
+    for (const [src, c] of pairs) {
+      const srcTex = new Set<BaseTexture>(src.getActiveTextures());
+      for (const t of c.getActiveTextures()) if (!shared.has(t) && !srcTex.has(t)) own.add(t);
+    }
+    this.ownTextures = [...own];
     // 動畫群組：instantiateModelsToScene 依原本順序複製
     a.container.animationGroups.forEach((src, i) => {
       const g = inst.animationGroups[i];
@@ -622,6 +658,9 @@ export class RiggedMonsterVisual implements IMonsterVisual {
       g.dispose();
     }
     for (const m of this.materials) m.dispose();
+    // clone 出來的貼圖物件：只減少共用 GPU 貼圖的參考數，容器還在時 GPU 貼圖不會被釋放
+    for (const t of this.ownTextures) t.dispose();
+    this.ownTextures = [];
     this.root.dispose(false, false);
     this.skeleton?.dispose();
   }

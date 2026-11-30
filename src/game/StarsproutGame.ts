@@ -2058,11 +2058,12 @@ class StarsproutGame {
   /**
    * Stage 8.8：星廢垃圾場 M008～M014（C 的 GLB＋D 的測試參數；單機與多人同一份資料，見 junkyardRigs.ts）。
    * 出生點＝B 的 authority.monsterSpawnPoints（與 D 的伺服器正式垃圾場相同的 60 個固定點，種子固定）。
-   * 怪物一律用 Lite（與原野相同的 iPhone 記憶體規則；&monlod=hq 可比較）。
+   * 使用者 11/29 決定：垃圾場怪物預設 HQ（Lite 會減面；HQ 貼圖已是 1024／1024／512，記憶體與原野 Lite 相同）；
+   * &monlod=lite 可比較（C 的 monsterLodPolicy family=junkyard 同一規則）。
    */
   private async spawnJunkyard(scene: Scene, quality: "high" | "medium" | "low"): Promise<void> {
     const jy = this.jy!;
-    const rigLod = this.params.get("monlod") === "hq" ? "hq" : "lite";
+    const rigLod = this.params.get("monlod") === "lite" ? "lite" : "hq";
     const reg = createMonsterRegistry({ legacyAggressive: false });
     reg.addDefinitions(JUNKYARD_RIGS.map((r) => r.definition));
     for (const r of JUNKYARD_RIGS) {
