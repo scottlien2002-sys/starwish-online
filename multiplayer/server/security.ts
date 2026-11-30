@@ -60,6 +60,7 @@ export function parseClientMsg(raw: string): ClientMsg | null {
       if (o.cid !== undefined && (typeof o.cid !== "string" || !/^[0-9a-f-]{36}$/i.test(o.cid))) return null;
       if (o.devMap !== undefined && !isMapId(o.devMap)) return null;
       if (o.ap !== undefined && (typeof o.ap !== "object" || o.ap === null || JSON.stringify(o.ap).length > 200)) return null;
+      if (o.cf !== undefined && (!Array.isArray(o.cf) || o.cf.length > 16 || !o.cf.every((x) => typeof x === "string" && /^[a-z0-9_]{1,24}$/.test(x)))) return null;
       return o as unknown as ClientMsg;
     case "in":
       if (!isInt(o.e, 0, 1_000_000) || !isInt(o.s, 1, Number.MAX_SAFE_INTEGER) || !validRuns(o.d)) return null;

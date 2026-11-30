@@ -157,6 +157,9 @@ export class GameServer {
     starterKits: 0,
     /** Stage 8.8：目的地地圖沒有開放、拒絕傳送的次數 */
     transfersRefused: 0,
+    /** Stage 8.8 Final R1：前端不支援目的地地圖（舊 RC2 前端走進垃圾場傳送門、存檔或接回時在垃圾場）→ 不傳送／改到村莊 */
+    transfersRefusedClient: 0,
+    relocatedForClient: 0,
     /** Stage 8.8：E2E 掛鉤讓玩家倒地的次數（正式伺服器一定是 0） */
     e2eForcedDowns: 0,
   };
@@ -489,6 +492,7 @@ export class GameServer {
     let rec: CharacterRecord | null = null;
     let token = "";
     let resumed = false;
+    const caps: ReadonlySet<string> = new Set(Array.isArray(m.cf) ? m.cf : []);
     const deny = (code: ErrorMsg["code"], msg: string): void => {
       this.stats.authRejected++;
       this.sendTo(c, { t: "err", code, msg });
@@ -557,9 +561,11 @@ export class GameServer {
     } else {
       // Stage 8.7：jytest 只在 dev＋junkyardTest 都開啟時可以進入；其他情況照存檔地圖（存檔不會是 jytest：測試場景不存位置）
       // Stage 8.7R3／8.8：開發用出生地圖只在伺服器提供那張地圖時有效；存檔在垃圾場而伺服器沒開放 → 村莊
-      const devOk = this.opts.dev && !!m.devMap && this.mapAvailable(m.devMap);
-      const map: MapId = devOk ? m.devMap! : this.savedMapUsable(rec.map) ? rec.map : "village";
-      const sp = devOk && m.devMap !== rec.map ? this.spawnPoint(map, null, null, 0) : this.spawnPoint(map, rec.x, rec.z, rec.yaw);
+      const devOk = this.opts.dev && !!m.devMap && this.mapAvailable(m.devMap) && clientCanEnter(caps, m.devMap);
+      const map: MapId = devOk ? m.devMap! : this.savedMapUsable(rec.map) && clientCanEnter(caps, rec.map) ? rec.map : "village";
+      if (!devOk && map !== rec.map && rec.map === "junkyard" && this.savedMapUsable(rec.map)) this.stats.relocatedForClient++;
+      // Stage 8.8 Final R1：換成別的地圖時不沿用存檔座標（垃圾場的座標在村莊可能剛好合法 → 出現在奇怪的位置）
+      const sp = map !== rec.map ? this.spawnPoint(map, null, null, 0) : this.spawnPoint(map, rec.x, rec.z, rec.yaw);
       const player = new ServerPlayer({ pid: this.nextPid++, characterId: rec.id, name: rec.name, gender: rec.gender, appearance: rec.appearance, x: sp.x, z: sp.z, yaw: sp.yaw, version: rec.version, lockEpoch });
       // 戰鬥狀態從資料庫載入（等級、經驗、金幣）；生命在重新登入時回滿（測試設定）
       player.cs.level = rec.level;
@@ -572,6 +578,13 @@ export class GameServer {
       player.persistDirty = true;
     }
     const p = live.player;
+    p.clientCaps = caps;
+    // Stage 8.8 Final R1：舊前端（不支援垃圾場）接回一個正在垃圾場的角色 → 先送回村莊再 welcome（畫面與伺服器地圖一致）
+    if (!clientCanEnter(caps, live.room.map)) {
+      this.stats.relocatedForClient++;
+      const v = this.spawnPoint("village", null, null, 0);
+      this.transfer(p, live.room, { map: "village", x: v.x, z: v.z, yaw: v.yaw });
+    }
     c.player = p;
     p.send = (msg) => {
       if (live!.conn !== c) return;
@@ -734,6 +747,12 @@ export class GameServer {
     if (!this.mapAvailable(to.map)) {
       // 伺服器沒有提供目的地地圖（例如未開放的垃圾場）：不傳送
       this.stats.transfersRefused++;
+      return;
+    }
+    if (!clientCanEnter(p.clientCaps, to.map)) {
+      // Stage 8.8 Final R1：前端不支援目的地地圖（舊 RC2 前端走進原野北端傳送門）：不傳送
+      this.stats.transfersRefused++;
+      this.stats.transfersRefusedClient++;
       return;
     }
     from.remove(p.pid);
@@ -1063,4 +1082,9 @@ export function optionsFromEnv(env: NodeJS.ProcessEnv, store?: CharacterStore): 
     allowGuest: env.MP_ALLOW_GUEST !== "0",
     trustProxy: !!env.RENDER || env.MP_TRUST_PROXY === "1",
   };
+}
+
+/** Stage 8.8 Final R1：前端能不能進入這張地圖（垃圾場需要前端宣告 "junkyard"；其他地圖不限） */
+function clientCanEnter(caps: ReadonlySet<string>, map: MapId): boolean {
+  return map !== "junkyard" || caps.has("junkyard");
 }
