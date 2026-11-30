@@ -1,0 +1,97 @@
+{
+  "simultaneous": {
+    "arrived": [
+      "junkyard",
+      "junkyard"
+    ],
+    "monsters": 60,
+    "cdCarried": true,
+    "mpAfterGuard": 37.01104128199999
+  },
+  "crossMap": {
+    "pickFromJunkyard": "gone",
+    "fieldLootKept": true,
+    "fieldMonsterHpUnchanged": true
+  },
+  "coop": {
+    "monster": "M008",
+    "expA": 22,
+    "expB": 22,
+    "killsSettled": 1
+  },
+  "reconnect": {
+    "map": "junkyard",
+    "resumed": true,
+    "cds": {},
+    "build": [
+      "cds",
+      "cdUntil",
+      "reach",
+      "lifeDedupe",
+      "bossSync",
+      "junkyard"
+    ]
+  },
+  "relogin": {
+    "map": "junkyard",
+    "resumed": false,
+    "pos": [
+      30.81,
+      -90.41
+    ],
+    "level": 1,
+    "exp": 22,
+    "gold": 100,
+    "hpRule": "重新登入時 HP 回滿（既有測試規則）"
+  },
+  "death": {
+    "from": "junkyard",
+    "to": "village",
+    "hp": 100
+  },
+  "roundTrip": {
+    "transfers": 20,
+    "refused": 0,
+    "internal": {
+      "conns": 2,
+      "live": 2,
+      "rooms": 3,
+      "ledger": 16,
+      "slowTicks": 0,
+      "gcLog": 40
+    },
+    "rooms": [
+      "village-1",
+      "starsprout-1",
+      "junkyard-1"
+    ]
+  },
+  "closed": {
+    "map": "village",
+    "features": [
+      "cds",
+      "cdUntil",
+      "reach",
+      "lifeDedupe",
+      "bossSync"
+    ]
+  },
+  "build": {
+    "commit": "local",
+    "branch": "local",
+    "startedAt": "2026-11-30T02:27:10.930Z",
+    "proto": 3,
+    "minClientProto": 3,
+    "features": [
+      "cds",
+      "cdUntil",
+      "reach",
+      "lifeDedupe",
+      "bossSync"
+    ]
+  },
+  "e2eHook": {
+    "off": "unknown_cmd",
+    "onMap": "village"
+  }
+}
