@@ -1,0 +1,175 @@
+{
+  "browser": "chromium",
+  "rounds": 10,
+  "checks": [
+    {
+      "name": "伺服器版本資訊：/health 帶 build（commit、proto、features 含 junkyard）",
+      "ok": true,
+      "detail": {
+        "commit": "local",
+        "branch": "local",
+        "startedAt": "2026-11-30T00:21:55.939Z",
+        "proto": 3,
+        "minClientProto": 3,
+        "features": [
+          "cds",
+          "cdUntil",
+          "reach",
+          "lifeDedupe",
+          "bossSync",
+          "junkyard"
+        ]
+      }
+    },
+    {
+      "name": "兩人都在垃圾場出生（伺服器地圖＝junkyard，位置在入口抵達點附近）",
+      "ok": true,
+      "detail": {
+        "a": [
+          -0.8,
+          -124
+        ],
+        "b": [
+          0.8,
+          -124
+        ]
+      }
+    },
+    {
+      "name": "垃圾場互相看見",
+      "ok": true,
+      "detail": {
+        "a": [
+          "小願"
+        ],
+        "b": [
+          "阿星"
+        ]
+      }
+    },
+    {
+      "name": "前端版本資訊：NetClient.serverBuild 有 junkyard；前端判定開放",
+      "ok": true,
+      "detail": {
+        "commit": "local",
+        "branch": "local",
+        "startedAt": "2026-11-30T00:21:55.939Z",
+        "proto": 3,
+        "minClientProto": 3,
+        "features": [
+          "cds",
+          "cdUntil",
+          "reach",
+          "lifeDedupe",
+          "bossSync",
+          "junkyard"
+        ]
+      }
+    },
+    {
+      "name": "怪物對上：伺服器 60 隻、7 種，畫面 60 隻（instanceId 與伺服器相同的出生順序）",
+      "ok": true,
+      "detail": {
+        "local": 60,
+        "server": 60,
+        "kinds": 7
+      }
+    },
+    {
+      "name": "合作打倒 M008（伺服器權威）",
+      "ok": false,
+      "detail": {
+        "ok": false,
+        "why": "timeout",
+        "id": "junk_slime#1"
+      }
+    },
+    {
+      "name": "同時走進垃圾場入口 → 都到原野北端抵達點 (5.5, 80.5)",
+      "ok": true,
+      "detail": {
+        "a": [
+          5.18,
+          80.11
+        ],
+        "b": [
+          5.18,
+          80.12
+        ]
+      }
+    },
+    {
+      "name": "原野會合：互相看見",
+      "ok": true,
+      "detail": {
+        "a": [
+          "小願"
+        ],
+        "b": [
+          "阿星"
+        ]
+      }
+    },
+    {
+      "name": "抵達後不會被北端傳送門立刻傳回（觸發範圍外）",
+      "ok": true,
+      "detail": {
+        "id": "field-north",
+        "open": true,
+        "to": "junkyard",
+        "x": 0,
+        "z": 82,
+        "dist": 5.5140275661262335,
+        "fired": false
+      }
+    },
+    {
+      "name": "流程沒有例外",
+      "ok": false,
+      "detail": "page.waitForFunction: Timeout 420000ms exceeded.\n    at waitWild (/home/runner/work/starwish-online/starwish-online/tests/e2e/run-mp-threemap-e2e.mjs:60:10)\n    at through (/home/runner/work/starwish-online/starwish-online/tests/e2e/run-mp-threemap-e2e.mjs:113:9)\n    at async file:///home/runner/work/starwish-online/starwish-online/tests/e2e/run-mp-threemap-e2e.mjs:222:3"
+    }
+  ],
+  "skipped": [
+    "蓄力爆發沒有施放成功（{\"ok\":false,\"reason\":\"no_target\"}）→ 多人冷卻還原沒有驗證"
+  ],
+  "samples": {
+    "coop": {
+      "coop": {
+        "ok": false,
+        "why": "timeout",
+        "id": "junk_slime#1"
+      },
+      "exp": [
+        0,
+        0
+      ],
+      "exp0": [
+        0,
+        0
+      ],
+      "lv": [
+        1,
+        1
+      ],
+      "lv0": [
+        1,
+        1
+      ]
+    },
+    "cdBefore": {
+      "r": {
+        "ok": false,
+        "reason": "no_target"
+      },
+      "until": null,
+      "serverNow": 1795998445719.2002,
+      "bar": 0
+    }
+  },
+  "consoleErrors": [],
+  "startedAt": "2026-11-30T00:21:55.733Z",
+  "note": "CI 軟體繪製，不是 iPhone；FPS 不列入判定",
+  "error": "page.waitForFunction: Timeout 420000ms exceeded.\n    at waitWild (/home/runner/work/starwish-online/starwish-online/tests/e2e/run-mp-threemap-e2e.mjs:60:10)\n    at through (/home/runner/work/starwish-online/starwish-online/tests/e2e/run-mp-threemap-e2e.mjs:113:9)\n    at async file:///home/runner/work/starwish-online/starwish-online/tests/e2e/run-mp-threemap-e2e.mjs:222:3",
+  "finishedAt": "2026-11-30T00:39:39.333Z",
+  "ok": false
+}
