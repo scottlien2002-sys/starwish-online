@@ -90,6 +90,12 @@ jobs:
       - run: npm install --no-audit --no-fund
       - name: Resume input sequence after page reload (A's fix) + duplicate login + cross-map
         run: node --test --test-concurrency=1 tests/resume-seq.test.ts tests/replaced-session.test.ts
+      - name: Real RC2 frontend client (302d528) against the new server with the junkyard open
+        run: |
+          rm -rf ../multiplayer-rc2 && mkdir -p /tmp/rc2x
+          git -C "$GITHUB_WORKSPACE" archive 302d528bdc3483041c18308be8ee08fc2548245a multiplayer/client multiplayer/shared | tar -x -C /tmp/rc2x
+          mv /tmp/rc2x/multiplayer ../multiplayer-rc2
+          node --test --test-concurrency=1 tests/rc2-real-client.test.ts
       - name: Cross-map with the official junkyard open (D's test, A's integrated map data)
         run: MP_JUNKYARD_MAP=official node --test --test-concurrency=1 tests/crossmap.test.ts tests/junkyard-official.test.ts
       - name: Proof — the same test fails with the pre-fix NetClient (271a5940)

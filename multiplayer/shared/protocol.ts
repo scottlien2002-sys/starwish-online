@@ -63,6 +63,11 @@ export interface HelloMsg {
   auth?: string;
   /** Stage 8.5：要使用的角色 id（帳號下的角色；沒帶時用第一個角色，沒有角色就建立一個） */
   cid?: string;
+  /**
+   * Stage 8.8 Final R1：前端支援的選填功能。目前只有 "junkyard"（前端能載入垃圾場）。
+   * 舊前端（RC2 302d528）不送 → 伺服器不讓它進垃圾場（北端傳送門對它無效；存檔在垃圾場時回村莊），避免畫面與伺服器地圖不一致
+   */
+  cf?: string[];
 }
 export interface InputMsg {
   t: "in";

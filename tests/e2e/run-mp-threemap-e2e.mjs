@@ -280,9 +280,21 @@ try {
                 await new Promise((ok) => setTimeout(ok, 50));
               }
               const endAt = c.serverNow();
-              return { r, sent, first, endAt, untilAtEnd: c.cooldownUntil.get("charge_burst") ?? null, until: first?.until ?? null, serverNow: first?.at ?? endAt, fromCast: c.cooldownStats.fromCast - cast0 };
+              return { r, sent, first, endAt, untilAtEnd: c.cooldownUntil.get("charge_burst") ?? null, until: first?.until ?? null, serverNow: first?.at ?? endAt, fromCast: c.cooldownStats.fromCast - cast0, skillLog: (c.skillLog ?? []).slice(-4) };
             }, m.id).catch((e) => ({ err: String(e) }));
             results.samples.cdBefore = r;
+            // 施放後「立刻」重新整理（D Final R1 §9-4）：冷卻還原要在冷卻結束前檢查
+            if (r?.first) {
+              const tR = Date.now();
+              await A.page.reload({ waitUntil: "load" });
+              await waitWild(A, "junkyard").catch(() => null);
+              const after = await E(A, () => {
+                const c = window.__mpWorld.client;
+                const bar = (window.__starwishPlay.info().mp?.skillBar ?? []).find((b) => b.id === "charge_burst") ?? null;
+                return { until: c.cooldownUntil?.get?.("charge_burst") ?? null, serverNow: c.serverNow(), map: c.map?.id ?? null, bar, fromWelcome: c.cooldownStats?.fromWelcome ?? null };
+              }).catch(() => ({ until: null, serverNow: 0 }));
+              results.samples.cdAfter = { ...after, reloadMs: Date.now() - tR };
+            }
             casted = !!r?.r?.ok || Date.now() - t0 > 200000;
             continue;
           }
@@ -317,15 +329,11 @@ try {
     check("多人冷卻：伺服器 cast 事件帶冷卻（cast.cd），前端記下結束時間＝伺服器值", cd.fromCast >= 1 && typeof cd.until === "number" && cd.until > cd.serverNow, cd);
     check("多人冷卻：技能列遮罩在 cast 事件到達時出現（剩餘 > 0、總長＝伺服器冷卻 4 秒）", cd.first?.bar && cd.first.bar.left > 0 && Math.abs(cd.first.bar.total - 4) < 0.05, cd.first?.bar ?? null);
     results.samples.cdTimeline = { castToEventMs: cd.first ? Math.round(cd.first.at - cd.sent) : null, eventToEndMs: cd.first ? Math.round(cd.endAt - cd.first.at) : null, expiredBeforeEnd: cd.until !== null && cd.endAt > cd.until, untilAtEnd: cd.untilAtEnd };
-    await A.page.reload({ waitUntil: "load" });
-    await waitWild(A, "junkyard").catch(() => null);
-    const after = await E(A, () => {
-      const c = window.__mpWorld.client;
-      return { until: c.cooldownUntil?.get?.("charge_burst") ?? null, serverNow: c.serverNow(), map: c.map?.id ?? null };
-    }).catch(() => ({ until: null, serverNow: 0 }));
-    results.samples.cdAfter = after;
-    if (cd.until - after.serverNow > 300) check("多人冷卻：重新整理後從伺服器還原（同一個結束時間，仍在冷卻中）", after.until === cd.until && after.until > after.serverNow, after);
-    else skip(`重新整理花的時間超過冷卻（剩 ${cd.until - after.serverNow} ms）→ 多人冷卻還原的剩餘時間沒有驗證（CI 載入慢）`);
+    const after = results.samples.cdAfter ?? { until: null, serverNow: 0 };
+    if (after.serverNow && cd.until - after.serverNow > 300) {
+      check("多人冷卻：施放後立刻重新整理，從伺服器還原（同一個結束時間）", after.until !== null && Math.abs(after.until - cd.until) < 50, after);
+      check("多人冷卻：重新整理後技能列遮罩仍在（剩餘 > 0）", after.bar && after.bar.left > 0, after.bar ?? null);
+    } else skip(`施放後立刻重新整理，但重新載入花了 ${after.reloadMs ?? "?"} ms，冷卻已結束（剩 ${after.serverNow ? Math.round(cd.until - after.serverNow) : "?"} ms）→ 冷卻還原沒有驗證（CI 載入慢；不算通過）`);
   }
 
   // ---------- 6. 死亡回村 ----------
@@ -346,6 +354,7 @@ try {
   await waitVillage(A);
   await sleep(1500);
   a = await st(A);
+  check("村莊顯示伺服器的魔力（D Final R1：村莊也送 mp／maxMp）", a.self.maxMp > 0 && a.self.mp >= 0, { mp: a.self.mp, maxMp: a.self.maxMp });
   check("垃圾場倒地 → 伺服器送回星芽村（滿血；等級、經驗、金幣不變，死亡沒有懲罰）", a.map === "village" && a.self.hp === a.self.maxHp && a.self.level === pre.level && a.self.exp === pre.exp && a.self.gold === pre.gold, { naturalDown, pre, now: a.self });
   await A.page.reload({ waitUntil: "load" });
   await waitVillage(A);

@@ -15,8 +15,13 @@ import { Interpolator, type Pose } from "./Interpolator.ts";
 
 export type ConnState = "idle" | "connecting" | "online" | "reconnecting" | "offline";
 
+/** Stage 8.8 Final R1：這一版前端支援的選填功能（hello.cf）。這個 NetClient 隨 A 的 8.8 前端（能載入垃圾場）一起發佈 */
+export const CLIENT_FEATURES: readonly string[] = ["junkyard"];
+
 export interface NetClientOptions {
   url: string;
+  /** 前端支援的功能（預設 CLIENT_FEATURES）；測試可以傳 [] 模擬舊前端 */
+  clientFeatures?: readonly string[];
   name?: string;
   gender?: Gender;
   devMap?: MapId;
@@ -238,7 +243,7 @@ export class NetClient {
     const ws = new WS(this.opts.url);
     this.ws = ws;
     ws.onopen = () => {
-      this.sendRaw({ t: "hello", v: PROTOCOL_VERSION, name: this.opts.name, gender: this.opts.gender, ...(this.opts.ap ? { ap: this.opts.ap } : {}), ...(this.opts.auth ? { auth: this.opts.auth, ...(this.characterId || this.opts.cid ? { cid: this.characterId || this.opts.cid } : {}) } : this.token ? { resume: this.token } : {}), ...(this.opts.devMap ? { devMap: this.opts.devMap } : {}) });
+      this.sendRaw({ t: "hello", v: PROTOCOL_VERSION, name: this.opts.name, gender: this.opts.gender, ...(this.opts.ap ? { ap: this.opts.ap } : {}), ...(this.opts.auth ? { auth: this.opts.auth, ...(this.characterId || this.opts.cid ? { cid: this.characterId || this.opts.cid } : {}) } : this.token ? { resume: this.token } : {}), ...(this.opts.devMap ? { devMap: this.opts.devMap } : {}), cf: [...(this.opts.clientFeatures ?? CLIENT_FEATURES)] });
     };
     ws.onmessage = (ev: MessageEvent) => {
       const s = typeof ev.data === "string" ? ev.data : String(ev.data);
@@ -466,6 +471,17 @@ export class NetClient {
   serverBuild: import("../shared/protocol.ts").BuildInfo | null = null;
   cooldownSource: "none" | "server" = "none";
   readonly cooldownStats = { fromWelcome: 0, fromMap: 0, fromCast: 0, fromReject: 0 };
+  /**
+   * Stage 8.8 Final R1（D）：最近 20 筆自己技能的伺服器結果（診斷用，不影響遊戲）。
+   * 前端的 skill() 回 ok 只代表「送出」；伺服器可能因為距離、高度、視線、施放中、冷卻、魔力等原因拒絕，
+   * 拒絕時不會有冷卻。測試讀這裡就能分辨「沒冷卻是因為被拒絕」還是「冷卻資料遺失」。
+   * res：伺服器回應（ok／err／why）；cast：收到自己的施放事件（帶冷卻結束時間）。at＝本機收到的時間（毫秒）
+   */
+  readonly skillLog: { s: string; kind: "res" | "cast"; ok?: boolean; err?: string; why?: string; until?: number; at: number }[] = [];
+  private noteSkill(e: NetClient["skillLog"][number]): void {
+    this.skillLog.push(e);
+    if (this.skillLog.length > 20) this.skillLog.shift();
+  }
   /** 還在冷卻中的技能與剩餘毫秒（已過期的自動略過） */
   skillCooldowns(): { skill: string; until: number; remainingMs: number }[] {
     const now = this.serverNow();
@@ -592,7 +608,8 @@ export class NetClient {
         const sk = this.pendingSkillCmds.get(m.id);
         if (sk !== undefined) {
           this.pendingSkillCmds.delete(m.id);
-          const d = m.data as { until?: unknown; s?: unknown } | undefined;
+          const d = m.data as { until?: unknown; s?: unknown; why?: unknown } | undefined;
+          this.noteSkill({ s: sk, kind: "res", ok: m.ok, ...(m.err ? { err: m.err } : {}), ...(d && typeof d.why === "string" ? { why: d.why } : {}), ...(d && typeof d.until === "number" ? { until: d.until } : {}), at: Date.now() });
           if (!m.ok && m.err === "skill_cooldown" && d && typeof d.until === "number") {
             this.cooldownUntil.set(typeof d.s === "string" ? d.s : sk, d.until);
             this.cooldownSource = "server";
@@ -664,6 +681,7 @@ export class NetClient {
       else if (e.k === "cast" && e.p === this.pid && typeof e.cd === "number" && e.cd > 0) {
         this.cooldownUntil.set(e.s, e.st + e.cd);
         this.cooldownStats.fromCast++;
+        this.noteSkill({ s: e.s, kind: "cast", until: e.st + e.cd, at: Date.now() });
       }
       else if (e.k === "heal" && e.t === this.pid && this.self) this.self.hp = e.hp;
       else if (e.k === "boss") {

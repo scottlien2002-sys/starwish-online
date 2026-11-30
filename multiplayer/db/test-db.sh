@@ -40,6 +40,13 @@ check "可以存星廢垃圾場位置（junkyard）" "$("${DB[@]}" -c "SELECT sa
 check "不認識的地圖代碼被資料庫拒絕" "$("${DB[@]}" -c "SELECT save_position('$A',4,$E2,'moon',0,0,0)" 2>&1 | grep -c 'violates check constraint')" 1
 check "地圖限制只有一條（v2）" "$("${DB[@]}" -c "SELECT count(*) FROM pg_constraint WHERE conrelid='characters'::regclass AND contype='c' AND pg_get_constraintdef(oid) LIKE '%map_id%'")" 1
 check "再套用一次 schema.sql 不出錯（伺服器每次啟動都會套用）" "$("${DB[@]}" -f "$tmp/schema.sql" >/dev/null 2>&1 && echo ok)" ok
+# Stage 8.8 Final R1：回滾演練。已經有 junkyard 存檔時，部署回 RC2（302d528）會在啟動時套用 RC2 的 schema.sql：
+# 必須成功（不會重新加回只允許 village／starsprout 的限制），存檔不變；再部署回 8.8 也成功
+cp "$here/fixtures/schema-rc2-302d528.sql" "$tmp/schema-rc2.sql"; chmod 644 "$tmp/schema-rc2.sql"
+check "回滾：已有 junkyard 存檔時套用 RC2 schema.sql 成功" "$("${DB[@]}" -f "$tmp/schema-rc2.sql" >/dev/null 2>"$tmp/rc2_err" && echo ok || tr '\n' ' ' < "$tmp/rc2_err" | head -c 300)" ok
+check "回滾後 junkyard 存檔仍在（RC2 伺服器讀到會當成村莊）" "$("${DB[@]}" -c "SELECT count(*) FROM characters WHERE map_id='junkyard'")" 1
+check "回滾後地圖限制仍只有 v2 一個" "$("${DB[@]}" -c "SELECT string_agg(conname, ',') FROM pg_constraint WHERE conrelid='characters'::regclass AND pg_get_constraintdef(oid) LIKE '%map_id%'")" characters_map_id_check_v2
+check "再部署回 8.8：schema.sql 再套用成功" "$("${DB[@]}" -f "$tmp/schema.sql" >/dev/null 2>&1 && echo ok)" ok
 
 # 金幣：冪等＋不可為負
 check "加 100 金幣" "$("${DB[@]}" -c "SELECT change_gold('req-gold-0001','$A',100,'test')->>'balance'")" 100
