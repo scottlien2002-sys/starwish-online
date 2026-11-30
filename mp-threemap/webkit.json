@@ -1,0 +1,1654 @@
+{
+  "browser": "webkit",
+  "rounds": 3,
+  "checks": [
+    {
+      "name": "伺服器版本資訊：/health 帶 build（commit、proto、features 含 junkyard）",
+      "ok": true,
+      "detail": {
+        "commit": "local",
+        "branch": "local",
+        "startedAt": "2026-11-30T01:50:15.901Z",
+        "proto": 3,
+        "minClientProto": 3,
+        "features": [
+          "cds",
+          "cdUntil",
+          "reach",
+          "lifeDedupe",
+          "bossSync",
+          "junkyard"
+        ]
+      }
+    },
+    {
+      "name": "兩人都在垃圾場出生（伺服器地圖＝junkyard，位置在入口抵達點附近）",
+      "ok": true,
+      "detail": {
+        "a": [
+          -0.8,
+          -124
+        ],
+        "b": [
+          0.8,
+          -124
+        ]
+      }
+    },
+    {
+      "name": "垃圾場互相看見",
+      "ok": true,
+      "detail": {
+        "a": [
+          "小願"
+        ],
+        "b": [
+          "阿星"
+        ]
+      }
+    },
+    {
+      "name": "前端版本資訊：NetClient.serverBuild 有 junkyard；前端判定開放",
+      "ok": true,
+      "detail": {
+        "commit": "local",
+        "branch": "local",
+        "startedAt": "2026-11-30T01:50:15.901Z",
+        "proto": 3,
+        "minClientProto": 3,
+        "features": [
+          "cds",
+          "cdUntil",
+          "reach",
+          "lifeDedupe",
+          "bossSync",
+          "junkyard"
+        ]
+      }
+    },
+    {
+      "name": "怪物對上：伺服器 60 隻、7 種，畫面 60 隻（instanceId 與伺服器相同的出生順序）",
+      "ok": true,
+      "detail": {
+        "local": 60,
+        "server": 60,
+        "kinds": 7
+      }
+    },
+    {
+      "name": "同時走進垃圾場入口 → 都到原野北端抵達點 (5.5, 80.5)",
+      "ok": true,
+      "detail": {
+        "a": [
+          5.54,
+          80
+        ],
+        "b": [
+          5.46,
+          80
+        ]
+      }
+    },
+    {
+      "name": "原野會合：互相看見",
+      "ok": true,
+      "detail": {
+        "a": [
+          "小願"
+        ],
+        "b": [
+          "阿星"
+        ]
+      }
+    },
+    {
+      "name": "抵達後不會被北端傳送門立刻傳回（觸發範圍外）",
+      "ok": true,
+      "detail": {
+        "id": "field-north",
+        "open": true,
+        "to": "junkyard",
+        "x": 0,
+        "z": 82,
+        "dist": 5.889957555025333,
+        "fired": false
+      }
+    },
+    {
+      "name": "分流：A 回垃圾場、B 留原野，互相看不到",
+      "ok": true,
+      "detail": {
+        "a": [
+          "junkyard",
+          []
+        ],
+        "b": [
+          "starsprout",
+          []
+        ]
+      }
+    },
+    {
+      "name": "再會合：B 也進垃圾場，互相看見",
+      "ok": true,
+      "detail": {
+        "a": [
+          "小願"
+        ],
+        "b": [
+          "阿星"
+        ]
+      }
+    },
+    {
+      "name": "垃圾場 ↔ 原野往返 3 次（兩人一起）：每次都在正確抵達點",
+      "ok": true,
+      "detail": [
+        {
+          "i": 1,
+          "s": 63,
+          "fieldOk": true,
+          "jyOk": true
+        },
+        {
+          "i": 2,
+          "s": 88,
+          "fieldOk": true,
+          "jyOk": true
+        },
+        {
+          "i": 3,
+          "s": 125,
+          "fieldOk": true,
+          "jyOk": true
+        }
+      ]
+    },
+    {
+      "name": "往返後：等級、經驗、金幣、最大 HP 不變（沒有重複發獎勵、沒有重建角色）",
+      "ok": true,
+      "detail": {
+        "before": [
+          {
+            "hp": 100,
+            "maxHp": 100,
+            "level": 1,
+            "exp": 0,
+            "expNext": 100,
+            "gold": 100,
+            "down": false,
+            "mp": 40,
+            "maxMp": 40
+          },
+          {
+            "hp": 100,
+            "maxHp": 100,
+            "level": 1,
+            "exp": 0,
+            "expNext": 100,
+            "gold": 100,
+            "down": false,
+            "mp": 40,
+            "maxMp": 40
+          }
+        ],
+        "after": [
+          {
+            "hp": 100,
+            "maxHp": 100,
+            "level": 1,
+            "exp": 0,
+            "expNext": 100,
+            "gold": 100,
+            "down": false,
+            "mp": 40,
+            "maxMp": 40
+          },
+          {
+            "hp": 100,
+            "maxHp": 100,
+            "level": 1,
+            "exp": 0,
+            "expNext": 100,
+            "gold": 100,
+            "down": false,
+            "mp": 40,
+            "maxMp": 40
+          }
+        ]
+      }
+    },
+    {
+      "name": "重新整理（重新登入同一個角色）：回到垃圾場原位置，資料不變",
+      "ok": true,
+      "detail": {
+        "before": [
+          -0.47,
+          -123.84
+        ],
+        "after": [
+          -0.47,
+          -123.84
+        ]
+      }
+    },
+    {
+      "name": "流程沒有例外",
+      "ok": false,
+      "detail": "page.evaluate: TypeError: undefined is not an object (evaluating 'window.__mpWorld.client')\n    at E (/home/runner/work/starwish-online/starwish-online/tests/e2e/run-mp-threemap-e2e.mjs:57:34)\n    at /home/runner/work/starwish-online/starwish-online/tests/e2e/run-mp-threemap-e2e.mjs:218:24\n    at async file:///home/runner/work/starwish-online/starwish-online/tests/e2e/run-mp-threemap-e2e.mjs:212:16"
+    }
+  ],
+  "skipped": [],
+  "samples": {
+    "walkLog": [
+      {
+        "who": "阿星",
+        "to": "starsprout",
+        "from": [
+          "junkyard",
+          -0.8,
+          -124
+        ],
+        "end": [
+          "starsprout",
+          5.54,
+          80,
+          "online"
+        ],
+        "walkS": 9
+      },
+      {
+        "who": "小願",
+        "to": "starsprout",
+        "from": [
+          "junkyard",
+          0.8,
+          -124
+        ],
+        "end": [
+          "starsprout",
+          5.46,
+          80,
+          "online"
+        ],
+        "walkS": 10
+      },
+      {
+        "who": "阿星",
+        "to": "junkyard",
+        "from": [
+          "starsprout",
+          5.54,
+          80
+        ],
+        "end": [
+          "junkyard",
+          0,
+          -124,
+          "online"
+        ],
+        "walkS": 9
+      },
+      {
+        "who": "小願",
+        "to": "junkyard",
+        "from": [
+          "starsprout",
+          5.46,
+          80
+        ],
+        "end": [
+          "junkyard",
+          -0.47,
+          -123.83,
+          "online"
+        ],
+        "walkS": 11
+      },
+      {
+        "who": "阿星",
+        "to": "starsprout",
+        "from": [
+          "junkyard",
+          0,
+          -124
+        ],
+        "end": [
+          "starsprout",
+          5.5,
+          80,
+          "online"
+        ],
+        "walkS": 15
+      },
+      {
+        "who": "小願",
+        "to": "starsprout",
+        "from": [
+          "junkyard",
+          -0.47,
+          -123.83
+        ],
+        "end": [
+          "starsprout",
+          5.53,
+          80,
+          "online"
+        ],
+        "walkS": 21
+      },
+      {
+        "who": "阿星",
+        "to": "junkyard",
+        "from": [
+          "starsprout",
+          5.5,
+          80
+        ],
+        "end": [
+          "junkyard",
+          -0.47,
+          -123.83,
+          "online"
+        ],
+        "walkS": 14
+      },
+      {
+        "who": "小願",
+        "to": "junkyard",
+        "from": [
+          "starsprout",
+          5.53,
+          80
+        ],
+        "end": [
+          "junkyard",
+          -0.48,
+          -123.86,
+          "online"
+        ],
+        "walkS": 26
+      },
+      {
+        "who": "阿星",
+        "to": "starsprout",
+        "from": [
+          "junkyard",
+          -0.47,
+          -123.83
+        ],
+        "end": [
+          "starsprout",
+          5.42,
+          80.01,
+          "online"
+        ],
+        "walkS": 21
+      },
+      {
+        "who": "小願",
+        "to": "starsprout",
+        "from": [
+          "junkyard",
+          -0.48,
+          -123.86
+        ],
+        "end": [
+          "starsprout",
+          5.52,
+          80,
+          "online"
+        ],
+        "walkS": 34
+      },
+      {
+        "who": "阿星",
+        "to": "junkyard",
+        "from": [
+          "starsprout",
+          5.42,
+          80.01
+        ],
+        "end": [
+          "junkyard",
+          -0.48,
+          -123.86,
+          "online"
+        ],
+        "walkS": 19
+      },
+      {
+        "who": "小願",
+        "to": "junkyard",
+        "from": [
+          "starsprout",
+          5.52,
+          80
+        ],
+        "end": [
+          "junkyard",
+          -0.47,
+          -123.83,
+          "online"
+        ],
+        "walkS": 37
+      },
+      {
+        "who": "阿星",
+        "to": "starsprout",
+        "from": [
+          "junkyard",
+          -0.48,
+          -123.86
+        ],
+        "end": [
+          "starsprout",
+          5.52,
+          80,
+          "online"
+        ],
+        "walkS": 26
+      },
+      {
+        "who": "小願",
+        "to": "starsprout",
+        "from": [
+          "junkyard",
+          -0.47,
+          -123.83
+        ],
+        "end": [
+          "starsprout",
+          5.61,
+          80.01,
+          "online"
+        ],
+        "walkS": 49
+      },
+      {
+        "who": "阿星",
+        "to": "junkyard",
+        "from": [
+          "starsprout",
+          5.52,
+          80
+        ],
+        "end": [
+          "junkyard",
+          -0.47,
+          -123.83,
+          "online"
+        ],
+        "walkS": 31
+      },
+      {
+        "who": "小願",
+        "to": "junkyard",
+        "from": [
+          "starsprout",
+          5.61,
+          80.01
+        ],
+        "end": [
+          "junkyard",
+          -0.47,
+          -123.84,
+          "online"
+        ],
+        "walkS": 58
+      }
+    ],
+    "walkTrace": [
+      {
+        "who": "阿星",
+        "t": 0,
+        "at": [
+          -0.8,
+          -124,
+          "junkyard"
+        ],
+        "to": [
+          0,
+          -134
+        ],
+        "d": {
+          "fps": 2.322738386308069,
+          "frames": 20,
+          "heapMB": null,
+          "rtt": 378,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 0,
+        "at": [
+          0.8,
+          -124,
+          "junkyard"
+        ],
+        "to": [
+          0,
+          -134
+        ],
+        "d": {
+          "fps": 1.6095654173373188,
+          "frames": 15,
+          "heapMB": null,
+          "rtt": 463,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "阿星",
+        "t": 0,
+        "at": [
+          5.54,
+          80,
+          "starsprout"
+        ],
+        "to": [
+          0,
+          82
+        ],
+        "d": {
+          "fps": 2.6133542401672547,
+          "frames": 21,
+          "heapMB": null,
+          "rtt": 276,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 0,
+        "at": [
+          5.46,
+          80,
+          "starsprout"
+        ],
+        "to": [
+          0,
+          82
+        ],
+        "d": {
+          "fps": 2.232973576479345,
+          "frames": 50,
+          "heapMB": null,
+          "rtt": 386,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 10,
+        "at": [
+          2.33,
+          81.14,
+          "starsprout"
+        ],
+        "to": [
+          0,
+          82
+        ],
+        "d": {
+          "fps": 2.218114602587801,
+          "frames": 73,
+          "heapMB": null,
+          "rtt": 238,
+          "drive": {
+            "x": -0.938924356423,
+            "z": 0.3441236012185959
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "阿星",
+        "t": 0,
+        "at": [
+          0,
+          -124,
+          "junkyard"
+        ],
+        "to": [
+          0,
+          -134
+        ],
+        "d": {
+          "fps": 3.119151590767313,
+          "frames": 108,
+          "heapMB": null,
+          "rtt": 309,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 0,
+        "at": [
+          -0.47,
+          -123.83,
+          "junkyard"
+        ],
+        "to": [
+          0,
+          -134
+        ],
+        "d": {
+          "fps": 1.5921616656460507,
+          "frames": 14,
+          "heapMB": null,
+          "rtt": 569,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "阿星",
+        "t": 10,
+        "at": [
+          0,
+          -127.83,
+          "junkyard"
+        ],
+        "to": [
+          0,
+          -134
+        ],
+        "d": {
+          "fps": 3.0602876670407038,
+          "frames": 139,
+          "heapMB": null,
+          "rtt": 248,
+          "drive": {
+            "x": 0,
+            "z": -1
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 10,
+        "at": [
+          -0.42,
+          -124.33,
+          "junkyard"
+        ],
+        "to": [
+          0,
+          -134
+        ],
+        "d": {
+          "fps": 1.8097363817337284,
+          "frames": 34,
+          "heapMB": null,
+          "rtt": 421,
+          "drive": {
+            "x": 0.09511231585901483,
+            "z": -0.9954665475905933
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 0,
+        "at": [
+          5.53,
+          80,
+          "starsprout"
+        ],
+        "to": [
+          0,
+          82
+        ],
+        "d": {
+          "fps": 1.6758439071103661,
+          "frames": 8,
+          "heapMB": null,
+          "rtt": 536,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "阿星",
+        "t": 0,
+        "at": [
+          5.5,
+          80,
+          "starsprout"
+        ],
+        "to": [
+          0,
+          82
+        ],
+        "d": {
+          "fps": 3.1253255547452867,
+          "frames": 34,
+          "heapMB": null,
+          "rtt": 309,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 10,
+        "at": [
+          5.7,
+          80.47,
+          "starsprout"
+        ],
+        "to": [
+          0,
+          82
+        ],
+        "d": {
+          "fps": 1.883633319380494,
+          "frames": 28,
+          "heapMB": null,
+          "rtt": 526,
+          "drive": {
+            "x": 0.34012864992198494,
+            "z": 0.9403789137907378
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "阿星",
+        "t": 10,
+        "at": [
+          5.03,
+          80.17,
+          "starsprout"
+        ],
+        "to": [
+          0,
+          82
+        ],
+        "d": {
+          "fps": 3.8319070123898347,
+          "frames": 73,
+          "heapMB": null,
+          "rtt": 276,
+          "drive": {
+            "x": -0.9397289998893928,
+            "z": 0.3419201760161008
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 20,
+        "at": [
+          6.04,
+          81.41,
+          "starsprout"
+        ],
+        "to": [
+          0,
+          82
+        ],
+        "d": {
+          "fps": 2.306095779844723,
+          "frames": 52,
+          "heapMB": null,
+          "rtt": 399,
+          "drive": {
+            "x": 0.34012864992198494,
+            "z": 0.9403789137907378
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 0,
+        "at": [
+          -0.48,
+          -123.86,
+          "junkyard"
+        ],
+        "to": [
+          0,
+          -134
+        ],
+        "d": {
+          "fps": 1.8817204301075268,
+          "frames": 8,
+          "heapMB": null,
+          "rtt": 468,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "阿星",
+        "t": 0,
+        "at": [
+          -0.47,
+          -123.83,
+          "junkyard"
+        ],
+        "to": [
+          0,
+          -134
+        ],
+        "d": {
+          "fps": 3.418024381907255,
+          "frames": 63,
+          "heapMB": null,
+          "rtt": 284,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 10,
+        "at": [
+          -0.46,
+          -124.36,
+          "junkyard"
+        ],
+        "to": [
+          0,
+          -134
+        ],
+        "d": {
+          "fps": 2.030015225114188,
+          "frames": 29,
+          "heapMB": null,
+          "rtt": 435,
+          "drive": {
+            "x": 0.04728914129400244,
+            "z": -0.9988812427489446
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "阿星",
+        "t": 10,
+        "at": [
+          -0.45,
+          -124.33,
+          "junkyard"
+        ],
+        "to": [
+          0,
+          -134
+        ],
+        "d": {
+          "fps": 3.6973132856790696,
+          "frames": 101,
+          "heapMB": null,
+          "rtt": 224,
+          "drive": {
+            "x": 0.046112071452911865,
+            "z": -0.9989362726752502
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 20,
+        "at": [
+          -0.46,
+          -124.36,
+          "junkyard"
+        ],
+        "to": [
+          0,
+          -134
+        ],
+        "d": {
+          "fps": 2.099076406381192,
+          "frames": 51,
+          "heapMB": null,
+          "rtt": 345,
+          "drive": {
+            "x": 0.04728914129400244,
+            "z": -0.9988812427489446
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 30,
+        "at": [
+          -0.15,
+          -131.03,
+          "junkyard"
+        ],
+        "to": [
+          0,
+          -134
+        ],
+        "d": {
+          "fps": 2.537427048972342,
+          "frames": 76,
+          "heapMB": null,
+          "rtt": 389,
+          "drive": {
+            "x": 0.05250467519016398,
+            "z": -0.9986206782773802
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "阿星",
+        "t": 0,
+        "at": [
+          5.42,
+          80.01,
+          "starsprout"
+        ],
+        "to": [
+          0,
+          82
+        ],
+        "d": {
+          "fps": 3.2010243277848938,
+          "frames": 74,
+          "heapMB": null,
+          "rtt": 300,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 1,
+        "at": [
+          5.52,
+          80,
+          "starsprout"
+        ],
+        "to": [
+          0,
+          82
+        ],
+        "d": {
+          "fps": 1.6103059581320451,
+          "frames": 9,
+          "heapMB": null,
+          "rtt": 552,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 10,
+        "at": [
+          5.69,
+          80.47,
+          "starsprout"
+        ],
+        "to": [
+          0,
+          82
+        ],
+        "d": {
+          "fps": 1.7777777777777777,
+          "frames": 27,
+          "heapMB": null,
+          "rtt": 500,
+          "drive": {
+            "x": 0.3407238729202839,
+            "z": 0.9401634126162335
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "阿星",
+        "t": 10,
+        "at": [
+          4.95,
+          80.18,
+          "starsprout"
+        ],
+        "to": [
+          0,
+          82
+        ],
+        "d": {
+          "fps": 4.038772213247179,
+          "frames": 115,
+          "heapMB": null,
+          "rtt": 244,
+          "drive": {
+            "x": -0.9388013410853068,
+            "z": 0.3444590570393374
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 20,
+        "at": [
+          5.69,
+          80.47,
+          "starsprout"
+        ],
+        "to": [
+          0,
+          82
+        ],
+        "d": {
+          "fps": 1.927648910878365,
+          "frames": 47,
+          "heapMB": null,
+          "rtt": 354,
+          "drive": {
+            "x": 0.3407238729202839,
+            "z": 0.9401634126162335
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 31,
+        "at": [
+          5.04,
+          80.13,
+          "starsprout"
+        ],
+        "to": [
+          0,
+          82
+        ],
+        "d": {
+          "fps": 2.4824162184526264,
+          "frames": 73,
+          "heapMB": null,
+          "rtt": 346,
+          "drive": {
+            "x": -0.9656258225150659,
+            "z": 0.2599360900146469
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 0,
+        "at": [
+          -0.47,
+          -123.83,
+          "junkyard"
+        ],
+        "to": [
+          0,
+          -134
+        ],
+        "d": {
+          "fps": 1.8092530369604551,
+          "frames": 8,
+          "heapMB": null,
+          "rtt": 510,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "阿星",
+        "t": 0,
+        "at": [
+          -0.48,
+          -123.86,
+          "junkyard"
+        ],
+        "to": [
+          0,
+          -134
+        ],
+        "d": {
+          "fps": 3.2661948829613503,
+          "frames": 96,
+          "heapMB": null,
+          "rtt": 292,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "阿星",
+        "t": 10,
+        "at": [
+          -0.46,
+          -124.36,
+          "junkyard"
+        ],
+        "to": [
+          0,
+          -134
+        ],
+        "d": {
+          "fps": 3.995205753096284,
+          "frames": 135,
+          "heapMB": null,
+          "rtt": 214,
+          "drive": {
+            "x": 0.04728914129400244,
+            "z": -0.9988812427489446
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 10,
+        "at": [
+          -0.42,
+          -124.33,
+          "junkyard"
+        ],
+        "to": [
+          0,
+          -134
+        ],
+        "d": {
+          "fps": 1.8547581680696243,
+          "frames": 27,
+          "heapMB": null,
+          "rtt": 476,
+          "drive": {
+            "x": 0.09511231585901483,
+            "z": -0.9954665475905933
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "阿星",
+        "t": 20,
+        "at": [
+          -0.46,
+          -124.36,
+          "junkyard"
+        ],
+        "to": [
+          0,
+          -134
+        ],
+        "d": {
+          "fps": 3.9936102236421744,
+          "frames": 175,
+          "heapMB": null,
+          "rtt": 220,
+          "drive": {
+            "x": 0.04728914129400244,
+            "z": -0.9988812427489446
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 21,
+        "at": [
+          -0.45,
+          -124.33,
+          "junkyard"
+        ],
+        "to": [
+          0,
+          -134
+        ],
+        "d": {
+          "fps": 1.8988543578707497,
+          "frames": 47,
+          "heapMB": null,
+          "rtt": 549,
+          "drive": {
+            "x": 0.046112071452911865,
+            "z": -0.9989362726752502
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 31,
+        "at": [
+          -0.45,
+          -124.33,
+          "junkyard"
+        ],
+        "to": [
+          0,
+          -134
+        ],
+        "d": {
+          "fps": 2.211410880141529,
+          "frames": 71,
+          "heapMB": null,
+          "rtt": 404,
+          "drive": {
+            "x": 0.046112071452911865,
+            "z": -0.9989362726752502
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 41,
+        "at": [
+          -1.63,
+          -126.28,
+          "junkyard"
+        ],
+        "to": [
+          0,
+          -134
+        ],
+        "d": {
+          "fps": 2.3098244533415437,
+          "frames": 94,
+          "heapMB": null,
+          "rtt": 405,
+          "drive": {
+            "x": 0.20554496859627813,
+            "z": -0.9786476719865813
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 0,
+        "at": [
+          5.61,
+          80.01,
+          "starsprout"
+        ],
+        "to": [
+          0,
+          82
+        ],
+        "d": {
+          "fps": 1.5250544662309367,
+          "frames": 8,
+          "heapMB": null,
+          "rtt": 549,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "阿星",
+        "t": 0,
+        "at": [
+          5.52,
+          80,
+          "starsprout"
+        ],
+        "to": [
+          0,
+          82
+        ],
+        "d": {
+          "fps": 3.0108390204737066,
+          "frames": 119,
+          "heapMB": null,
+          "rtt": 263,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 10,
+        "at": [
+          5.14,
+          80.18,
+          "starsprout"
+        ],
+        "to": [
+          0,
+          82
+        ],
+        "d": {
+          "fps": 1.5360983102918584,
+          "frames": 24,
+          "heapMB": null,
+          "rtt": 569,
+          "drive": {
+            "x": -0.9425600380890887,
+            "z": 0.33403678629380884
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "阿星",
+        "t": 10,
+        "at": [
+          5.05,
+          80.17,
+          "starsprout"
+        ],
+        "to": [
+          0,
+          82
+        ],
+        "d": {
+          "fps": 3.2414910858995136,
+          "frames": 152,
+          "heapMB": null,
+          "rtt": 274,
+          "drive": {
+            "x": -0.940397970907057,
+            "z": 0.34007595668304696
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 21,
+        "at": [
+          5.14,
+          80.18,
+          "starsprout"
+        ],
+        "to": [
+          0,
+          82
+        ],
+        "d": {
+          "fps": 1.6096147655327828,
+          "frames": 41,
+          "heapMB": null,
+          "rtt": 713,
+          "drive": {
+            "x": -0.9423330092973536,
+            "z": 0.33467670906203434
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "阿星",
+        "t": 20,
+        "at": [
+          5.05,
+          80.17,
+          "starsprout"
+        ],
+        "to": [
+          0,
+          82
+        ],
+        "d": {
+          "fps": 3.341129301703974,
+          "frames": 186,
+          "heapMB": null,
+          "rtt": 320,
+          "drive": {
+            "x": -0.9401634126162335,
+            "z": 0.3407238729202839
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 31,
+        "at": [
+          5.14,
+          80.18,
+          "starsprout"
+        ],
+        "to": [
+          0,
+          82
+        ],
+        "d": {
+          "fps": 1.6534391534391542,
+          "frames": 58,
+          "heapMB": null,
+          "rtt": 605,
+          "drive": {
+            "x": -0.9423330092973536,
+            "z": 0.33467670906203434
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 41,
+        "at": [
+          5.14,
+          80.18,
+          "starsprout"
+        ],
+        "to": [
+          0,
+          82
+        ],
+        "d": {
+          "fps": 1.9993335554815077,
+          "frames": 81,
+          "heapMB": null,
+          "rtt": 477,
+          "drive": {
+            "x": -0.9423330092973536,
+            "z": 0.33467670906203434
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 52,
+        "at": [
+          5.14,
+          80.18,
+          "starsprout"
+        ],
+        "to": [
+          0,
+          82
+        ],
+        "d": {
+          "fps": 1.9788918205804762,
+          "frames": 102,
+          "heapMB": null,
+          "rtt": 473,
+          "drive": {
+            "x": -0.9425600380890887,
+            "z": 0.33403678629380884
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      }
+    ],
+    "roundTrips": {
+      "trips": [
+        {
+          "i": 1,
+          "s": 63,
+          "fieldOk": true,
+          "jyOk": true
+        },
+        {
+          "i": 2,
+          "s": 88,
+          "fieldOk": true,
+          "jyOk": true
+        },
+        {
+          "i": 3,
+          "s": 125,
+          "fieldOk": true,
+          "jyOk": true
+        }
+      ],
+      "before": [
+        {
+          "hp": 100,
+          "maxHp": 100,
+          "level": 1,
+          "exp": 0,
+          "expNext": 100,
+          "gold": 100,
+          "down": false,
+          "mp": 40,
+          "maxMp": 40
+        },
+        {
+          "hp": 100,
+          "maxHp": 100,
+          "level": 1,
+          "exp": 0,
+          "expNext": 100,
+          "gold": 100,
+          "down": false,
+          "mp": 40,
+          "maxMp": 40
+        }
+      ],
+      "after": [
+        {
+          "hp": 100,
+          "maxHp": 100,
+          "level": 1,
+          "exp": 0,
+          "expNext": 100,
+          "gold": 100,
+          "down": false,
+          "mp": 40,
+          "maxMp": 40
+        },
+        {
+          "hp": 100,
+          "maxHp": 100,
+          "level": 1,
+          "exp": 0,
+          "expNext": 100,
+          "gold": 100,
+          "down": false,
+          "mp": 40,
+          "maxMp": 40
+        }
+      ],
+      "transfers": [
+        4,
+        16
+      ]
+    }
+  },
+  "consoleErrors": [],
+  "startedAt": "2026-11-30T01:50:15.678Z",
+  "note": "CI 軟體繪製，不是 iPhone；FPS 不列入判定",
+  "error": "page.evaluate: TypeError: undefined is not an object (evaluating 'window.__mpWorld.client')\n    at E (/home/runner/work/starwish-online/starwish-online/tests/e2e/run-mp-threemap-e2e.mjs:57:34)\n    at /home/runner/work/starwish-online/starwish-online/tests/e2e/run-mp-threemap-e2e.mjs:218:24\n    at async file:///home/runner/work/starwish-online/starwish-online/tests/e2e/run-mp-threemap-e2e.mjs:212:16",
+  "finishedAt": "2026-11-30T01:57:55.448Z",
+  "ok": false
+}
