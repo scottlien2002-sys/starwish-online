@@ -70,6 +70,27 @@ const st = (p) =>
     if (!c) return null;
     return { state: c.state, map: c.map?.id ?? null, x: c.local.x, z: c.local.z, self: c.self ? { ...c.self } : null, remotes: c.remotes().map((r) => r.name), monsters: c.monsters().length, build: c.serverBuild, cid: c.characterId };
   }).catch(() => null);
+/** 讀狀態；換頁／重新載入中讀不到時重試（R2：合作戰鬥被打倒時頁面會換到村莊） */
+const stR = async (p, tries = 60) => {
+  for (let i = 0; i < tries; i++) {
+    const s = await st(p);
+    if (s && s.self && s.state === "online") return s;
+    await sleep(500);
+  }
+  return st(p);
+};
+/** 村莊或野外任一張地圖就緒＋連線中（重複登入時角色可能已被送回村莊） */
+const waitAny = (p, ms = 420000) =>
+  p.page.waitForFunction(
+    () => {
+      const w = window.__starwishWorld;
+      if (w?.ready === true && w.map === "village" && w.info().mp?.state === "online") return true;
+      const pl = window.__starwishPlay;
+      return pl?.ready === true && pl.info().mp?.state === "online" && pl.info().gameTime > 0.5;
+    },
+    null,
+    { timeout: ms },
+  );
 const drive = (p, x, z) => E(p, ([x, z]) => { if (window.__mpWorld) window.__mpWorld.driveOverride = x === 0 && z === 0 ? null : { x, z }; }, [x, z]).catch(() => {});
 
 /** 走到目標（直線＋卡住時往側邊繞）；until() 為真就停（例如地圖已經換了） */
@@ -138,6 +159,7 @@ const near = (s, a, d = 2.5) => !!s && Math.hypot(s.x - a.x, s.z - a.z) < d;
 
 let A;
 let B;
+let B2ref = null;
 try {
   const h = await health();
   check("伺服器版本資訊：/health 帶 build（commit、proto、features 含 junkyard）", h.build && h.build.proto === 3 && h.build.features.includes("junkyard"), h.build);
@@ -313,8 +335,8 @@ try {
   await drive(A, 0, 0);
   await drive(B, 0, 0);
   await sleep(2500);
-  a = await st(A);
-  b = await st(B);
+  a = await stR(A);
+  b = await stR(B);
   results.samples.coop = { coop, exp: [a.self?.exp, b.self?.exp], exp0, lv: [a.self?.level, b.self?.level], lv0 };
   if (coop.why === "knocked_out") skip(`合作戰鬥中有玩家被 M008 打倒（Lv1 對 Lv11，伺服器判定；地圖 ${JSON.stringify(coop.maps)}）→ 這次合作經驗沒有驗證`);
   else if (coop.ok) {
@@ -361,26 +383,29 @@ try {
   check("村莊重新整理：仍在村莊", (await st(A)).map === "village");
 
   // ---------- 7. 重複登入 ----------
-  b = await st(B);
+  b = await stR(B);
   if (!b || b.map === "village") {
     await waitVillage(B).catch(() => null);
-    b = await st(B);
+    b = await stR(B);
   }
   const tok = await E(B, () => sessionStorage.getItem("starwish.mp81.token"));
   const B2ctx = B.ctx;
   const B2 = { name: "小願(新分頁)", ctx: B2ctx, page: await B2ctx.newPage() };
   await B2.page.addInitScript((t) => sessionStorage.setItem("starwish.mp81.token", t), tok);
   await B2.page.goto(`${base.replace("&newgame=1", "")}&name=${encodeURIComponent("小願")}&g=female`, { waitUntil: "load" });
-  if (b.map === "village") await waitVillage(B2);
-  else await waitWild(B2, b.map);
+  B2ref = B2;
+  // R2：B 留在垃圾場時可能在新分頁載入期間被 M008 打倒、送回村莊 → 等任一地圖就緒，再比對
+  await waitAny(B2);
   let oldState = null;
   for (let i = 0; i < 40; i++) {
     oldState = await E(B, () => window.__mpWorld?.client?.state ?? null).catch(() => "closed");
     if (oldState !== "online") break;
     await sleep(250);
   }
-  const nowB2 = await st(B2);
-  check("重複登入：新分頁接手同一個角色（同一張地圖）", nowB2?.map === b.map && nowB2.cid === b.cid, { cid: [b.cid, nowB2?.cid] });
+  const nowB2 = await stR(B2);
+  const diedMeanwhile = nowB2?.map === "village" && b.map !== "village";
+  if (diedMeanwhile) results.samples.dupLoginNote = `新分頁載入期間角色已回村莊（原本在 ${b.map}；被打倒或伺服器送回），只比對角色 id`;
+  check("重複登入：新分頁接手同一個角色（同一張地圖；載入期間被送回村莊時比對角色 id）", nowB2?.cid === b.cid && (nowB2?.map === b.map || diedMeanwhile), { cid: [b.cid, nowB2?.cid], map: [b.map, nowB2?.map], diedMeanwhile });
   const m2 = await metrics();
   check("重複登入：伺服器只保留一條連線（replaced 計數 +1）", (m2.totals?.replaced ?? 0) >= 1, m2.totals);
   results.samples.oldTabState = oldState;
@@ -389,6 +414,7 @@ try {
 } catch (e) {
   results.error = String(e?.stack ?? e);
   check("流程沒有例外", false, results.error.slice(0, 500));
+  if (B2ref) await B2ref.page.screenshot({ path: join(outDir, `${browserName}_error_B2.png`) }).catch(() => {});
   for (const P of [A, B].filter(Boolean)) await P.page.screenshot({ path: join(outDir, `${browserName}_error_${P.name === "阿星" ? "A" : "B"}.png`) }).catch(() => {});
 }
 results.finishedAt = new Date().toISOString();
