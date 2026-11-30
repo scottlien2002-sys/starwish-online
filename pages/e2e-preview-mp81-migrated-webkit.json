@@ -1,0 +1,489 @@
+{
+  "browser": "webkit",
+  "checks": [
+    {
+      "name": "兩位玩家進入同一個星芽村房間",
+      "ok": true,
+      "detail": {
+        "room": "village-1"
+      }
+    },
+    {
+      "name": "A 看見 B 的 3D 角色（女、粉紅髮色、法杖；模組化零件）",
+      "ok": true,
+      "detail": {
+        "id": 2,
+        "name": "小願",
+        "loaded": true,
+        "state": "Idle",
+        "pos": [
+          10.8,
+          6.3
+        ],
+        "yaw": -2.094,
+        "link": 1,
+        "parts": 5,
+        "hairColor": "#c0408a",
+        "gender": "female"
+      }
+    },
+    {
+      "name": "B 看見 A 的 3D 角色（男、深棕髮色、短劍）",
+      "ok": true,
+      "detail": {
+        "id": 1,
+        "name": "阿星",
+        "loaded": true,
+        "state": "Idle",
+        "pos": [
+          6.2,
+          10.8
+        ],
+        "yaw": -2.618,
+        "link": 1,
+        "parts": 5,
+        "hairColor": "#3a2a1a",
+        "gender": "male"
+      }
+    },
+    {
+      "name": "本地角色外觀以伺服器資料建立（B 是女性、法杖）",
+      "ok": true,
+      "detail": {
+        "gender": "female",
+        "weapon": "staff"
+      }
+    },
+    {
+      "name": "一般移動沒有跳躍按鈕",
+      "ok": true
+    },
+    {
+      "name": "星芽村正式美術（Claude B Stage 6.7：Tripo NPC、N008 佈告欄、洛恩）載入完成",
+      "ok": true,
+      "detail": {
+        "art": "loaded"
+      }
+    },
+    {
+      "name": "B 看到 A 跑步（Run 動畫）",
+      "ok": true,
+      "detail": {
+        "states": [
+          "Idle",
+          "Run"
+        ]
+      }
+    },
+    {
+      "name": "遠端移動沒有瞬移（取樣間最大位移 < 5 m/s 對應距離的 2 倍）",
+      "ok": true,
+      "detail": {
+        "samples": 14,
+        "maxStepM": 0.5,
+        "maxApparentSpeed": 4.24,
+        "midState": "Run",
+        "midYaw": 1.571
+      }
+    },
+    {
+      "name": "A 停下後 B 看到 Idle",
+      "ok": true,
+      "detail": {
+        "state": "Idle"
+      }
+    },
+    {
+      "name": "B 看到 A 朝東跑（跑步中 yaw≈90°）且停下後朝向＝伺服器朝向",
+      "ok": true,
+      "detail": {
+        "lastRunYaw": 1.571,
+        "remoteYaw": 1.571,
+        "serverYaw": 1.571
+      }
+    },
+    {
+      "name": "B 畫面中 A 的位置＝伺服器權威位置（< 5 cm）",
+      "ok": true,
+      "detail": {
+        "errCm": 0
+      }
+    },
+    {
+      "name": "A 本地預測位置＝伺服器位置（< 5 cm）",
+      "ok": true,
+      "detail": {
+        "errCm": 0
+      }
+    },
+    {
+      "name": "N009 洛恩巡邏：兩位玩家看到的位置一致（< 0.5 m，伺服器時間）",
+      "ok": true,
+      "detail": {
+        "a": {
+          "x": -1.828316466542503,
+          "z": 10.644118512031401,
+          "paused": false
+        },
+        "b": {
+          "x": -1.9033705607539644,
+          "z": 10.630953885162665,
+          "paused": false
+        },
+        "gapM": 0.07619989802155898,
+        "server": {
+          "patrolT": 1796039697.47,
+          "at": 1796039697470,
+          "paused": false,
+          "tx": 0,
+          "tz": 0
+        }
+      }
+    },
+    {
+      "name": "A 走入南門自動到星芽原野（伺服器換房間）",
+      "ok": true,
+      "detail": {
+        "room": "starsprout-1"
+      }
+    },
+    {
+      "name": "留在村莊的 B 看不到已到原野的 A（不同地圖互不可見）",
+      "ok": true,
+      "detail": {
+        "remotes": []
+      }
+    },
+    {
+      "name": "換地圖後 A 外觀與角色保留（同一玩家、同一外觀）",
+      "ok": true,
+      "detail": {
+        "pid": 1,
+        "weapon": "sword"
+      }
+    },
+    {
+      "name": "A、B 都在星芽原野，互相看見",
+      "ok": true,
+      "detail": {
+        "room": "starsprout-1"
+      }
+    },
+    {
+      "name": "A 在原野實際攻擊怪物，B 看到 A 的 Attack 動畫",
+      "ok": true,
+      "detail": {
+        "localAttack": false,
+        "distances": [
+          11.43,
+          10.96,
+          10.49,
+          10.03,
+          9.57,
+          9.07,
+          8.57,
+          8.07,
+          7.07,
+          6.58,
+          6.08,
+          5.58,
+          5.08,
+          4.57,
+          4.07,
+          3.57,
+          3.07,
+          2.56,
+          2.06,
+          1.56
+        ],
+        "seconds": 26.945
+      }
+    },
+    {
+      "name": "Hurt 動作同步（B 看到 A 受擊動畫）",
+      "ok": true
+    },
+    {
+      "name": "B 斷線時 A 看到 B 標示斷線中",
+      "ok": true
+    },
+    {
+      "name": "B 自動重連、同一角色、A 看到 B 恢復",
+      "ok": true,
+      "detail": {
+        "reconnects": 1,
+        "resyncMs": 613
+      }
+    },
+    {
+      "name": "Death 動作同步（B 看到 A 倒地）",
+      "ok": true
+    },
+    {
+      "name": "B 走入原野營地傳送陣回到星芽村、A 倒地後在星芽村復活",
+      "ok": true,
+      "detail": {
+        "a": "village-1",
+        "b": "village-1"
+      }
+    },
+    {
+      "name": "回到村莊後再次互相看見",
+      "ok": true
+    },
+    {
+      "name": "同一角色重複登入：新分頁接手同一玩家，舊分頁被中斷且不自動重連",
+      "ok": true,
+      "detail": {
+        "oldState": "offline",
+        "newPid": 2,
+        "oldPid": 2
+      }
+    },
+    {
+      "name": "伺服器沒有加速／非法位置紀錄",
+      "ok": true,
+      "detail": [
+        {
+          "pid": 1,
+          "name": "阿星",
+          "room": "village-1",
+          "connected": true,
+          "queue": 0,
+          "ack": 1152,
+          "stepsApplied": 1152,
+          "stepsDropped": 0,
+          "staleEpochInputs": 0,
+          "duplicateSteps": 0,
+          "seqGaps": 0,
+          "illegalPositions": 0,
+          "speedViolations": 0,
+          "actsAccepted": 4,
+          "actsRejected": 6,
+          "stepsWhileDown": 0
+        },
+        {
+          "pid": 2,
+          "name": "小願",
+          "room": "village-1",
+          "connected": true,
+          "queue": 0,
+          "ack": 693,
+          "stepsApplied": 693,
+          "stepsDropped": 0,
+          "staleEpochInputs": 0,
+          "duplicateSteps": 0,
+          "seqGaps": 0,
+          "illegalPositions": 0,
+          "speedViolations": 0,
+          "actsAccepted": 0,
+          "actsRejected": 0,
+          "stepsWhileDown": 0
+        }
+      ]
+    },
+    {
+      "name": "瀏覽器沒有 JavaScript 錯誤",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "沒有 404／載入失敗的檔案",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "samples": {
+    "loadRemoteMs": 2893,
+    "moveSync": {
+      "samples": 14,
+      "maxStepM": 0.5,
+      "maxApparentSpeed": 4.24,
+      "midState": "Run",
+      "midYaw": 1.571
+    },
+    "roan": {
+      "a": {
+        "x": -1.828316466542503,
+        "z": 10.644118512031401,
+        "paused": false
+      },
+      "b": {
+        "x": -1.9033705607539644,
+        "z": 10.630953885162665,
+        "paused": false
+      },
+      "gapM": 0.07619989802155898,
+      "server": {
+        "patrolT": 1796039697.47,
+        "at": 1796039697470,
+        "paused": false,
+        "tx": 0,
+        "tz": 0
+      }
+    },
+    "portalA": {
+      "seconds": 20.819
+    },
+    "attack": {
+      "localAttack": false,
+      "distances": [
+        11.43,
+        10.96,
+        10.49,
+        10.03,
+        9.57,
+        9.07,
+        8.57,
+        8.07,
+        7.07,
+        6.58,
+        6.08,
+        5.58,
+        5.08,
+        4.57,
+        4.07,
+        3.57,
+        3.07,
+        2.56,
+        2.06,
+        1.56
+      ],
+      "seconds": 26.945
+    },
+    "diag": {
+      "A": {
+        "state": "online",
+        "map": "village",
+        "room": "village-1",
+        "pid": 1,
+        "rttMs": 457,
+        "rttAvgMs": 457,
+        "jitterMs": 0,
+        "bytesUpPerSec": 18,
+        "bytesDownPerSec": 2236,
+        "msgsUpPerSec": 1,
+        "msgsDownPerSec": 20,
+        "snapsPerSec": 19,
+        "players": 2,
+        "pendingInputs": 0,
+        "corrections": 0,
+        "lastCorrectionCm": 0,
+        "maxCorrectionCm": 0,
+        "snapCorrections": 0,
+        "reconnects": 0,
+        "lastResyncMs": 0,
+        "serverTick": 1989,
+        "fps": 5,
+        "totalBytesUp": 199,
+        "totalBytesDown": 4253
+      },
+      "B": {
+        "state": "online",
+        "map": "village",
+        "room": "village-1",
+        "pid": 2,
+        "rttMs": 131,
+        "rttAvgMs": 197,
+        "jitterMs": 83,
+        "bytesUpPerSec": 21,
+        "bytesDownPerSec": 1977,
+        "msgsUpPerSec": 1,
+        "msgsDownPerSec": 19,
+        "snapsPerSec": 18,
+        "players": 2,
+        "pendingInputs": 0,
+        "corrections": 0,
+        "lastCorrectionCm": 0,
+        "maxCorrectionCm": 0,
+        "snapCorrections": 0,
+        "reconnects": 0,
+        "lastResyncMs": 0,
+        "serverTick": 1988,
+        "fps": 5,
+        "totalBytesUp": 222,
+        "totalBytesDown": 6531
+      }
+    },
+    "remap": {
+      "remappedLoads": 80
+    }
+  },
+  "consoleErrors": [],
+  "http404": [],
+  "remappedLoads": 80,
+  "startedAt": "2026-11-30T11:54:33.369Z",
+  "site": "http://127.0.0.1:4182/preview-mp81",
+  "serverMetrics": {
+    "players": 2,
+    "rooms": [
+      {
+        "key": "village-1",
+        "map": "village",
+        "players": 2,
+        "connected": 2,
+        "tick": 2072
+      },
+      {
+        "key": "starsprout-1",
+        "map": "starsprout",
+        "players": 0,
+        "connected": 0,
+        "tick": 1452
+      }
+    ],
+    "totals": {
+      "ticks": 2227,
+      "tickMsSum": 1010.8346419998818,
+      "tickMsMax": 10.536181999996188,
+      "bytesIn": 18595,
+      "bytesOut": 418110,
+      "msgsIn": 517,
+      "msgsOut": 4285,
+      "badMessages": 0,
+      "rateLimited": 0,
+      "kicked": 0,
+      "replaced": 1,
+      "resumed": 6,
+      "graceExpired": 0,
+      "transfers": 4,
+      "persistOk": 17,
+      "persistConflict": 0,
+      "snapshotsSkippedBackpressure": 0,
+      "rejectedOrigin": 0,
+      "rejectedProtocol": 0,
+      "roanRejected": 0
+    },
+    "tick": {
+      "count": 2227,
+      "avgMs": 0.409,
+      "maxMs": 4.132
+    },
+    "store": {
+      "kind": "memory",
+      "realm": "test"
+    }
+  },
+  "passed": 28,
+  "total": 28,
+  "serverLogTail": [
+    "[db] DATABASE_URL not set → in-memory store (data is lost on restart), realm=test",
+    "[2026-11-30T11:54:34.116Z] Starwish MP server listening on http/ws://127.0.0.1:2625",
+    "[2026-11-30T11:54:41.902Z] join pid=1 阿星 room=village-1",
+    "[2026-11-30T11:54:42.544Z] join pid=2 小願 room=village-1",
+    "[2026-11-30T11:55:14.421Z] disconnect pid=1 (grace 20000 ms)",
+    "[2026-11-30T11:55:14.833Z] resume pid=1 阿星 room=starsprout-1",
+    "[2026-11-30T11:55:31.790Z] disconnect pid=2 (grace 20000 ms)",
+    "[2026-11-30T11:55:32.291Z] resume pid=2 小願 room=starsprout-1",
+    "[2026-11-30T11:56:04.183Z] disconnect pid=2 (grace 20000 ms)",
+    "[2026-11-30T11:56:04.722Z] resume pid=2 小願 room=starsprout-1",
+    "[2026-11-30T11:56:19.875Z] disconnect pid=2 (grace 20000 ms)",
+    "[2026-11-30T11:56:20.208Z] resume pid=2 小願 room=village-1",
+    "[2026-11-30T11:56:20.789Z] disconnect pid=1 (grace 20000 ms)",
+    "[2026-11-30T11:56:21.347Z] resume pid=1 阿星 room=village-1",
+    "[2026-11-30T11:56:25.293Z] resume pid=2 小願 room=village-1",
+    "[2026-11-30T11:56:27.413Z] disconnect pid=2 (grace 20000 ms)",
+    "[2026-11-30T11:56:27.413Z] disconnect pid=1 (grace 20000 ms)",
+    ""
+  ]
+}
