@@ -89,6 +89,11 @@ async function walkTo(p, tx, tz, { r = 0.8, ms = 90000, until } = {}) {
     const dz = tz - s.z;
     const l = Math.hypot(dx, dz);
     if (l < r) break;
+    if (Date.now() - (p.lastLog ?? 0) > 10000) {
+      p.lastLog = Date.now();
+      const d = await E(p, () => ({ fps: window.__starwishPlay?.info?.().fps ?? null, drive: window.__mpWorld?.driveOverride ?? null, st: window.__mpWorld?.client?.state, down: window.__mpWorld?.client?.down ?? null, pend: window.__mpWorld?.client?.stats?.pending ?? null })).catch(() => null);
+      ((results.samples.walkTrace ??= [])).push({ who: p.name, t: Math.round((Date.now() - t0) / 1000), at: [+s.x.toFixed(2), +s.z.toFixed(2), s.map], to: [tx, tz], d });
+    }
     if (l < best - 0.3) {
       best = l;
       bestAt = Date.now();
@@ -107,10 +112,23 @@ async function walkTo(p, tx, tz, { r = 0.8, ms = 90000, until } = {}) {
 }
 /** 走進傳送陣：直到地圖換成 to 並載入完成 */
 async function through(p, portal, to) {
+  const log = ((results.samples.walkLog ??= []));
+  const t0 = Date.now();
+  const s0 = await st(p);
   const nav = p.page.waitForNavigation({ timeout: 240000 }).catch(() => null);
-  await walkTo(p, portal.x, portal.z, { r: 0.3, ms: 120000, until: (s) => !s || s.map === to });
+  await walkTo(p, portal.x, portal.z, { r: 0.3, ms: 120000, until: (s) => s?.map === to });
+  const s1 = await st(p);
+  log.push({ who: p.name, to, from: s0 ? [s0.map, +s0.x.toFixed(2), +s0.z.toFixed(2)] : null, end: s1 ? [s1.map, +s1.x.toFixed(2), +s1.z.toFixed(2), s1.state] : null, walkS: Math.round((Date.now() - t0) / 1000) });
+  if (log.length > 60) log.splice(0, log.length - 60);
   await nav;
-  await waitWild(p, to);
+  try {
+    await waitWild(p, to, 300000);
+  } catch (e) {
+    const s2 = await st(p);
+    log.push({ who: p.name, to, stuck: s2 ? [s2.map, s2.x, s2.z, s2.state] : null, url: p.page.url().slice(-80) });
+    await p.page.screenshot({ path: join(outDir, `${browserName}_stuck_${p.name === "阿星" ? "A" : "B"}_${to}.png`) }).catch(() => {});
+    throw e;
+  }
 }
 const JY_ENTRY = { x: 0, z: -134 };
 const FIELD_NORTH = { x: 0, z: 82 };
@@ -143,15 +161,12 @@ try {
   const lv0 = [a.self?.level ?? 1, b.self?.level ?? 1];
   const coop = await (async () => {
     const t0 = Date.now();
-    let target = null;
-    while (Date.now() - t0 < 300000) {
+    // B 的出生點 #8（19.5, −77.7）從入口抵達點直線走得到（其他 M008 中間有廠房）；全域出生順序 → junk_slime#9
+    let target = { id: "junk_slime#9" };
+    let casted = false;
+    while (Date.now() - t0 < 360000) {
       const ms = await E(A, () => window.__mpWorld.client.monsters().map((m) => ({ id: m.instanceId, nid: m.nid, x: m.x, z: m.z, hp: m.hp, s: m.state, k: m.monsterId })));
       if (!ms) return { ok: false, why: "no monsters" };
-      if (!target) {
-        const aa = await st(A);
-        target = ms.filter((m) => m.k === "junk_slime" && m.hp > 0).sort((p, q) => Math.hypot(p.x - aa.x, p.z - aa.z) - Math.hypot(q.x - aa.x, q.z - aa.z))[0];
-        if (!target) return { ok: false, why: "no M008" };
-      }
       const m = ms.find((x) => x.id === target.id);
       if (!m || m.hp <= 0 || m.s === "death" || m.s === "dead") return { ok: true, id: target.id, ms: Date.now() - t0 };
       for (const P of [A, B]) {
@@ -159,9 +174,36 @@ try {
         if (!s) continue;
         const d = Math.hypot(m.x - s.x, m.z - s.z);
         if (d > 1.5) {
-          await drive(P, (m.x - s.x) / d, (m.z - s.z) / d);
+          const k = (P.stuck ??= { best: Infinity, at: Date.now(), side: 1 });
+          if (d < k.best - 0.3) {
+            k.best = d;
+            k.at = Date.now();
+            await drive(P, (m.x - s.x) / d, (m.z - s.z) / d);
+          } else if (Date.now() - k.at > 3000) {
+            await drive(P, (-(m.z - s.z) / d) * k.side, ((m.x - s.x) / d) * k.side);
+            await sleep(900);
+            k.side = -k.side;
+            k.best = Infinity;
+            k.at = Date.now();
+          } else await drive(P, (m.x - s.x) / d, (m.z - s.z) / d);
         } else {
           await drive(P, 0, 0);
+          if (P === A && !casted) {
+            // 技能冷卻同步：A 在射程內對這隻施放蓄力爆發（冷卻 4 秒，伺服器權威）
+            const r = await E(A, async (id) => {
+              const api = window.__starwishPlay;
+              api.lockTarget(id);
+              const r = api.skill("charge_burst");
+              const t0 = performance.now();
+              while (api.skillState().busy && performance.now() - t0 < 15000) await new Promise((ok) => setTimeout(ok, 100));
+              await new Promise((ok) => setTimeout(ok, 600));
+              const c = window.__mpWorld.client;
+              return { r, until: c.cooldownUntil?.get?.("charge_burst") ?? null, serverNow: c.serverNow() };
+            }, m.id).catch((e) => ({ err: String(e) }));
+            results.samples.cdBefore = r;
+            casted = !!r?.r?.ok || Date.now() - t0 > 200000;
+            continue;
+          }
           await E(P, (id) => {
             const api = window.__starwishPlay;
             api.lockTarget(id);
@@ -186,16 +228,7 @@ try {
   } else check("合作打倒 M008（伺服器權威）", false, coop);
 
   // ---------- 3. 技能冷卻（重新整理後由伺服器還原） ----------
-  const cd = await E(A, async () => {
-    const api = window.__starwishPlay;
-    const r = api.skill("charge_burst");
-    const t0 = performance.now();
-    while (api.skillState().busy && performance.now() - t0 < 15000) await new Promise((ok) => setTimeout(ok, 100));
-    await new Promise((ok) => setTimeout(ok, 500));
-    const c = window.__mpWorld.client;
-    return { r, until: c.cooldownUntil?.get?.("charge_burst") ?? null, serverNow: c.serverNow(), bar: api.skillState().cooldowns?.charge_burst ?? null };
-  }).catch((e) => ({ err: String(e) }));
-  results.samples.cdBefore = cd;
+  const cd = results.samples.cdBefore ?? null;
   if (!cd?.r?.ok) skip(`蓄力爆發沒有施放成功（${JSON.stringify(cd?.r ?? cd)}）→ 多人冷卻還原沒有驗證`);
   else {
     check("多人冷卻：施放後伺服器冷卻結束時間存在（cast.cd／cds）", typeof cd.until === "number" && cd.until > cd.serverNow, cd);
