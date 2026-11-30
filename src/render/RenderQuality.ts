@@ -143,6 +143,14 @@ export const SKY_COLORS = Object.freeze({
 export function createSkyDome(scene: Scene): Mesh {
   const tex = new DynamicTexture("PH_skyGradient", { width: 4, height: 256 }, scene, false);
   const ctx = tex.getContext() as unknown as CanvasRenderingContext2D;
+  // Stage 8.8：天空上下顛倒修正（B 的 8.8 仰視檢查＋村莊 V3 同一修法）。
+  // 球體 UV：頭頂 v=0；DynamicTexture 預設 invertY → 畫布最上面在 v=1 → 原本頭頂顯示「地平線以下」的顏色。
+  // 畫布上下翻轉後再畫：頭頂＝天頂藍、地平線以下在下方。&skyflip=0 恢復舊方向（比較用）。
+  const flip = typeof location === "undefined" || new URLSearchParams(location.search).get("skyflip") !== "0";
+  if (flip) {
+    ctx.translate(0, 256);
+    ctx.scale(1, -1);
+  }
   const g = ctx.createLinearGradient(0, 0, 0, 256);
   g.addColorStop(0, SKY_COLORS.zenith);
   g.addColorStop(0.3, SKY_COLORS.upper);

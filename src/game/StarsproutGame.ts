@@ -78,7 +78,7 @@ import { FIELD_CAMP_ARRIVAL } from "../maps/village/mapLinks.ts";
 import { PortalTrigger } from "./portalTrigger.ts";
 import { registerStarsprout } from "../../multiplayer/shared/maps.ts";
 import { FIELD_CAMP_PORTAL, FIELD_NORTH_PORTAL_OPEN, JUNKYARD_ENTRY_PORTAL } from "./worldPortals.ts";
-import { JunkyardField, type FieldGround, type FieldScenery } from "./junkyardField.ts";
+import { JunkyardField, sharedJunkyardField, type FieldGround, type FieldScenery } from "./junkyardField.ts";
 import { JUNKYARD_RIGS } from "../monsters/rigged/junkyardRigs.ts";
 import { riggedProfile } from "../monsters/rigged/riggedProfile.ts";
 import { MAP_NAME } from "../core/gameSave.ts";
@@ -195,7 +195,7 @@ export interface PlayApi {
   bench(seconds: number): Promise<BenchReport>;
   perf: { session(): ReturnType<PerfOverlay["session"]>; reset(): void };
   /** Stage 7（?play=world）才有 */
-  world?: { info(): Record<string, unknown>; toVillage(): void; setHp(hp: number): void };
+  world?: { info(): Record<string, unknown>; toVillage(): void; setHp(hp: number): void; skyPeek(on: boolean): void };
 }
 
 interface BenchReport {
@@ -241,6 +241,9 @@ class StarsproutGame {
   /** Stage 8.2：多人模式的伺服器權威戰鬥（單機為 null） */
   private mpField: MpFieldCombat | null = null;
   private look: AppliedLook | null = null;
+  /** Stage 8.8：天空方向檢查用（測試 API；正常遊玩永遠 false） */
+  private skyPeek = false;
+  private northHinted = false;
   /** Stage 8.8：單機髮色染色的材質數（n75＝0） */
   hairTinted = 0;
   /** 倒地：多人模式以伺服器為準 */
@@ -354,7 +357,7 @@ class StarsproutGame {
     this.hudRoot = hudRoot;
     this.ws = ws;
     this.mapId = ws?.save.character.map === "junkyard" ? "junkyard" : "starsprout";
-    this.jy = this.mapId === "junkyard" ? new JunkyardField() : null;
+    this.jy = this.mapId === "junkyard" ? sharedJunkyardField() : null;
     this.fieldTerrain = this.jy ? null : new StarsproutTerrain();
     this.terrain = this.jy ? this.jy.ground : this.fieldTerrain!;
     if (ws) {
@@ -842,6 +845,12 @@ class StarsproutGame {
     if (this.fx) this.camera.shakeOffset = this.fx.updateVisuals(dt);
 
     this.camera.update(dt, this.pos, this.input.consumeCamera());
+    // Stage 8.8 天空方向檢查（測試 API skyPeek）：鏡頭暫時從角色頭上直直往上看
+    if (this.skyPeek) {
+      const c = this.camera.camera;
+      c.position.set(this.pos.x, this.pos.y + 2, this.pos.z);
+      c.setTarget(new Vector3(this.pos.x + 0.01, this.pos.y + 60, this.pos.z));
+    }
     this.sun.position.copyFrom(this.pos).subtractInPlace(this.sun.direction.scale(45));
     this.updateMonsters(dt);
     this.updateLoot(dt);
@@ -928,7 +937,8 @@ class StarsproutGame {
     if (r.killed) this.kb.reset(i.instanceId);
     if (r.killed) {
       this.kills++;
-      const items = this.pets.onMonsterKilled(false); // 地上掉落物：撿起時才放進背包
+      // Stage 8.8 Final：垃圾場掉落與多人伺服器一致＝不掉落（伺服器 dropTableId none；正式掉落表未定）。原野照舊用測試掉落
+      const items = this.jy ? [] : this.pets.onMonsterKilled(false); // 地上掉落物：撿起時才放進背包
       if (items.length) {
         this.dropCount += items.length;
         for (const d of this.loot.spawn(items, i.currentPosition.x, i.currentPosition.z, this.now)) this.spawnLootMesh(d);
@@ -1263,6 +1273,13 @@ class StarsproutGame {
     // 踩進營地傳送陣 → 直接回星芽村（先存檔；倒地時不觸發；只觸發一次）
     // 多人模式：傳送陣由伺服器判定
     // Stage 8.8：每個傳送陣各自判定（多人模式由伺服器判定；伺服器還沒有垃圾場正式地圖 → 北端傳送門在多人模式不開放）
+    // 多人：伺服器沒有開放垃圾場（welcome.build.features 沒有 junkyard）→ 走到北端傳送門只提示，不會傳送
+    const mpw = this.ws?.mp;
+    if (mpw && this.mapId === "starsprout" && !mpw.junkyardOpen) {
+      const near = Math.hypot(this.pos.x - FIELD_NORTH_PORTAL_OPEN.x, this.pos.z - FIELD_NORTH_PORTAL_OPEN.z) < FIELD_NORTH_PORTAL_OPEN.triggerR + 1.5;
+      if (near && !this.northHinted) this.hud.toast("這個伺服器尚未開放星廢垃圾場（北端傳送門暫停）", 3000);
+      this.northHinted = near;
+    }
     if (!this.ws?.mp && !this.isDownNow) {
       for (const q of this.portals) if (q.trig.update(this.pos.x, this.pos.z)) {
         this.travelVia(q.to);
@@ -2450,7 +2467,9 @@ class StarsproutGame {
                 map: self.mapId,
                 name: ws.save.character.name,
                 hairTinted: self.hairTinted,
+                skyFlip: new URLSearchParams(location.search).get("skyflip") !== "0",
                 job: ws.save.character.job,
+                mpJunkyardOpen: ws.mp ? ws.mp.junkyardOpen : null,
                 portals: self.portals.map((q) => ({ id: q.trig.spec.id, open: q.trig.spec.open, to: q.to.map, x: q.trig.spec.x, z: q.trig.spec.z, dist: q.trig.distance(self.pos.x, self.pos.z), fired: q.trig.hasFired })),
                 pos: { x: self.pos.x, z: self.pos.z },
                 gold: ws.save.wallet.balance,
@@ -2481,6 +2500,9 @@ class StarsproutGame {
               };
             },
             toVillage: () => self.toVillage(),
+            skyPeek: (on: boolean) => {
+              self.skyPeek = !!on;
+            },
             setHp: (hp: number) => {
               self.combat.hp = Math.max(0, Math.min(self.combat.tuning.maxHp, hp));
             },

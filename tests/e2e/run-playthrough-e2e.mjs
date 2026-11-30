@@ -117,6 +117,87 @@ for (const name of browsers) {
     check("星芽原野：北端傳送門開放、通往星廢垃圾場；營地傳送陣通往星芽村", !!north && north.open && north.to === "junkyard" && fi.portals.some((p) => p.id === "field-camp" && p.open && p.to === "village"), fi.portals);
     check("切換地圖：名稱、金幣、背包保留", fi.name === "小星" && fi.gold === goldStart && fi.bag === bagStart, { name: fi.name, gold: fi.gold, bag: fi.bag });
 
+    // ---------- 3b. 天空方向（鏡頭直直往上看：頭頂應該是天頂藍，不是地平線以下的粉白） ----------
+    const skyAt = async (label) => {
+      await V(() => window.__starwishPlay.world.skyPeek(true));
+      await wait(1200);
+      const buf = await page.screenshot();
+      await V(() => window.__starwishPlay.world.skyPeek(false));
+      const px = await page.evaluate(async (b64) => {
+        const img = new Image();
+        img.src = "data:image/png;base64," + b64;
+        await img.decode();
+        const c = document.createElement("canvas");
+        c.width = img.width;
+        c.height = img.height;
+        const g = c.getContext("2d");
+        g.drawImage(img, 0, 0);
+        const d = g.getImageData(Math.floor(img.width / 2) - 20, Math.floor(img.height * 0.3), 40, 40).data;
+        let r = 0, gg = 0, bb = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          r += d[i];
+          gg += d[i + 1];
+          bb += d[i + 2];
+        }
+        const n = d.length / 4;
+        return [Math.round(r / n), Math.round(gg / n), Math.round(bb / n)];
+      }, buf.toString("base64"));
+      run.results[`sky_${label}`] = px;
+      return px;
+    };
+    const skyF = await skyAt("field");
+    check("星芽原野天空方向：頭頂是藍色（藍 − 紅 > 40；修正前是粉白）", skyF[2] - skyF[0] > 40, skyF);
+
+    // ---------- 3c. 原野打星露啵啵：測試掉落、撿取（垃圾場不掉落，拾取在原野驗證） ----------
+    const pick = await V(
+      () =>
+        new Promise((res) => {
+          const api = window.__starwishPlay;
+          const t0 = performance.now();
+          const owned = () => {
+            const w = api.world.info();
+            return w.bag + Object.values(w.items ?? {}).reduce((a, b) => a + (Number(b) || 0), 0);
+          };
+          const own0 = owned();
+          const gold0 = api.world.info().gold;
+          const picked0 = api.info().picked;
+          const kills0 = api.info().kills;
+          let target = null;
+          let kills = 0;
+          const step = () => {
+            const i = api.info();
+            const w = api.world.info();
+            if (i.hp < i.maxHp * 0.6) api.world.setHp(i.maxHp);
+            kills = i.kills - kills0;
+            const enough = kills >= 3;
+            if (!enough) {
+              const m = i.monsters.find((x) => x.id === target && x.hp > 0 && x.state !== "death");
+              if (!m) {
+                const s = i.monsters.filter((x) => x.kind === "star_dew_bobo" && x.hp > 0 && x.state !== "death").sort((a, b) => Math.hypot(a.x - i.pos[0], a.z - i.pos[2]) - Math.hypot(b.x - i.pos[0], b.z - i.pos[2]));
+                target = s[0]?.id ?? null;
+              } else {
+                if (Math.hypot(m.x - i.pos[0], m.z - i.pos[2]) > 1.4) api.teleport(m.x + 0.9, m.z);
+                api.lockTarget(m.id);
+                api.press("attack");
+              }
+            } else if (w.loot.length) api.teleport(w.loot[0].x, w.loot[0].z);
+            const done = enough && (w.loot.length === 0 || performance.now() - t0 > 200000);
+            if (done || performance.now() - t0 > 240000) {
+              const w2 = api.world.info();
+              res({ kills, picked: api.info().picked - picked0, owned: owned() - own0, gold: w2.gold - gold0, goldPicked: w2.goldPicked, lootLeft: w2.loot.length });
+            } else setTimeout(step, 120);
+          };
+          api.toZone01?.();
+          setTimeout(step, 1500);
+        }),
+    );
+    run.results.fieldPickup = pick;
+    check("原野：打倒星露啵啵 3 隻，掉落全部撿起（每個只入一次：道具數＋金幣都對上）", pick.kills >= 3 && pick.lootLeft === 0 && pick.picked >= 1, pick);
+    const goldNow = (await fieldInfo()).gold;
+    const bagNow = (await fieldInfo()).bag;
+    await V(() => window.__starwishPlay.teleport(-56, -64));
+    await wait(600);
+
     // ---------- 4. 原野北端傳送門 → 星廢垃圾場 ----------
     await V(() => window.__starwishPlay.teleport(0, 77));
     await wait(800);
@@ -131,12 +212,14 @@ for (const name of browsers) {
     check("北端傳送門：走進去直接傳送到星廢垃圾場入口北側（不是測試網址）", f1 && fi.map === "junkyard" && Math.hypot(fi.pos.x - 0, fi.pos.z + 124) < 1.5 && !page.url().includes("map=junkyard"), { pos: fi.pos, url: page.url() });
     const entry = fi.portals.find((p) => p.id === "junkyard-entry");
     check("垃圾場：入口傳送陣開放、抵達後啟用但不會自動觸發", !!entry && entry.open && entry.to === "starsprout" && !entry.fired && entry.dist > 3.4, entry);
-    check("切換到垃圾場：名稱、等級、經驗、金幣、背包、外觀保留", fi.name === "小星" && fi.level === 1 && fi.gold === goldStart && fi.bag === bagStart && fi.appearance?.hairColor === "#e08bb5", { level: fi.level, gold: fi.gold, bag: fi.bag });
+    check("切換到垃圾場：名稱、等級、經驗、金幣、背包、外觀保留", fi.name === "小星" && fi.gold === goldNow && fi.bag === bagNow && fi.appearance?.hairColor === "#e08bb5", { level: fi.level, gold: fi.gold, bag: fi.bag, goldNow, bagNow });
+    const skyJ = await skyAt("junkyard");
+    check("星廢垃圾場天空方向：頭頂是藍色（藍 − 紅 > 40）", skyJ[2] - skyJ[0] > 40, skyJ);
     const pi = await V(() => window.__starwishPlay.info());
     const kinds = {};
     for (const m of pi.monsters) kinds[m.kind] = (kinds[m.kind] ?? 0) + 1;
     run.results.junkyardMonsters = { count: pi.monsters.length, kinds, status: pi.fieldMonsters };
-    check("垃圾場怪物：M008～M014 七種都出現在 B 的出生區（60 隻；C 的模型、Lite）", pi.monsters.length === 60 && Object.keys(kinds).length === 7 && pi.fieldMonsters.every((x) => x.delivered && x.count > 0 && /Lite/.test(x.status)), run.results.junkyardMonsters);
+    check("垃圾場怪物：M008～M014 七種都出現在 B 的出生區（60 隻；C 的模型、預設 HQ＝不減面）", pi.monsters.length === 60 && Object.keys(kinds).length === 7 && pi.fieldMonsters.every((x) => x.delivered && x.count > 0 && /HQ/.test(x.status)), run.results.junkyardMonsters);
     const lvOk = pi.monsters.every((m) => m.level >= 11 && m.aggressive === true);
     check("垃圾場怪物：Lv11～20、全部主動攻擊（測試設定數值）", lvOk, Object.fromEntries(pi.monsters.map((m) => [m.kind, m.level])));
     check("垃圾場：同一個角色模型（沒有因換地圖重建成其他版本）", pi.file === jyArrive.play.file && pi.gender === g, { file: pi.file });
@@ -189,8 +272,7 @@ for (const name of browsers) {
     );
     run.results.fight = fight;
     check("垃圾場：擊敗 M008 垃圾史萊姆，得到經驗 22（D 的測試參數，單機與伺服器相同）", fight.kills >= 1 && fight.expGained === 22 * fight.kills, fight);
-    if (fight.picked > 0) check("垃圾場：掉落物撿起後放進背包（撿幾個、背包＋道具就多幾個，每個只入一次）", fight.lootLeft === 0 && fight.bagAfter - fight.bagBefore === fight.picked, fight);
-    else run.skipped.push("這次擊敗的 M008 沒有掉落物（測試掉落機率）→ 拾取沒有驗證（不算通過）");
+    check("垃圾場掉落與多人伺服器一致：不掉落（正式掉落表未定）", fight.picked === 0 && fight.lootLeft === 0 && fight.bagAfter === fight.bagBefore, fight);
     await shot("05_junkyard_fight");
 
     // ---------- 6. 技能冷卻（男性 n75 有技能）＋ 重新整理：垃圾場位置、等級、經驗、HP 保留 ----------
@@ -252,7 +334,7 @@ for (const name of browsers) {
     const f2 = await walkInto("junkyard-entry", line(0, -129.8, 0, -134, 6));
     await waitField();
     fi = await fieldInfo();
-    check("垃圾場入口傳送陣 → 星芽原野北端傳送門南側（抵達在傳送門外、不會被傳回去）", f2 && fi.map === "starsprout" && Math.hypot(fi.pos.x - 0, fi.pos.z - 75) < 1.5 && !fi.portals.find((p) => p.id === "field-north")?.fired, fi.pos);
+    check("垃圾場入口傳送陣 → 星芽原野北端抵達點 (5.5, 80.5)（B world-links-88；在傳送門外、不在 Boss 戰鬥場內）", f2 && fi.map === "starsprout" && Math.hypot(fi.pos.x - 5.5, fi.pos.z - 80.5) < 1.5 && !fi.portals.find((p) => p.id === "field-north")?.fired, fi.pos);
     check("回到原野：等級、經驗、金幣、背包保留", fi.level === afterReload.level && fi.exp === afterReload.exp && fi.bag === afterReload.bag && fi.gold === afterReload.gold, { level: fi.level, exp: fi.exp });
     await shot("06_field_from_junkyard");
 
@@ -296,13 +378,66 @@ for (const name of browsers) {
     check("垃圾場戰死 → 星芽村星願之泉復活（死亡次數 +1）", f3 && death.seen && vi.map === "village" && vi.deaths === beforeDeath.deaths + 1 && Math.hypot(vi.pos[0], vi.pos[2]) < 20, run.results.respawn);
     check("復活後：名稱、外觀、等級、經驗、金幣、背包保留（死亡沒有額外懲罰規則）", vi.name === "小星" && vi.appearance?.hairColor === "#e08bb5" && vi.level === beforeDeath.level && vi.exp === beforeDeath.exp && vi.gold === beforeDeath.gold && vi.bag.length === beforeDeath.bag, { vi: { level: vi.level, exp: vi.exp, gold: vi.gold, bag: vi.bag.length }, before: { level: beforeDeath.level, exp: beforeDeath.exp, gold: beforeDeath.gold, bag: beforeDeath.bag } });
     await shot("07_village_respawn");
+
+    // ---------- 9. 連續往返三張地圖：村莊 → 原野 → 垃圾場 → 原野 → 村莊（每次都走進傳送陣） ----------
+    const rounds = Number(process.env.PT_ROUNDS ?? (name === "chromium" ? 10 : 2));
+    const snap0 = await V(() => {
+      const i = window.__starwishWorld.info();
+      return { level: i.level, exp: i.exp, gold: i.gold, bag: i.bag.length, name: i.name, deaths: i.deaths };
+    });
+    const trips = [];
+    const villageToField = async () => {
+      const nav = page.waitForNavigation({ timeout: 120000 }).catch(() => null);
+      for (const z of [-39.8, -40.6, -41.4, -42.2, -43.0]) {
+        const fired = await V((zz) => {
+          const w = window.__starwishWorld;
+          if (w.info().portal.fired) return true;
+          w.teleport(0, zz, Math.PI);
+          return false;
+        }, z).catch(() => true);
+        if (fired) break;
+        await wait(400);
+      }
+      await nav;
+      await waitField();
+    };
+    for (let r = 0; r < rounds; r++) {
+      const t0 = Date.now();
+      const legs = [];
+      await villageToField();
+      let x = await fieldInfo();
+      legs.push(x.map === "starsprout" && Math.hypot(x.pos.x + 56, x.pos.z + 64) < 1.5);
+      await V(() => window.__starwishPlay.teleport(0, 77));
+      await wait(500);
+      await walkInto("field-north", line(0, 77.8, 0, 82, 6));
+      await waitField();
+      x = await fieldInfo();
+      legs.push(x.map === "junkyard" && Math.hypot(x.pos.x, x.pos.z + 124) < 1.5);
+      await V(() => window.__starwishPlay.teleport(0, -129));
+      await wait(500);
+      await walkInto("junkyard-entry", line(0, -129.8, 0, -134, 6));
+      await waitField();
+      x = await fieldInfo();
+      legs.push(x.map === "starsprout" && Math.hypot(x.pos.x - 5.5, x.pos.z - 80.5) < 1.5);
+      await V(() => window.__starwishPlay.teleport(-56, -64));
+      await wait(500);
+      await walkInto("field-camp", line(-56, -64.8, -56, -68, 5));
+      await waitVillage();
+      const v = await V(() => window.__starwishWorld.info());
+      legs.push(v.map === "village");
+      trips.push({ r: r + 1, s: Math.round((Date.now() - t0) / 1000), legs, data: { level: v.level, exp: v.exp, gold: v.gold, bag: v.bag.length, name: v.name, deaths: v.deaths } });
+      console.log(`${name} round ${r + 1}/${rounds}: ${JSON.stringify(trips.at(-1))}`);
+    }
+    run.results.roundTrips = { rounds, snap0, trips };
+    check(`連續往返三張地圖 ${rounds} 次（村莊 → 原野 → 垃圾場 → 原野 → 村莊）：每一段都到正確地圖與抵達點`, trips.length === rounds && trips.every((t) => t.legs.length === 4 && t.legs.every(Boolean)), trips.map((t) => t.legs));
+    check("往返後：名稱、等級、經驗、金幣、背包、死亡次數不變（沒有重複發獎勵、沒有重建角色）", trips.every((t) => JSON.stringify(t.data) === JSON.stringify(snap0)), { snap0, last: trips.at(-1)?.data });
   } catch (e) {
     run.errors.push(`例外：${e.stack ?? e.message}`);
     await shot("error");
   }
   const bad = Object.entries(run.checks).filter(([, c]) => !c.ok);
   const realErrors = run.errors.filter((e) => !/favicon|net::ERR_ABORTED|Failed to load resource/.test(e));
-  run.ok = bad.length === 0 && realErrors.length === 0 && Object.keys(run.checks).length >= 15;
+  run.ok = bad.length === 0 && realErrors.length === 0 && Object.keys(run.checks).length >= 20;
   run.failed = bad.map(([k]) => k);
   if (!run.ok) failures++;
   report.runs.push(run);

@@ -6,7 +6,7 @@
  * - 等級、血量、攻擊、速度、警戒、冷卻、重生、經驗、精英／Boss：D 的 JY_TEST_PARAMS
  *   ⚠️ 全部是「測試設定」（provisional／testOnly），不是正式規格；正式數值由企劃定案後替換這一份
  * - M011 用 V1.1（C：Death 從懸浮開始掉落；其餘動作與 V1 相同）；M014 用 V1.1（D 的 JY_ANIM 已是 V1.1）
- * 掉落：沿用原野既有的測試掉落（寵物系統的測試道具）；垃圾場的金幣掉落沒有任何設定值 → 不掉金幣（不自行假造）
+ * 掉落：與多人伺服器一致＝不掉落（伺服器 dropTableId none）；正式掉落表由企劃決定後單機與伺服器同時接上
  */
 import { JY_ANIM, jyDefinition, jySpec, type JyAnim } from "../../../multiplayer/server/junkyard/junkyardTest.ts";
 import type { MonsterDefinition } from "../framework/types.ts";
@@ -34,7 +34,7 @@ export const JUNKYARD_RIGS: readonly JunkyardRig[] = JY_ANIM.map((raw) => {
   return {
     code: a.code,
     spec: Object.freeze({ ...s, label: `${a.label}${a.code === "M011" || a.code === "M014" ? " V1.1" : " V1"}（測試設定）` }),
-    definition: { ...d, dropTableId: "drop_field_test", note: "Stage 8.8 垃圾場：D 的測試參數（不是正式數值）；動作資料＝C 的交付" },
+    definition: { ...d, note: "Stage 8.8 垃圾場：D 的測試參數（不是正式數值）；動作資料＝C 的交付" },
   };
 });
 

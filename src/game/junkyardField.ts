@@ -12,6 +12,7 @@ import { createJunkyardAuthority, type JunkyardAuthority } from "../maps/junkyar
 import { COLLIDERS, resolveMove, WalkGrid } from "../maps/junkyard/terrain.ts";
 import { JunkyardWorld, type JyTier } from "../maps/junkyard/JunkyardWorld.ts";
 import { PLAYER_RADIUS } from "../maps/junkyard/layout.ts";
+import { registerJunkyard } from "../../multiplayer/shared/maps.ts";
 import { applyStarwishToon, setArtClass, TOON_PROFILES, toonFlag, toonProfileFromUrl, type ToonHandle } from "../render/starwishToon.ts";
 
 export interface FieldGround {
@@ -93,4 +94,30 @@ export class JunkyardField {
       setLabels: () => undefined,
     };
   }
+}
+
+let shared: JunkyardField | null = null;
+/** 一頁只建一份（地形格約 36 萬格）：遊戲畫面與多人移動預測共用 */
+export function sharedJunkyardField(): JunkyardField {
+  return (shared ??= new JunkyardField());
+}
+
+/**
+ * Stage 8.8 Final：多人模式的垃圾場移動預測（NetClient 收到 map=junkyard 時同步呼叫 getMap）。
+ * 用 B 的權威模組（與 D 伺服器的 officialMap 同一份 resolve／legal／ground／spawn）；第一次用到時才建立地形。
+ * 傳送門、視線阻隔只在伺服器判定，客戶端不需要。
+ */
+export function registerJunkyardForClient(): void {
+  const a = () => sharedJunkyardField().authority;
+  registerJunkyard({
+    id: "junkyard",
+    resolve: (...args: Parameters<JunkyardAuthority["resolve"]>) => a().resolve(...args),
+    legal: (x: number, z: number) => a().legal(x, z),
+    ground: (x: number, z: number) => a().ground(x, z),
+    spawn: (...args: Parameters<JunkyardAuthority["spawn"]>) => a().spawn(...args),
+    portals: [],
+    get terrainQuery() {
+      return a().terrainQuery;
+    },
+  } as unknown as Parameters<typeof registerJunkyard>[0]);
 }

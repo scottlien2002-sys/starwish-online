@@ -140,3 +140,33 @@ test("垃圾場怪物出生點：B 的 60 個固定點，全部可站立、怪�
   const a = JUNKYARD_ENTRY_PORTAL.arrival;
   assert.ok(pts.every((p) => Math.hypot(p.x - a.x, p.z - a.z) > 30));
 });
+
+test("前後端地圖資料一致：伺服器（D officialMap）讀到的傳送門、抵達點、B 核對值＝前端使用的資料（實際計算，不是填值）", async () => {
+  const { loadOfficialJunkyard, B_JUNKYARD_PARITY, B_JUNKYARD_LINKS_ACCEPTED } = await import("../../multiplayer/server/junkyard/officialMap.ts");
+  const { getMap } = await import("../../multiplayer/shared/maps.ts");
+  const off = await loadOfficialJunkyard();
+  // 傳送門：伺服器規則＝前端觸發用的資料
+  const fn = off.portals.fieldNorth;
+  assert.deepEqual([fn.x, fn.z, fn.triggerR, fn.armR, fn.to.map, fn.to.x, fn.to.z], [FIELD_NORTH_PORTAL_OPEN.x, FIELD_NORTH_PORTAL_OPEN.z, FIELD_NORTH_PORTAL_OPEN.triggerR, FIELD_NORTH_PORTAL_OPEN.armR ?? FIELD_NORTH_PORTAL_OPEN.triggerR + 1, "junkyard", FIELD_NORTH_PORTAL_OPEN.to.x, FIELD_NORTH_PORTAL_OPEN.to.z]);
+  const en = off.portals.entry;
+  assert.deepEqual([en.x, en.z, en.triggerR, en.to.map, en.to.x, en.to.z, en.to.yaw], [JUNKYARD_ENTRY_PORTAL.x, JUNKYARD_ENTRY_PORTAL.z, JUNKYARD_ENTRY_PORTAL.triggerR, "starsprout", JUNKYARD_ENTRY_PORTAL.to.x, JUNKYARD_ENTRY_PORTAL.to.z, JUNKYARD_ENTRY_PORTAL.to.yaw]);
+  // 使用者指定：回原野抵達點 (5.5, 80.5)，原野進垃圾場 (0, -124)
+  assert.deepEqual([en.to.x, en.to.z], [5.5, 80.5]);
+  assert.deepEqual([fn.to.x, fn.to.z], [0, -124]);
+  // B 的六個核對值：用伺服器實際使用的函式重新計算
+  const p = off.parity as Record<string, string>;
+  assert.ok(p, "B 的 junkyardParity 存在");
+  for (const k of ["heights", "walk", "colliders", "spawns", "behavior"] as const) assert.equal(p[k], B_JUNKYARD_PARITY[k], `${k} 一致`);
+  assert.equal(p.links, "79089ad7", `links 重新計算＝${p.links}`);
+  assert.ok(B_JUNKYARD_LINKS_ACCEPTED.includes(p.links));
+  // 出生點：伺服器＝前端單機
+  assert.deepEqual(off.spawns.map((s) => [s.code, s.x, s.z]), jy.monsterSpawnPoints.map((s) => [s.monster, s.x, s.z]));
+  // 村莊南門、原野營地：伺服器地圖規則＝前端
+  const v = getMap("village").portals.find((q) => q.id === "village-south")!;
+  assert.deepEqual([v.x, v.z, v.to.map, v.to.x, v.to.z], [VILLAGE_SOUTH_PORTAL.x, VILLAGE_SOUTH_PORTAL.z, "starsprout", VILLAGE_SOUTH_PORTAL.to.x, VILLAGE_SOUTH_PORTAL.to.z]);
+  const c = getMap("starsprout").portals.find((q) => q.id === "field-camp")!;
+  assert.deepEqual([c.x, c.z, c.to.map, c.to.x, c.to.z], [FIELD_CAMP_PORTAL.x, FIELD_CAMP_PORTAL.z, "village", FIELD_CAMP_PORTAL.to.x, FIELD_CAMP_PORTAL.to.z]);
+  // 其他傳送門維持關閉：原野伺服器預設沒有北端傳送門（只有 MP_JUNKYARD_OPEN 才加），沒有村莊 ↔ 垃圾場直達
+  assert.deepEqual(getMap("village").portals.map((q) => q.id), ["village-south"]);
+  assert.ok(!getMap("starsprout").portals.some((q) => q.to.map === "village" && q.id !== "field-camp"));
+});

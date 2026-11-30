@@ -11,8 +11,9 @@ import { Color3, Matrix, Vector3, type AbstractMesh, type Scene } from "@babylon
 import { NetClient, type NetEvent, type RemotePlayer } from "../../multiplayer/client/NetClient.ts";
 import { ANIM } from "../../multiplayer/shared/protocol.ts";
 import { isGameMapId, type ActKind, type AppearanceWire, type Gender, type GameMapId } from "../../multiplayer/shared/protocol.ts";
-/** 遊戲畫面只有村莊與原野（Stage 8.7 的 jytest 是伺服器測試場景，不會交給遊戲畫面） */
-type MapId = GameMapId;
+/** 遊戲畫面：村莊、原野＋Stage 8.8 星廢垃圾場（伺服器開放時）；jytest 是伺服器測試場景，不會交給遊戲畫面 */
+type MapId = GameMapId | "junkyard";
+const isPlayableMap = (v: unknown): v is MapId => isGameMapId(v) || v === "junkyard";
 import { NoviceAvatar, type NoviceLod } from "../characters/NoviceAvatar.ts";
 import { NOVICE_VERSION } from "../game/noviceVersion.ts";
 import { applyNoviceLook, type AppliedLook } from "./mpAppearance.ts";
@@ -137,7 +138,7 @@ export class MpWorld {
    * 連線並等待伺服器歡迎訊息（免費主機休眠時喚醒約需 1 分鐘：畫面顯示等待中，自動重試）。
    * 失敗會丟出錯誤，呼叫端可回到單機或顯示訊息。
    */
-  static async connect(o: { url: string; gender: Gender; appearance: AppearanceWire; name?: string; hudRoot: HTMLElement; status: (s: string) => void; auth?: string; cid?: string }): Promise<MpWorld> {
+  static async connect(o: { url: string; gender: Gender; appearance: AppearanceWire; name?: string; hudRoot: HTMLElement; status: (s: string) => void; auth?: string; cid?: string; devMap?: "starsprout" | "junkyard" }): Promise<MpWorld> {
     let token: string | null = null;
     try {
       token = window.sessionStorage.getItem(TOKEN_KEY);
@@ -153,6 +154,8 @@ export class MpWorld {
       ap: o.appearance,
       resumeToken: token ?? undefined,
       ...(o.auth ? { auth: o.auth, cid: o.cid } : {}),
+      // Stage 8.8 測試：新角色直接在指定地圖出生（只有伺服器開 MP_DEV 時有效；正式伺服器忽略）
+      ...(o.devMap ? { devMap: o.devMap } : {}),
       onEvent: (e) => {
         events.push(e);
         self?.onEvent(e);
@@ -191,8 +194,12 @@ export class MpWorld {
   /** 伺服器目前的地圖與位置（換頁後以伺服器為準） */
   get serverMap(): MapId {
     const id = this.client.map!.id;
-    // 開發用地圖（jytest、junkyard）不會交給遊戲畫面
-    return isGameMapId(id) ? id : "starsprout";
+    // 開發用地圖 jytest 不會交給遊戲畫面；Stage 8.8 正式垃圾場（伺服器開放時）交給野外遊戲
+    return isPlayableMap(id) ? id : "starsprout";
+  }
+  /** Stage 8.8：伺服器是否開放星廢垃圾場（welcome.build.features） */
+  get junkyardOpen(): boolean {
+    return this.client.serverBuild?.features?.includes("junkyard") ?? false;
   }
   get spawn(): { x: number; z: number; yaw: number } {
     return { x: this.client.local.x, z: this.client.local.z, yaw: this.client.local.yaw };
@@ -275,7 +282,7 @@ export class MpWorld {
     if (e.type === "map") {
       for (const r of this.remotes.values()) this.disposeRemote(r);
       this.remotes.clear();
-      if (isGameMapId(e.map)) this.mapHandler?.(e.map, this.spawn);
+      if (isPlayableMap(e.map)) this.mapHandler?.(e.map, this.spawn);
     } else if (e.type === "error" && e.code === "replaced") {
       this.toast("此角色已在其他分頁或裝置登入，這裡已中斷連線");
     } else if (e.type === "resynced") {

@@ -75,9 +75,13 @@ export async function bootMultiplayer(world: WorldSession, hudRoot: HTMLElement,
   }
   // Stage 8.5：帳號登入（伺服器不開放訪客或網址 &login=1 時顯示測試登入視窗；否則維持訪客）
   const login = await mpLogin(url, params, status);
+  // Stage 8.8 Final：伺服器開放垃圾場時，客戶端移動預測要有垃圾場地形（B 的權威模組；用到時才建立）
+  (await import("../game/junkyardField.ts")).registerJunkyardForClient();
   let mp: MpWorld;
   try {
-    mp = await MpWorld.connect({ url, gender: c.gender, appearance: c.appearance, name: params.get("name") ?? login?.username ?? undefined, hudRoot, status, auth: login?.auth, cid: login?.cid });
+    const dm = params.get("devmap");
+    const devMap = dm === "junkyard" || dm === "starsprout" ? dm : undefined;
+    mp = await MpWorld.connect({ url, gender: c.gender, appearance: c.appearance, name: params.get("name") ?? login?.username ?? undefined, hudRoot, status, auth: login?.auth, cid: login?.cid, ...(devMap ? { devMap } : {}) });
   } catch (e) {
     if (login && /auth|登入/.test(String(e))) forgetLogin();
     throw e;

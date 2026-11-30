@@ -1,4 +1,4 @@
-name: Stage 8.8 three-map playthrough (single player, CI not iPhone)
+name: Stage 8.8 three-map playthrough (single + multiplayer, CI not iPhone)
 # 只在 A 的 Stage 8.8 整合分支執行；不部署、不碰 main、不取消他人 CI（concurrency 依分支）
 on:
   push:
@@ -12,7 +12,7 @@ concurrency:
 jobs:
   playthrough:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 170
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -37,4 +37,39 @@ jobs:
           git add -A && git commit -qm "Stage 8.8 playthrough ${GITHUB_SHA::7}" || exit 0
           git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "results/stage88-playthrough-${GITHUB_RUN_ID}"
       - if: steps.pt.outcome != 'success'
+        run: exit 1
+
+  mp-threemap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install game + server dependencies
+        run: |
+          npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+          (cd multiplayer && npm install --omit=dev --no-audit --no-fund)
+      - run: npm run build
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Multiplayer three-map E2E (${{ matrix.browser }}; Chromium 10 round trips, WebKit 3)
+        id: mp
+        continue-on-error: true
+        run: node tests/e2e/run-mp-threemap-e2e.mjs dist ${{ matrix.browser }} ${{ matrix.browser == 'chromium' && '10' || '3' }}
+      - name: Push results
+        if: always()
+        run: |
+          mkdir -p /tmp/res && cp -r test-results/. /tmp/res/ 2>/dev/null || true
+          cd /tmp/res
+          git init -q && git checkout -q -b "results/stage88-mp3-${{ matrix.browser }}-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Stage 8.8 MP three-map ${GITHUB_SHA::7}" || exit 0
+          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "results/stage88-mp3-${{ matrix.browser }}-${GITHUB_RUN_ID}"
+      - if: steps.mp.outcome != 'success'
         run: exit 1

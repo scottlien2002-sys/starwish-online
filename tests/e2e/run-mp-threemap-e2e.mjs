@@ -1,0 +1,306 @@
+// Stage 8.8 Final（Claude A）：多人三地圖 E2E——正式遊戲網址（?play=world&mp=1）＋真正的多人伺服器（D 8.8，開放垃圾場）
+// 兩位玩家（獨立瀏覽器環境）：
+//  1. 直接在垃圾場出生（伺服器 MP_DEV 的 devMap，只有測試伺服器有效）→ 互相看見、60 隻怪物對上、版本資訊有 junkyard
+//  2. 合作打同一隻 M008（伺服器權威；經驗各一次）
+//  3. 技能冷卻：施放後重新整理，冷卻從伺服器還原（重新載入超過冷卻時間 → 記為未驗證）
+//  4. 同時走進垃圾場入口傳送陣 → 原野北端（5.5, 80.5）會合；A 回垃圾場、B 留原野（分流：互相看不到）；B 再進垃圾場會合
+//  5. 兩人一起「垃圾場 ↔ 原野」往返 N 次（預設 10）：每次都在正確抵達點、等級／經驗／金幣不變、沒有多出的經驗
+//  6. A 在垃圾場倒地（伺服器 E2E 掛鉤 dev_down）→ 星芽村復活；B 重新整理（重新登入）→ 回到垃圾場原位置
+//  7. 重複登入：同一個角色在新分頁登入 → 舊分頁被伺服器中斷（WebKit 舊分頁顯示問題仍追蹤中）
+// 傳送都是「走進傳送陣」（伺服器權威移動＋伺服器判定傳送），沒有任何直接換地圖的呼叫。
+// 用法：node tests/e2e/run-mp-threemap-e2e.mjs dist chromium|webkit [往返次數]
+import { spawn } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { loadPlaywright, serve } from "./static-server.mjs";
+
+const dist = resolve(process.argv[2] ?? "dist");
+const browserName = process.argv[3] ?? "chromium";
+const ROUNDS = Number(process.argv[4] ?? process.env.MP3_ROUNDS ?? 10);
+const outDir = resolve("test-results/mp-threemap");
+mkdirSync(outDir, { recursive: true });
+const PORT = 3100 + Math.floor(Math.random() * 300);
+const results = { browser: browserName, rounds: ROUNDS, checks: [], skipped: [], samples: {}, consoleErrors: [], startedAt: new Date().toISOString(), note: "CI 軟體繪製，不是 iPhone；FPS 不列入判定" };
+const check = (name, ok, detail) => {
+  results.checks.push({ name, ok: !!ok, detail });
+  console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail !== undefined ? " " + JSON.stringify(detail).slice(0, 600) : ""}`);
+};
+const skip = (why) => {
+  results.skipped.push(why);
+  console.log(`(未驗證) ${why}`);
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const srv = spawn(process.execPath, [resolve("multiplayer/server/main.ts")], {
+  env: { ...process.env, PORT: String(PORT), MP_GRACE_MS: "20000", MP_DEV: "1", MP_JUNKYARD_MAP: "official", MP_JUNKYARD_OPEN: "1", MP_E2E_HOOKS: "1" },
+  stdio: ["ignore", "pipe", "pipe"],
+});
+let srvLog = "";
+srv.stdout.on("data", (d) => (srvLog += d));
+srv.stderr.on("data", (d) => (srvLog += d));
+for (let i = 0; i < 400 && !srvLog.includes("listening"); i++) await sleep(50);
+const site = await serve(dist);
+const pw = await loadPlaywright();
+const browser = await pw[browserName].launch();
+const metrics = async () => (await fetch(`http://127.0.0.1:${PORT}/metrics`)).json();
+const health = async () => (await fetch(`http://127.0.0.1:${PORT}/health`)).json();
+const base = `${site.url}/?play=world&mp=1&lod=lite&quality=low&newgame=1&server=ws://127.0.0.1:${PORT}/ws`;
+
+async function player(name, extra = "") {
+  const ctx = await browser.newContext({ viewport: { width: 960, height: 600 } });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => results.consoleErrors.push(`${name}: ${e.message}`));
+  page.on("console", (m) => m.type() === "error" && !/favicon|404/.test(m.text()) && results.consoleErrors.push(`${name}: ${m.text().slice(0, 300)}`));
+  await page.goto(`${base}&name=${encodeURIComponent(name)}${extra}`, { waitUntil: "load" });
+  return { name, ctx, page };
+}
+const E = (p, fn, arg) => p.page.evaluate(fn, arg);
+/** 野外遊戲（原野或垃圾場）就緒＋連線中＋遊戲迴圈在跑 */
+const waitWild = (p, map, ms = 420000) =>
+  p.page.waitForFunction(
+    (m) => window.__starwishPlay?.ready === true && window.__starwishPlay.info().mp?.state === "online" && window.__starwishPlay.world?.info().map === m && window.__starwishPlay.info().gameTime > 0.5,
+    map,
+    { timeout: ms },
+  );
+const waitVillage = (p, ms = 420000) => p.page.waitForFunction(() => window.__starwishWorld?.ready === true && window.__starwishWorld.map === "village" && window.__starwishWorld.info().mp?.state === "online", null, { timeout: ms });
+const st = (p) =>
+  E(p, () => {
+    const mp = window.__mpWorld;
+    const c = mp?.client;
+    if (!c) return null;
+    return { state: c.state, map: c.map?.id ?? null, x: c.local.x, z: c.local.z, self: c.self ? { ...c.self } : null, remotes: c.remotes().map((r) => r.name), monsters: c.monsters().length, build: c.serverBuild, cid: c.characterId };
+  }).catch(() => null);
+const drive = (p, x, z) => E(p, ([x, z]) => { if (window.__mpWorld) window.__mpWorld.driveOverride = x === 0 && z === 0 ? null : { x, z }; }, [x, z]).catch(() => {});
+
+/** 走到目標（直線＋卡住時往側邊繞）；until() 為真就停（例如地圖已經換了） */
+async function walkTo(p, tx, tz, { r = 0.8, ms = 90000, until } = {}) {
+  const t0 = Date.now();
+  let best = Infinity;
+  let bestAt = Date.now();
+  let side = 1;
+  while (Date.now() - t0 < ms) {
+    const s = await st(p);
+    if (until && (await until(s))) break;
+    if (!s) {
+      await sleep(150);
+      continue;
+    }
+    const dx = tx - s.x;
+    const dz = tz - s.z;
+    const l = Math.hypot(dx, dz);
+    if (l < r) break;
+    if (l < best - 0.3) {
+      best = l;
+      bestAt = Date.now();
+    } else if (Date.now() - bestAt > 3000) {
+      await drive(p, (-dz / l) * side, (dx / l) * side);
+      await sleep(900);
+      side = -side;
+      best = Infinity;
+      bestAt = Date.now();
+      continue;
+    }
+    await drive(p, dx / l, dz / l);
+    await sleep(80);
+  }
+  await drive(p, 0, 0);
+}
+/** 走進傳送陣：直到地圖換成 to 並載入完成 */
+async function through(p, portal, to) {
+  const nav = p.page.waitForNavigation({ timeout: 240000 }).catch(() => null);
+  await walkTo(p, portal.x, portal.z, { r: 0.3, ms: 120000, until: (s) => !s || s.map === to });
+  await nav;
+  await waitWild(p, to);
+}
+const JY_ENTRY = { x: 0, z: -134 };
+const FIELD_NORTH = { x: 0, z: 82 };
+const JY_ARRIVAL = { x: 0, z: -124 };
+const FIELD_ARRIVAL = { x: 5.5, z: 80.5 };
+const near = (s, a, d = 2.5) => !!s && Math.hypot(s.x - a.x, s.z - a.z) < d;
+
+let A;
+let B;
+try {
+  const h = await health();
+  check("伺服器版本資訊：/health 帶 build（commit、proto、features 含 junkyard）", h.build && h.build.proto === 3 && h.build.features.includes("junkyard"), h.build);
+
+  // ---------- 1. 兩人在垃圾場 ----------
+  A = await player("阿星", "&devmap=junkyard");
+  B = await player("小願", "&devmap=junkyard&g=female");
+  await Promise.all([waitWild(A, "junkyard"), waitWild(B, "junkyard")]);
+  await sleep(2500);
+  let a = await st(A);
+  let b = await st(B);
+  check("兩人都在垃圾場出生（伺服器地圖＝junkyard，位置在入口抵達點附近）", a.map === "junkyard" && b.map === "junkyard" && near(a, JY_ARRIVAL, 4) && near(b, JY_ARRIVAL, 4), { a: [a.x, a.z], b: [b.x, b.z] });
+  check("垃圾場互相看見", a.remotes.includes("小願") && b.remotes.includes("阿星"), { a: a.remotes, b: b.remotes });
+  check("前端版本資訊：NetClient.serverBuild 有 junkyard；前端判定開放", a.build?.features?.includes("junkyard") && (await E(A, () => window.__starwishPlay.world.info().mpJunkyardOpen)) === true, a.build);
+  const bound = await E(A, () => ({ local: window.__starwishPlay.info().monsters.length, server: window.__mpWorld.client.monsters().length, kinds: [...new Set(window.__mpWorld.client.monsters().map((m) => m.monsterId))].length }));
+  check("怪物對上：伺服器 60 隻、7 種，畫面 60 隻（instanceId 與伺服器相同的出生順序）", bound.server === 60 && bound.local === 60 && bound.kinds === 7, bound);
+  await A.page.screenshot({ path: join(outDir, `${browserName}_01_junkyard_two.png`) });
+
+  // ---------- 2. 合作打 M008 ----------
+  const exp0 = [a.self?.exp ?? 0, b.self?.exp ?? 0];
+  const lv0 = [a.self?.level ?? 1, b.self?.level ?? 1];
+  const coop = await (async () => {
+    const t0 = Date.now();
+    let target = null;
+    while (Date.now() - t0 < 300000) {
+      const ms = await E(A, () => window.__mpWorld.client.monsters().map((m) => ({ id: m.instanceId, nid: m.nid, x: m.x, z: m.z, hp: m.hp, s: m.state, k: m.monsterId })));
+      if (!ms) return { ok: false, why: "no monsters" };
+      if (!target) {
+        const aa = await st(A);
+        target = ms.filter((m) => m.k === "junk_slime" && m.hp > 0).sort((p, q) => Math.hypot(p.x - aa.x, p.z - aa.z) - Math.hypot(q.x - aa.x, q.z - aa.z))[0];
+        if (!target) return { ok: false, why: "no M008" };
+      }
+      const m = ms.find((x) => x.id === target.id);
+      if (!m || m.hp <= 0 || m.s === "death" || m.s === "dead") return { ok: true, id: target.id, ms: Date.now() - t0 };
+      for (const P of [A, B]) {
+        const s = await st(P);
+        if (!s) continue;
+        const d = Math.hypot(m.x - s.x, m.z - s.z);
+        if (d > 1.5) {
+          await drive(P, (m.x - s.x) / d, (m.z - s.z) / d);
+        } else {
+          await drive(P, 0, 0);
+          await E(P, (id) => {
+            const api = window.__starwishPlay;
+            api.lockTarget(id);
+            api.press("attack");
+          }, m.id).catch(() => {});
+        }
+      }
+      // 被怪物打：伺服器扣血；太低就停下來等（不作弊補血）
+      await sleep(150);
+    }
+    return { ok: false, why: "timeout", id: target?.id };
+  })();
+  await drive(A, 0, 0);
+  await drive(B, 0, 0);
+  await sleep(2500);
+  a = await st(A);
+  b = await st(B);
+  results.samples.coop = { coop, exp: [a.self?.exp, b.self?.exp], exp0, lv: [a.self?.level, b.self?.level], lv0 };
+  if (coop.ok) {
+    const gain = (s, i) => (s.self.level === lv0[i] ? s.self.exp - exp0[i] : null);
+    check("合作打倒 M008：伺服器結算，兩人各得經驗一次（+22）", gain(a, 0) === 22 && gain(b, 1) === 22, results.samples.coop);
+  } else check("合作打倒 M008（伺服器權威）", false, coop);
+
+  // ---------- 3. 技能冷卻（重新整理後由伺服器還原） ----------
+  const cd = await E(A, async () => {
+    const api = window.__starwishPlay;
+    const r = api.skill("charge_burst");
+    const t0 = performance.now();
+    while (api.skillState().busy && performance.now() - t0 < 15000) await new Promise((ok) => setTimeout(ok, 100));
+    await new Promise((ok) => setTimeout(ok, 500));
+    const c = window.__mpWorld.client;
+    return { r, until: c.cooldownUntil?.get?.("charge_burst") ?? null, serverNow: c.serverNow(), bar: api.skillState().cooldowns?.charge_burst ?? null };
+  }).catch((e) => ({ err: String(e) }));
+  results.samples.cdBefore = cd;
+  if (!cd?.r?.ok) skip(`蓄力爆發沒有施放成功（${JSON.stringify(cd?.r ?? cd)}）→ 多人冷卻還原沒有驗證`);
+  else {
+    check("多人冷卻：施放後伺服器冷卻結束時間存在（cast.cd／cds）", typeof cd.until === "number" && cd.until > cd.serverNow, cd);
+    await A.page.reload({ waitUntil: "load" });
+    await waitWild(A, "junkyard");
+    const after = await E(A, () => {
+      const c = window.__mpWorld.client;
+      return { until: c.cooldownUntil?.get?.("charge_burst") ?? null, serverNow: c.serverNow(), bar: window.__starwishPlay.skillState().cooldowns?.charge_burst ?? null };
+    });
+    results.samples.cdAfter = after;
+    if (cd.until - after.serverNow > 300) check("多人冷卻：重新整理後從伺服器還原（同一個結束時間，仍在冷卻中）", after.until === cd.until && after.until > after.serverNow, after);
+    else skip(`重新整理花的時間超過冷卻（剩 ${cd.until - after.serverNow} ms）→ 多人冷卻還原的剩餘時間沒有驗證（CI 載入慢）`);
+  }
+
+  // ---------- 4. 同時傳送 → 原野會合；分流；再會合 ----------
+  await Promise.all([through(A, JY_ENTRY, "starsprout"), through(B, JY_ENTRY, "starsprout")]);
+  await sleep(2500);
+  a = await st(A);
+  b = await st(B);
+  check("同時走進垃圾場入口 → 都到原野北端抵達點 (5.5, 80.5)", a.map === "starsprout" && b.map === "starsprout" && near(a, FIELD_ARRIVAL) && near(b, FIELD_ARRIVAL), { a: [a.x, a.z], b: [b.x, b.z] });
+  check("原野會合：互相看見", a.remotes.includes("小願") && b.remotes.includes("阿星"), { a: a.remotes, b: b.remotes });
+  const fieldNorth = await E(A, () => window.__starwishPlay.world.info().portals.find((q) => q.id === "field-north"));
+  check("抵達後不會被北端傳送門立刻傳回（觸發範圍外）", fieldNorth && !fieldNorth.fired && fieldNorth.dist > 3.4, fieldNorth);
+  await through(A, FIELD_NORTH, "junkyard");
+  await sleep(2500);
+  a = await st(A);
+  b = await st(B);
+  check("分流：A 回垃圾場、B 留原野，互相看不到", a.map === "junkyard" && b.map === "starsprout" && !a.remotes.includes("小願") && !b.remotes.includes("阿星"), { a: [a.map, a.remotes], b: [b.map, b.remotes] });
+  await through(B, FIELD_NORTH, "junkyard");
+  await sleep(2500);
+  a = await st(A);
+  b = await st(B);
+  check("再會合：B 也進垃圾場，互相看見", a.map === "junkyard" && b.map === "junkyard" && a.remotes.includes("小願") && b.remotes.includes("阿星"), { a: a.remotes, b: b.remotes });
+
+  // ---------- 5. 往返 N 次 ----------
+  const before = [(await st(A)).self, (await st(B)).self];
+  const m0 = await metrics();
+  const trips = [];
+  for (let i = 0; i < ROUNDS; i++) {
+    const t0 = Date.now();
+    await Promise.all([through(A, JY_ENTRY, "starsprout"), through(B, JY_ENTRY, "starsprout")]);
+    const f = [await st(A), await st(B)];
+    await Promise.all([through(A, FIELD_NORTH, "junkyard"), through(B, FIELD_NORTH, "junkyard")]);
+    const j = [await st(A), await st(B)];
+    trips.push({ i: i + 1, s: Math.round((Date.now() - t0) / 1000), fieldOk: f.every((s) => s?.map === "starsprout" && near(s, FIELD_ARRIVAL)), jyOk: j.every((s) => s?.map === "junkyard" && near(s, JY_ARRIVAL, 4)) });
+    console.log(`round ${i + 1}/${ROUNDS}: ${JSON.stringify(trips.at(-1))}`);
+  }
+  await sleep(2000);
+  const after = [(await st(A)).self, (await st(B)).self];
+  const m1 = await metrics();
+  results.samples.roundTrips = { trips, before, after, transfers: [m0.totals?.transfers ?? null, m1.totals?.transfers ?? null] };
+  check(`垃圾場 ↔ 原野往返 ${ROUNDS} 次（兩人一起）：每次都在正確抵達點`, trips.length === ROUNDS && trips.every((t) => t.fieldOk && t.jyOk), trips);
+  check("往返後：等級、經驗、金幣、最大 HP 不變（沒有重複發獎勵、沒有重建角色）", [0, 1].every((i) => before[i] && after[i] && after[i].level === before[i].level && after[i].exp === before[i].exp && after[i].gold === before[i].gold && after[i].maxHp === before[i].maxHp), { before, after });
+
+  // ---------- 6. 死亡回村、重新登入 ----------
+  const pre = (await st(A)).self;
+  const navA = A.page.waitForNavigation({ timeout: 240000 }).catch(() => null);
+  await E(A, () => window.__mpWorld.client.command("dev_down")).catch(() => null);
+  await navA;
+  await waitVillage(A);
+  await sleep(1500);
+  a = await st(A);
+  check("垃圾場倒地 → 伺服器送回星芽村（滿血；等級、經驗、金幣不變，死亡沒有懲罰）", a.map === "village" && a.self.hp === a.self.maxHp && a.self.level === pre.level && a.self.exp === pre.exp && a.self.gold === pre.gold, { pre, now: a.self });
+  const bPos = await st(B);
+  await B.page.reload({ waitUntil: "load" });
+  await waitWild(B, "junkyard");
+  await sleep(1500);
+  b = await st(B);
+  check("重新整理（重新登入同一個角色）：回到垃圾場原位置，資料不變", b.map === "junkyard" && near(b, bPos, 1.5) && b.self.level === bPos.self.level && b.self.exp === bPos.self.exp && b.self.gold === bPos.self.gold, { before: [bPos.x, bPos.z], after: [b.x, b.z] });
+  await A.page.reload({ waitUntil: "load" });
+  await waitVillage(A);
+  check("村莊重新整理：仍在村莊", (await st(A)).map === "village");
+
+  // ---------- 7. 重複登入 ----------
+  const tok = await E(B, () => sessionStorage.getItem("starwish.mp81.token"));
+  const B2ctx = B.ctx;
+  const B2 = { name: "小願(新分頁)", ctx: B2ctx, page: await B2ctx.newPage() };
+  await B2.page.addInitScript((t) => sessionStorage.setItem("starwish.mp81.token", t), tok);
+  await B2.page.goto(`${base.replace("&newgame=1", "")}&name=${encodeURIComponent("小願")}&g=female`, { waitUntil: "load" });
+  await waitWild(B2, "junkyard");
+  let oldState = null;
+  for (let i = 0; i < 40; i++) {
+    oldState = await E(B, () => window.__mpWorld?.client?.state ?? null).catch(() => "closed");
+    if (oldState !== "online") break;
+    await sleep(250);
+  }
+  const nowB2 = await st(B2);
+  check("重複登入：新分頁接手同一個角色（垃圾場同位置）", nowB2?.map === "junkyard" && nowB2.cid === b.cid, { cid: [b.cid, nowB2?.cid] });
+  const m2 = await metrics();
+  check("重複登入：伺服器只保留一條連線（replaced 計數 +1）", (m2.totals?.replaced ?? 0) >= 1, m2.totals);
+  results.samples.oldTabState = oldState;
+  if (oldState === "online") results.knownIssue = "舊分頁 10 秒內仍顯示 online（追蹤中：WebKit 舊分頁顯示）";
+  check("重複登入：舊分頁 10 秒內離線（追蹤項目；失敗時不阻擋遊玩，伺服器端已確認舊連線無法操作）", oldState !== "online", { oldState });
+} catch (e) {
+  results.error = String(e?.stack ?? e);
+  check("流程沒有例外", false, results.error.slice(0, 500));
+  for (const P of [A, B].filter(Boolean)) await P.page.screenshot({ path: join(outDir, `${browserName}_error_${P.name === "阿星" ? "A" : "B"}.png`) }).catch(() => {});
+}
+results.finishedAt = new Date().toISOString();
+const realErrors = results.consoleErrors.filter((e) => !/WebSocket|ERR_CONNECTION|net::/.test(e));
+results.ok = results.checks.length > 0 && results.checks.every((c) => c.ok) && realErrors.length === 0;
+writeFileSync(join(outDir, `${browserName}.json`), JSON.stringify(results, null, 2));
+console.log(`${results.ok ? "PASS" : "FAIL"} ${browserName}: ${results.checks.filter((c) => c.ok).length}/${results.checks.length}; skipped ${results.skipped.length}; console errors ${realErrors.length}`);
+for (const e of realErrors.slice(0, 6)) console.log("  ! " + e.slice(0, 300));
+await browser.close();
+site.close?.();
+srv.kill();
+process.exit(results.ok ? 0 : 1);
