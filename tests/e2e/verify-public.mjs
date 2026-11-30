@@ -68,7 +68,12 @@ for (const [name, vp] of [["webkit", { width: 393, height: 852 }], ["chromium", 
   page.on("pageerror", (e) => errs.push(e.message));
   page.on("response", (r) => r.status() >= 400 && bad.push(`${r.status()} ${r.url()}`));
   try {
+    // Stage 8.8：新存檔、網址沒有指定性別 → 先出現創角畫面（正式流程）；確認畫面出現後，舊檢查改用 &g=male 進入
     await page.goto(`${base}?play=world&newgame=1&lod=lite`, { waitUntil: "load" });
+    const cc = await page.waitForSelector(".char-create", { timeout: 120000 }).then(() => true).catch(() => false);
+    console.log(`${cc ? "✓" : "✗"} ${name}：新存檔出現創角畫面`);
+    if (!cc) fails++;
+    await page.goto(`${base}?play=world&newgame=1&g=male&lod=lite`, { waitUntil: "load" });
     await page.waitForFunction(() => window.__starwishWorld?.ready === true && !!window.__starwishWorld.info().interact && /^(loaded|部分|error)/.test(window.__starwishWorld.info().art), null, { timeout: 300000 });
     const i = await page.evaluate(() => window.__starwishWorld.info());
     const am = i.avatarModel;
