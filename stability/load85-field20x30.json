@@ -1,0 +1,171 @@
+{
+  "note": "CI／本機伺服器數據，不是 iPhone 實機結果（iPhone 畫面效能由實機測試填寫）",
+  "limits": {
+    "tickAvgMs": 10,
+    "tickMaxMs": 50,
+    "maxCorrectionCm": 200,
+    "positionMaxCm": 5
+  },
+  "env": {
+    "node": "v22.23.5",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "cores": 4,
+    "memGB": 15.6,
+    "ci": true
+  },
+  "crashed": false,
+  "scenarios": [
+    {
+      "players": 20,
+      "durationS": 1800,
+      "joinMs": 1265,
+      "onlineAtStart": 20,
+      "onlineAtEnd": 20,
+      "notOnline": [],
+      "laggedBots": 4,
+      "server": {
+        "cpuPctAvg": 3.5,
+        "cpuPctMax": 14.4,
+        "rssMBMax": 156,
+        "rssGrowthMB": 7.6,
+        "heapGrowthMB": -4.1,
+        "heapMBMax": 40,
+        "tickAvgMs": 0.883,
+        "tickMaxMs": 5.214,
+        "bytesOutPerSecAvg": 267694,
+        "bytesInPerSecAvg": 23832,
+        "msgsOutPerSecAvg": 441,
+        "bytesOutPerPlayerPerSec": 13385
+      },
+      "clients": {
+        "cmdsOk": 5198,
+        "cmdErrors": {
+          "out_of_range": 1319,
+          "busy": 1209,
+          "target_dead": 298,
+          "down": 989,
+          "no_combat_here": 4397
+        },
+        "castsSeen": 5196,
+        "displacements": 2664,
+        "reconnects": 898,
+        "drops": 898,
+        "maxCorrectionCm": 167,
+        "snapCorrections": 0,
+        "duplicateEvents": 0,
+        "positionPairs": 198,
+        "positionMaxCm": 0,
+        "positionMovingAtStop": [],
+        "positionPairsSettled": 0,
+        "positionMaxCmSettled": 0,
+        "positionSettleMs": 0,
+        "positionUnsettled": 0,
+        "positionDiag": []
+      },
+      "junk": {
+        "sent": 17607,
+        "reopened": 346
+      },
+      "boss": null,
+      "duplicates": {
+        "hits": 0,
+        "dies": 0,
+        "exp": 0,
+        "hitsSeen": 31091,
+        "diesSeen": 8457,
+        "expEvents": 1302
+      },
+      "internal": {
+        "first": {
+          "pending": 8,
+          "locks": 2,
+          "resolvedCasts": 0,
+          "events": 1,
+          "loot": 0,
+          "bossActive": 0,
+          "bossLog": 0,
+          "hitAudit": 0,
+          "threat": 0,
+          "dmgBy": 0,
+          "buffs": 0,
+          "srv_conns": 21,
+          "srv_live": 21,
+          "srv_rooms": 2,
+          "srv_ledger": 2,
+          "srv_slowTicks": 0,
+          "srv_gcLog": 3
+        },
+        "last": {
+          "pending": 0,
+          "locks": 0,
+          "resolvedCasts": 0,
+          "events": 0,
+          "loot": 77,
+          "bossActive": 0,
+          "bossLog": 0,
+          "hitAudit": 128,
+          "threat": 4,
+          "dmgBy": 7,
+          "buffs": 0,
+          "srv_conns": 20,
+          "srv_live": 22,
+          "srv_rooms": 2,
+          "srv_ledger": 4172,
+          "srv_slowTicks": 0,
+          "srv_gcLog": 200
+        },
+        "killsSettled": 788,
+        "duplicateKillsBlocked": 0,
+        "duplicateHitsBlocked": 0,
+        "afterGrace": {
+          "pending": 0,
+          "locks": 0,
+          "resolvedCasts": 0,
+          "events": 0,
+          "loot": 68,
+          "bossActive": 0,
+          "bossLog": 0,
+          "hitAudit": 128,
+          "threat": 0,
+          "dmgBy": 7,
+          "buffs": 0,
+          "srv_conns": 0,
+          "srv_live": 0,
+          "srv_rooms": 2,
+          "srv_ledger": 4172,
+          "srv_slowTicks": 0,
+          "srv_gcLog": 200
+        },
+        "leakOk": true,
+        "boundedOk": true,
+        "junkSessions": 346
+      },
+      "reach": {
+        "blocked": {
+          "acquire:los_terrain": 2,
+          "acquire:height": 1
+        },
+        "attacksAccepted": 5198,
+        "hitsResolved": 2748,
+        "areaClamped": 0
+      },
+      "slowTicks": [],
+      "loopDelayMs": {
+        "p50": 10.1,
+        "p99": 11.6,
+        "max": 19.2
+      },
+      "gcRecent": {
+        "count": 200,
+        "maxMs": 3.08,
+        "totalMs": 111.2
+      },
+      "finalStats": {
+        "badMessages": 17607,
+        "kicked": 345
+      },
+      "samples": 1799,
+      "pass": true
+    }
+  ]
+}
