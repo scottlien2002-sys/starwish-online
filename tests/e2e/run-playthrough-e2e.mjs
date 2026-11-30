@@ -12,7 +12,8 @@ const browsers = (process.argv[3] ?? "chromium").split(",");
 const outDir = (process.argv[4] ?? new URL("../../test-results/playthrough/", import.meta.url).pathname).replace(/\/?$/, "/");
 mkdirSync(outDir, { recursive: true });
 const pw = await loadPlaywright();
-const server = await serve(distDir);
+// 第一個參數是 http(s) 網址時，直接測已發布的網站（例如 GitHub Pages 的 /preview-stage88-playable/）
+const server = /^https?:\/\//.test(distDir) ? { url: distDir.replace(/\/$/, ""), close: async () => {} } : await serve(distDir);
 const report = { startedAt: new Date().toISOString(), note: "CI 軟體繪製（不是 iPhone）；FPS 不列入判定", runs: [] };
 let failures = 0;
 

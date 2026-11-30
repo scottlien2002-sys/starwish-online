@@ -214,11 +214,19 @@ try {
     // B 的出生點 #8（19.5, −77.7）從入口抵達點直線走得到（其他 M008 中間有廠房）；全域出生順序 → junk_slime#9
     let target = { id: "junk_slime#9" };
     let casted = false;
+    let miss = 0;
     while (Date.now() - t0 < 360000) {
       const ms = await E(A, () => window.__mpWorld.client.monsters().map((m) => ({ id: m.instanceId, nid: m.nid, x: m.x, z: m.z, hp: m.hp, s: m.state, k: m.monsterId }))).catch(() => null);
       // 戰鬥中被怪物打倒（伺服器判定 → 回村，頁面重新載入）：合作結果記為未驗證，死亡回村另外判定
       const maps = [(await st(A))?.map ?? null, (await st(B))?.map ?? null];
-      if (!ms || maps.some((x) => x !== "junkyard")) return { ok: false, why: "knocked_out", maps };
+      // 讀取失敗（頁面正在重新載入）先重試；連續 40 次（約 10 秒）或地圖已換成村莊才算被打倒
+      if (!ms || maps.some((x) => x !== "junkyard")) {
+        miss = maps.some((x) => x === "village") ? 99 : miss + 1;
+        if (miss >= 40) return { ok: false, why: "knocked_out", maps };
+        await sleep(250);
+        continue;
+      }
+      miss = 0;
       const m = ms.find((x) => x.id === target.id);
       if (!m || m.hp <= 0 || m.s === "death" || m.s === "dead") return { ok: true, id: target.id, ms: Date.now() - t0 };
       // 合作：兩人都在射程內才開始打（伺服器只給有造成傷害的玩家經驗）
@@ -256,12 +264,23 @@ try {
             const r = await E(A, async (id) => {
               const api = window.__starwishPlay;
               api.lockTarget(id);
-              const r = api.skill("charge_burst");
-              const t0 = performance.now();
-              while (api.skillState().busy && performance.now() - t0 < 15000) await new Promise((ok) => setTimeout(ok, 100));
-              await new Promise((ok) => setTimeout(ok, 600));
               const c = window.__mpWorld.client;
-              return { r, until: c.cooldownUntil?.get?.("charge_burst") ?? null, serverNow: c.serverNow() };
+              const cast0 = c.cooldownStats.fromCast;
+              const sent = c.serverNow();
+              const r = api.skill("charge_burst");
+              // 時間軸（不是加長等待）：每 50 ms 看一次，記下伺服器 cast 事件到達的時間、冷卻結束時間、技能列遮罩
+              let first = null;
+              const t0 = performance.now();
+              while (performance.now() - t0 < 15000) {
+                if (!first && c.cooldownStats.fromCast > cast0) {
+                  const bar = (api.info().mp?.skillBar ?? []).find((b) => b.id === "charge_burst") ?? null;
+                  first = { at: c.serverNow(), until: c.cooldownUntil.get("charge_burst") ?? null, bar };
+                }
+                if (first && !api.skillState().busy) break;
+                await new Promise((ok) => setTimeout(ok, 50));
+              }
+              const endAt = c.serverNow();
+              return { r, sent, first, endAt, untilAtEnd: c.cooldownUntil.get("charge_burst") ?? null, until: first?.until ?? null, serverNow: first?.at ?? endAt, fromCast: c.cooldownStats.fromCast - cast0 };
             }, m.id).catch((e) => ({ err: String(e) }));
             results.samples.cdBefore = r;
             casted = !!r?.r?.ok || Date.now() - t0 > 200000;
@@ -295,7 +314,9 @@ try {
   const cd = results.samples.cdBefore ?? null;
   if (!cd?.r?.ok) skip(`蓄力爆發沒有施放成功（${JSON.stringify(cd?.r ?? cd)}）→ 多人冷卻還原沒有驗證`);
   else {
-    check("多人冷卻：施放後伺服器冷卻結束時間存在（cast.cd／cds）", typeof cd.until === "number" && cd.until > cd.serverNow, cd);
+    check("多人冷卻：伺服器 cast 事件帶冷卻（cast.cd），前端記下結束時間＝伺服器值", cd.fromCast >= 1 && typeof cd.until === "number" && cd.until > cd.serverNow, cd);
+    check("多人冷卻：技能列遮罩在 cast 事件到達時出現（剩餘 > 0、總長＝伺服器冷卻 4 秒）", cd.first?.bar && cd.first.bar.left > 0 && Math.abs(cd.first.bar.total - 4) < 0.05, cd.first?.bar ?? null);
+    results.samples.cdTimeline = { castToEventMs: cd.first ? Math.round(cd.first.at - cd.sent) : null, eventToEndMs: cd.first ? Math.round(cd.endAt - cd.first.at) : null, expiredBeforeEnd: cd.until !== null && cd.endAt > cd.until, untilAtEnd: cd.untilAtEnd };
     await A.page.reload({ waitUntil: "load" });
     await waitWild(A, "junkyard").catch(() => null);
     const after = await E(A, () => {

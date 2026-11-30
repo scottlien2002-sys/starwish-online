@@ -43,3 +43,51 @@ test("新頁面接回同一個角色（resumed）：立刻可以移動，輸入�
     await srv.stop();
   }
 });
+
+test("同一頁面斷線重連、再換一個新頁面接回、再重複登入：每一次之後都立刻可以移動，沒有輸入被當成重複", async () => {
+  const srv = await startServer();
+  const bots: Bot[] = [];
+  const counters = () => [...(srv as unknown as { live: Map<string, { player: { counters: Record<string, number> } }> }).live.values()][0]!.player.counters;
+  const walk = async (b: Bot, dx: number): Promise<number> => {
+    await sleep(300);
+    const x0 = b.c.server.x;
+    const z0 = b.c.server.z;
+    b.dir = { x: dx, z: 0 };
+    await sleep(1500);
+    b.dir = { x: 0, z: 0 };
+    await sleep(500);
+    return Math.hypot(b.c.server.x - x0, b.c.server.z - z0);
+  };
+  try {
+    const A = new Bot(srv, { name: "連續", gender: "female", devMap: "starsprout" } as never);
+    bots.push(A);
+    await A.online();
+    assert.ok((await walk(A, 1)) > 2, "第一次登入可以移動");
+    const dup0 = counters().duplicateSteps ?? 0;
+    // 1. 同一頁面斷線重連（未確認的輸入照常重送，不會被丟掉）
+    A.c.dropConnection();
+    await A.until(() => A.c.state !== "online", 3000, "dropped");
+    await A.online();
+    assert.ok((await walk(A, -1)) > 2, "斷線重連後可以移動");
+    // 2. 新頁面接回（換地圖、重新整理）
+    const B = new Bot(srv, { name: "連續", gender: "female", devMap: "starsprout", resumeToken: A.c.token! } as never);
+    bots.push(B);
+    await B.online();
+    assert.ok((await walk(B, 1)) > 2, "新頁面接回後可以移動");
+    // 3. 再一次新頁面接回（重複登入：B 被取代）
+    const C = new Bot(srv, { name: "連續", gender: "female", devMap: "starsprout", resumeToken: B.c.token ?? A.c.token! } as never);
+    bots.push(C);
+    await C.online();
+    assert.ok((await walk(C, -1)) > 2, "再次接回後可以移動");
+    // 被取代的舊頁面還在送輸入：伺服器不採用（位置只跟 C）
+    B.dir = { x: 1, z: 0 };
+    const cx = C.c.server.x;
+    await sleep(1200);
+    B.dir = { x: 0, z: 0 };
+    assert.ok(Math.abs(C.c.server.x - cx) < 0.05, "舊頁面的輸入不影響新連線的位置");
+    assert.equal((counters().duplicateSteps ?? 0) - dup0 <= 40, true, `被當成重複丟掉的步數 ${(counters().duplicateSteps ?? 0) - dup0}`);
+  } finally {
+    for (const b of bots) b.stop();
+    await srv.stop();
+  }
+});
