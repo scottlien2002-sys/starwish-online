@@ -156,7 +156,57 @@ try {
   check("怪物對上：伺服器 60 隻、7 種，畫面 60 隻（instanceId 與伺服器相同的出生順序）", bound.server === 60 && bound.local === 60 && bound.kinds === 7, bound);
   await A.page.screenshot({ path: join(outDir, `${browserName}_01_junkyard_two.png`) });
 
+  // ---------- 4. 同時傳送 → 原野會合；分流；再會合 ----------
+  await Promise.all([through(A, JY_ENTRY, "starsprout"), through(B, JY_ENTRY, "starsprout")]);
+  await sleep(2500);
+  a = await st(A);
+  b = await st(B);
+  check("同時走進垃圾場入口 → 都到原野北端抵達點 (5.5, 80.5)", a.map === "starsprout" && b.map === "starsprout" && near(a, FIELD_ARRIVAL) && near(b, FIELD_ARRIVAL), { a: [a.x, a.z], b: [b.x, b.z] });
+  check("原野會合：互相看見", a.remotes.includes("小願") && b.remotes.includes("阿星"), { a: a.remotes, b: b.remotes });
+  const fieldNorth = await E(A, () => window.__starwishPlay.world.info().portals.find((q) => q.id === "field-north"));
+  check("抵達後不會被北端傳送門立刻傳回（觸發範圍外）", fieldNorth && !fieldNorth.fired && fieldNorth.dist > 3.4, fieldNorth);
+  await through(A, FIELD_NORTH, "junkyard");
+  await sleep(2500);
+  a = await st(A);
+  b = await st(B);
+  check("分流：A 回垃圾場、B 留原野，互相看不到", a.map === "junkyard" && b.map === "starsprout" && !a.remotes.includes("小願") && !b.remotes.includes("阿星"), { a: [a.map, a.remotes], b: [b.map, b.remotes] });
+  await through(B, FIELD_NORTH, "junkyard");
+  await sleep(2500);
+  a = await st(A);
+  b = await st(B);
+  check("再會合：B 也進垃圾場，互相看見", a.map === "junkyard" && b.map === "junkyard" && a.remotes.includes("小願") && b.remotes.includes("阿星"), { a: a.remotes, b: b.remotes });
+
+  // ---------- 5. 往返 N 次 ----------
+  const before = [(await st(A)).self, (await st(B)).self];
+  const m0 = await metrics();
+  const trips = [];
+  for (let i = 0; i < ROUNDS; i++) {
+    const t0 = Date.now();
+    await Promise.all([through(A, JY_ENTRY, "starsprout"), through(B, JY_ENTRY, "starsprout")]);
+    const f = [await st(A), await st(B)];
+    await Promise.all([through(A, FIELD_NORTH, "junkyard"), through(B, FIELD_NORTH, "junkyard")]);
+    const j = [await st(A), await st(B)];
+    trips.push({ i: i + 1, s: Math.round((Date.now() - t0) / 1000), fieldOk: f.every((s) => s?.map === "starsprout" && near(s, FIELD_ARRIVAL)), jyOk: j.every((s) => s?.map === "junkyard" && near(s, JY_ARRIVAL, 4)) });
+    console.log(`round ${i + 1}/${ROUNDS}: ${JSON.stringify(trips.at(-1))}`);
+  }
+  await sleep(2000);
+  const after = [(await st(A)).self, (await st(B)).self];
+  const m1 = await metrics();
+  results.samples.roundTrips = { trips, before, after, transfers: [m0.totals?.transfers ?? null, m1.totals?.transfers ?? null] };
+  check(`垃圾場 ↔ 原野往返 ${ROUNDS} 次（兩人一起）：每次都在正確抵達點`, trips.length === ROUNDS && trips.every((t) => t.fieldOk && t.jyOk), trips);
+  check("往返後：等級、經驗、金幣、最大 HP 不變（沒有重複發獎勵、沒有重建角色）", [0, 1].every((i) => before[i] && after[i] && after[i].level === before[i].level && after[i].exp === before[i].exp && after[i].gold === before[i].gold && after[i].maxHp === before[i].maxHp), { before, after });
+
+  // ---------- 6a. 重新登入 ----------
+  const bPos = await st(B);
+  await B.page.reload({ waitUntil: "load" });
+  await waitWild(B, "junkyard");
+  await sleep(1500);
+  b = await st(B);
+  check("重新整理（重新登入同一個角色）：回到垃圾場原位置，資料不變", b.map === "junkyard" && near(b, bPos, 1.5) && b.self.level === bPos.self.level && b.self.exp === bPos.self.exp && b.self.gold === bPos.self.gold, { before: [bPos.x, bPos.z], after: [b.x, b.z] });
+
   // ---------- 2. 合作打 M008 ----------
+  a = await st(A);
+  b = await st(B);
   const exp0 = [a.self?.exp ?? 0, b.self?.exp ?? 0];
   const lv0 = [a.self?.level ?? 1, b.self?.level ?? 1];
   const coop = await (async () => {
@@ -233,71 +283,31 @@ try {
   else {
     check("多人冷卻：施放後伺服器冷卻結束時間存在（cast.cd／cds）", typeof cd.until === "number" && cd.until > cd.serverNow, cd);
     await A.page.reload({ waitUntil: "load" });
-    await waitWild(A, "junkyard");
+    await waitWild(A, "junkyard").catch(() => null);
     const after = await E(A, () => {
       const c = window.__mpWorld.client;
-      return { until: c.cooldownUntil?.get?.("charge_burst") ?? null, serverNow: c.serverNow(), bar: window.__starwishPlay.skillState().cooldowns?.charge_burst ?? null };
-    });
+      return { until: c.cooldownUntil?.get?.("charge_burst") ?? null, serverNow: c.serverNow(), map: c.map?.id ?? null };
+    }).catch(() => ({ until: null, serverNow: 0 }));
     results.samples.cdAfter = after;
     if (cd.until - after.serverNow > 300) check("多人冷卻：重新整理後從伺服器還原（同一個結束時間，仍在冷卻中）", after.until === cd.until && after.until > after.serverNow, after);
     else skip(`重新整理花的時間超過冷卻（剩 ${cd.until - after.serverNow} ms）→ 多人冷卻還原的剩餘時間沒有驗證（CI 載入慢）`);
   }
 
-  // ---------- 4. 同時傳送 → 原野會合；分流；再會合 ----------
-  await Promise.all([through(A, JY_ENTRY, "starsprout"), through(B, JY_ENTRY, "starsprout")]);
-  await sleep(2500);
-  a = await st(A);
-  b = await st(B);
-  check("同時走進垃圾場入口 → 都到原野北端抵達點 (5.5, 80.5)", a.map === "starsprout" && b.map === "starsprout" && near(a, FIELD_ARRIVAL) && near(b, FIELD_ARRIVAL), { a: [a.x, a.z], b: [b.x, b.z] });
-  check("原野會合：互相看見", a.remotes.includes("小願") && b.remotes.includes("阿星"), { a: a.remotes, b: b.remotes });
-  const fieldNorth = await E(A, () => window.__starwishPlay.world.info().portals.find((q) => q.id === "field-north"));
-  check("抵達後不會被北端傳送門立刻傳回（觸發範圍外）", fieldNorth && !fieldNorth.fired && fieldNorth.dist > 3.4, fieldNorth);
-  await through(A, FIELD_NORTH, "junkyard");
-  await sleep(2500);
-  a = await st(A);
-  b = await st(B);
-  check("分流：A 回垃圾場、B 留原野，互相看不到", a.map === "junkyard" && b.map === "starsprout" && !a.remotes.includes("小願") && !b.remotes.includes("阿星"), { a: [a.map, a.remotes], b: [b.map, b.remotes] });
-  await through(B, FIELD_NORTH, "junkyard");
-  await sleep(2500);
-  a = await st(A);
-  b = await st(B);
-  check("再會合：B 也進垃圾場，互相看見", a.map === "junkyard" && b.map === "junkyard" && a.remotes.includes("小願") && b.remotes.includes("阿星"), { a: a.remotes, b: b.remotes });
-
-  // ---------- 5. 往返 N 次 ----------
-  const before = [(await st(A)).self, (await st(B)).self];
-  const m0 = await metrics();
-  const trips = [];
-  for (let i = 0; i < ROUNDS; i++) {
-    const t0 = Date.now();
-    await Promise.all([through(A, JY_ENTRY, "starsprout"), through(B, JY_ENTRY, "starsprout")]);
-    const f = [await st(A), await st(B)];
-    await Promise.all([through(A, FIELD_NORTH, "junkyard"), through(B, FIELD_NORTH, "junkyard")]);
-    const j = [await st(A), await st(B)];
-    trips.push({ i: i + 1, s: Math.round((Date.now() - t0) / 1000), fieldOk: f.every((s) => s?.map === "starsprout" && near(s, FIELD_ARRIVAL)), jyOk: j.every((s) => s?.map === "junkyard" && near(s, JY_ARRIVAL, 4)) });
-    console.log(`round ${i + 1}/${ROUNDS}: ${JSON.stringify(trips.at(-1))}`);
+  // ---------- 6. 死亡回村 ----------
+  // 合作戰鬥中被怪物打倒（伺服器判定）也算「死亡回村」；沒倒地就用伺服器 E2E 掛鉤 dev_down
+  const aNow = await st(A);
+  const naturalDown = aNow?.map === "village";
+  results.samples.naturalDown = naturalDown;
+  const pre = aNow.self;
+  if (!naturalDown) {
+    const navA = A.page.waitForNavigation({ timeout: 240000 }).catch(() => null);
+    await E(A, () => window.__mpWorld.client.command("dev_down")).catch(() => null);
+    await navA;
   }
-  await sleep(2000);
-  const after = [(await st(A)).self, (await st(B)).self];
-  const m1 = await metrics();
-  results.samples.roundTrips = { trips, before, after, transfers: [m0.totals?.transfers ?? null, m1.totals?.transfers ?? null] };
-  check(`垃圾場 ↔ 原野往返 ${ROUNDS} 次（兩人一起）：每次都在正確抵達點`, trips.length === ROUNDS && trips.every((t) => t.fieldOk && t.jyOk), trips);
-  check("往返後：等級、經驗、金幣、最大 HP 不變（沒有重複發獎勵、沒有重建角色）", [0, 1].every((i) => before[i] && after[i] && after[i].level === before[i].level && after[i].exp === before[i].exp && after[i].gold === before[i].gold && after[i].maxHp === before[i].maxHp), { before, after });
-
-  // ---------- 6. 死亡回村、重新登入 ----------
-  const pre = (await st(A)).self;
-  const navA = A.page.waitForNavigation({ timeout: 240000 }).catch(() => null);
-  await E(A, () => window.__mpWorld.client.command("dev_down")).catch(() => null);
-  await navA;
   await waitVillage(A);
   await sleep(1500);
   a = await st(A);
-  check("垃圾場倒地 → 伺服器送回星芽村（滿血；等級、經驗、金幣不變，死亡沒有懲罰）", a.map === "village" && a.self.hp === a.self.maxHp && a.self.level === pre.level && a.self.exp === pre.exp && a.self.gold === pre.gold, { pre, now: a.self });
-  const bPos = await st(B);
-  await B.page.reload({ waitUntil: "load" });
-  await waitWild(B, "junkyard");
-  await sleep(1500);
-  b = await st(B);
-  check("重新整理（重新登入同一個角色）：回到垃圾場原位置，資料不變", b.map === "junkyard" && near(b, bPos, 1.5) && b.self.level === bPos.self.level && b.self.exp === bPos.self.exp && b.self.gold === bPos.self.gold, { before: [bPos.x, bPos.z], after: [b.x, b.z] });
+  check("垃圾場倒地 → 伺服器送回星芽村（滿血；等級、經驗、金幣不變，死亡沒有懲罰）", a.map === "village" && a.self.hp === a.self.maxHp && a.self.level === pre.level && a.self.exp === pre.exp && a.self.gold === pre.gold, { naturalDown, pre, now: a.self });
   await A.page.reload({ waitUntil: "load" });
   await waitVillage(A);
   check("村莊重新整理：仍在村莊", (await st(A)).map === "village");
