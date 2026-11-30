@@ -13,6 +13,7 @@ import { propColliders, propExclusions } from "../../src/maps/starsprout/props.t
 import { buildVegetation, VEG_HQ } from "../../src/maps/starsprout/vegetation.ts";
 import { VILLAGE_SOUTH_PORTAL, FIELD_CAMP_PORTAL } from "../../src/game/worldPortals.ts";
 import type { MapId } from "./protocol.ts";
+import type { Occluder } from "./reach.ts";
 import { JY_ARENA, jyWalkable } from "./junkyardArena.ts";
 
 export interface SpawnPoint {
@@ -42,6 +43,8 @@ export interface MapAuthority {
   readonly portals: readonly PortalRule[];
   /** Stage 8.4：原野的地形判定（Claude A FieldTerrainQuery：擊退、技能位移不穿過岩石、溪流、邊界） */
   readonly terrainQuery?: FieldTerrainQuery;
+  /** Stage 8.7R3：會擋住攻擊視線的碰撞物（牆、建築、柱子；樹木、小道具不算）。沒有＝不檢查碰撞視線 */
+  readonly occluders?: readonly Occluder[];
 }
 
 function villageAuthority(): MapAuthority {
@@ -81,6 +84,8 @@ function starsproutAuthority(given?: { terrain: StarsproutTerrain; colliders: re
     },
     portals: [{ id: p.id, x: p.x, z: p.z, triggerR: p.triggerR, armR: p.triggerR + 1, to: { map: p.to.map, x: p.to.x, z: p.to.z, yaw: p.to.yaw } }],
     terrainQuery: new FieldTerrainQuery(terrain, colliders),
+    // Stage 8.7R3：視線阻隔只用遺跡的石柱與拱門（樹木、草叢、小道具不擋，原野既有戰鬥不變）
+    occluders: MAP_COLLIDERS.filter((c) => c.kind === "pillar" || c.kind === "arch").map((c, i) => ({ kind: "circle" as const, x: c.x, z: c.z, r: c.r, id: `${c.kind}-${i}` })),
   };
 }
 
@@ -101,6 +106,7 @@ function junkyardTestAuthority(): MapAuthority {
     },
     portals: [],
     terrainQuery: new FieldTerrainQuery({ walkable: jyWalkable }, colliders),
+    occluders: JY_ARENA.rocks.map((r, i) => ({ kind: "circle" as const, x: r.x, z: r.z, r: r.r, id: `rock-${i}` })),
   };
 }
 
@@ -110,6 +116,7 @@ const cache = new Map<MapId, MapAuthority>();
 export function getMap(id: MapId): MapAuthority {
   let m = cache.get(id);
   if (!m) {
+    if (id === "junkyard") throw new Error("星廢垃圾場正式地圖尚未載入（需要 MP_JUNKYARD_MAP=official）");
     m = id === "village" ? villageAuthority() : id === "jytest" ? junkyardTestAuthority() : starsproutAuthority();
     cache.set(id, m);
   }
@@ -117,12 +124,23 @@ export function getMap(id: MapId): MapAuthority {
 }
 
 /**
- * Stage 8.7R2：測試場景 jytest 換成另一份權威資料（B 的正式垃圾場，見 server/junkyard/officialMap.ts）；傳 null 還原成 80 m 測試平地。
- * 注意：快取是整個程序共用的；同一個程序裡的所有伺服器都會看到同一份 jytest。
+ * Stage 8.8：原野北端 → 星廢垃圾場的傳送門（B 的 FIELD_NORTH_PORTAL）。null＝移除（預設沒有）。
+ * 只有伺服器開放垃圾場（MP_JUNKYARD_OPEN）時才加上；房間每格讀取同一個陣列，所以立即生效。
  */
-export function registerJytest(m: MapAuthority | null): void {
-  if (m) cache.set("jytest", m);
-  else cache.delete("jytest");
+export const FIELD_NORTH_ID = "field-north";
+export function setFieldNorthPortal(rule: PortalRule | null): void {
+  const list = getMap("starsprout").portals as PortalRule[];
+  for (let i = list.length - 1; i >= 0; i--) if (list[i]!.id === (rule?.id ?? FIELD_NORTH_ID)) list.splice(i, 1);
+  if (rule) list.push(rule);
+}
+
+/**
+ * Stage 8.7R3：星廢垃圾場正式地圖（B 的權威資料，見 server/junkyard/officialMap.ts）。傳 null 取消登記。
+ * 注意：快取是整個程序共用的；同一個程序裡的所有伺服器都會看到同一份。
+ */
+export function registerJunkyard(m: MapAuthority | null): void {
+  if (m) cache.set("junkyard", m);
+  else cache.delete("junkyard");
 }
 
 /**
@@ -133,5 +151,5 @@ export function registerStarsprout(terrain: StarsproutTerrain, colliders: readon
   cache.set("starsprout", starsproutAuthority({ terrain, colliders }));
 }
 
-export const MAP_IDS: readonly MapId[] = ["village", "starsprout", "jytest"];
-export const isMapId = (v: unknown): v is MapId => v === "village" || v === "starsprout" || v === "jytest";
+export const MAP_IDS: readonly MapId[] = ["village", "starsprout", "jytest", "junkyard"];
+export const isMapId = (v: unknown): v is MapId => v === "village" || v === "starsprout" || v === "jytest" || v === "junkyard";

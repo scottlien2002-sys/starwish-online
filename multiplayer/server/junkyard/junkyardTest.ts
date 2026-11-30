@@ -120,8 +120,39 @@ export function jySpec(a: JyAnim): RiggedMonsterSpec {
   });
 }
 
-export function jyDefinition(a: JyAnim): MonsterDefinition {
+/**
+ * Stage 8.7R3：怪物 AI 規則的來源（使用者 2026-11-29 決定）
+ * - 偵測距離（aggroRange）、追擊距離（leashRange）、攻擊距離（attackRange）、主動／被動（aggressive）、巡邏半徑：**怪物資料**
+ *   （這裡＝JY_TEST_PARAMS 測試參數；正式值由 A 定案）。
+ * - 出生位置、活動區域、特殊區域限制（Boss 戰鬥場）：**地圖資料**（B 的 monsterSpawnPoints／arena，見 officialMap.ts）。
+ *   B 表中每區的 leash、aggroR 不作為數值來源。
+ * - 特殊怪物、Boss 的個別覆寫：JY_BEHAVIOR_OVERRIDES（依怪物編號）。**目前沒有任何確定的覆寫值，所以是空的。**
+ */
+export type JyBehaviorKey = "aggroRange" | "attackRange" | "leashRange" | "aggressive" | "patrolRadius";
+export type JyBehaviorOverride = Partial<Pick<MonsterDefinition, JyBehaviorKey>>;
+export const JY_BEHAVIOR_OVERRIDES: Readonly<Record<string, JyBehaviorOverride>> = Object.freeze({});
+
+/** 最後採用的 AI 規則與每一項的來源（monster＝怪物資料、override＝個別覆寫、default＝A 的框架預設） */
+export function jyBehaviorOf(code: string, overrides: Readonly<Record<string, JyBehaviorOverride>> = JY_BEHAVIOR_OVERRIDES): { values: Required<JyBehaviorOverride>; source: Record<JyBehaviorKey, "monster" | "override" | "default"> } {
+  const t = JY_TEST_PARAMS[code]!;
+  const o = overrides[code] ?? {};
+  const base = { aggroRange: t.aggroRange, attackRange: t.attackRange, aggressive: true };
+  const aggro = o.aggroRange ?? base.aggroRange;
+  const values: Required<JyBehaviorOverride> = {
+    aggroRange: aggro,
+    attackRange: o.attackRange ?? base.attackRange,
+    aggressive: o.aggressive ?? base.aggressive,
+    // A 的 MonsterBrain 預設：leash＝aggro × 2.5、巡邏半徑 3 m
+    leashRange: o.leashRange ?? aggro * 2.5,
+    patrolRadius: o.patrolRadius ?? 3,
+  };
+  const src = (k: JyBehaviorKey, fromMonster: boolean): "monster" | "override" | "default" => (o[k] !== undefined ? "override" : fromMonster ? "monster" : "default");
+  return { values, source: { aggroRange: src("aggroRange", true), attackRange: src("attackRange", true), aggressive: src("aggressive", true), leashRange: src("leashRange", false), patrolRadius: src("patrolRadius", false) } };
+}
+
+export function jyDefinition(a: JyAnim, overrides: Readonly<Record<string, JyBehaviorOverride>> = JY_BEHAVIOR_OVERRIDES): MonsterDefinition {
   const t = JY_TEST_PARAMS[a.code]!;
+  const o = overrides[a.code] ?? {};
   return {
     monsterId: a.monsterId,
     name: a.label.slice(5),
@@ -145,8 +176,11 @@ export function jyDefinition(a: JyAnim): MonsterDefinition {
     provisional: true,
     testOnly: true,
     note: JY_TEST_NOTE,
+    // 個別覆寫最後套用（沒有覆寫＝怪物資料）
+    ...pickDefined(o),
   };
 }
+const pickDefined = (o: JyBehaviorOverride): JyBehaviorOverride => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as JyBehaviorOverride;
 
 // ---------------- 測試場景 jytest ----------------
 export { JY_ARENA } from "../../shared/junkyardArena.ts";

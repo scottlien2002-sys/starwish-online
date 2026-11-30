@@ -381,6 +381,8 @@ async function scenario(n: number) {
     // Stage 8.7R：重複傷害／死亡／經驗（整段測試、每位機器人）與伺服器內部累積（第一筆 vs 最後一筆取樣）
     duplicates: { hits: sum((s) => s.dupHits), dies: sum((s) => s.dupDies), exp: sum((s) => s.dupExp), hitsSeen: sum((s) => s.hitKeys.size), diesSeen: sum((s) => s.dieKeys.size), expEvents: sum((s) => s.expKeys.size) },
     internal: { first: internalOf(samples[0]), last: internalOf(final), killsSettled: combatOf(final)?.killsSettled ?? null, duplicateKillsBlocked: combatOf(final)?.duplicateKillsBlocked ?? null, duplicateHitsBlocked: combatOf(final)?.duplicateHitsBlocked ?? null },
+    // Stage 8.7R3：因高度或視線打不到的次數（施放／命中／怪物攻擊／Boss／選目標 × 原因）；地圖活動區域拉回次數
+    reach: { blocked: (combatOf(final) as unknown as { reachBlocked?: Record<string, number> })?.reachBlocked ?? {}, attacksAccepted: combatOf(final)?.attacksAccepted ?? null, hitsResolved: combatOf(final)?.hitsResolved ?? null, areaClamped: combatOf(final)?.areaClamped ?? 0 },
     slowTicks: (final as unknown as { slowTicks?: unknown[] })?.slowTicks ?? [],
     loopDelayMs: (final as unknown as { loopDelayMs?: unknown })?.loopDelayMs ?? null,
     gcRecent: (final as unknown as { gcRecent?: unknown })?.gcRecent ?? null,

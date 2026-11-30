@@ -4,7 +4,7 @@ name: Multiplayer Stage 8 (Claude D)
 # - server：伺服器／網路層測試（型別、單元、整合、WSS、PostgreSQL、2D 雙人頁）
 # - game：正式 3D 遊戲（單機回歸＋3D 雙人 E2E，Chromium＋WebKit）
 # - Stage 8.5：不部署 Render、不新增 GitHub Pages 預覽（部署與公開網址驗證步驟已移除；8.4 的 /preview-mp84/ 不受影響）
-# - 測試結果推到 results/mp85-* 分支（JSON＋截圖），方便查看
+# - 測試結果推到 results/mp85-* 分支（JSON＋截圖），方便查看；重新執行（re-run）時名稱加 -a<次數>，一般推送不覆蓋第一次的結果
 # concurrency 依分支分開，不會取消其他人的 CI；不碰 main。
 on:
   push:
@@ -140,18 +140,38 @@ jobs:
             node --test --test-reporter=tap --test-concurrency=1 tests/cooldown-sync.test.ts | tee reports/cooldown/cooldown-sync-$i.txt
             cp test-results/cooldown-sync.json reports/cooldown/cooldown-sync-$i.json
           done
-      - name: Stage 8.7R2 official junkyard map from Claude B (read-only worktree of dev/junkyard-toon; hashes, 60 spawns, server movement)
+      - name: Stage 8.7R2/8.7R3/8.8 official junkyard map from Claude B + attack height / line of sight + three-map cross-map (read-only worktree of dev/junkyard-toon)
         run: |
           set -o pipefail
           mkdir -p reports/junkyard-official
+          node --test --test-reporter=tap --test-concurrency=1 tests/reach.test.ts | tee reports/junkyard-official/reach.txt
+          cp test-results/reach.json reports/junkyard-official/
           git fetch --no-tags --depth=1 origin +refs/heads/dev/junkyard-toon:refs/remotes/origin/dev/junkyard-toon
           git worktree add --detach "$RUNNER_TEMP/b-junkyard" origin/dev/junkyard-toon
           git -C "$RUNNER_TEMP/b-junkyard" rev-parse HEAD | tee reports/junkyard-official/b-commit.txt
-          MP_JUNKYARD_SRC="$RUNNER_TEMP/b-junkyard/src/maps/junkyard" node --test --test-reporter=tap --test-concurrency=1 tests/junkyard-official.test.ts | tee reports/junkyard-official/junkyard-official.txt
-          cp test-results/junkyard-official.json reports/junkyard-official/
-          # 被標成 skip 不算通過
-          grep -q '^# skipped 0' reports/junkyard-official/junkyard-official.txt
+          for t in junkyard-official height-combat crossmap; do
+            MP_JUNKYARD_SRC="$RUNNER_TEMP/b-junkyard/src/maps/junkyard" node --test --test-reporter=tap --test-concurrency=1 tests/$t.test.ts | tee reports/junkyard-official/$t.txt
+            cp test-results/$t.json reports/junkyard-official/
+            # 被標成 skip 不算通過
+            grep -q '^# skipped 0' reports/junkyard-official/$t.txt
+          done
           git worktree remove --force "$RUNNER_TEMP/b-junkyard"
+          # Stage 8.8：B dev/world-links-88（原野北端抵達點改為 (5.5, 80.5)）。分支存在才跑，唯讀
+          if git fetch --no-tags --depth=1 origin +refs/heads/dev/world-links-88:refs/remotes/origin/dev/world-links-88; then
+            git worktree add --detach "$RUNNER_TEMP/b-links" origin/dev/world-links-88
+            git -C "$RUNNER_TEMP/b-links" rev-parse HEAD | tee reports/junkyard-official/b-links-commit.txt
+            for t in junkyard-official crossmap; do
+              MP_JUNKYARD_SRC="$RUNNER_TEMP/b-links/src/maps/junkyard" node --test --test-reporter=tap --test-concurrency=1 tests/$t.test.ts | tee reports/junkyard-official/links88-$t.txt
+              cp test-results/$t.json reports/junkyard-official/links88-$t.json
+              grep -q '^# skipped 0' reports/junkyard-official/links88-$t.txt
+            done
+            git worktree remove --force "$RUNNER_TEMP/b-links"
+          fi
+      - name: Stage 8.8 duplicate login (A's replaced-session test; memory store here, PostgreSQL in the DB step)
+        run: |
+          set -o pipefail
+          node --test --test-reporter=tap --test-concurrency=1 tests/replaced-session.test.ts | tee reports/replaced-session.txt
+          cp test-results/replaced-session.json reports/
       - name: WSS test (self-signed TLS)
         run: npm run test:wss
       - name: PostgreSQL schema / atomicity / server restart persistence
@@ -170,7 +190,7 @@ jobs:
           cd /tmp/res
           git init -q -b r && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "mp85 server results ${GITHUB_SHA::7}"
-          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/results/mp85-server-${GITHUB_RUN_ID}"
+          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/results/mp85-server-${GITHUB_RUN_ID}$([ "${GITHUB_RUN_ATTEMPT:-1}" = 1 ] || echo "-a${GITHUB_RUN_ATTEMPT}")"
 
   # Stage 8.7R 穩定性：40 人連續 15 分鐘（垃圾場測試場景，含 Boss）、20 人連續 30 分鐘（星芽原野）。各自一台機器並行，不影響其他工作
   stability:
@@ -215,7 +235,7 @@ jobs:
           cd /tmp/res
           git init -q -b r && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "mp87r stability ${{ matrix.id }} ${GITHUB_SHA::7}"
-          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/results/mp87r-${{ matrix.id }}-${GITHUB_RUN_ID}"
+          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/results/mp87r-${{ matrix.id }}-${GITHUB_RUN_ID}$([ "${GITHUB_RUN_ATTEMPT:-1}" = 1 ] || echo "-a${GITHUB_RUN_ATTEMPT}")"
 
   # C 部門共用資產交接（Claude C，2026-11-28）：preview-mp81／mp82 的 12 個 C 檔改指向 /shared-assets/v1/。
   # 只在測試機上模擬 gh-pages（不推送 gh-pages、不部署），用 8.1／8.2 當時的程式與 E2E 做回歸：
@@ -292,7 +312,7 @@ jobs:
           cd /tmp/res
           git init -q -b r && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "mp85 pages c-migration results ${GITHUB_SHA::7}"
-          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/results/mp85-pages-${GITHUB_RUN_ID}"
+          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/results/mp85-pages-${GITHUB_RUN_ID}$([ "${GITHUB_RUN_ATTEMPT:-1}" = 1 ] || echo "-a${GITHUB_RUN_ATTEMPT}")"
       - name: Fail if tests failed
         if: steps.e2e.outcome != 'success'
         run: exit 1
@@ -349,6 +369,9 @@ jobs:
         continue-on-error: true
         env:
           MP_E2E_VIDEO: "1"
+          # Stage 8.8：斷線檢查前讓 A、B 確定倒地一次（伺服器 E2E 掛鉤，只在資料區 test），驗證「回村 → 走回原野」
+          MP_E2E_HOOKS: "1"
+          MP_E2E_FORCE_DOWN: "A,B"
         run: node tests/e2e/run-mp-e2e.mjs dist chromium
       - name: Co-op demo video (A desktop + B iPhone side by side)
         if: always()
@@ -398,7 +421,7 @@ jobs:
           cd /tmp/res
           git init -q -b r && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "mp85 game results ${GITHUB_SHA::7}"
-          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/results/mp85-game-${GITHUB_RUN_ID}"
+          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/results/mp85-game-${GITHUB_RUN_ID}$([ "${GITHUB_RUN_ATTEMPT:-1}" = 1 ] || echo "-a${GITHUB_RUN_ATTEMPT}")"
       - name: Fail if tests failed
         if: steps.mpchromium.outcome != 'success' || steps.mpwebkit.outcome != 'success' || steps.mpn75.outcome != 'success' || steps.world.outcome != 'success' || steps.migrate.outcome != 'success'
         run: exit 1

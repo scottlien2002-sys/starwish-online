@@ -40,7 +40,8 @@ function toRecord(r: Row): CharacterRecord {
     exp: num(r.exp),
     gold: num(r.gold),
     equipment: r.equipment && typeof r.equipment === "object" ? { ...(r.equipment as Record<string, string>) } : {},
-    map: (r.map_id === "starsprout" ? "starsprout" : "village") as MapId,
+    // Stage 8.8：junkyard 也可以存（伺服器沒開放時由 GameServer 改回村莊）
+    map: (r.map_id === "starsprout" || r.map_id === "junkyard" ? r.map_id : "village") as MapId,
     x: numOrNull(r.x),
     z: numOrNull(r.z),
     yaw: num(r.yaw ?? 0),

@@ -101,7 +101,7 @@ function input(): { x: number; z: number } {
 }
 
 // ---------------- 地圖底圖（直接用伺服器同一份合法區域判定繪製） ----------------
-const BOUNDS: Record<MapId, number> = { village: 58, starsprout: 100, jytest: 42 };
+const BOUNDS: Record<MapId, number> = { village: 58, starsprout: 100, jytest: 42, junkyard: 140 };
 const mapImages = new Map<MapId, HTMLCanvasElement>();
 function mapImage(id: MapId): HTMLCanvasElement {
   let c = mapImages.get(id);

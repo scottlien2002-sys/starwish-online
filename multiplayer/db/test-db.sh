@@ -35,6 +35,11 @@ check "舊 version 寫入被拒" "$("${DB[@]}" -c "SELECT coalesce(save_position
 E2=$("${DB[@]}" -c "SELECT acquire_character_lock('$A','srv-2','30 seconds')")
 check "被搶走工作階段鎖的舊連線寫入被拒" "$("${DB[@]}" -c "SELECT coalesce(save_position('$A',2,$E1,'village',9,9,0)::text,'rejected')")" rejected
 check "新連線（新 epoch）可寫入" "$("${DB[@]}" -c "SELECT save_position('$A',2,$E2,'starsprout',3,4,0)")" 3
+# Stage 8.8：地圖代碼放寬到 junkyard（舊的 CHECK 已被換成 v2）；不認識的地圖仍然被拒
+check "可以存星廢垃圾場位置（junkyard）" "$("${DB[@]}" -c "SELECT save_position('$A',3,$E2,'junkyard',0,-124,0)")" 4
+check "不認識的地圖代碼被資料庫拒絕" "$("${DB[@]}" -c "SELECT save_position('$A',4,$E2,'moon',0,0,0)" 2>&1 | grep -c 'violates check constraint')" 1
+check "地圖限制只有一條（v2）" "$("${DB[@]}" -c "SELECT count(*) FROM pg_constraint WHERE conrelid='characters'::regclass AND contype='c' AND pg_get_constraintdef(oid) LIKE '%map_id%'")" 1
+check "再套用一次 schema.sql 不出錯（伺服器每次啟動都會套用）" "$("${DB[@]}" -f "$tmp/schema.sql" >/dev/null 2>&1 && echo ok)" ok
 
 # 金幣：冪等＋不可為負
 check "加 100 金幣" "$("${DB[@]}" -c "SELECT change_gold('req-gold-0001','$A',100,'test')->>'balance'")" 100
@@ -71,6 +76,13 @@ else
   check "多人伺服器 PostgreSQL 接入測試（tests/pg.test.ts）" "$(grep -E '^not ok|error' "$tmp/pg-node.txt" | head -3 | tr '\n' ' ')" ok
 fi
 grep -E "^# (pass|fail)" "$tmp/pg-node.txt" || tail -20 "$tmp/pg-node.txt"
+# Stage 8.8：重複登入（A 的測試）改用 PostgreSQL：舊工作階段鎖不能寫入，與記憶體版相同
+if DATABASE_URL="postgres://postgres@127.0.0.1:55432/starwish_mp" node --test --test-concurrency=1 "$here/../tests/replaced-session.test.ts" > "$tmp/pg-replaced.txt" 2>&1 && grep -q "^# skipped 0" "$tmp/pg-replaced.txt"; then
+  check "重複登入在 PostgreSQL 上（tests/replaced-session.test.ts）" ok ok
+else
+  check "重複登入在 PostgreSQL 上（tests/replaced-session.test.ts）" "$(grep -E '^not ok|error' "$tmp/pg-replaced.txt" | head -3 | tr '\n' ' ')" ok
+fi
+grep -E "^# (pass|fail)" "$tmp/pg-replaced.txt" || tail -20 "$tmp/pg-replaced.txt"
 as_pg "$PGBIN/pg_ctl" -D "$tmp/data" stop -m fast >/dev/null
 rm -rf "$tmp"
 echo "$pass passed, $fail failed"

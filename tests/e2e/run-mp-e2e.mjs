@@ -432,30 +432,63 @@ try {
   await shot(A, "05_field_coop_kill_A");
   // 伺服器判定 B 被怪物打倒（B 傷害最高 → 怪物反擊 B，屬正常規則；CI 畫面很慢時戰鬥拉長就會發生）
   // → B 在村莊復活：等 B 上線後走回原野，回程路線重新記錄
-  const bInField = async () => (await B.page.evaluate(() => window.__mpWorld?.client?.stats?.map ?? "reloading").catch(() => "reloading")) === "starsprout";
-  async function ensureBInField(when) {
-    // 倒地中（還在原野、3 秒後回村）：等它回村再處理
+  const inField = async (P) => (await P.page.evaluate(() => window.__mpWorld?.client?.stats?.map ?? "reloading").catch(() => "reloading")) === "starsprout";
+  const bInField = () => inField(B);
+  /**
+   * 斷線、重生等檢查需要兩人都在原野。慢速 CI（1～5 FPS）上合作戰拖到 2 分鐘以上時，A 或 B 可能被怪物打倒、由伺服器送回村莊：
+   * 倒地中先等它回村，再走南門回到原野。Stage 8.7R3：A 也一起確認（之前只處理 B，A 回村時兩人在不同地圖，斷線檢查必定失敗）。
+   */
+  async function bringBack(P, who, when) {
     for (let i = 0; i < 80; i++) {
-      const down = await B.page.evaluate(() => !!(window.__mpWorld?.client?.down || window.__mpWorld?.client?.self?.down)).catch(() => false);
-      if (!down || !(await bInField())) break;
+      const down = await P.page.evaluate(() => !!(window.__mpWorld?.client?.down || window.__mpWorld?.client?.self?.down)).catch(() => false);
+      if (!down || !(await inField(P))) break;
       await sleep(500);
     }
-    if (await bInField()) return;
-    ((results.samples.bDownedByServer ??= [])).push({ when, monsterHits: fldB.monsterHitsTaken });
-    B.recording = false;
-    await waitVillage(B);
-    await toSouth(B);
-    await waitField(B);
-    fb = await finfo(B);
-    for (let i = 0; i < 40 && !fb; i++) {
-      await sleep(250);
-      fb = await finfo(B).catch(() => null);
+    if (await inField(P)) return false;
+    ((results.samples.downedByServer ??= [])).push({ who, when, monsterHits: who === "B" ? fldB.monsterHitsTaken : fldA.monsterHitsTaken });
+    if (who === "B") ((results.samples.bDownedByServer ??= [])).push({ when, monsterHits: fldB.monsterHitsTaken });
+    P.recording = false;
+    await waitVillage(P);
+    // Stage 8.8：CI 畫面只有 1～2 FPS 時，一次 300 秒走不到南門（CI 46276674433：B 停在半路）。
+    // 還在村莊就從目前位置重新規劃、繼續走（最多 3 次）；換頁中（null）先等它載完
+    for (let k = 0; k < 3; k++) {
+      await toSouth(P);
+      const map = await P.page.evaluate(() => window.__starwishWorld?.map ?? null).catch(() => null);
+      if (map !== "village" || !(await vinfo(P).catch(() => null))) break;
+      ((results.samples.walkRetries ??= [])).push({ who, when, attempt: k + 1 });
     }
-    B.trail = [{ x: -56, z: -64 }, { x: fb.pos[0], z: fb.pos[2] }];
-    B.recording = true;
-    // Stage 8.7：A 這時也可能正在換頁（被打倒回村）→ finfo(A) 是 null，當作「還沒看到」繼續等（8.6R／8.7 CI 的 TypeError）
+    await waitField(P);
+    let f = await finfo(P);
+    for (let i = 0; i < 40 && !f; i++) {
+      await sleep(250);
+      f = await finfo(P).catch(() => null);
+    }
+    P.trail = [{ x: -56, z: -64 }, { x: f.pos[0], z: f.pos[2] }];
+    P.recording = true;
+    return true;
+  }
+  // Stage 8.8：E2E 強制倒地（MP_E2E_FORCE_DOWN=A,B；伺服器要 MP_E2E_HOOKS=1）——在斷線檢查前讓玩家倒地，
+  // 確定觸發「倒地 → 回村 → 走回原野」的處理（8.7R3 修正後 CI 一直沒有實際觸發）
+  const FORCE_DOWN = (process.env.MP_E2E_FORCE_DOWN ?? "").split(",").map((x) => x.trim()).filter((x) => x === "A" || x === "B");
+  async function forceDown(P, who, when) {
+    await P.page.evaluate(() => window.__mpWorld.client.command("dev_down")).catch(() => null);
+    let down = false;
+    for (let i = 0; i < 40 && !down; i++) {
+      await sleep(250);
+      down = await P.page.evaluate(() => !!(window.__mpWorld?.client?.down || window.__mpWorld?.client?.self?.down)).catch(() => false) || !(await inField(P));
+    }
+    ((results.samples.forcedDown ??= [])).push({ who, when, down });
+  }
+  async function ensureBInField(when) {
+    if (when === "before-reconnect") for (const who of FORCE_DOWN) await forceDown(who === "A" ? A : B, who, when);
+    await bringBack(B, "B", when);
+    await bringBack(A, "A", when);
+    fb = (await finfo(B).catch(() => null)) ?? fb;
+    // A、B 都在原野之後，等 A 看到 B（換頁中 finfo 是 null，當作「還沒看到」繼續等）
     for (let i = 0; i < 100 && !(await finfo(A).catch(() => null))?.mp?.remotes?.some((r) => r.id === fb?.mp?.pid && r.loaded); i++) await sleep(300);
     await B.page.waitForFunction(() => window.__mpWorld?.client?.state === "online", null, { timeout: 60000 });
+    await A.page.waitForFunction(() => window.__mpWorld?.client?.state === "online", null, { timeout: 60000 });
+    fa = (await finfo(A).catch(() => null)) ?? fa;
   }
   // ---------- 掉落物：伺服器產生（UUID、歸屬＝傷害最高者）；歸屬者靠近自動撿（伺服器判定） ----------
   const m0 = await metrics();
@@ -507,6 +540,10 @@ try {
   })());
   void mHits;
   await ensureBInField("before-reconnect");
+  if (FORCE_DOWN.length) {
+    const back = results.samples.downedByServer ?? [];
+    check("E2E 強制倒地：倒地的玩家都由伺服器送回村莊、再走回原野（A、B 都會被帶回）", FORCE_DOWN.every((w) => results.samples.forcedDown?.some((f) => f.who === w && f.down) && back.some((d) => d.who === w && d.when === "before-reconnect")) && (await inField(A)) && (await inField(B)), { forced: results.samples.forcedDown, back });
+  }
   await B.page.waitForFunction(() => window.__mpWorld?.client?.state === "online", null, { timeout: 60000 });
   // ---------- 斷線重連（B） ----------
   // Stage 8.7：記下斷線前的重連次數 → 只等「這一次」的重連（8.6R 的重連不可見追蹤）

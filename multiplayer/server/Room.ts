@@ -9,6 +9,7 @@
  */
 import { INPUT_BUDGET_MAX_S, INPUT_QUEUE_MAX_STEPS, MOVE_SPEED, STEP } from "../shared/constants.ts";
 import { ANIM, toCm, toMrad, type CombatEvent, type MonTuple, type MonMeta, type ActKind, type AnimCode, type AppearanceWire, type Gender, type InputMsg, type MapId, type PlayerMeta, type PlayerTuple, type ServerMsg } from "../shared/protocol.ts";
+import type { Occluder } from "../shared/reach.ts";
 import { getMap, type MapAuthority, type PortalRule } from "../shared/maps.ts";
 import { stepMove, type MoveState } from "../shared/sim.ts";
 import type { PlayerView, RoomSystem, RoomView } from "./extensions.ts";
@@ -322,9 +323,16 @@ export class Room implements RoomView {
   terrainQuery() {
     return this.auth.terrainQuery;
   }
-  /** 伺服器不需要地形高度（怪物 y 不同步；客戶端貼地） */
-  ground(): number {
-    return 0;
+  /**
+   * Stage 8.7R3：伺服器可信的站立高度（地圖權威資料：B 的垃圾場含橋面／平台、A 的原野地形）。
+   * 攻擊高度判斷用；怪物 y 仍然不同步給客戶端（客戶端貼地），怪物 AI 只用水平距離。
+   */
+  ground(x: number, z: number): number {
+    return this.auth.ground(x, z);
+  }
+  /** Stage 8.7R3：會擋住攻擊視線的碰撞物 */
+  occluders(): readonly Occluder[] | undefined {
+    return this.auth.occluders;
   }
   players(): Iterable<ServerPlayer> {
     return this.byPid.values();
