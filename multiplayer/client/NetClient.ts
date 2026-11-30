@@ -544,6 +544,10 @@ export class NetClient {
           this.seq = m.ack;
         } else {
           this.pending = this.pending.filter((p) => p.seq > m.ack);
+          // Stage 8.8 Final（A 修正，請 D 審閱收入）：新頁面接回同一個角色（換地圖、重新整理）時，這個 NetClient 的序號是 0，
+          // 比伺服器的 ack 小 → 之後的輸入會被伺服器當成重複丟掉，角色要等序號追上 ack 才會動。序號從 ack 接續。
+          // 同一頁面斷線重連時 seq ≥ ack，不受影響（未確認的輸入照常重送）。
+          if (this.seq < m.ack) this.seq = m.ack;
         }
         this.sentUpTo = m.ack;
         this.applyAuthoritative(m.me, m.ack, true);

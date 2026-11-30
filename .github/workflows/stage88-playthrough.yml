@@ -73,3 +73,29 @@ jobs:
           git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "results/stage88-mp3-${{ matrix.browser }}-${GITHUB_RUN_ID}"
       - if: steps.mp.outcome != 'success'
         run: exit 1
+
+  server-resume:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: multiplayer
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Resume input sequence after page reload (A's fix) + duplicate login + cross-map
+        run: node --test --test-concurrency=1 tests/resume-seq.test.ts tests/replaced-session.test.ts
+      - name: Cross-map with the official junkyard open (D's test, A's integrated map data)
+        run: MP_JUNKYARD_MAP=official node --test --test-concurrency=1 tests/crossmap.test.ts tests/junkyard-official.test.ts
+      - name: Proof — the same test fails with the pre-fix NetClient (271a5940)
+        run: |
+          cp client/NetClient.ts /tmp/NetClient.fixed.ts
+          git show 271a5940:multiplayer/client/NetClient.ts > client/NetClient.ts
+          if node --test --test-concurrency=1 tests/resume-seq.test.ts; then echo "::error::pre-fix NetClient unexpectedly passed"; cp /tmp/NetClient.fixed.ts client/NetClient.ts; exit 1; fi
+          cp /tmp/NetClient.fixed.ts client/NetClient.ts
+          echo "pre-fix NetClient fails as expected (inputs dropped as duplicates after resume)"

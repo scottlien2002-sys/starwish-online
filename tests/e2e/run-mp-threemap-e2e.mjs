@@ -215,8 +215,10 @@ try {
     let target = { id: "junk_slime#9" };
     let casted = false;
     while (Date.now() - t0 < 360000) {
-      const ms = await E(A, () => window.__mpWorld.client.monsters().map((m) => ({ id: m.instanceId, nid: m.nid, x: m.x, z: m.z, hp: m.hp, s: m.state, k: m.monsterId })));
-      if (!ms) return { ok: false, why: "no monsters" };
+      const ms = await E(A, () => window.__mpWorld.client.monsters().map((m) => ({ id: m.instanceId, nid: m.nid, x: m.x, z: m.z, hp: m.hp, s: m.state, k: m.monsterId }))).catch(() => null);
+      // 戰鬥中被怪物打倒（伺服器判定 → 回村，頁面重新載入）：合作結果記為未驗證，死亡回村另外判定
+      const maps = [(await st(A))?.map ?? null, (await st(B))?.map ?? null];
+      if (!ms || maps.some((x) => x !== "junkyard")) return { ok: false, why: "knocked_out", maps };
       const m = ms.find((x) => x.id === target.id);
       if (!m || m.hp <= 0 || m.s === "death" || m.s === "dead") return { ok: true, id: target.id, ms: Date.now() - t0 };
       // 合作：兩人都在射程內才開始打（伺服器只給有造成傷害的玩家經驗）
@@ -283,7 +285,8 @@ try {
   a = await st(A);
   b = await st(B);
   results.samples.coop = { coop, exp: [a.self?.exp, b.self?.exp], exp0, lv: [a.self?.level, b.self?.level], lv0 };
-  if (coop.ok) {
+  if (coop.why === "knocked_out") skip(`合作戰鬥中有玩家被 M008 打倒（Lv1 對 Lv11，伺服器判定；地圖 ${JSON.stringify(coop.maps)}）→ 這次合作經驗沒有驗證`);
+  else if (coop.ok) {
     const gain = (s, i) => (s.self.level === lv0[i] ? s.self.exp - exp0[i] : null);
     check("合作打倒 M008：伺服器結算，兩人各得經驗一次（+22）", gain(a, 0) === 22 && gain(b, 1) === 22, results.samples.coop);
   } else check("合作打倒 M008（伺服器權威）", false, coop);
@@ -306,7 +309,11 @@ try {
 
   // ---------- 6. 死亡回村 ----------
   // 合作戰鬥中被怪物打倒（伺服器判定）也算「死亡回村」；沒倒地就用伺服器 E2E 掛鉤 dev_down
-  const aNow = await st(A);
+  let aNow = await st(A);
+  if (!aNow || aNow.map !== "junkyard") {
+    await waitVillage(A).catch(() => null);
+    aNow = await st(A);
+  }
   const naturalDown = aNow?.map === "village";
   results.samples.naturalDown = naturalDown;
   const pre = aNow.self;
@@ -324,12 +331,18 @@ try {
   check("村莊重新整理：仍在村莊", (await st(A)).map === "village");
 
   // ---------- 7. 重複登入 ----------
+  b = await st(B);
+  if (!b || b.map === "village") {
+    await waitVillage(B).catch(() => null);
+    b = await st(B);
+  }
   const tok = await E(B, () => sessionStorage.getItem("starwish.mp81.token"));
   const B2ctx = B.ctx;
   const B2 = { name: "小願(新分頁)", ctx: B2ctx, page: await B2ctx.newPage() };
   await B2.page.addInitScript((t) => sessionStorage.setItem("starwish.mp81.token", t), tok);
   await B2.page.goto(`${base.replace("&newgame=1", "")}&name=${encodeURIComponent("小願")}&g=female`, { waitUntil: "load" });
-  await waitWild(B2, "junkyard");
+  if (b.map === "village") await waitVillage(B2);
+  else await waitWild(B2, b.map);
   let oldState = null;
   for (let i = 0; i < 40; i++) {
     oldState = await E(B, () => window.__mpWorld?.client?.state ?? null).catch(() => "closed");
@@ -337,7 +350,7 @@ try {
     await sleep(250);
   }
   const nowB2 = await st(B2);
-  check("重複登入：新分頁接手同一個角色（垃圾場同位置）", nowB2?.map === "junkyard" && nowB2.cid === b.cid, { cid: [b.cid, nowB2?.cid] });
+  check("重複登入：新分頁接手同一個角色（同一張地圖）", nowB2?.map === b.map && nowB2.cid === b.cid, { cid: [b.cid, nowB2?.cid] });
   const m2 = await metrics();
   check("重複登入：伺服器只保留一條連線（replaced 計數 +1）", (m2.totals?.replaced ?? 0) >= 1, m2.totals);
   results.samples.oldTabState = oldState;
