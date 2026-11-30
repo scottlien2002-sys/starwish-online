@@ -1,0 +1,1824 @@
+{
+ "startedAt": "2026-11-30T04:12:14.642Z",
+ "note": "CI 軟體繪圖：不是 iPhone 實機",
+ "runs": [
+  {
+   "browser": "chromium",
+   "lod": "lite",
+   "checks": {
+    "M014 V1.1 載入：8 段動作（含 AttackCoreBlast）": {
+     "ok": true,
+     "detail": [
+      "Idle",
+      "Move",
+      "Run",
+      "Attack",
+      "Hurt",
+      "Death",
+      "Respawn",
+      "AttackCoreBlast"
+     ]
+    },
+    "胸口核心掛點可取得（Chest 骨＋偏移）": {
+     "ok": true,
+     "detail": [
+      -0.03,
+      2.68,
+      1.05
+     ]
+    },
+    "重拳震地（剛開始）：播 Attack，從 0 秒開始（0.1 秒後在 0.1 秒附近）": {
+     "ok": true,
+     "detail": {
+      "time": 0.1,
+      "frames": 6,
+      "ext": {
+       "name": "Attack",
+       "t": 0.1,
+       "frameT": 0.1,
+       "len": 2.5999999046325684
+      },
+      "extStats": {
+       "starts": 1,
+       "lastName": "Attack",
+       "lastFrom": 0.017,
+       "ignoredStateRestarts": 0
+      },
+      "clip": "idle",
+      "sync": {
+       "starts": 1,
+       "playFromOk": 1,
+       "playFromMissing": 0,
+       "cancels": 0,
+       "lastClip": "Attack",
+       "lastClipTime": 0.017,
+       "sync": {
+        "started": 1,
+        "duplicates": 0,
+        "ended": 0,
+        "cancelled": 0
+       },
+       "active": [
+        1
+       ],
+       "log": [
+        {
+         "bc": 1,
+         "skill": "M014_Slam",
+         "clip": "Attack",
+         "clipTime": 0.017,
+         "ago": 0.017
+        }
+       ]
+      },
+      "cancelStats": {
+       "cancels": 0,
+       "faded": 0,
+       "droppedEvents": 0
+      },
+      "active": [
+       {
+        "bc": 1,
+        "ago": 0.1
+       }
+      ],
+      "core": [
+       -0.03,
+       2.68,
+       1.05
+      ]
+     }
+    },
+    "同一個 bc 還在清單裡：不重播（開始次數不變、動作持續往前）": {
+     "ok": true,
+     "detail": {
+      "started": 1,
+      "t": 0.4,
+      "t0": 0.1
+     }
+    },
+    "播放中收到狀態機 attack：不從頭播（時間繼續）": {
+     "ok": true,
+     "detail": {
+      "before": 0.4,
+      "after": 0.45,
+      "ignored": 1
+     }
+    },
+    "斷線重連：清單清空後同一個 bc 再出現，動作從已過時間接上（不是 0 秒）": {
+     "ok": true,
+     "detail": {
+      "lastFrom": 0.55,
+      "elapsed": 0.65,
+      "t": 0.65,
+      "sync": {
+       "started": 2,
+       "duplicates": 0,
+       "ended": 0,
+       "cancelled": 1
+      }
+     }
+    },
+    "播完（2.6 秒）回到待機": {
+     "ok": true,
+     "detail": {
+      "ext": null,
+      "clip": "idle"
+     }
+    },
+    "晚加入 0.9 秒（魔導核心噴射）：播 AttackCoreBlast，從 0.9 秒開始": {
+     "ok": true,
+     "detail": {
+      "time": 3.267,
+      "frames": 196,
+      "ext": {
+       "name": "AttackCoreBlast",
+       "t": 0.917,
+       "frameT": 0.917,
+       "len": 3
+      },
+      "extStats": {
+       "starts": 3,
+       "lastName": "AttackCoreBlast",
+       "lastFrom": 0.917,
+       "ignoredStateRestarts": 1
+      },
+      "clip": "idle",
+      "sync": {
+       "starts": 3,
+       "playFromOk": 3,
+       "playFromMissing": 0,
+       "cancels": 0,
+       "lastClip": "AttackCoreBlast",
+       "lastClipTime": 0.917,
+       "sync": {
+        "started": 3,
+        "duplicates": 0,
+        "ended": 1,
+        "cancelled": 1
+       },
+       "active": [
+        2
+       ],
+       "log": [
+        {
+         "bc": 1,
+         "skill": "M014_Slam",
+         "clip": "Attack",
+         "clipTime": 0.017,
+         "ago": 0.017
+        },
+        {
+         "bc": 1,
+         "skill": "M014_Slam",
+         "clip": "Attack",
+         "clipTime": 0.55,
+         "ago": 0.55
+        },
+        {
+         "bc": 2,
+         "skill": "M014_CoreBlast",
+         "clip": "AttackCoreBlast",
+         "clipTime": 0.917,
+         "ago": 0.917
+        }
+       ]
+      },
+      "cancelStats": {
+       "cancels": 1,
+       "faded": 6,
+       "droppedEvents": 0
+      },
+      "active": [
+       {
+        "bc": 2,
+        "ago": 0.917
+       }
+      ],
+      "core": [
+       -0.03,
+       2.81,
+       0.76
+      ]
+     }
+    },
+    "晚加入：C 的 BossCastSync 給的動作時間＝已過時間 × 倍率": {
+     "ok": true,
+     "detail": {
+      "bc": 2,
+      "skill": "M014_CoreBlast",
+      "clip": "AttackCoreBlast",
+      "clipTime": 0.917,
+      "ago": 0.917
+     }
+    },
+    "晚加入的施放播完回待機（不會重頭再播一次）": {
+     "ok": true,
+     "detail": {
+      "ext": null,
+      "starts": 3
+     }
+    },
+    "倍率 1.25、已過 0.8 秒：動作從 1.0 秒開始": {
+     "ok": true,
+     "detail": {
+      "lastFrom": 1.02,
+      "t": 1.02
+     }
+    },
+    "bcancel：C 的取消淡出（cancels 增加、有特效淡出），清單沒有這個施放": {
+     "ok": true,
+     "detail": {
+      "before": {
+       "cancels": 1,
+       "faded": 6,
+       "droppedEvents": 0
+      },
+      "after": {
+       "cancels": 2,
+       "faded": 11,
+       "droppedEvents": 0
+      },
+      "active": []
+     }
+    },
+    "Boss 動作播放中死亡：中斷，改播死亡": {
+     "ok": true,
+     "detail": {
+      "ext": null,
+      "clip": "death"
+     }
+    },
+    "沒有 JavaScript 錯誤": {
+     "ok": true,
+     "detail": []
+    }
+   },
+   "errors": [],
+   "samples": {
+    "fresh": {
+     "time": 0.1,
+     "frames": 6,
+     "ext": {
+      "name": "Attack",
+      "t": 0.1,
+      "frameT": 0.1,
+      "len": 2.5999999046325684
+     },
+     "extStats": {
+      "starts": 1,
+      "lastName": "Attack",
+      "lastFrom": 0.017,
+      "ignoredStateRestarts": 0
+     },
+     "clip": "idle",
+     "sync": {
+      "starts": 1,
+      "playFromOk": 1,
+      "playFromMissing": 0,
+      "cancels": 0,
+      "lastClip": "Attack",
+      "lastClipTime": 0.017,
+      "sync": {
+       "started": 1,
+       "duplicates": 0,
+       "ended": 0,
+       "cancelled": 0
+      },
+      "active": [
+       1
+      ],
+      "log": [
+       {
+        "bc": 1,
+        "skill": "M014_Slam",
+        "clip": "Attack",
+        "clipTime": 0.017,
+        "ago": 0.017
+       }
+      ]
+     },
+     "cancelStats": {
+      "cancels": 0,
+      "faded": 0,
+      "droppedEvents": 0
+     },
+     "active": [
+      {
+       "bc": 1,
+       "ago": 0.1
+      }
+     ],
+     "core": [
+      -0.03,
+      2.68,
+      1.05
+     ]
+    },
+    "reconnect": {
+     "time": 0.65,
+     "frames": 39,
+     "ext": {
+      "name": "Attack",
+      "t": 0.65,
+      "frameT": 0.65,
+      "len": 2.5999999046325684
+     },
+     "extStats": {
+      "starts": 2,
+      "lastName": "Attack",
+      "lastFrom": 0.55,
+      "ignoredStateRestarts": 1
+     },
+     "clip": "idle",
+     "sync": {
+      "starts": 2,
+      "playFromOk": 2,
+      "playFromMissing": 0,
+      "cancels": 0,
+      "lastClip": "Attack",
+      "lastClipTime": 0.55,
+      "sync": {
+       "started": 2,
+       "duplicates": 0,
+       "ended": 0,
+       "cancelled": 1
+      },
+      "active": [
+       1
+      ],
+      "log": [
+       {
+        "bc": 1,
+        "skill": "M014_Slam",
+        "clip": "Attack",
+        "clipTime": 0.017,
+        "ago": 0.017
+       },
+       {
+        "bc": 1,
+        "skill": "M014_Slam",
+        "clip": "Attack",
+        "clipTime": 0.55,
+        "ago": 0.55
+       }
+      ]
+     },
+     "cancelStats": {
+      "cancels": 1,
+      "faded": 6,
+      "droppedEvents": 0
+     },
+     "active": [
+      {
+       "bc": 1,
+       "ago": 0.65
+      }
+     ],
+     "core": [
+      -0.03,
+      2.84,
+      0.8
+     ]
+    },
+    "late": {
+     "time": 3.267,
+     "frames": 196,
+     "ext": {
+      "name": "AttackCoreBlast",
+      "t": 0.917,
+      "frameT": 0.917,
+      "len": 3
+     },
+     "extStats": {
+      "starts": 3,
+      "lastName": "AttackCoreBlast",
+      "lastFrom": 0.917,
+      "ignoredStateRestarts": 1
+     },
+     "clip": "idle",
+     "sync": {
+      "starts": 3,
+      "playFromOk": 3,
+      "playFromMissing": 0,
+      "cancels": 0,
+      "lastClip": "AttackCoreBlast",
+      "lastClipTime": 0.917,
+      "sync": {
+       "started": 3,
+       "duplicates": 0,
+       "ended": 1,
+       "cancelled": 1
+      },
+      "active": [
+       2
+      ],
+      "log": [
+       {
+        "bc": 1,
+        "skill": "M014_Slam",
+        "clip": "Attack",
+        "clipTime": 0.017,
+        "ago": 0.017
+       },
+       {
+        "bc": 1,
+        "skill": "M014_Slam",
+        "clip": "Attack",
+        "clipTime": 0.55,
+        "ago": 0.55
+       },
+       {
+        "bc": 2,
+        "skill": "M014_CoreBlast",
+        "clip": "AttackCoreBlast",
+        "clipTime": 0.917,
+        "ago": 0.917
+       }
+      ]
+     },
+     "cancelStats": {
+      "cancels": 1,
+      "faded": 6,
+      "droppedEvents": 0
+     },
+     "active": [
+      {
+       "bc": 2,
+       "ago": 0.917
+      }
+     ],
+     "core": [
+      -0.03,
+      2.81,
+      0.76
+     ]
+    }
+   }
+  },
+  {
+   "browser": "chromium",
+   "lod": "hq",
+   "checks": {
+    "M014 V1.1 載入：8 段動作（含 AttackCoreBlast）": {
+     "ok": true,
+     "detail": [
+      "Idle",
+      "Move",
+      "Run",
+      "Attack",
+      "Hurt",
+      "Death",
+      "Respawn",
+      "AttackCoreBlast"
+     ]
+    },
+    "胸口核心掛點可取得（Chest 骨＋偏移）": {
+     "ok": true,
+     "detail": [
+      -0.03,
+      2.68,
+      1.05
+     ]
+    },
+    "重拳震地（剛開始）：播 Attack，從 0 秒開始（0.1 秒後在 0.1 秒附近）": {
+     "ok": true,
+     "detail": {
+      "time": 0.1,
+      "frames": 6,
+      "ext": {
+       "name": "Attack",
+       "t": 0.1,
+       "frameT": 0.1,
+       "len": 2.5999999046325684
+      },
+      "extStats": {
+       "starts": 1,
+       "lastName": "Attack",
+       "lastFrom": 0.017,
+       "ignoredStateRestarts": 0
+      },
+      "clip": "idle",
+      "sync": {
+       "starts": 1,
+       "playFromOk": 1,
+       "playFromMissing": 0,
+       "cancels": 0,
+       "lastClip": "Attack",
+       "lastClipTime": 0.017,
+       "sync": {
+        "started": 1,
+        "duplicates": 0,
+        "ended": 0,
+        "cancelled": 0
+       },
+       "active": [
+        1
+       ],
+       "log": [
+        {
+         "bc": 1,
+         "skill": "M014_Slam",
+         "clip": "Attack",
+         "clipTime": 0.017,
+         "ago": 0.017
+        }
+       ]
+      },
+      "cancelStats": {
+       "cancels": 0,
+       "faded": 0,
+       "droppedEvents": 0
+      },
+      "active": [
+       {
+        "bc": 1,
+        "ago": 0.1
+       }
+      ],
+      "core": [
+       -0.03,
+       2.68,
+       1.05
+      ]
+     }
+    },
+    "同一個 bc 還在清單裡：不重播（開始次數不變、動作持續往前）": {
+     "ok": true,
+     "detail": {
+      "started": 1,
+      "t": 0.4,
+      "t0": 0.1
+     }
+    },
+    "播放中收到狀態機 attack：不從頭播（時間繼續）": {
+     "ok": true,
+     "detail": {
+      "before": 0.4,
+      "after": 0.45,
+      "ignored": 1
+     }
+    },
+    "斷線重連：清單清空後同一個 bc 再出現，動作從已過時間接上（不是 0 秒）": {
+     "ok": true,
+     "detail": {
+      "lastFrom": 0.55,
+      "elapsed": 0.65,
+      "t": 0.65,
+      "sync": {
+       "started": 2,
+       "duplicates": 0,
+       "ended": 0,
+       "cancelled": 1
+      }
+     }
+    },
+    "播完（2.6 秒）回到待機": {
+     "ok": true,
+     "detail": {
+      "ext": null,
+      "clip": "idle"
+     }
+    },
+    "晚加入 0.9 秒（魔導核心噴射）：播 AttackCoreBlast，從 0.9 秒開始": {
+     "ok": true,
+     "detail": {
+      "time": 3.267,
+      "frames": 196,
+      "ext": {
+       "name": "AttackCoreBlast",
+       "t": 0.917,
+       "frameT": 0.917,
+       "len": 3
+      },
+      "extStats": {
+       "starts": 3,
+       "lastName": "AttackCoreBlast",
+       "lastFrom": 0.917,
+       "ignoredStateRestarts": 1
+      },
+      "clip": "idle",
+      "sync": {
+       "starts": 3,
+       "playFromOk": 3,
+       "playFromMissing": 0,
+       "cancels": 0,
+       "lastClip": "AttackCoreBlast",
+       "lastClipTime": 0.917,
+       "sync": {
+        "started": 3,
+        "duplicates": 0,
+        "ended": 1,
+        "cancelled": 1
+       },
+       "active": [
+        2
+       ],
+       "log": [
+        {
+         "bc": 1,
+         "skill": "M014_Slam",
+         "clip": "Attack",
+         "clipTime": 0.017,
+         "ago": 0.017
+        },
+        {
+         "bc": 1,
+         "skill": "M014_Slam",
+         "clip": "Attack",
+         "clipTime": 0.55,
+         "ago": 0.55
+        },
+        {
+         "bc": 2,
+         "skill": "M014_CoreBlast",
+         "clip": "AttackCoreBlast",
+         "clipTime": 0.917,
+         "ago": 0.917
+        }
+       ]
+      },
+      "cancelStats": {
+       "cancels": 1,
+       "faded": 6,
+       "droppedEvents": 0
+      },
+      "active": [
+       {
+        "bc": 2,
+        "ago": 0.917
+       }
+      ],
+      "core": [
+       -0.03,
+       2.81,
+       0.76
+      ]
+     }
+    },
+    "晚加入：C 的 BossCastSync 給的動作時間＝已過時間 × 倍率": {
+     "ok": true,
+     "detail": {
+      "bc": 2,
+      "skill": "M014_CoreBlast",
+      "clip": "AttackCoreBlast",
+      "clipTime": 0.917,
+      "ago": 0.917
+     }
+    },
+    "晚加入的施放播完回待機（不會重頭再播一次）": {
+     "ok": true,
+     "detail": {
+      "ext": null,
+      "starts": 3
+     }
+    },
+    "倍率 1.25、已過 0.8 秒：動作從 1.0 秒開始": {
+     "ok": true,
+     "detail": {
+      "lastFrom": 1.02,
+      "t": 1.02
+     }
+    },
+    "bcancel：C 的取消淡出（cancels 增加、有特效淡出），清單沒有這個施放": {
+     "ok": true,
+     "detail": {
+      "before": {
+       "cancels": 1,
+       "faded": 6,
+       "droppedEvents": 0
+      },
+      "after": {
+       "cancels": 2,
+       "faded": 11,
+       "droppedEvents": 0
+      },
+      "active": []
+     }
+    },
+    "Boss 動作播放中死亡：中斷，改播死亡": {
+     "ok": true,
+     "detail": {
+      "ext": null,
+      "clip": "death"
+     }
+    },
+    "沒有 JavaScript 錯誤": {
+     "ok": true,
+     "detail": []
+    }
+   },
+   "errors": [],
+   "samples": {
+    "fresh": {
+     "time": 0.1,
+     "frames": 6,
+     "ext": {
+      "name": "Attack",
+      "t": 0.1,
+      "frameT": 0.1,
+      "len": 2.5999999046325684
+     },
+     "extStats": {
+      "starts": 1,
+      "lastName": "Attack",
+      "lastFrom": 0.017,
+      "ignoredStateRestarts": 0
+     },
+     "clip": "idle",
+     "sync": {
+      "starts": 1,
+      "playFromOk": 1,
+      "playFromMissing": 0,
+      "cancels": 0,
+      "lastClip": "Attack",
+      "lastClipTime": 0.017,
+      "sync": {
+       "started": 1,
+       "duplicates": 0,
+       "ended": 0,
+       "cancelled": 0
+      },
+      "active": [
+       1
+      ],
+      "log": [
+       {
+        "bc": 1,
+        "skill": "M014_Slam",
+        "clip": "Attack",
+        "clipTime": 0.017,
+        "ago": 0.017
+       }
+      ]
+     },
+     "cancelStats": {
+      "cancels": 0,
+      "faded": 0,
+      "droppedEvents": 0
+     },
+     "active": [
+      {
+       "bc": 1,
+       "ago": 0.1
+      }
+     ],
+     "core": [
+      -0.03,
+      2.68,
+      1.05
+     ]
+    },
+    "reconnect": {
+     "time": 0.65,
+     "frames": 39,
+     "ext": {
+      "name": "Attack",
+      "t": 0.65,
+      "frameT": 0.65,
+      "len": 2.5999999046325684
+     },
+     "extStats": {
+      "starts": 2,
+      "lastName": "Attack",
+      "lastFrom": 0.55,
+      "ignoredStateRestarts": 1
+     },
+     "clip": "idle",
+     "sync": {
+      "starts": 2,
+      "playFromOk": 2,
+      "playFromMissing": 0,
+      "cancels": 0,
+      "lastClip": "Attack",
+      "lastClipTime": 0.55,
+      "sync": {
+       "started": 2,
+       "duplicates": 0,
+       "ended": 0,
+       "cancelled": 1
+      },
+      "active": [
+       1
+      ],
+      "log": [
+       {
+        "bc": 1,
+        "skill": "M014_Slam",
+        "clip": "Attack",
+        "clipTime": 0.017,
+        "ago": 0.017
+       },
+       {
+        "bc": 1,
+        "skill": "M014_Slam",
+        "clip": "Attack",
+        "clipTime": 0.55,
+        "ago": 0.55
+       }
+      ]
+     },
+     "cancelStats": {
+      "cancels": 1,
+      "faded": 6,
+      "droppedEvents": 0
+     },
+     "active": [
+      {
+       "bc": 1,
+       "ago": 0.65
+      }
+     ],
+     "core": [
+      -0.03,
+      2.84,
+      0.8
+     ]
+    },
+    "late": {
+     "time": 3.267,
+     "frames": 196,
+     "ext": {
+      "name": "AttackCoreBlast",
+      "t": 0.917,
+      "frameT": 0.917,
+      "len": 3
+     },
+     "extStats": {
+      "starts": 3,
+      "lastName": "AttackCoreBlast",
+      "lastFrom": 0.917,
+      "ignoredStateRestarts": 1
+     },
+     "clip": "idle",
+     "sync": {
+      "starts": 3,
+      "playFromOk": 3,
+      "playFromMissing": 0,
+      "cancels": 0,
+      "lastClip": "AttackCoreBlast",
+      "lastClipTime": 0.917,
+      "sync": {
+       "started": 3,
+       "duplicates": 0,
+       "ended": 1,
+       "cancelled": 1
+      },
+      "active": [
+       2
+      ],
+      "log": [
+       {
+        "bc": 1,
+        "skill": "M014_Slam",
+        "clip": "Attack",
+        "clipTime": 0.017,
+        "ago": 0.017
+       },
+       {
+        "bc": 1,
+        "skill": "M014_Slam",
+        "clip": "Attack",
+        "clipTime": 0.55,
+        "ago": 0.55
+       },
+       {
+        "bc": 2,
+        "skill": "M014_CoreBlast",
+        "clip": "AttackCoreBlast",
+        "clipTime": 0.917,
+        "ago": 0.917
+       }
+      ]
+     },
+     "cancelStats": {
+      "cancels": 1,
+      "faded": 6,
+      "droppedEvents": 0
+     },
+     "active": [
+      {
+       "bc": 2,
+       "ago": 0.917
+      }
+     ],
+     "core": [
+      -0.03,
+      2.81,
+      0.76
+     ]
+    }
+   }
+  },
+  {
+   "browser": "webkit",
+   "lod": "lite",
+   "checks": {
+    "M014 V1.1 載入：8 段動作（含 AttackCoreBlast）": {
+     "ok": true,
+     "detail": [
+      "Idle",
+      "Move",
+      "Run",
+      "Attack",
+      "Hurt",
+      "Death",
+      "Respawn",
+      "AttackCoreBlast"
+     ]
+    },
+    "胸口核心掛點可取得（Chest 骨＋偏移）": {
+     "ok": true,
+     "detail": [
+      -0.03,
+      2.68,
+      1.05
+     ]
+    },
+    "重拳震地（剛開始）：播 Attack，從 0 秒開始（0.1 秒後在 0.1 秒附近）": {
+     "ok": true,
+     "detail": {
+      "time": 0.1,
+      "frames": 6,
+      "ext": {
+       "name": "Attack",
+       "t": 0.1,
+       "frameT": 0.1,
+       "len": 2.5999999046325684
+      },
+      "extStats": {
+       "starts": 1,
+       "lastName": "Attack",
+       "lastFrom": 0.017,
+       "ignoredStateRestarts": 0
+      },
+      "clip": "idle",
+      "sync": {
+       "starts": 1,
+       "playFromOk": 1,
+       "playFromMissing": 0,
+       "cancels": 0,
+       "lastClip": "Attack",
+       "lastClipTime": 0.017,
+       "sync": {
+        "started": 1,
+        "duplicates": 0,
+        "ended": 0,
+        "cancelled": 0
+       },
+       "active": [
+        1
+       ],
+       "log": [
+        {
+         "bc": 1,
+         "skill": "M014_Slam",
+         "clip": "Attack",
+         "clipTime": 0.017,
+         "ago": 0.017
+        }
+       ]
+      },
+      "cancelStats": {
+       "cancels": 0,
+       "faded": 0,
+       "droppedEvents": 0
+      },
+      "active": [
+       {
+        "bc": 1,
+        "ago": 0.1
+       }
+      ],
+      "core": [
+       -0.03,
+       2.68,
+       1.05
+      ]
+     }
+    },
+    "同一個 bc 還在清單裡：不重播（開始次數不變、動作持續往前）": {
+     "ok": true,
+     "detail": {
+      "started": 1,
+      "t": 0.4,
+      "t0": 0.1
+     }
+    },
+    "播放中收到狀態機 attack：不從頭播（時間繼續）": {
+     "ok": true,
+     "detail": {
+      "before": 0.4,
+      "after": 0.45,
+      "ignored": 1
+     }
+    },
+    "斷線重連：清單清空後同一個 bc 再出現，動作從已過時間接上（不是 0 秒）": {
+     "ok": true,
+     "detail": {
+      "lastFrom": 0.55,
+      "elapsed": 0.65,
+      "t": 0.65,
+      "sync": {
+       "started": 2,
+       "duplicates": 0,
+       "ended": 0,
+       "cancelled": 1
+      }
+     }
+    },
+    "播完（2.6 秒）回到待機": {
+     "ok": true,
+     "detail": {
+      "ext": null,
+      "clip": "idle"
+     }
+    },
+    "晚加入 0.9 秒（魔導核心噴射）：播 AttackCoreBlast，從 0.9 秒開始": {
+     "ok": true,
+     "detail": {
+      "time": 3.267,
+      "frames": 196,
+      "ext": {
+       "name": "AttackCoreBlast",
+       "t": 0.917,
+       "frameT": 0.917,
+       "len": 3
+      },
+      "extStats": {
+       "starts": 3,
+       "lastName": "AttackCoreBlast",
+       "lastFrom": 0.917,
+       "ignoredStateRestarts": 1
+      },
+      "clip": "idle",
+      "sync": {
+       "starts": 3,
+       "playFromOk": 3,
+       "playFromMissing": 0,
+       "cancels": 0,
+       "lastClip": "AttackCoreBlast",
+       "lastClipTime": 0.917,
+       "sync": {
+        "started": 3,
+        "duplicates": 0,
+        "ended": 1,
+        "cancelled": 1
+       },
+       "active": [
+        2
+       ],
+       "log": [
+        {
+         "bc": 1,
+         "skill": "M014_Slam",
+         "clip": "Attack",
+         "clipTime": 0.017,
+         "ago": 0.017
+        },
+        {
+         "bc": 1,
+         "skill": "M014_Slam",
+         "clip": "Attack",
+         "clipTime": 0.55,
+         "ago": 0.55
+        },
+        {
+         "bc": 2,
+         "skill": "M014_CoreBlast",
+         "clip": "AttackCoreBlast",
+         "clipTime": 0.917,
+         "ago": 0.917
+        }
+       ]
+      },
+      "cancelStats": {
+       "cancels": 1,
+       "faded": 6,
+       "droppedEvents": 0
+      },
+      "active": [
+       {
+        "bc": 2,
+        "ago": 0.917
+       }
+      ],
+      "core": [
+       -0.03,
+       2.81,
+       0.76
+      ]
+     }
+    },
+    "晚加入：C 的 BossCastSync 給的動作時間＝已過時間 × 倍率": {
+     "ok": true,
+     "detail": {
+      "bc": 2,
+      "skill": "M014_CoreBlast",
+      "clip": "AttackCoreBlast",
+      "clipTime": 0.917,
+      "ago": 0.917
+     }
+    },
+    "晚加入的施放播完回待機（不會重頭再播一次）": {
+     "ok": true,
+     "detail": {
+      "ext": null,
+      "starts": 3
+     }
+    },
+    "倍率 1.25、已過 0.8 秒：動作從 1.0 秒開始": {
+     "ok": true,
+     "detail": {
+      "lastFrom": 1.02,
+      "t": 1.02
+     }
+    },
+    "bcancel：C 的取消淡出（cancels 增加、有特效淡出），清單沒有這個施放": {
+     "ok": true,
+     "detail": {
+      "before": {
+       "cancels": 1,
+       "faded": 6,
+       "droppedEvents": 0
+      },
+      "after": {
+       "cancels": 2,
+       "faded": 11,
+       "droppedEvents": 0
+      },
+      "active": []
+     }
+    },
+    "Boss 動作播放中死亡：中斷，改播死亡": {
+     "ok": true,
+     "detail": {
+      "ext": null,
+      "clip": "death"
+     }
+    },
+    "沒有 JavaScript 錯誤": {
+     "ok": true,
+     "detail": []
+    }
+   },
+   "errors": [],
+   "samples": {
+    "fresh": {
+     "time": 0.1,
+     "frames": 6,
+     "ext": {
+      "name": "Attack",
+      "t": 0.1,
+      "frameT": 0.1,
+      "len": 2.5999999046325684
+     },
+     "extStats": {
+      "starts": 1,
+      "lastName": "Attack",
+      "lastFrom": 0.017,
+      "ignoredStateRestarts": 0
+     },
+     "clip": "idle",
+     "sync": {
+      "starts": 1,
+      "playFromOk": 1,
+      "playFromMissing": 0,
+      "cancels": 0,
+      "lastClip": "Attack",
+      "lastClipTime": 0.017,
+      "sync": {
+       "started": 1,
+       "duplicates": 0,
+       "ended": 0,
+       "cancelled": 0
+      },
+      "active": [
+       1
+      ],
+      "log": [
+       {
+        "bc": 1,
+        "skill": "M014_Slam",
+        "clip": "Attack",
+        "clipTime": 0.017,
+        "ago": 0.017
+       }
+      ]
+     },
+     "cancelStats": {
+      "cancels": 0,
+      "faded": 0,
+      "droppedEvents": 0
+     },
+     "active": [
+      {
+       "bc": 1,
+       "ago": 0.1
+      }
+     ],
+     "core": [
+      -0.03,
+      2.68,
+      1.05
+     ]
+    },
+    "reconnect": {
+     "time": 0.65,
+     "frames": 39,
+     "ext": {
+      "name": "Attack",
+      "t": 0.65,
+      "frameT": 0.65,
+      "len": 2.5999999046325684
+     },
+     "extStats": {
+      "starts": 2,
+      "lastName": "Attack",
+      "lastFrom": 0.55,
+      "ignoredStateRestarts": 1
+     },
+     "clip": "idle",
+     "sync": {
+      "starts": 2,
+      "playFromOk": 2,
+      "playFromMissing": 0,
+      "cancels": 0,
+      "lastClip": "Attack",
+      "lastClipTime": 0.55,
+      "sync": {
+       "started": 2,
+       "duplicates": 0,
+       "ended": 0,
+       "cancelled": 1
+      },
+      "active": [
+       1
+      ],
+      "log": [
+       {
+        "bc": 1,
+        "skill": "M014_Slam",
+        "clip": "Attack",
+        "clipTime": 0.017,
+        "ago": 0.017
+       },
+       {
+        "bc": 1,
+        "skill": "M014_Slam",
+        "clip": "Attack",
+        "clipTime": 0.55,
+        "ago": 0.55
+       }
+      ]
+     },
+     "cancelStats": {
+      "cancels": 1,
+      "faded": 6,
+      "droppedEvents": 0
+     },
+     "active": [
+      {
+       "bc": 1,
+       "ago": 0.65
+      }
+     ],
+     "core": [
+      -0.03,
+      2.84,
+      0.8
+     ]
+    },
+    "late": {
+     "time": 3.267,
+     "frames": 196,
+     "ext": {
+      "name": "AttackCoreBlast",
+      "t": 0.917,
+      "frameT": 0.917,
+      "len": 3
+     },
+     "extStats": {
+      "starts": 3,
+      "lastName": "AttackCoreBlast",
+      "lastFrom": 0.917,
+      "ignoredStateRestarts": 1
+     },
+     "clip": "idle",
+     "sync": {
+      "starts": 3,
+      "playFromOk": 3,
+      "playFromMissing": 0,
+      "cancels": 0,
+      "lastClip": "AttackCoreBlast",
+      "lastClipTime": 0.917,
+      "sync": {
+       "started": 3,
+       "duplicates": 0,
+       "ended": 1,
+       "cancelled": 1
+      },
+      "active": [
+       2
+      ],
+      "log": [
+       {
+        "bc": 1,
+        "skill": "M014_Slam",
+        "clip": "Attack",
+        "clipTime": 0.017,
+        "ago": 0.017
+       },
+       {
+        "bc": 1,
+        "skill": "M014_Slam",
+        "clip": "Attack",
+        "clipTime": 0.55,
+        "ago": 0.55
+       },
+       {
+        "bc": 2,
+        "skill": "M014_CoreBlast",
+        "clip": "AttackCoreBlast",
+        "clipTime": 0.917,
+        "ago": 0.917
+       }
+      ]
+     },
+     "cancelStats": {
+      "cancels": 1,
+      "faded": 6,
+      "droppedEvents": 0
+     },
+     "active": [
+      {
+       "bc": 2,
+       "ago": 0.917
+      }
+     ],
+     "core": [
+      -0.03,
+      2.81,
+      0.76
+     ]
+    }
+   }
+  },
+  {
+   "browser": "webkit",
+   "lod": "hq",
+   "checks": {
+    "M014 V1.1 載入：8 段動作（含 AttackCoreBlast）": {
+     "ok": true,
+     "detail": [
+      "Idle",
+      "Move",
+      "Run",
+      "Attack",
+      "Hurt",
+      "Death",
+      "Respawn",
+      "AttackCoreBlast"
+     ]
+    },
+    "胸口核心掛點可取得（Chest 骨＋偏移）": {
+     "ok": true,
+     "detail": [
+      -0.03,
+      2.68,
+      1.05
+     ]
+    },
+    "重拳震地（剛開始）：播 Attack，從 0 秒開始（0.1 秒後在 0.1 秒附近）": {
+     "ok": true,
+     "detail": {
+      "time": 0.1,
+      "frames": 6,
+      "ext": {
+       "name": "Attack",
+       "t": 0.1,
+       "frameT": 0.1,
+       "len": 2.5999999046325684
+      },
+      "extStats": {
+       "starts": 1,
+       "lastName": "Attack",
+       "lastFrom": 0.017,
+       "ignoredStateRestarts": 0
+      },
+      "clip": "idle",
+      "sync": {
+       "starts": 1,
+       "playFromOk": 1,
+       "playFromMissing": 0,
+       "cancels": 0,
+       "lastClip": "Attack",
+       "lastClipTime": 0.017,
+       "sync": {
+        "started": 1,
+        "duplicates": 0,
+        "ended": 0,
+        "cancelled": 0
+       },
+       "active": [
+        1
+       ],
+       "log": [
+        {
+         "bc": 1,
+         "skill": "M014_Slam",
+         "clip": "Attack",
+         "clipTime": 0.017,
+         "ago": 0.017
+        }
+       ]
+      },
+      "cancelStats": {
+       "cancels": 0,
+       "faded": 0,
+       "droppedEvents": 0
+      },
+      "active": [
+       {
+        "bc": 1,
+        "ago": 0.1
+       }
+      ],
+      "core": [
+       -0.03,
+       2.68,
+       1.05
+      ]
+     }
+    },
+    "同一個 bc 還在清單裡：不重播（開始次數不變、動作持續往前）": {
+     "ok": true,
+     "detail": {
+      "started": 1,
+      "t": 0.4,
+      "t0": 0.1
+     }
+    },
+    "播放中收到狀態機 attack：不從頭播（時間繼續）": {
+     "ok": true,
+     "detail": {
+      "before": 0.4,
+      "after": 0.45,
+      "ignored": 1
+     }
+    },
+    "斷線重連：清單清空後同一個 bc 再出現，動作從已過時間接上（不是 0 秒）": {
+     "ok": true,
+     "detail": {
+      "lastFrom": 0.55,
+      "elapsed": 0.65,
+      "t": 0.65,
+      "sync": {
+       "started": 2,
+       "duplicates": 0,
+       "ended": 0,
+       "cancelled": 1
+      }
+     }
+    },
+    "播完（2.6 秒）回到待機": {
+     "ok": true,
+     "detail": {
+      "ext": null,
+      "clip": "idle"
+     }
+    },
+    "晚加入 0.9 秒（魔導核心噴射）：播 AttackCoreBlast，從 0.9 秒開始": {
+     "ok": true,
+     "detail": {
+      "time": 3.267,
+      "frames": 196,
+      "ext": {
+       "name": "AttackCoreBlast",
+       "t": 0.917,
+       "frameT": 0.917,
+       "len": 3
+      },
+      "extStats": {
+       "starts": 3,
+       "lastName": "AttackCoreBlast",
+       "lastFrom": 0.917,
+       "ignoredStateRestarts": 1
+      },
+      "clip": "idle",
+      "sync": {
+       "starts": 3,
+       "playFromOk": 3,
+       "playFromMissing": 0,
+       "cancels": 0,
+       "lastClip": "AttackCoreBlast",
+       "lastClipTime": 0.917,
+       "sync": {
+        "started": 3,
+        "duplicates": 0,
+        "ended": 1,
+        "cancelled": 1
+       },
+       "active": [
+        2
+       ],
+       "log": [
+        {
+         "bc": 1,
+         "skill": "M014_Slam",
+         "clip": "Attack",
+         "clipTime": 0.017,
+         "ago": 0.017
+        },
+        {
+         "bc": 1,
+         "skill": "M014_Slam",
+         "clip": "Attack",
+         "clipTime": 0.55,
+         "ago": 0.55
+        },
+        {
+         "bc": 2,
+         "skill": "M014_CoreBlast",
+         "clip": "AttackCoreBlast",
+         "clipTime": 0.917,
+         "ago": 0.917
+        }
+       ]
+      },
+      "cancelStats": {
+       "cancels": 1,
+       "faded": 6,
+       "droppedEvents": 0
+      },
+      "active": [
+       {
+        "bc": 2,
+        "ago": 0.917
+       }
+      ],
+      "core": [
+       -0.03,
+       2.81,
+       0.76
+      ]
+     }
+    },
+    "晚加入：C 的 BossCastSync 給的動作時間＝已過時間 × 倍率": {
+     "ok": true,
+     "detail": {
+      "bc": 2,
+      "skill": "M014_CoreBlast",
+      "clip": "AttackCoreBlast",
+      "clipTime": 0.917,
+      "ago": 0.917
+     }
+    },
+    "晚加入的施放播完回待機（不會重頭再播一次）": {
+     "ok": true,
+     "detail": {
+      "ext": null,
+      "starts": 3
+     }
+    },
+    "倍率 1.25、已過 0.8 秒：動作從 1.0 秒開始": {
+     "ok": true,
+     "detail": {
+      "lastFrom": 1.02,
+      "t": 1.02
+     }
+    },
+    "bcancel：C 的取消淡出（cancels 增加、有特效淡出），清單沒有這個施放": {
+     "ok": true,
+     "detail": {
+      "before": {
+       "cancels": 1,
+       "faded": 6,
+       "droppedEvents": 0
+      },
+      "after": {
+       "cancels": 2,
+       "faded": 11,
+       "droppedEvents": 0
+      },
+      "active": []
+     }
+    },
+    "Boss 動作播放中死亡：中斷，改播死亡": {
+     "ok": true,
+     "detail": {
+      "ext": null,
+      "clip": "death"
+     }
+    },
+    "沒有 JavaScript 錯誤": {
+     "ok": true,
+     "detail": []
+    }
+   },
+   "errors": [],
+   "samples": {
+    "fresh": {
+     "time": 0.1,
+     "frames": 6,
+     "ext": {
+      "name": "Attack",
+      "t": 0.1,
+      "frameT": 0.1,
+      "len": 2.5999999046325684
+     },
+     "extStats": {
+      "starts": 1,
+      "lastName": "Attack",
+      "lastFrom": 0.017,
+      "ignoredStateRestarts": 0
+     },
+     "clip": "idle",
+     "sync": {
+      "starts": 1,
+      "playFromOk": 1,
+      "playFromMissing": 0,
+      "cancels": 0,
+      "lastClip": "Attack",
+      "lastClipTime": 0.017,
+      "sync": {
+       "started": 1,
+       "duplicates": 0,
+       "ended": 0,
+       "cancelled": 0
+      },
+      "active": [
+       1
+      ],
+      "log": [
+       {
+        "bc": 1,
+        "skill": "M014_Slam",
+        "clip": "Attack",
+        "clipTime": 0.017,
+        "ago": 0.017
+       }
+      ]
+     },
+     "cancelStats": {
+      "cancels": 0,
+      "faded": 0,
+      "droppedEvents": 0
+     },
+     "active": [
+      {
+       "bc": 1,
+       "ago": 0.1
+      }
+     ],
+     "core": [
+      -0.03,
+      2.68,
+      1.05
+     ]
+    },
+    "reconnect": {
+     "time": 0.65,
+     "frames": 39,
+     "ext": {
+      "name": "Attack",
+      "t": 0.65,
+      "frameT": 0.65,
+      "len": 2.5999999046325684
+     },
+     "extStats": {
+      "starts": 2,
+      "lastName": "Attack",
+      "lastFrom": 0.55,
+      "ignoredStateRestarts": 1
+     },
+     "clip": "idle",
+     "sync": {
+      "starts": 2,
+      "playFromOk": 2,
+      "playFromMissing": 0,
+      "cancels": 0,
+      "lastClip": "Attack",
+      "lastClipTime": 0.55,
+      "sync": {
+       "started": 2,
+       "duplicates": 0,
+       "ended": 0,
+       "cancelled": 1
+      },
+      "active": [
+       1
+      ],
+      "log": [
+       {
+        "bc": 1,
+        "skill": "M014_Slam",
+        "clip": "Attack",
+        "clipTime": 0.017,
+        "ago": 0.017
+       },
+       {
+        "bc": 1,
+        "skill": "M014_Slam",
+        "clip": "Attack",
+        "clipTime": 0.55,
+        "ago": 0.55
+       }
+      ]
+     },
+     "cancelStats": {
+      "cancels": 1,
+      "faded": 6,
+      "droppedEvents": 0
+     },
+     "active": [
+      {
+       "bc": 1,
+       "ago": 0.65
+      }
+     ],
+     "core": [
+      -0.03,
+      2.84,
+      0.8
+     ]
+    },
+    "late": {
+     "time": 3.267,
+     "frames": 196,
+     "ext": {
+      "name": "AttackCoreBlast",
+      "t": 0.917,
+      "frameT": 0.917,
+      "len": 3
+     },
+     "extStats": {
+      "starts": 3,
+      "lastName": "AttackCoreBlast",
+      "lastFrom": 0.917,
+      "ignoredStateRestarts": 1
+     },
+     "clip": "idle",
+     "sync": {
+      "starts": 3,
+      "playFromOk": 3,
+      "playFromMissing": 0,
+      "cancels": 0,
+      "lastClip": "AttackCoreBlast",
+      "lastClipTime": 0.917,
+      "sync": {
+       "started": 3,
+       "duplicates": 0,
+       "ended": 1,
+       "cancelled": 1
+      },
+      "active": [
+       2
+      ],
+      "log": [
+       {
+        "bc": 1,
+        "skill": "M014_Slam",
+        "clip": "Attack",
+        "clipTime": 0.017,
+        "ago": 0.017
+       },
+       {
+        "bc": 1,
+        "skill": "M014_Slam",
+        "clip": "Attack",
+        "clipTime": 0.55,
+        "ago": 0.55
+       },
+       {
+        "bc": 2,
+        "skill": "M014_CoreBlast",
+        "clip": "AttackCoreBlast",
+        "clipTime": 0.917,
+        "ago": 0.917
+       }
+      ]
+     },
+     "cancelStats": {
+      "cancels": 1,
+      "faded": 6,
+      "droppedEvents": 0
+     },
+     "active": [
+      {
+       "bc": 2,
+       "ago": 0.917
+      }
+     ],
+     "core": [
+      -0.03,
+      2.81,
+      0.76
+     ]
+    }
+   }
+  }
+ ],
+ "finishedAt": "2026-11-30T04:12:26.000Z",
+ "failures": 0
+}
