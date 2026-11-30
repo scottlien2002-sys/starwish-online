@@ -1,6 +1,20 @@
-# Claude D 尚未由 A 整合的程式：集中交接清單（Stage 8.6 → 8.8）
+# Claude D 尚未由 A 整合的程式：集中交接清單（Stage 8.6 → 8.8 Final R1）
 
-作者：Claude D　更新：2026-11-30（Stage 8.8）
+作者：Claude D　更新：2026-11-30（Stage 8.8 Final R1）
+
+> **2026-11-30 更新（8.8 Final R1）：** A 的 `integration/stage88-playable`（`901eadcc`）已經包含 D 8.8（`84358147`）與 A 自己的序號修正。
+> **請合併 `integration/multiplayer-stage8-8-final-r1` 的最新 commit 一次**（最後的程式 commit `8389e867`）。
+> - 內容：
+>   - 收入 A 的序號修正（同一行），A 的 `resume-seq.test.ts` 也和 `901eadcc` 相同，合併不會衝突；
+>   - 舊 RC2 前端不會被送進垃圾場（`hello.cf`）；
+>   - 換地圖時不沿用另一張地圖的座標；
+>   - 村莊的自身數值帶魔力；
+>   - `NetClient.skillLog`；
+>   - 回滾演練。
+> - 在 `901eadcc` 上試合併：0 衝突，遊戲測試 577／577，伺服器測試通過。
+> - CI `46385223366`：舊預覽相容工作重跑後全部通過。備份 `backup/multiplayer-stage8-8-final-r1-8389e867`。
+> - **Render 請用合併後的新 commit**，不要用 `a3e68fdf`／`901eadcc`（沒有舊前端保護）。
+> - 細節：`STAGE8_8_FINAL_R1_REPORT.md`（Project：`claude/Starwish_Stage8_8_Final_R1_Report_and_A_Checklist_ClaudeD.md`）。
 
 > **2026-11-30 更新（8.8）：** A 的 `integration/stage88-playable`（`2f0b2a84`）已經包含 8.7R2，還沒有 8.7R3、8.8。
 > **請只合併 `integration/multiplayer-stage8-8` 的最新 commit 一次**：已包含 8.7R3，不要再單獨合併 8.7R3。

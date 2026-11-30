@@ -347,6 +347,84 @@ test("Stage 8.8 垃圾場沒有開放時：沒有北端傳送門、存檔在垃�
   }
 });
 
+test("Stage 8.8 Final R1 舊前端相容（RC2 不送 hello.cf）：進不了垃圾場、存檔或接回時在垃圾場 → 村莊出生點；換地圖時不沿用垃圾場座標", { skip }, async () => {
+  const store = new MemoryStore();
+  const srv = await startServer({ store, junkyardOpen: true, junkyardMap: "official", graceMs: 1500 });
+  const OLD = { clientFeatures: [] as string[] };
+  const stats = () => srv.stats as unknown as { transfersRefusedClient: number; relocatedForClient: number };
+  const bots: MBot[] = [];
+  try {
+    // 1. 舊前端走進原野北端傳送門：伺服器不傳送（新前端照常可以進，見主測試）
+    const o = new MBot(srv, "舊前端", { devMap: "starsprout", ...OLD });
+    bots.push(o);
+    await o.online();
+    assert.equal(mapOf(srv, o), "starsprout");
+    const fn = getMap("starsprout").portals.find((r) => r.id === "field-north")!;
+    place(srv, o, fn.x + 4, fn.z - 2);
+    await sleep(150);
+    const t0 = Date.now();
+    while (Date.now() - t0 < 2500) {
+      const p = sp(srv, o);
+      const d = Math.hypot(fn.x - p.x, fn.z - p.z) || 1;
+      o.dir = { x: (fn.x - p.x) / d, z: (fn.z - p.z) / d };
+      await sleep(30);
+    }
+    o.dir = { x: 0, z: 0 };
+    const inPortal = Math.hypot(sp(srv, o).x - fn.x, sp(srv, o).z - fn.z);
+    assert.ok(inPortal < fn.triggerR, `舊前端站進了傳送門範圍（${inPortal.toFixed(2)} m）`);
+    assert.equal(mapOf(srv, o), "starsprout", "舊前端不會被送進垃圾場");
+    assert.ok(stats().transfersRefusedClient > 0, "伺服器記錄「前端不支援」的拒絕");
+    o.stop();
+
+    // 2. 新前端在垃圾場 → 舊前端在保留時間內接回同一個角色 → welcome 是村莊（先送回村莊再 welcome）
+    const n = new MBot(srv, "新前端", { devMap: "junkyard" });
+    bots.push(n);
+    await n.online();
+    assert.equal(mapOf(srv, n), "junkyard");
+    const tok = n.c.token!;
+    const cid = n.c.characterId!;
+    const r0 = stats().relocatedForClient;
+    n.stop();
+    const o2 = new MBot(srv, "新前端", { resumeToken: tok, ...OLD });
+    bots.push(o2);
+    await o2.online();
+    const w = o2.raw.filter((m) => m.t === "welcome").at(-1) as Extract<ServerMsg, { t: "welcome" }>;
+    assert.equal(w.resumed, true);
+    assert.equal(w.map, "village", "舊前端接回：welcome 是村莊");
+    assert.equal(mapOf(srv, o2), "village", "伺服器也把角色放在村莊");
+    assert.equal(stats().relocatedForClient, r0 + 1);
+    o2.stop();
+    await untilT(() => !srv.playerOf(cid), 8000, "session expired");
+
+    // 3. 存檔在垃圾場、座標剛好在村莊也合法（0, −39）：舊前端重新登入 → 村莊出生點，不是 (0, −39)
+    const rec = (await store.get(cid))!;
+    const e = await store.acquireLock(cid);
+    await store.savePosition(cid, rec.version, e, { map: "junkyard", x: 0, z: -39, yaw: 0 }, Date.now());
+    const o3 = new MBot(srv, "新前端", { resumeToken: tok, ...OLD });
+    bots.push(o3);
+    await o3.online();
+    const p3 = sp(srv, o3);
+    assert.equal(mapOf(srv, o3), "village");
+    assert.ok(Math.hypot(p3.x - 0, p3.z + 39) > 1, `沒有沿用垃圾場座標（${p3.x.toFixed(1)}, ${p3.z.toFixed(1)}）`);
+    o3.stop();
+    await untilT(() => !srv.playerOf(cid), 8000, "session expired 2");
+
+    // 4. 存檔再放回垃圾場（舊前端那次登入已經把位置存成村莊），新前端重新登入 → 回到垃圾場
+    const rec2 = (await store.get(cid))!;
+    const e2 = await store.acquireLock(cid);
+    await store.savePosition(cid, rec2.version, e2, { map: "junkyard", x: 0, z: -124, yaw: 0 }, Date.now());
+    const n2 = new MBot(srv, "新前端", { resumeToken: tok });
+    bots.push(n2);
+    await n2.online();
+    assert.equal(mapOf(srv, n2), "junkyard", "新前端：存檔在垃圾場就回垃圾場");
+    n2.stop();
+    results.oldFrontend = { refusedClient: stats().transfersRefusedClient, relocated: stats().relocatedForClient, relogin: [+p3.x.toFixed(1), +p3.z.toFixed(1)] };
+  } finally {
+    for (const b of bots) b.stop();
+    await srv.stop();
+  }
+});
+
 test("Stage 8.8 版本資訊：/health、/metrics、welcome 都有 build；沒有環境變數時 commit＝local；不含敏感資訊", async () => {
   const srv = await startServer();
   const a = new MBot(srv, "版本");

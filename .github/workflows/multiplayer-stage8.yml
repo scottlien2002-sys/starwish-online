@@ -172,6 +172,26 @@ jobs:
           set -o pipefail
           node --test --test-reporter=tap --test-concurrency=1 tests/replaced-session.test.ts | tee reports/replaced-session.txt
           cp test-results/replaced-session.json reports/
+      - name: Stage 8.8 Final R1 resume seq (A's fix + D's 10 round trips with page reloads, old connection, duplicate guard, same-tab reconnect) / cast-then-down cooldown / A's observations x2
+        run: |
+          set -o pipefail
+          mkdir -p reports/final-r1
+          for i in 1 2; do
+            for t in resume-seq resume-seq-crossmap cooldown-down final-r1-observations; do
+              node --test --test-reporter=tap --test-concurrency=1 tests/$t.test.ts | tee reports/final-r1/$t-$i.txt
+              [ -f test-results/$t.json ] && cp test-results/$t.json reports/final-r1/$t-$i.json || true
+            done
+          done
+          # 修正前的 NetClient 跑同一個往返測試必須失敗（確認測試真的抓得到這個問題）
+          cp client/NetClient.ts /tmp/NetClient.fixed.ts
+          sed -i 's/^          if (this.seq < m.ack) this.seq = m.ack;$/          \/\/ pre-fix/' client/NetClient.ts
+          if grep -q 'if (this.seq < m.ack) this.seq = m.ack;' client/NetClient.ts; then echo "::error::pre-fix patch did not apply"; exit 1; fi
+          if node --test --test-reporter=tap --test-concurrency=1 --test-name-pattern="瀏覽器流程" tests/resume-seq-crossmap.test.ts > reports/final-r1/prefix-roundtrip.txt 2>&1; then
+            echo "::error::pre-fix NetClient passed the round-trip test"; cp /tmp/NetClient.fixed.ts client/NetClient.ts; exit 1
+          fi
+          cp test-results/resume-seq-crossmap.json reports/final-r1/prefix-roundtrip.json || true
+          cp /tmp/NetClient.fixed.ts client/NetClient.ts
+          git diff --exit-code client/NetClient.ts
       - name: WSS test (self-signed TLS)
         run: npm run test:wss
       - name: PostgreSQL schema / atomicity / server restart persistence

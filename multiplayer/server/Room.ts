@@ -137,6 +137,8 @@ export class ServerPlayer implements PlayerView {
   /** 資料庫版本（樂觀鎖） */
   version: number;
   lockEpoch: number;
+  /** Stage 8.8 Final R1：目前連線的前端支援的功能（hello.cf）；舊前端是空的 */
+  clientCaps: ReadonlySet<string> = new Set();
   /** 地圖世代 */
   epoch = 0;
   connected = true;
@@ -260,8 +262,12 @@ export interface TransferRequest {
   to: PortalRule["to"];
 }
 
-function statsOf(p: ServerPlayer): [number, number, number, number, number, number, number] {
-  return [p.cs.hp, p.cs.maxHp, p.cs.level, p.cs.exp, expToNext(p.cs.level), p.cs.gold, p.down ? 1 : 0];
+/**
+ * 沒有戰鬥的地圖（星芽村）的 ps。Stage 8.8 Final R1：補上 mp、maxMp（和戰鬥地圖的 FieldCombat.statsOf 相同 9 項）。
+ * 之前村莊只送 7 項 → 前端讀到 mp／maxMp＝0（A 觀察 3-1）。伺服器的魔力一直都在，只是沒送；不是刻意設計。
+ */
+function statsOf(p: ServerPlayer): [number, number, number, number, number, number, number, number, number] {
+  return [p.cs.hp, p.cs.maxHp, p.cs.level, p.cs.exp, expToNext(p.cs.level), p.cs.gold, p.down ? 1 : 0, Math.floor(p.cs.mp), p.cs.maxMp];
 }
 
 const sameTuple = (a: PlayerTuple | null, b: PlayerTuple): boolean => !!a && a.every((v, i) => v === b[i]);
