@@ -90,6 +90,7 @@ class VillageGame {
   constructor(canvas: HTMLCanvasElement, hudRoot: HTMLElement, w: WorldSession) {
     this.hudRoot = hudRoot;
     this.w = w;
+    performance.mark("sw:village-ctor");
     const base = pickQuality();
     const p3 = this.params.get("p3") !== "0";
     this.quality = p3 && base.postProcess ? { ...base, postProcess: false, canvasAntialias: true } : base;
@@ -271,6 +272,7 @@ class VillageGame {
         const { connectPetMerchantService } = await import("../maps/village/petMerchant.ts");
         const { createWorldPetMerchantService } = await import("../economy/worldPetMerchant.ts");
         connectPetMerchantService(createWorldPetMerchantService({ pets: w.pets, save: w.save, economy: w.economy, appraisal: w.appraisal, persist: () => w.persist(), changed: () => this.afterChange() }));
+        performance.mark("sw:art-loaded");
         this.artStatus = full.errors.length ? `部分載入失敗：${full.errors.join("；")}` : "loaded";
       })
       .catch((e: unknown) => {
@@ -279,6 +281,7 @@ class VillageGame {
   }
 
   start(): void {
+    performance.mark("sw:start");
     this.engine.runRenderLoop(this.frame);
     const c = this.w.save.character;
     const first = this.w.isNew ? `歡迎${this.w.save.character.name ? `，${this.w.save.character.name}` : ""}！` + "來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。" : `回到星芽村（${this.w.gold} 金幣）`;
@@ -457,6 +460,49 @@ class VillageGame {
       save: () => JSON.parse(JSON.stringify(self.w.save)),
       toField: () => self.toField(),
       arrival: ARRIVAL_SPOT,
+      // 效能診斷（perf/stage88-iphone-diag 分支專用，不部署）：主畫面與陰影貼圖的實際繪製量
+      diag: () => {
+        const sc = self.scene;
+        const sm = self.shadows.getShadowMap();
+        const list = (self.sun.shadowEnabled && sm?.renderList) || [];
+        let casterTri = 0;
+        let skinnedCasters = 0;
+        let enabledCasters = 0;
+        for (const m of list) {
+          if (!m.isEnabled() || !m.isVisible) continue;
+          enabledCasters++;
+          const inst = (m as unknown as { thinInstanceCount?: number }).thinInstanceCount || 1;
+          casterTri += (m.getTotalIndices() / 3) * Math.max(1, inst);
+          if (m.skeleton) skinnedCasters++;
+        }
+        const receivers = sc.meshes.filter((m) => m.receiveShadows && m.isEnabled() && m.isVisible).length;
+        const fx = (self.engine as unknown as { _compiledEffects?: Record<string, unknown> })._compiledEffects;
+        return {
+          quality: self.quality.level,
+          shadowCfg: { ...self.quality.shadows },
+          postProcess: self.quality.postProcess,
+          canvasAntialias: self.quality.canvasAntialias,
+          maxPixelRatio: self.quality.maxPixelRatio,
+          hwScaling: self.engine.getHardwareScalingLevel(),
+          renderSize: [self.engine.getRenderWidth(), self.engine.getRenderHeight()],
+          shadow: sm ? { enabled: self.sun.shadowEnabled, size: sm.getSize().width, pcss: self.shadows.useContactHardeningShadow, pcf: self.shadows.usePercentageCloserFiltering, filteringQuality: self.shadows.filteringQuality, refreshRate: sm.refreshRate, casters: list.length, enabledCasters, skinnedCasters, casterTriangles: Math.round(casterTri) } : null,
+          main: { activeMeshes: sc.getActiveMeshes().length, activeTriangles: Math.round(sc.getActiveIndices() / 3) },
+          drawCalls: self.perf.drawCalls,
+          receivers,
+          meshes: sc.meshes.length,
+          materials: sc.materials.length,
+          textures: sc.textures.length,
+          skeletons: sc.skeletons.length,
+          animationGroups: sc.animationGroups.length,
+          effects: fx ? Object.keys(fx).length : null,
+          avatarTriangles: self.avatar.triangles,
+          art: self.artStatus,
+          marks: performance.getEntriesByType("mark").filter((e) => e.name.startsWith("sw:")).map((e) => [e.name, Math.round(e.startTime)]),
+        };
+      },
+      setShadowEnabled: (on: boolean) => {
+        self.sun.shadowEnabled = on;
+      },
     };
   }
 }
