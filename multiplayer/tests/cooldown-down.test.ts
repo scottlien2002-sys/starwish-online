@@ -10,7 +10,8 @@
  *    所以「被接受但過期」會讀到一個過去的時間，不會是 null）。
  * 2. 施放後立刻倒地 → 冷卻保留；倒地中、respawn 回村（map.cds）、回村後重新整理（welcome.cds）都還是同一個結束時間。
  * 3. 施放中（動作還沒結束）被打倒 → 冷卻已經在接受施放時記下，同樣保留。
- * 4. 被伺服器拒絕（距離、高度、視線、施放中…）→ 沒有冷卻，cooldownUntil 是 null；NetClient.skillLog 記下拒絕原因。
+ * 4. 施放後立刻走進傳送門換地圖（A 的 R1 文件 §一-5）→ map.cds 帶同一個結束時間。
+ * 5. 被伺服器拒絕（距離、高度、視線、施放中…）→ 沒有冷卻，cooldownUntil 是 null；NetClient.skillLog 記下拒絕原因。
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -20,6 +21,7 @@ import { NetClient, type NetEvent } from "../client/NetClient.ts";
 import type { GameServer } from "../server/GameServer.ts";
 import type { CombatEvent, ServerMsg } from "../shared/protocol.ts";
 import type { ServerMonster } from "../server/combat/FieldCombat.ts";
+import { getMap } from "../shared/maps.ts";
 
 const results: Record<string, unknown> = {};
 test.after(() => {
@@ -139,6 +141,46 @@ test("施放後倒地：冷卻保留（倒地中、respawn 回村的 map.cds、�
   } finally {
     if (tick) clearInterval(tick);
     c2?.close();
+    a.stop();
+    await srv.stop();
+  }
+});
+
+test("施放後立刻換地圖（原野營地傳送門 → 村莊；施放動作結束就走進去，冷卻還在）：map.cds 與新 NetClient 的冷卻都是同一個結束時間", async () => {
+  const srv = await startServer({ graceMs: 20000 });
+  const a = new CBot(srv, "冷卻換地圖", { devMap: "starsprout" });
+  try {
+    await a.online();
+    await castAtMonster(srv, a);
+    await untilT(() => a.ev.some((e) => e.k === "cast" && e.p === a.c.pid && e.s === SK), 2000, "own cast event");
+    const cast = a.ev.find((e): e is Extract<CombatEvent, { k: "cast" }> => e.k === "cast" && e.p === a.c.pid && e.s === SK)!;
+    const end = cast.st + cast.cd!;
+    // 施放動作還在進行（busy）時，直接站進原野營地傳送門 → 下一個 tick 換到村莊
+    const camp = getMap("starsprout").portals.find((r) => r.id === "field-camp")!;
+    const busyAtTransfer = sp(srv, a).cs.busyUntil > roomOf(srv, a).clock;
+    // 傳送門只在移動時判定：放到門前 3.5 m（村莊南門的抵達點，原野營地傳送門的觸發範圍外），往門走
+    // 蓄力爆發有位移（施放中伺服器控制位置）：等施放動作結束再放到門前
+    await untilT(() => sp(srv, a).cs.busyUntil <= roomOf(srv, a).clock && !sp(srv, a).disp, 6000, "cast finished");
+    place(srv, a, camp.x, camp.z + 3.5);
+    const t0 = Date.now();
+    while (roomOf(srv, a).map !== "village") {
+      if (Date.now() - t0 > 10000) throw new Error(`沒有走進原野營地傳送門（${sp(srv, a).x.toFixed(1)}, ${sp(srv, a).z.toFixed(1)}；施放中不能移動）`);
+      const p = sp(srv, a);
+      const d = Math.hypot(camp.x - p.x, camp.z - p.z) || 1;
+      a.dir = { x: (camp.x - p.x) / d, z: (camp.z - p.z) / d };
+      await sleep(30);
+    }
+    a.dir = { x: 0, z: 0 };
+    const transferAt = Date.now();
+    await untilT(() => a.c.stats.map === "village", 5000, "client in village");
+    const mapMsg = a.raw.filter((x) => x.t === "map").at(-1) as Extract<ServerMsg, { t: "map" }>;
+    const viaMap = mapMsg.cds?.[SK];
+    assert.ok(end - transferAt > 300, `換地圖時冷卻還沒結束（剩 ${end - transferAt} ms；測試本身的前提）`);
+    assert.ok(typeof viaMap === "number" && Math.abs(viaMap - end) <= TOL, `換地圖的 map.cds（${viaMap} vs ${end}）`);
+    const client = a.c.cooldownUntil.get(SK);
+    assert.ok(client !== undefined && Math.abs(client - end) <= TOL, `換地圖後 NetClient 仍有冷卻（${client}）`);
+    results.castThenTransfer = { busyRightAfterCast: busyAtTransfer, remainingAtTransferMs: end - transferAt, mapCdsDiff: viaMap! - end, clientDiff: client! - end, fromMap: a.c.cooldownStats.fromMap };
+  } finally {
     a.stop();
     await srv.stop();
   }
