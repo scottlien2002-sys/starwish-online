@@ -2,6 +2,94 @@ import { type Engine, type Scene, SceneInstrumentation } from "@babylonjs/core";
 import { QUALITY_LABEL, type QualitySettings, nextQuality, resolutionSteps } from "./quality.ts";
 import { switchQuality } from "./RenderQuality.ts";
 
+/**
+ * Stage 8.8-P3：效能階段（毫秒，從頁面導覽開始的 performance.now()）
+ *   engine       效能面板建立（引擎與場景已建立）
+ *   firstFrame   第一幀畫出
+ *   playable     可以操作（角色載入完成、開始渲染迴圈）
+ *   mapReady     地圖正式美術載入完成（星芽村：NPC、建築、洛恩）
+ *   shadersReady 場景全部材質的 Shader 編譯完成（scene.whenReadyAsync）
+ *   stable       上面都完成後再過 3 秒：之後的幀才算「正常遊戲」
+ */
+export type PerfPhase = "engine" | "firstFrame" | "playable" | "mapReady" | "shadersReady" | "stable";
+const PHASE_ORDER: readonly PerfPhase[] = ["engine", "firstFrame", "playable", "mapReady", "shadersReady", "stable"];
+/** 進入 stable 前的等待（秒） */
+export const STABLE_DELAY_S = 3;
+
+/** Stage 8.8-P2：動態解析度（v2）參數 */
+export const DYNRES_V2 = Object.freeze({
+  /** 載入完成（playable＋mapReady＋shadersReady）後再等幾秒才開始調整 */
+  gateDelayS: 2,
+  /** 沒有收到載入完成通知時，最晚幾秒後開始調整（保險） */
+  gateFallbackS: 90,
+  downFps: 40,
+  downSustainS: 2,
+  upFps: 55,
+  upSustainS: 5,
+  /** 兩次調整之間至少間隔（秒） */
+  downCooldownS: 3,
+  upCooldownS: 8,
+  /** 往上調後 10 秒內又掉下來：暫停往上調（30 秒起，每次加倍，最多 240 秒） */
+  bounceWindowS: 10,
+  upBlockBaseS: 30,
+  upBlockMaxS: 240,
+});
+
+/** 一段時間的幀統計 */
+class FrameBucket {
+  frames = 0;
+  ms = 0;
+  slow = 0;
+  f33 = 0;
+  f100 = 0;
+  frameMs: number[] = [];
+  add(ms: number): void {
+    this.frames++;
+    this.ms += ms;
+    if (ms > 50) this.slow++;
+    if (ms > 33.4) this.f33++;
+    if (ms > 100) this.f100++;
+    if (this.frameMs.length < 36000) this.frameMs.push(ms);
+  }
+  summary(): { seconds: number; frames: number; avgFps: number; low1: number; minFps: number; hitches: number; frames33: number; frames100: number } {
+    const sorted = [...this.frameMs].sort((a, b) => b - a);
+    const worst = sorted.slice(0, Math.max(1, Math.floor(sorted.length / 100)));
+    const w = worst.length ? worst.reduce((a, b) => a + b, 0) / worst.length : 0;
+    return {
+      seconds: Math.round(this.ms / 100) / 10,
+      frames: this.frames,
+      avgFps: this.ms > 0 ? Math.round(((this.frames * 1000) / this.ms) * 10) / 10 : 0,
+      low1: w > 0 ? Math.round((1000 / w) * 10) / 10 : 0,
+      minFps: sorted.length ? Math.round((1000 / sorted[0]!) * 10) / 10 : 0,
+      hitches: this.slow,
+      frames33: this.f33,
+      frames100: this.f100,
+    };
+  }
+}
+
+/** Stage 8.8-P3：這一頁是怎麼來的（worldSession.travelTo 寫入 sessionStorage；死亡回村可以獨立量測） */
+export interface ArrivalInfo {
+  reason: "death" | "travel";
+  from: string;
+  to: string;
+  /** 從按下傳送（或倒地回村）到這一頁載入的毫秒數 */
+  navMs: number;
+}
+export const ARRIVAL_KEY = "starwish.arrival";
+function readArrival(): ArrivalInfo | null {
+  try {
+    const raw = window.sessionStorage.getItem(ARRIVAL_KEY);
+    if (!raw) return null;
+    window.sessionStorage.removeItem(ARRIVAL_KEY);
+    const a = JSON.parse(raw) as { reason?: string; from?: string; to?: string; at?: number };
+    if (!a || typeof a.at !== "number") return null;
+    return { reason: a.reason === "death" ? "death" : "travel", from: String(a.from ?? ""), to: String(a.to ?? ""), navMs: Math.max(0, Math.round(Date.now() - a.at)) };
+  } catch {
+    return null;
+  }
+}
+
 export interface PerfStats {
   fps: number;
   drawCalls: number;
@@ -29,8 +117,26 @@ export class PerfOverlay {
   private uiTimer = 0;
   private last: PerfStats;
 
-  /** opts.label／onQualityClick：頁面自訂畫質按鈕（例如星芽村三段畫質）；不給則沿用原本的 switchQuality */
-  constructor(engine: Engine, scene: Scene, q: QualitySettings, parent: HTMLElement, opts: { label?: string; onQualityClick?: () => void } = {}) {
+  /** Stage 8.8-P2／P3：正式遊戲頁使用（動態解析度 v2＋階段量測）；其他頁面維持原本的行為 */
+  private readonly v2: boolean;
+  private readonly phaseAt: Partial<Record<PerfPhase, number>> = {};
+  private readonly loading = new FrameBucket();
+  private steady = new FrameBucket();
+  private readonly arrival: ArrivalInfo | null;
+  private changeAt = -1e9;
+  private lastChange: "up" | "down" | null = null;
+  private upBlockedUntil = 0;
+  private upBlockS: number = DYNRES_V2.upBlockBaseS;
+  private lowSec = 0;
+  private highSec = 0;
+  private readonly resLog: { t: number; from: number; to: number; why: string }[] = [];
+
+  /** opts.label／onQualityClick：頁面自訂畫質按鈕（例如星芽村三段畫質）；不給則沿用原本的 switchQuality
+   *  opts.world：正式遊戲（動態解析度 v2：載入完成前不調整、可回升；階段量測） */
+  constructor(engine: Engine, scene: Scene, q: QualitySettings, parent: HTMLElement, opts: { label?: string; onQualityClick?: () => void; world?: boolean } = {}) {
+    this.v2 = opts.world === true;
+    this.arrival = this.v2 ? readArrival() : null;
+    this.phaseAt.engine = Math.round(performance.now());
     this.engine = engine;
     this.scene = scene;
     this.q = q;
@@ -110,8 +216,52 @@ export class PerfOverlay {
     return ms > 0 ? (n * 1000) / ms : this.engine.getFps();
   }
 
+  /** Stage 8.8-P3：記錄階段（同一階段只記第一次） */
+  phase(p: PerfPhase, at = performance.now()): void {
+    if (this.phaseAt[p] === undefined) this.phaseAt[p] = Math.round(at);
+  }
+
+  /** 載入完成（可操作＋地圖美術＋Shader）的時間；還沒完成時為 null */
+  private loadedAt(): number | null {
+    const a = this.phaseAt;
+    if (a.playable === undefined || a.mapReady === undefined || a.shadersReady === undefined) return null;
+    return Math.max(a.playable, a.mapReady, a.shadersReady);
+  }
+
+  /** Stage 8.8-P3：階段時間、載入期間與正常遊戲期間分開的 FPS、這一頁的來源（死亡回村）、解析度調整紀錄 */
+  phases(): {
+    marksMs: Partial<Record<PerfPhase, number>>;
+    loadMs: { firstFrame: number | null; playable: number | null; mapReady: number | null; shaderCompile: number | null; loaded: number | null };
+    loading: ReturnType<FrameBucket["summary"]>;
+    steady: ReturnType<FrameBucket["summary"]>;
+    arrival: ArrivalInfo | null;
+    resolutionLog: { t: number; from: number; to: number; why: string }[];
+    note: string;
+  } {
+    const a = this.phaseAt;
+    const marksMs: Partial<Record<PerfPhase, number>> = {};
+    for (const p of PHASE_ORDER) if (a[p] !== undefined) marksMs[p] = a[p];
+    const loaded = this.loadedAt();
+    return {
+      marksMs,
+      loadMs: {
+        firstFrame: a.firstFrame ?? null,
+        playable: a.playable ?? null,
+        mapReady: a.mapReady ?? null,
+        shaderCompile: a.shadersReady !== undefined && a.mapReady !== undefined ? Math.max(0, a.shadersReady - a.mapReady) : null,
+        loaded,
+      },
+      loading: this.loading.summary(),
+      steady: this.steady.summary(),
+      arrival: this.arrival,
+      resolutionLog: this.resLog.slice(-40),
+      note: "毫秒從頁面導覽開始計算；loading＝stable 之前的幀、steady＝stable 之後（按「重新量測」只重設 steady）；shaderCompile＝美術載入完成到全部 Shader 就緒",
+    };
+  }
+
   /** 重新開始累計量測 */
   resetSession(): void {
+    this.steady = new FrameBucket();
     this.sessFrames = 0;
     this.sessMs = 0;
     this.sessSlow = 0;
@@ -206,6 +356,9 @@ export class PerfOverlay {
     memory: ReturnType<PerfOverlay["memory"]>;
     extra: Record<string, unknown> | null;
     heavy: ReturnType<PerfOverlay["heavy"]>;
+    /** Stage 8.8-P3（正式遊戲頁）：階段、載入／正常遊戲分開的 FPS、死亡回村標記、解析度調整紀錄 */
+    phases: ReturnType<PerfOverlay["phases"]> | null;
+    resolution: ReturnType<PerfOverlay["resolutionInfo"]>;
   } {
     const sorted = [...this.sessFrameMs].sort((a, b) => b - a);
     const worst1 = sorted.slice(0, Math.max(1, Math.floor(sorted.length / 100)));
@@ -234,6 +387,8 @@ export class PerfOverlay {
       memory: this.memory(),
       extra: this.extra ? this.extra() : null,
       heavy: this.heavy(),
+      phases: this.v2 ? this.phases() : null,
+      resolution: this.resolutionInfo(),
     };
   }
 
@@ -243,6 +398,14 @@ export class PerfOverlay {
     this.ring[this.ringI] = ms;
     this.ringI = (this.ringI + 1) % this.ring.length;
     this.ringN = Math.min(this.ringN + 1, this.ring.length);
+    if (this.phaseAt.firstFrame === undefined) this.phaseAt.firstFrame = Math.round(performance.now());
+    if (this.v2) {
+      if (this.phaseAt.stable === undefined) {
+        this.loading.add(ms);
+        const la = this.loadedAt();
+        if (la !== null && performance.now() - la >= STABLE_DELAY_S * 1000) this.phaseAt.stable = Math.round(performance.now());
+      } else this.steady.add(ms);
+    }
     this.sessFrames++;
     this.sessMs += ms;
     if (ms > 50) this.sessSlow++;
@@ -300,9 +463,57 @@ export class PerfOverlay {
     };
   }
 
+  /** Stage 8.8-P2：設定解析度階梯位置並記錄 */
+  private setStep(i: number, why: string): void {
+    const from = this.steps[this.stepIndex]!;
+    this.stepIndex = i;
+    this.engine.setHardwareScalingLevel(1 / this.steps[i]!);
+    const now = performance.now();
+    this.resLog.push({ t: Math.round(now), from, to: this.steps[i]!, why });
+    if (this.resLog.length > 200) this.resLog.splice(0, this.resLog.length - 200);
+    this.changeAt = now;
+  }
+
+  /** Stage 8.8-P2：動態解析度 v2 — 載入完成前不調整；低於 40 FPS 持續 2 秒降一級；5 秒平均 ≥ 55 持續 5 秒升一級；
+   *  升級後 10 秒內又降：暫停升級（30 秒起每次加倍）。 */
+  private adaptV2(dt: number): void {
+    if (this.resolutionLocked) return;
+    const now = performance.now();
+    const la = this.loadedAt();
+    const open = la !== null ? now - la >= DYNRES_V2.gateDelayS * 1000 : now >= DYNRES_V2.gateFallbackS * 1000;
+    if (!open) {
+      this.lowSec = this.highSec = 0;
+      return;
+    }
+    const since = (now - this.changeAt) / 1000;
+    const f2 = this.avgFps(2);
+    const f5 = this.avgFps(5);
+    this.lowSec = f2 < DYNRES_V2.downFps ? this.lowSec + dt : 0;
+    this.highSec = f5 >= DYNRES_V2.upFps ? this.highSec + dt : 0;
+    if (this.lowSec > DYNRES_V2.downSustainS && since >= DYNRES_V2.downCooldownS && this.stepIndex < this.steps.length - 1) {
+      const bounced = this.lastChange === "up" && since < DYNRES_V2.bounceWindowS;
+      this.setStep(this.stepIndex + 1, bounced ? `down（升級後 ${since.toFixed(1)} s 又低於 ${DYNRES_V2.downFps}；暫停升級 ${this.upBlockS} s）` : `down（2 秒平均 ${f2.toFixed(1)} FPS）`);
+      if (bounced) {
+        this.upBlockedUntil = now + this.upBlockS * 1000;
+        this.upBlockS = Math.min(DYNRES_V2.upBlockMaxS, this.upBlockS * 2);
+      }
+      this.lastChange = "down";
+      this.lowSec = this.highSec = 0;
+    } else if (this.highSec > DYNRES_V2.upSustainS && since >= DYNRES_V2.upCooldownS && this.stepIndex > 0 && now >= this.upBlockedUntil) {
+      this.setStep(this.stepIndex - 1, `up（5 秒平均 ${f5.toFixed(1)} FPS）`);
+      this.lastChange = "up";
+      this.lowSec = this.highSec = 0;
+    }
+  }
+
   /** 每幀呼叫（render 之後） */
   update(dt: number): void {
     this.recordFrame();
+    if (this.v2) {
+      this.adaptV2(dt);
+      this.updateText(dt);
+      return;
+    }
     const fps = this.engine.getFps();
     this.cooldown -= dt;
     this.lowFps = fps < 40 ? this.lowFps + dt : 0;
@@ -312,6 +523,10 @@ export class PerfOverlay {
       this.lowFps = 0;
       this.cooldown = 3;
     }
+    this.updateText(dt);
+  }
+
+  private updateText(dt: number): void {
     this.uiTimer += dt;
     if (this.uiTimer >= 0.5) {
       this.uiTimer = 0;

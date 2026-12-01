@@ -507,7 +507,8 @@ class StarsproutGame {
       if (e.code === "Space" && !ws) this.pending.jump = true;
       if (e.code === "KeyJ" || e.code === "Enter") this.tryAttack(true);
     });
-    this.perf = new PerfOverlay(this.engine, scene, this.quality, hudRoot);
+    // Stage 8.8-P2／P3：正式遊戲（有 WorldSession）用動態解析度 v2＋階段量測
+    this.perf = new PerfOverlay(this.engine, scene, this.quality, hudRoot, { world: !!ws });
     if (ws) this.perf.setLabels({ model: MODEL_LOD_LABEL[this.lod], map: MAP_NAME[this.mapId] });
     window.addEventListener("resize", () => this.engine.resize());
     document.addEventListener("visibilitychange", () => {
@@ -685,7 +686,7 @@ class StarsproutGame {
         this.mpCastEnd(-1, true);
         this.bossSync = null;
         this.fx?.dispose();
-        this.ws.travelTo({ map, x: me.x, z: me.z, yaw: me.yaw }, this.isDownNow ? null : this.combat.hp);
+        this.ws.travelTo({ map, x: me.x, z: me.z, yaw: me.yaw }, this.isDownNow ? null : this.combat.hp, this.isDownNow ? "death" : "travel");
       });
       this.mpField = new MpFieldCombat(
         mp.client,
@@ -762,6 +763,10 @@ class StarsproutGame {
   start(): void {
     this.loopStarted = true;
     this.engine.runRenderLoop(this.frame);
+    // Stage 8.8-P3：原野／垃圾場的地圖在 init 完成時已建好 → 可操作＝地圖就緒；之後等全部 Shader 編譯完成
+    this.perf.phase("playable");
+    this.perf.phase("mapReady");
+    void this.scene.whenReadyAsync().then(() => this.perf.phase("shadersReady"));
     const petNote = this.pets.enabled ? (this.pets.mode === "preview" ? "寵物：測試設定" : "寵物：正式設定") : this.pets.disabledReason;
     if (this.ws && this.jy) this.hud.toast("星廢垃圾場（Lv11～20，怪物數值為測試設定）：回星芽原野走進南端入口傳送陣", 4000);
     else if (this.ws) this.hud.toast("星芽原野：往東走到「星露草坪」打星露啵啵。回星芽村：走進營地的藍色傳送陣；北端傳送門通往星廢垃圾場", 4000);
@@ -1265,7 +1270,7 @@ class StarsproutGame {
     this.fx?.dispose();
     this.ws.save.character.deaths += 1;
     const slot = RESPAWN_SLOTS[this.ws.save.character.deaths % RESPAWN_SLOTS.length]!;
-    this.ws.travelTo({ map: "village", x: slot.x, z: slot.z, yaw: slot.yaw }, null);
+    this.ws.travelTo({ map: "village", x: slot.x, z: slot.z, yaw: slot.yaw }, null, "death");
   }
 
   private worldFrame(dt: number): void {

@@ -158,9 +158,15 @@ export class WorldSession {
   }
 
   /** 前往另一張地圖：先存檔（位置、生命），再切換（重新載入頁面，避免兩個場景同時佔用 GPU 記憶體） */
-  travelTo(to: { map: MapId; x: number; z: number; yaw: number }, hp: number | null): void {
+  travelTo(to: { map: MapId; x: number; z: number; yaw: number }, hp: number | null, reason: "death" | "travel" = "travel"): void {
     // 之後的 pagehide／定期存檔不能再把位置寫回這張地圖
     this.leaving = true;
+    // Stage 8.8-P3：讓下一頁的效能量測知道自己是怎麼來的（倒地回村／一般傳送）；只存地圖與時間，沒有個人資料
+    try {
+      window.sessionStorage.setItem("starwish.arrival", JSON.stringify({ reason, from: this.save.character.map, to: to.map, at: Date.now() }));
+    } catch {
+      // 私密瀏覽等無法存取
+    }
     travel(this.save, to);
     this.save.character.hp = hp;
     this.persist();

@@ -8,6 +8,8 @@ import { Hud } from "../ui/Hud.ts";
 import { inputToWorld, turnTowards } from "../actors/movement.ts";
 import { ThirdPersonCamera } from "../camera/ThirdPersonCamera.ts";
 import { SKY_COLORS, createEngine, createShadows, createSkyDome, pickQuality, setupRendering } from "../render/RenderQuality.ts";
+import { WORLD_SHADOW_BOX, type WorldQuality, wantsLegacyWorldQuality, worldQualitySettings } from "../render/worldQuality.ts";
+import { VillageShadows } from "../maps/village/villageShadows.ts";
 import { PerfOverlay } from "../render/PerfOverlay.ts";
 import type { QualitySettings } from "../render/quality.ts";
 import { ARRIVAL_SPOT, RESPAWN_SLOTS, WALK_SPEED, groundHeight, moveVillage } from "../maps/village/layout.ts";
@@ -59,6 +61,10 @@ class VillageGame {
   private readonly lod: NoviceLod = pickModelLod(this.params);
   private readonly charShadow: CharShadowMode = this.params.get("charshadow") === "realtime" ? "realtime" : "blob";
   private readonly quality: QualitySettings;
+  /** Stage 8.8-P1：正式遊戲畫質（唯一來源 worldQuality.ts） */
+  private readonly wq: WorldQuality;
+  /** 高畫質：陰影投射物距離剔除（Stage 6.4 VillageShadows） */
+  private vshadows: VillageShadows | null = null;
   private readonly engine: Engine;
   private readonly scene: Scene;
   private readonly world: VillageWorld;
@@ -91,7 +97,8 @@ class VillageGame {
     this.hudRoot = hudRoot;
     this.w = w;
     performance.mark("sw:village-ctor");
-    const base = pickQuality();
+    this.wq = worldQualitySettings(pickQuality().level, { legacy: wantsLegacyWorldQuality(this.params) });
+    const base: QualitySettings = this.wq;
     const p3 = this.params.get("p3") !== "0";
     this.quality = p3 && base.postProcess ? { ...base, postProcess: false, canvasAntialias: true } : base;
     this.engine = createEngine(canvas, this.quality);
@@ -113,14 +120,18 @@ class VillageGame {
     this.sun.intensity = 0.75;
     this.sun.diffuse = new Color3(1, 0.95, 0.86);
     this.sun.autoUpdateExtends = false;
-    this.sun.orthoLeft = -22;
-    this.sun.orthoRight = 22;
-    this.sun.orthoTop = 22;
-    this.sun.orthoBottom = -22;
+    this.sun.orthoLeft = -WORLD_SHADOW_BOX;
+    this.sun.orthoRight = WORLD_SHADOW_BOX;
+    this.sun.orthoTop = WORLD_SHADOW_BOX;
+    this.sun.orthoBottom = -WORLD_SHADOW_BOX;
     this.sun.shadowMinZ = 1;
     this.sun.shadowMaxZ = 90;
     this.shadows = createShadows(this.sun, this.quality);
     this.shadows.darkness = 0.35;
+    if (this.wq.world.worldCasters && this.wq.world.casterCull) {
+      this.vshadows = new VillageShadows(scene, this.sun, this.shadows, "pcf1024", true);
+      this.vshadows.range = this.wq.world.range;
+    }
 
     // 出生位置：存檔的村莊位置 → 否則星願之泉出生點
     const c = w.save.character;
@@ -136,7 +147,7 @@ class VillageGame {
     this.camera.snap(this.pos, this.alphaBehind(this.yaw), cam0.beta, cam0.distance);
     const render = setupRendering(scene, this.camera.camera, this.quality);
     if (render.glow) render.glow.isEnabled = false;
-    this.world = buildVillageWorld(scene, this.quality.shadows.filter === "contact" ? this.shadows : null, this.lod === "lite", true);
+    this.world = buildVillageWorld(scene, this.wq.world.worldCasters ? this.shadows : null, this.lod === "lite", true);
     this.world.setLabels(false);
     this.world.setMarkers(false);
 
@@ -166,7 +177,8 @@ class VillageGame {
     for (const ev of ["gesturestart", "gesturechange", "gestureend"]) document.addEventListener(ev, block, { passive: false });
     canvas.addEventListener("contextmenu", block);
     this.keyboard = new KeyboardInput(this.input, () => joystick.active);
-    this.perf = new PerfOverlay(this.engine, scene, this.quality, hudRoot);
+    // Stage 8.8-P2／P3：動態解析度 v2（載入完成前不調整、可回升）＋階段量測
+    this.perf = new PerfOverlay(this.engine, scene, this.quality, hudRoot, { world: true });
     // Stage 8.4：多人資訊放進「複製報告」
     if (w.mp) {
       const mp = w.mp;
@@ -246,7 +258,7 @@ class VillageGame {
         // Stage 6.7（Claude B）：Tripo 正式 NPC 七位＋洛恩、N008 委託佈告欄；NPC 距離 LOD／遠距動作暫停沿用 B 的畫質設定
         const { villagePerfConfig } = await import("../maps/village/villagePerf.ts");
         const pc = villagePerfConfig(this.params, this.lod === "hq" ? "high" : "medium");
-        return m.loadVillageArtFull(scene, this.lod === "lite", this.quality.shadows.filter === "contact" ? this.shadows : null, (msg) => (this.artStatus = msg), {
+        return m.loadVillageArtFull(scene, this.lod === "lite", this.wq.world.worldCasters ? this.shadows : null, (msg) => (this.artStatus = msg), {
           lod: { lod: pc.npcLod, near: pc.lodNear, animThrottle: pc.animThrottle, animFar: pc.animFar },
           originalModels: false,
           npcSet: pc.npcSet,
@@ -273,9 +285,13 @@ class VillageGame {
         const { createWorldPetMerchantService } = await import("../economy/worldPetMerchant.ts");
         connectPetMerchantService(createWorldPetMerchantService({ pets: w.pets, save: w.save, economy: w.economy, appraisal: w.appraisal, persist: () => w.persist(), changed: () => this.afterChange() }));
         performance.mark("sw:art-loaded");
+        this.perf.phase("mapReady");
+        void scene.whenReadyAsync().then(() => this.perf.phase("shadersReady"));
         this.artStatus = full.errors.length ? `部分載入失敗：${full.errors.join("；")}` : "loaded";
       })
       .catch((e: unknown) => {
+        this.perf.phase("mapReady");
+        void scene.whenReadyAsync().then(() => this.perf.phase("shadersReady"));
         this.artStatus = `error: ${e instanceof Error ? e.message : String(e)}`;
       });
   }
@@ -283,6 +299,7 @@ class VillageGame {
   start(): void {
     performance.mark("sw:start");
     this.engine.runRenderLoop(this.frame);
+    this.perf.phase("playable");
     const c = this.w.save.character;
     const first = this.w.isNew ? `歡迎${this.w.save.character.name ? `，${this.w.save.character.name}` : ""}！` + "來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。" : `回到星芽村（${this.w.gold} 金幣）`;
     this.hud.toast(first + (this.w.mode === "test" ? "（測試設定・非正式數值）" : ""), 4000);
@@ -367,6 +384,7 @@ class VillageGame {
     this.avatar.root.rotation.y = this.yaw;
     this.camera.update(dt, this.pos, this.input.consumeCamera());
     this.sun.position.copyFrom(this.pos).subtractInPlace(this.sun.direction.scale(45));
+    this.vshadows?.update(performance.now() / 1000, this.pos.x, this.pos.z);
     this.world.update(dt, this.pos.x, this.pos.z);
     this.interact?.update(performance.now() / 1000, this.pos.x, this.pos.z);
     this.follower.update(dt, this.avatar.petAnchor(this.earTmp), this.yaw, this.avatar.headHalfWidth);
@@ -479,6 +497,7 @@ class VillageGame {
         const fx = (self.engine as unknown as { _compiledEffects?: Record<string, unknown> })._compiledEffects;
         return {
           quality: self.quality.level,
+          worldQuality: { source: self.wq.source, world: self.wq.world, activeCasters: self.vshadows?.activeCasters ?? null, totalCasters: self.vshadows?.totalCasters ?? null },
           shadowCfg: { ...self.quality.shadows },
           postProcess: self.quality.postProcess,
           canvasAntialias: self.quality.canvasAntialias,
@@ -497,6 +516,9 @@ class VillageGame {
           effects: fx ? Object.keys(fx).length : null,
           avatarTriangles: self.avatar.triangles,
           art: self.artStatus,
+          phases: self.perf.phases(),
+          resolution: self.perf.resolutionInfo(),
+          avgFps5: Math.round(self.perf.avgFps(5) * 10) / 10,
           marks: performance.getEntriesByType("mark").filter((e) => e.name.startsWith("sw:")).map((e) => [e.name, Math.round(e.startTime)]),
         };
       },

@@ -170,6 +170,31 @@ const BACKOFF = [500, 1000, 2000, 4000, 8000];
 const enc = typeof TextEncoder !== "undefined" ? new TextEncoder() : null;
 const byteLen = (s: string): number => (enc ? enc.encode(s).length : s.length);
 
+/** Stage 8.8-P6：連線事件（診斷用） */
+export interface ConnLogEntry {
+  /** 時間（毫秒，NetClient 的時鐘＝頁面 performance.now()） */
+  t: number;
+  kind: "open" | "close" | "reconnect-scheduled" | "welcome";
+  code?: number | null;
+  reason?: string;
+  wasClean?: boolean | null;
+  byUser?: boolean;
+  sinceLastMsgMs?: number | null;
+  attempt?: number;
+  delayMs?: number;
+  resumed?: boolean;
+  downMs?: number | null;
+  visibility?: string | null;
+  online?: boolean | null;
+}
+
+/** 頁面狀態（瀏覽器以外的環境回傳 null） */
+function pageState(): { visibility: string | null; online: boolean | null } {
+  const d = (globalThis as { document?: { visibilityState?: string } }).document;
+  const n = (globalThis as { navigator?: { onLine?: boolean } }).navigator;
+  return { visibility: d?.visibilityState ?? null, online: typeof n?.onLine === "boolean" ? n.onLine : null };
+}
+
 export class NetClient {
   readonly opts: NetClientOptions;
   private ws: WebSocket | null = null;
@@ -219,6 +244,17 @@ export class NetClient {
   private attempt = 0;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private disconnectedAt = 0;
+  /** Stage 8.8-P6（A，診斷用；協定不變）：最近收到伺服器訊息的時間 */
+  private lastMsgAt = 0;
+  /**
+   * Stage 8.8-P6：連線事件紀錄（最多 40 筆，「複製報告」用）。
+   * 只記錄關閉代碼、原因文字（截斷 80 字）、是否正常關閉、頁面可見狀態、網路狀態、時間；不記錄憑證、角色 id、名稱或伺服器網址。
+   */
+  readonly connLog: ConnLogEntry[] = [];
+  private logConn(e: Omit<ConnLogEntry, "t">): void {
+    this.connLog.push({ t: Math.round(this.now()), ...e });
+    if (this.connLog.length > 40) this.connLog.splice(0, this.connLog.length - 40);
+  }
   private awaitingResync = false;
   private closedByUser = false;
   private noReconnect = false;
@@ -243,18 +279,29 @@ export class NetClient {
     const ws = new WS(this.opts.url);
     this.ws = ws;
     ws.onopen = () => {
+      this.logConn({ kind: "open", attempt: this.attempt });
       this.sendRaw({ t: "hello", v: PROTOCOL_VERSION, name: this.opts.name, gender: this.opts.gender, ...(this.opts.ap ? { ap: this.opts.ap } : {}), ...(this.opts.auth ? { auth: this.opts.auth, ...(this.characterId || this.opts.cid ? { cid: this.characterId || this.opts.cid } : {}) } : this.token ? { resume: this.token } : {}), ...(this.opts.devMap ? { devMap: this.opts.devMap } : {}), cf: [...(this.opts.clientFeatures ?? CLIENT_FEATURES)] });
     };
     ws.onmessage = (ev: MessageEvent) => {
       const s = typeof ev.data === "string" ? ev.data : String(ev.data);
+      this.lastMsgAt = this.now();
       this.win.down += byteLen(s);
       this.stats.totalBytesDown += byteLen(s);
       this.win.md++;
       const handle = () => this.onMessage(JSON.parse(s) as ServerMsg);
       this.delayed(handle);
     };
-    ws.onclose = () => {
+    ws.onclose = (ev?: CloseEvent) => {
       if (this.ws !== ws) return;
+      this.logConn({
+        kind: "close",
+        code: typeof ev?.code === "number" ? ev.code : null,
+        reason: typeof ev?.reason === "string" ? ev.reason.slice(0, 80) : "",
+        wasClean: typeof ev?.wasClean === "boolean" ? ev.wasClean : null,
+        byUser: this.closedByUser,
+        sinceLastMsgMs: this.lastMsgAt ? Math.round(this.now() - this.lastMsgAt) : null,
+        ...pageState(),
+      });
       this.ws = null;
       if (this.closedByUser || this.noReconnect || this.opts.autoReconnect === false) {
         this.setState("offline");
@@ -269,6 +316,7 @@ export class NetClient {
     if (this.state !== "reconnecting") this.disconnectedAt = this.now();
     this.setState("reconnecting");
     const d = BACKOFF[Math.min(this.attempt, BACKOFF.length - 1)]!;
+    this.logConn({ kind: "reconnect-scheduled", attempt: this.attempt + 1, delayMs: d, ...pageState() });
     this.attempt++;
     this.reconnectTimer = setTimeout(() => {
       this.stats.reconnects++;
@@ -570,6 +618,7 @@ export class NetClient {
         this.metas.clear();
         this.remoteBuf.clear();
         this.clearCombat();
+        this.logConn({ kind: "welcome", resumed: !!m.resumed, downMs: reconnecting ? Math.round(this.now() - this.disconnectedAt) : null, attempt: this.attempt });
         this.attempt = 0;
         this.awaitingResync = reconnecting;
         this.setState("online");

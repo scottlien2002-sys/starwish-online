@@ -233,6 +233,9 @@ export class MpWorld {
       jitterMs: st.jitterMs,
       downKBs: Math.round((st.bytesDownPerSec / 1024) * 10) / 10,
       reconnects: st.reconnects,
+      lastResyncMs: st.lastResyncMs,
+      // Stage 8.8-P6：連線事件（關閉代碼、原因、重連等待、恢復時間；不含憑證與個人資料）
+      connLog: this.client.connLog.slice(-20),
       remoteModel: this.remoteMode,
       remotes: { ...this.renderStats, loaded: [...this.remotes.values()].filter((v) => v.avatar).length },
     };
