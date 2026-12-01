@@ -27,6 +27,17 @@ export interface WorldPanelHooks {
   extra?(body: HTMLElement, btn: (label: string, fn: () => void, enabled?: boolean) => HTMLButtonElement): void;
 }
 
+/** Stage 8.8-P3：載入期間與正常遊戲分開顯示；死亡回村另外標示 */
+function phaseLine(ph: ReturnType<PerfOverlay["session"]>["phases"]): string {
+  if (!ph) return "";
+  const sec = (ms: number | null): string => (ms === null ? "—" : `${(ms / 1000).toFixed(1)} 秒`);
+  const from = ph.arrival ? (ph.arrival.reason === "death" ? "<b>倒地回村</b>" : `從${ph.arrival.from}傳送`) : "直接開啟";
+  const st = ph.steady;
+  const steady = st.frames > 0 ? `正常遊戲 ${st.seconds} 秒：平均 <b>${st.avgFps} FPS</b>｜1% Low ${st.low1}｜卡頓 ${st.hitches}` : "正常遊戲：等待載入完成…";
+  const ld = ph.loading;
+  return `<br>${from}｜載入完成 ${sec(ph.loadMs.loaded)}（Shader ${sec(ph.loadMs.shaderCompile)}）｜載入期間平均 ${ld.avgFps} FPS<br>${steady}`;
+}
+
 const CSS = `
 .wp{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 8px);
 width:min(560px,calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px) - 16px));
@@ -196,7 +207,7 @@ export class WorldPanel {
       const pf = this.hooks.perf?.();
       if (!pf) return "";
       const r = pf.session();
-      return `5 秒平均 <b>${pf.avgFps(5).toFixed(1)} FPS</b><br>累計 ${r.seconds} 秒：平均 <b>${r.avgFps} FPS</b>｜1% Low ${r.low1}｜最低 ${r.minFps}｜卡頓（>50 ms）${r.hitches} 次（>33 ms ${r.frames33}）｜解析度 ${r.pixelRatio}x<br>Draw Calls 平均 ${r.drawCalls.avg}（最高 ${r.drawCalls.max}）｜三角面 平均 ${r.triangles.avgK}k（最高 ${r.triangles.maxK}k）<br>CPU 每幀 ${r.cpuMs.frame} ms（動畫 ${r.cpuMs.animations}、陰影等 ${r.cpuMs.renderTargets}）｜貼圖約 ${r.memory.textureMB} MB${r.memory.jsHeapMB !== null ? `｜JS ${r.memory.jsHeapMB} MB` : "（此瀏覽器不提供 JS 記憶體）"}`;
+      return `5 秒平均 <b>${pf.avgFps(5).toFixed(1)} FPS</b><br>累計 ${r.seconds} 秒：平均 <b>${r.avgFps} FPS</b>｜1% Low ${r.low1}｜最低 ${r.minFps}｜卡頓（>50 ms）${r.hitches} 次（>33 ms ${r.frames33}）｜解析度 ${r.pixelRatio}x<br>Draw Calls 平均 ${r.drawCalls.avg}（最高 ${r.drawCalls.max}）｜三角面 平均 ${r.triangles.avgK}k（最高 ${r.triangles.maxK}k）<br>CPU 每幀 ${r.cpuMs.frame} ms（動畫 ${r.cpuMs.animations}、陰影等 ${r.cpuMs.renderTargets}）｜貼圖約 ${r.memory.textureMB} MB${r.memory.jsHeapMB !== null ? `｜JS ${r.memory.jsHeapMB} MB` : "（此瀏覽器不提供 JS 記憶體）"}` + phaseLine(r.phases);
     }
     const x = p.pet(Number(idStr));
     if (!x) return "";
@@ -365,7 +376,7 @@ export class WorldPanel {
       if (pf) {
         const r = pf.session();
         const box = line(
-          `<b>效能（這台裝置實測，不是 CI）</b><br>地圖 ${r.map}｜模型 LOD <b>${r.model}</b>｜畫質 <b>${QUALITY_LABEL[r.quality as QualityLevel] ?? r.quality}</b>（解析度低於 40 FPS 會自動降低）<br>` +
+          `<b>效能（這台裝置實測，不是 CI）</b><br>地圖 ${r.map}｜模型 LOD <b>${r.model}</b>｜畫質 <b>${QUALITY_LABEL[r.quality as QualityLevel] ?? r.quality}</b>（載入完成後自動調整解析度：低於 40 FPS 降低、穩定 55 以上回升）<br>` +
             this.live("perf") +
             (this.copied ? `<br><small>${this.copied}</small>` : ""),
         );

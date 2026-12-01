@@ -1,0 +1,48 @@
+name: Stage 8.8-P1 perf (before/after draw counts + unit; CI is not iPhone; no deploy)
+on:
+  push:
+    branches: [perf/stage88-p1]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: perf-stage88-p1
+  cancel-in-progress: false
+jobs:
+  p1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Build "before" (cca5f56c = 4895f1ad + read-only diag API)
+        run: |
+          rm -rf /tmp/before && mkdir -p /tmp/before
+          git archive cca5f56c4 | tar -x -C /tmp/before
+          ln -s "$PWD/node_modules" /tmp/before/node_modules
+          (cd /tmp/before && npx vite build)
+      - run: npx playwright install --with-deps webkit
+      - name: Village before/after (same CI, same spot, same viewport)
+        id: d
+        continue-on-error: true
+        run: node tests/e2e/run-village-perf-diag.mjs /tmp/before/dist dist webkit "$PWD/test-results/perf-p1"
+      - name: Push results
+        if: always()
+        run: |
+          mkdir -p /tmp/res && cp -r test-results/. /tmp/res/ 2>/dev/null || true
+          cd /tmp/res
+          git init -q && git checkout -q -b "results/stage88-p1-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Stage 8.8-P1 perf ${GITHUB_SHA::7}" || exit 0
+          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "results/stage88-p1-${GITHUB_RUN_ID}"
+      - if: steps.d.outcome != 'success'
+        run: exit 1
