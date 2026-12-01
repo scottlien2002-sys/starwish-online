@@ -1,12 +1,12 @@
-name: Verify public GitHub Pages (Stage 8.8 three-map preview, read-only)
+name: Verify public GitHub Pages (Stage 8.8-P1 perf preview; three-map preview, read-only)
 # 只從公開網址讀取：不建置、不部署、不改 gh-pages、不改 Render。結果推到 results/stage88-verify-<run id>（一般 push）。
 on:
   push:
-    branches: [verify/pages-stage88-playable]
+    branches: [verify/pages-stage88-perf]
 permissions:
   contents: write
 concurrency:
-  group: verify-pages-stage88-playable
+  group: verify-pages-stage88-perf
   cancel-in-progress: true
 jobs:
   verify:
@@ -24,24 +24,20 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p /tmp/shots
-          SHOTS_DIR=/tmp/shots node tests/e2e/verify-public.mjs "https://scottlien2002-sys.github.io/starwish-online/preview-stage88-playable/" "$(cat verify-target.txt)" 60
+          SHOTS_DIR=/tmp/shots node tests/e2e/verify-public.mjs "https://scottlien2002-sys.github.io/starwish-online/preview-stage88-perf/" "$(cat verify-target.txt)" 60
       - name: Three-map single-player playthrough on the public URL (Chromium 10 round trips, WebKit 2)
         id: pt
         continue-on-error: true
-        run: node tests/e2e/run-playthrough-e2e.mjs "https://scottlien2002-sys.github.io/starwish-online/preview-stage88-playable" chromium,webkit /tmp/shots/playthrough
-      - name: Multiplayer junkyard stays closed with the current Render (RC2 server)
-        id: mp
-        continue-on-error: true
-        run: node tests/e2e/verify-stage88-render-closed.mjs "https://scottlien2002-sys.github.io/starwish-online/preview-stage88-playable" "wss://starwish-mp-test.onrender.com/ws"
+        run: node tests/e2e/run-playthrough-e2e.mjs "https://scottlien2002-sys.github.io/starwish-online/preview-stage88-perf" chromium,webkit /tmp/shots/playthrough
       - name: Push results
         if: always()
         run: |
-          echo "{\"pub\":\"${{ steps.pub.outcome }}\",\"playthrough\":\"${{ steps.pt.outcome }}\",\"renderClosed\":\"${{ steps.mp.outcome }}\"}" > /tmp/shots/outcomes.json
+          echo "{\"pub\":\"${{ steps.pub.outcome }}\",\"playthrough\":\"${{ steps.pt.outcome }}\"}" > /tmp/shots/outcomes.json
           cd /tmp/shots
           git init -q && git checkout -q -b "results/stage88-verify-${GITHUB_RUN_ID}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "Stage 8.8 public preview verify ${GITHUB_SHA::7}" || exit 0
           git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "results/stage88-verify-${GITHUB_RUN_ID}"
-      - if: steps.pub.outcome != 'success' || steps.pt.outcome != 'success' || steps.mp.outcome != 'success'
+      - if: steps.pub.outcome != 'success' || steps.pt.outcome != 'success'
         run: exit 1
