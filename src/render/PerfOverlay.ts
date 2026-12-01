@@ -129,6 +129,7 @@ export class PerfOverlay {
   private upBlockS: number = DYNRES_V2.upBlockBaseS;
   private lowSec = 0;
   private lastAdaptAt = 0;
+  private pendingScale: number | null = null;
   private highSec = 0;
   private readonly resLog: { t: number; from: number; to: number; why: string }[] = [];
 
@@ -150,6 +151,12 @@ export class PerfOverlay {
     this.instr.captureRenderTargetsRenderTime = true;
     this.steps = resolutionSteps(window.devicePixelRatio || 1, q.maxPixelRatio);
     engine.setHardwareScalingLevel(1 / this.steps[0]!);
+    if (this.v2)
+      engine.onBeginFrameObservable.add(() => {
+        if (this.pendingScale === null) return;
+        if (!this.resolutionLocked) engine.setHardwareScalingLevel(this.pendingScale);
+        this.pendingScale = null;
+      });
 
     this.el = document.createElement("div");
     this.el.className = "perf-panel";
@@ -468,7 +475,8 @@ export class PerfOverlay {
   private setStep(i: number, why: string): void {
     const from = this.steps[this.stepIndex]!;
     this.stepIndex = i;
-    this.engine.setHardwareScalingLevel(1 / this.steps[i]!);
+    // 改解析度會清空畫布：延到下一幀開頭（畫之前）才套用，畫面不會閃一幀空白
+    this.pendingScale = 1 / this.steps[i]!;
     const now = performance.now();
     this.resLog.push({ t: Math.round(now), from, to: this.steps[i]!, why });
     if (this.resLog.length > 200) this.resLog.splice(0, this.resLog.length - 200);
