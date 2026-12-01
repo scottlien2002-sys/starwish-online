@@ -128,6 +128,7 @@ export class PerfOverlay {
   private upBlockedUntil = 0;
   private upBlockS: number = DYNRES_V2.upBlockBaseS;
   private lowSec = 0;
+  private lastAdaptAt = 0;
   private highSec = 0;
   private readonly resLog: { t: number; from: number; to: number; why: string }[] = [];
 
@@ -476,9 +477,12 @@ export class PerfOverlay {
 
   /** Stage 8.8-P2：動態解析度 v2 — 載入完成前不調整；低於 40 FPS 持續 2 秒降一級；5 秒平均 ≥ 55 持續 5 秒升一級；
    *  升級後 10 秒內又降：暫停升級（30 秒起每次加倍）。 */
-  private adaptV2(dt: number): void {
-    if (this.resolutionLocked) return;
+  private adaptV2(_dt: number): void {
     const now = performance.now();
+    // 呼叫端的 dt 會被截在 0.1 秒（遊戲邏輯用）；這裡用真實經過時間，低 FPS 時才不會低估持續時間
+    const dt = this.lastAdaptAt > 0 ? Math.min(1, (now - this.lastAdaptAt) / 1000) : 0;
+    this.lastAdaptAt = now;
+    if (this.resolutionLocked) return;
     const la = this.loadedAt();
     const open = la !== null ? now - la >= DYNRES_V2.gateDelayS * 1000 : now >= DYNRES_V2.gateFallbackS * 1000;
     if (!open) {

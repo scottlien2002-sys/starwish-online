@@ -70,6 +70,8 @@ for (const name of browsers) {
           await page.waitForTimeout(5000);
           const fps = await rafFps(page, 3000);
           const on = await page.evaluate(() => window.__starwishWorld.diag());
+          // 解析度剛被調整時畫布會清空到下一幀：截圖前先等兩幀
+          await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
           await page.screenshot({ path: `${outDir}${name}_${g}_${build}_${c.quality}${c.q ? "_legacy" : ""}.png` }).catch(() => {});
           await page.evaluate(() => window.__starwishWorld.setShadowEnabled(false));
           await page.waitForTimeout(2000);
