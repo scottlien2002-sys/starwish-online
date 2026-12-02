@@ -16,24 +16,8 @@ const PHASE_ORDER: readonly PerfPhase[] = ["engine", "firstFrame", "playable", "
 /** 進入 stable 前的等待（秒） */
 export const STABLE_DELAY_S = 3;
 
-/** Stage 8.8-P2：動態解析度（v2）參數 */
-export const DYNRES_V2 = Object.freeze({
-  /** 載入完成（playable＋mapReady＋shadersReady）後再等幾秒才開始調整 */
-  gateDelayS: 2,
-  /** 沒有收到載入完成通知時，最晚幾秒後開始調整（保險） */
-  gateFallbackS: 90,
-  downFps: 40,
-  downSustainS: 2,
-  upFps: 55,
-  upSustainS: 5,
-  /** 兩次調整之間至少間隔（秒） */
-  downCooldownS: 3,
-  upCooldownS: 8,
-  /** 往上調後 10 秒內又掉下來：暫停往上調（30 秒起，每次加倍，最多 240 秒） */
-  bounceWindowS: 10,
-  upBlockBaseS: 30,
-  upBlockMaxS: 240,
-});
+export { DYNRES_V2 } from "./dynres.ts";
+import { DynResController } from "./dynres.ts";
 
 /** 一段時間的幀統計 */
 class FrameBucket {
@@ -123,14 +107,8 @@ export class PerfOverlay {
   private readonly loading = new FrameBucket();
   private steady = new FrameBucket();
   private readonly arrival: ArrivalInfo | null;
-  private changeAt = -1e9;
-  private lastChange: "up" | "down" | null = null;
-  private upBlockedUntil = 0;
-  private upBlockS: number = DYNRES_V2.upBlockBaseS;
-  private lowSec = 0;
-  private lastAdaptAt = 0;
   private pendingScale: number | null = null;
-  private highSec = 0;
+  private readonly dyn = new DynResController();
   private readonly resLog: { t: number; from: number; to: number; why: string }[] = [];
 
   /** opts.label／onQualityClick：頁面自訂畫質按鈕（例如星芽村三段畫質）；不給則沿用原本的 switchQuality
@@ -480,49 +458,28 @@ export class PerfOverlay {
     const now = performance.now();
     this.resLog.push({ t: Math.round(now), from, to: this.steps[i]!, why });
     if (this.resLog.length > 200) this.resLog.splice(0, this.resLog.length - 200);
-    this.changeAt = now;
   }
 
   /** Stage 8.8-P2：動態解析度 v2 — 載入完成前不調整；低於 40 FPS 持續 2 秒降一級；5 秒平均 ≥ 55 持續 5 秒升一級；
    *  升級後 10 秒內又降：暫停升級（30 秒起每次加倍）。 */
-  private adaptV2(_dt: number): void {
-    const now = performance.now();
-    // 呼叫端的 dt 會被截在 0.1 秒（遊戲邏輯用）；這裡用真實經過時間，低 FPS 時才不會低估持續時間
-    const dt = this.lastAdaptAt > 0 ? Math.min(1, (now - this.lastAdaptAt) / 1000) : 0;
-    this.lastAdaptAt = now;
-    if (this.resolutionLocked) return;
-    const la = this.loadedAt();
-    const open = la !== null ? now - la >= DYNRES_V2.gateDelayS * 1000 : now >= DYNRES_V2.gateFallbackS * 1000;
-    if (!open) {
-      this.lowSec = this.highSec = 0;
-      return;
-    }
-    const since = (now - this.changeAt) / 1000;
-    const f2 = this.avgFps(2);
-    const f5 = this.avgFps(5);
-    this.lowSec = f2 < DYNRES_V2.downFps ? this.lowSec + dt : 0;
-    this.highSec = f5 >= DYNRES_V2.upFps ? this.highSec + dt : 0;
-    if (this.lowSec > DYNRES_V2.downSustainS && since >= DYNRES_V2.downCooldownS && this.stepIndex < this.steps.length - 1) {
-      const bounced = this.lastChange === "up" && since < DYNRES_V2.bounceWindowS;
-      this.setStep(this.stepIndex + 1, bounced ? `down（升級後 ${since.toFixed(1)} s 又低於 ${DYNRES_V2.downFps}；暫停升級 ${this.upBlockS} s）` : `down（2 秒平均 ${f2.toFixed(1)} FPS）`);
-      if (bounced) {
-        this.upBlockedUntil = now + this.upBlockS * 1000;
-        this.upBlockS = Math.min(DYNRES_V2.upBlockMaxS, this.upBlockS * 2);
-      }
-      this.lastChange = "down";
-      this.lowSec = this.highSec = 0;
-    } else if (this.highSec > DYNRES_V2.upSustainS && since >= DYNRES_V2.upCooldownS && this.stepIndex > 0 && now >= this.upBlockedUntil) {
-      this.setStep(this.stepIndex - 1, `up（5 秒平均 ${f5.toFixed(1)} FPS）`);
-      this.lastChange = "up";
-      this.lowSec = this.highSec = 0;
-    }
+  private adaptV2(): void {
+    const d = this.dyn.decide({
+      now: performance.now(),
+      loadedAt: this.loadedAt(),
+      fps2: this.avgFps(2),
+      fps5: this.avgFps(5),
+      stepIndex: this.stepIndex,
+      lastIndex: this.steps.length - 1,
+      locked: this.resolutionLocked,
+    });
+    if (d) this.setStep(this.stepIndex + (d.dir === "down" ? 1 : -1), d.why);
   }
 
   /** 每幀呼叫（render 之後） */
   update(dt: number): void {
     this.recordFrame();
     if (this.v2) {
-      this.adaptV2(dt);
+      this.adaptV2();
       this.updateText(dt);
       return;
     }

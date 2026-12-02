@@ -128,7 +128,7 @@ class VillageGame {
     this.sun.shadowMaxZ = 90;
     this.shadows = createShadows(this.sun, this.quality);
     this.shadows.darkness = 0.35;
-    if (this.wq.world.worldCasters && this.wq.world.casterCull) {
+    if (this.wq.world.worldCasters && this.wq.world.cullMode === "village-radius") {
       this.vshadows = new VillageShadows(scene, this.sun, this.shadows, "pcf1024", true);
       this.vshadows.range = this.wq.world.range;
     }

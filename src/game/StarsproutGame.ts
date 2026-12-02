@@ -25,6 +25,8 @@ import { ThirdPersonCamera } from "../camera/ThirdPersonCamera.ts";
 import { SKY_COLORS, createEngine, createShadows, createSkyDome, pickQuality, setupRendering, type RenderSetup } from "../render/RenderQuality.ts";
 import { PerfOverlay } from "../render/PerfOverlay.ts";
 import type { QualitySettings } from "../render/quality.ts";
+import { WORLD_SHADOW_BOX, WORLD_SHADOW_BOX_HALF_DIAG, type WorldQuality, wantsLegacyWorldQuality, worldQualitySettings } from "../render/worldQuality.ts";
+import { ShadowReachCuller } from "../render/shadowCull.ts";
 import { summarizeFrames } from "../render/benchmark.ts";
 import { MAIN_ROUTE, ZONES } from "../maps/starsprout/layout.ts";
 import { StarsproutTerrain, resolveMove, type Collider } from "../maps/starsprout/terrain.ts";
@@ -112,6 +114,10 @@ const START = MAIN_ROUTE[0]!;
 
 export interface PlayApi {
   ready: boolean;
+  /** Stage 8.8-P2 效能量測（唯讀；陰影投射、Draw Calls、階段、解析度） */
+  diag?: () => Record<string, unknown>;
+  /** Stage 8.8-P2 量測用：暫時關閉陰影，計算陰影佔多少繪製 */
+  setShadowEnabled?: (on: boolean) => void;
   info(): {
     gender: NoviceGender;
     lod: NoviceLod;
@@ -256,6 +262,10 @@ class StarsproutGame {
   private goldPicked = 0;
   private lootGold = new Map<number, { uid: string; gold: number }>();
   private readonly quality: QualitySettings;
+  /** Stage 8.8-P2：正式遊戲畫質（唯一來源 worldQuality.ts；依地圖決定陰影剔除） */
+  private readonly wq: WorldQuality;
+  /** 星芽原野高畫質：陰影投射物依「影子能伸多遠」剔除 */
+  private shadowCull: ShadowReachCuller | null = null;
   private readonly engine: Engine;
   private readonly scene: Scene;
   /** Stage 8.8：這張野外地圖（星芽原野／星廢垃圾場；同一套野外遊戲） */
@@ -365,7 +375,14 @@ class StarsproutGame {
       this.version = noviceVersionFor(this.gender, this.params);
       this.lod = pickModelLod(this.params);
     }
-    const base = pickQuality();
+    // Stage 8.8-P2：畫質從 worldQuality.ts 取得（有 WorldSession＝正式遊戲；獨立頁維持舊表）；&wq=legacy＝改善前對照
+    this.wq = ws
+      ? worldQualitySettings(pickQuality().level, { legacy: wantsLegacyWorldQuality(this.params), map: this.mapId })
+      : (() => {
+          const q = pickQuality();
+          return { ...q, source: "legacy" as const, world: { worldCasters: q.shadows.filter === "contact", casterCull: false, range: Infinity, cullMode: "none" as const } };
+        })();
+    const base: QualitySettings = this.wq;
     // P3-2：不建立半浮點 HDR 後製管線、改用畫布原生 MSAA（&p3=0 回到原設定對照）
     this.quality = this.p3 && base.postProcess ? { ...base, postProcess: false, canvasAntialias: true } : base;
     this.engine = createEngine(canvas, this.quality);
@@ -387,10 +404,10 @@ class StarsproutGame {
     this.sun.intensity = 0.75;
     this.sun.diffuse = new Color3(1, 0.95, 0.86);
     this.sun.autoUpdateExtends = false;
-    this.sun.orthoLeft = -22;
-    this.sun.orthoRight = 22;
-    this.sun.orthoTop = 22;
-    this.sun.orthoBottom = -22;
+    this.sun.orthoLeft = -WORLD_SHADOW_BOX;
+    this.sun.orthoRight = WORLD_SHADOW_BOX;
+    this.sun.orthoTop = WORLD_SHADOW_BOX;
+    this.sun.orthoBottom = -WORLD_SHADOW_BOX;
     this.sun.shadowMinZ = 1;
     this.sun.shadowMaxZ = 90;
     this.shadows = createShadows(this.sun, this.quality);
@@ -431,7 +448,10 @@ class StarsproutGame {
     } else {
       const fieldTerrain = this.fieldTerrain!;
       this.world = buildStarsproutWorld(scene, fieldTerrain, this.shadows, this.render.glow, this.lod);
-      const contactShadows = this.quality.shadows.filter === "contact" ? this.shadows : null;
+      if (this.wq.world.cullMode === "shadow-reach")
+        this.shadowCull = new ShadowReachCuller(this.shadows, { boxHalfDiag: WORLD_SHADOW_BOX_HALF_DIAG, sunDir: this.sun.direction, ground: (x, z) => fieldTerrain.surface(x, z) });
+      // 道具、植被投射陰影：高畫質（P2 之前以「PCSS」判斷＝只有高畫質；改成看畫質設定，PCF 之後仍然保留）
+      const contactShadows = this.wq.world.worldCasters ? this.shadows : null;
       let colliders: Collider[] = [...MAP_COLLIDERS];
       this.props = buildPropsView(scene, fieldTerrain, this.lod, contactShadows);
       colliders = colliders.concat(propColliders());
@@ -643,6 +663,8 @@ class StarsproutGame {
       monsters: this.monsters.length,
       shadow: `${this.shadows.useContactHardeningShadow ? "PCSS" : "PCF"} ${this.quality.shadows.mapSize}（取樣 ${this.shadows.filteringQuality === ShadowGenerator.QUALITY_HIGH ? "高" : this.shadows.filteringQuality === ShadowGenerator.QUALITY_MEDIUM ? "中" : "低"}）`,
       shadowCasters: this.shadows.getShadowMap()?.renderList?.length ?? 0,
+      // Stage 8.8-P2：畫質來源與陰影剔除（原野：影子可及範圍；垃圾場：地圖自己的地標範圍）
+      worldQuality: { source: this.wq.source, cullMode: this.wq.world.cullMode, maxPixelRatio: this.quality.maxPixelRatio, cull: this.shadowCull?.stats() ?? null },
       // Stage 8.4：多人資訊一起放進「複製報告」（同場人數、延遲、其他玩家遠近分級、伺服器戰鬥統計）
       ...(this.ws?.mp ? { mp: { ...this.ws.mp.perfInfo(), field: this.mpField ? { attacksOk: this.mpField.stats.attacksOk, hitsShown: this.mpField.stats.hitsShown, remoteCasts: this.mpField.stats.remoteCastsShown, audio: this.mpField.audio?.played ?? null } : null } } : {}),
       fx: this.fx ? { ...this.fx.stats, texts: { ...this.fx.stats.texts }, particles: this.fx.vfx.stats.particles, prewarmMs: this.prewarmMs, prewarm: this.params.get("prewarm") !== "0" } : null,
@@ -857,6 +879,7 @@ class StarsproutGame {
       c.setTarget(new Vector3(this.pos.x + 0.01, this.pos.y + 60, this.pos.z));
     }
     this.sun.position.copyFrom(this.pos).subtractInPlace(this.sun.direction.scale(45));
+    this.shadowCull?.update(performance.now() / 1000, this.pos.x, this.pos.z);
     this.updateMonsters(dt);
     this.updateLoot(dt);
     this.follower.update(dt, this.avatar.petAnchor(this.earTmp), this.yaw, this.avatar.headHalfWidth);
@@ -2214,6 +2237,41 @@ class StarsproutGame {
     const self = this;
     const api: PlayApi = {
       ready: true,
+      diag: () => {
+        const sc = self.scene;
+        const sm = self.shadows.getShadowMap();
+        const list = (self.sun.shadowEnabled && sm?.renderList) || [];
+        let tri = 0;
+        let skinned = 0;
+        for (const m of list) {
+          if (!m.isEnabled() || !m.isVisible) continue;
+          const inst = (m as unknown as { thinInstanceCount?: number }).thinInstanceCount || 1;
+          tri += (m.getTotalIndices() / 3) * Math.max(1, inst);
+          if (m.skeleton) skinned++;
+        }
+        return {
+          map: self.mapId,
+          quality: self.quality.level,
+          worldQuality: { source: self.wq.source, world: self.wq.world, cull: self.shadowCull?.stats() ?? null },
+          maxPixelRatio: self.quality.maxPixelRatio,
+          hwScaling: self.engine.getHardwareScalingLevel(),
+          renderSize: [self.engine.getRenderWidth(), self.engine.getRenderHeight()],
+          shadow: sm ? { enabled: self.sun.shadowEnabled, size: sm.getSize().width, pcss: self.shadows.useContactHardeningShadow, pcf: self.shadows.usePercentageCloserFiltering, filteringQuality: self.shadows.filteringQuality, casters: list.length, skinnedCasters: skinned, casterTrianglesListed: Math.round(tri) } : null,
+          main: { activeMeshes: sc.getActiveMeshes().length, activeTriangles: Math.round(sc.getActiveIndices() / 3) },
+          drawCalls: self.perf.drawCalls,
+          meshes: sc.meshes.length,
+          materials: sc.materials.length,
+          textures: sc.textures.length,
+          monsters: self.monsters.length,
+          pos: [Math.round(self.pos.x * 10) / 10, Math.round(self.pos.z * 10) / 10],
+          phases: self.perf.phases(),
+          resolution: self.perf.resolutionInfo(),
+          avgFps5: Math.round(self.perf.avgFps(5) * 10) / 10,
+        };
+      },
+      setShadowEnabled: (on: boolean) => {
+        self.sun.shadowEnabled = on;
+      },
       info: () => {
         const t = self.avatar.getAttackTiming();
         const eq = p.equipped();
