@@ -66,7 +66,9 @@ for (const build of ["before", "after"]) {
     for (const [quality, extra] of VARIANTS[build]) {
       const label = `${build}${extra ? "+legacy" : ""} ${spot.map}/${spot.id} ${quality}`;
       try {
-        // 直接改存檔的地圖與位置（等同傳送後重新整理），同一站位重複量測
+        // 直接改存檔的地圖與位置（等同傳送後重新整理），同一站位重複量測。
+        // 先離開遊戲頁（遊戲在離開時會存檔，會蓋掉這裡的修改），再在同一個網域改存檔
+        await page.goto(`${url}/__blank_for_save_edit`, { waitUntil: "load" }).catch(() => {});
         await page.evaluate((s) => {
           const k = "starwish.stage7.save.v1";
           const sv = JSON.parse(localStorage.getItem(k));
