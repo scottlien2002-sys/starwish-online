@@ -1,0 +1,2080 @@
+{
+  "startedAt": "2026-12-02T16:05:06.769Z",
+  "note": "CI 軟體繪製（不是 iPhone）；繪製量可比較，FPS 只列參考、不作判定",
+  "runs": [
+    {
+      "build": "after",
+      "map": "village",
+      "spot": "south-gate",
+      "quality": "high",
+      "legacyParam": false,
+      "loadS": 6.9,
+      "ciFpsReference": 3.4,
+      "shadowDrawCalls": 21,
+      "dynresGate": {
+        "loaded": 6951,
+        "changes": 1,
+        "early": 0
+      },
+      "diag": {
+        "quality": "high",
+        "worldQuality": {
+          "source": "stage64",
+          "world": {
+            "worldCasters": true,
+            "casterCull": true,
+            "range": 31.5,
+            "cullMode": "village-radius"
+          },
+          "activeCasters": 25,
+          "totalCasters": 45
+        },
+        "shadowCfg": {
+          "enabled": true,
+          "mapSize": 1024,
+          "filter": "pcf",
+          "pcfQuality": "medium"
+        },
+        "postProcess": false,
+        "canvasAntialias": true,
+        "maxPixelRatio": 1.25,
+        "hwScaling": 1,
+        "renderSize": [
+          852,
+          393
+        ],
+        "shadow": {
+          "enabled": true,
+          "size": 1024,
+          "pcss": false,
+          "pcf": true,
+          "filteringQuality": 1,
+          "refreshRate": 1,
+          "casters": 25,
+          "enabledCasters": 21,
+          "skinnedCasters": 3,
+          "casterTriangles": 61365
+        },
+        "main": {
+          "activeMeshes": 103,
+          "activeTriangles": 230995
+        },
+        "drawCalls": 97,
+        "receivers": 61,
+        "meshes": 143,
+        "materials": 148,
+        "textures": 86,
+        "skeletons": 18,
+        "animationGroups": 93,
+        "effects": 34,
+        "avatarTriangles": 9609,
+        "art": "loaded",
+        "phases": {
+          "marksMs": {
+            "engine": 773,
+            "firstFrame": 1671,
+            "playable": 1073,
+            "mapReady": 6271,
+            "shadersReady": 6951,
+            "stable": 10145
+          },
+          "loadMs": {
+            "firstFrame": 1671,
+            "playable": 1073,
+            "mapReady": 6271,
+            "shaderCompile": 680,
+            "loaded": 6951
+          },
+          "loading": {
+            "seconds": 8.8,
+            "frames": 17,
+            "avgFps": 1.9,
+            "low1": 0.9,
+            "minFps": 0.9,
+            "hitches": 17,
+            "frames33": 17,
+            "frames100": 17
+          },
+          "steady": {
+            "seconds": 6.3,
+            "frames": 21,
+            "avgFps": 3.4,
+            "low1": 2.7,
+            "minFps": 2.7,
+            "hitches": 21,
+            "frames33": 21,
+            "frames100": 21
+          },
+          "arrival": null,
+          "resolutionLog": [
+            {
+              "t": 10866,
+              "from": 1.25,
+              "to": 1,
+              "why": "down（2 秒平均 2.9 FPS）"
+            }
+          ],
+          "note": "毫秒從頁面導覽開始計算；loading＝stable 之前的幀、steady＝stable 之後（按「重新量測」只重設 steady）；shaderCompile＝美術載入完成到全部 Shader 就緒"
+        },
+        "resolution": {
+          "requestedMax": 1.25,
+          "actual": 1,
+          "hardwareScaling": 1,
+          "width": 852,
+          "height": 393,
+          "dynamicSteps": [
+            1.25,
+            1
+          ],
+          "dynamicStep": 1,
+          "dynamicEngaged": true,
+          "locked": false,
+          "dpr": 3
+        },
+        "avgFps5": 3.5,
+        "marks": [
+          [
+            "sw:village-ctor",
+            548
+          ],
+          [
+            "sw:start",
+            1073
+          ],
+          [
+            "sw:art-loaded",
+            6271
+          ]
+        ],
+        "shadowOff": {
+          "drawCalls": 76,
+          "triangles": 169630
+        }
+      },
+      "errors": []
+    },
+    {
+      "build": "after",
+      "map": "village",
+      "spot": "south-gate",
+      "quality": "high",
+      "legacyParam": true,
+      "loadS": 11.9,
+      "ciFpsReference": 2,
+      "shadowDrawCalls": 36,
+      "dynresGate": {
+        "loaded": 11886,
+        "changes": 2,
+        "early": 0
+      },
+      "diag": {
+        "quality": "high",
+        "worldQuality": {
+          "source": "legacy",
+          "world": {
+            "worldCasters": true,
+            "casterCull": false,
+            "range": null,
+            "cullMode": "none"
+          },
+          "activeCasters": null,
+          "totalCasters": null
+        },
+        "shadowCfg": {
+          "enabled": true,
+          "mapSize": 2048,
+          "filter": "contact",
+          "pcfQuality": "high"
+        },
+        "postProcess": false,
+        "canvasAntialias": true,
+        "maxPixelRatio": 2,
+        "hwScaling": 0.8,
+        "renderSize": [
+          1065,
+          491
+        ],
+        "shadow": {
+          "enabled": true,
+          "size": 2048,
+          "pcss": true,
+          "pcf": false,
+          "filteringQuality": 0,
+          "refreshRate": 1,
+          "casters": 45,
+          "enabledCasters": 36,
+          "skinnedCasters": 8,
+          "casterTriangles": 97975
+        },
+        "main": {
+          "activeMeshes": 103,
+          "activeTriangles": 267605
+        },
+        "drawCalls": 112,
+        "receivers": 61,
+        "meshes": 143,
+        "materials": 148,
+        "textures": 86,
+        "skeletons": 18,
+        "animationGroups": 93,
+        "effects": 34,
+        "avatarTriangles": 9609,
+        "art": "loaded",
+        "phases": {
+          "marksMs": {
+            "engine": 1146,
+            "firstFrame": 1900,
+            "playable": 1490,
+            "mapReady": 10801,
+            "shadersReady": 11886,
+            "stable": 14889
+          },
+          "loadMs": {
+            "firstFrame": 1900,
+            "playable": 1490,
+            "mapReady": 10801,
+            "shaderCompile": 1085,
+            "loaded": 11886
+          },
+          "loading": {
+            "seconds": 12.7,
+            "frames": 16,
+            "avgFps": 1.3,
+            "low1": 0.9,
+            "minFps": 0.9,
+            "hitches": 16,
+            "frames33": 16,
+            "frames100": 16
+          },
+          "steady": {
+            "seconds": 6.3,
+            "frames": 11,
+            "avgFps": 1.7,
+            "low1": 1.3,
+            "minFps": 1.3,
+            "hitches": 11,
+            "frames33": 11,
+            "frames100": 11
+          },
+          "arrival": null,
+          "resolutionLog": [
+            {
+              "t": 15638,
+              "from": 2,
+              "to": 1.5,
+              "why": "down（2 秒平均 1.4 FPS）"
+            },
+            {
+              "t": 18970,
+              "from": 1.5,
+              "to": 1.25,
+              "why": "down（2 秒平均 1.8 FPS）"
+            }
+          ],
+          "note": "毫秒從頁面導覽開始計算；loading＝stable 之前的幀、steady＝stable 之後（按「重新量測」只重設 steady）；shaderCompile＝美術載入完成到全部 Shader 就緒"
+        },
+        "resolution": {
+          "requestedMax": 2,
+          "actual": 1.25,
+          "hardwareScaling": 0.8,
+          "width": 1065,
+          "height": 491,
+          "dynamicSteps": [
+            2,
+            1.5,
+            1.25,
+            1
+          ],
+          "dynamicStep": 2,
+          "dynamicEngaged": true,
+          "locked": false,
+          "dpr": 3
+        },
+        "avgFps5": 1.8,
+        "marks": [
+          [
+            "sw:village-ctor",
+            991
+          ],
+          [
+            "sw:start",
+            1490
+          ],
+          [
+            "sw:art-loaded",
+            10801
+          ]
+        ],
+        "shadowOff": {
+          "drawCalls": 76,
+          "triangles": 169630
+        }
+      },
+      "errors": []
+    },
+    {
+      "build": "after",
+      "map": "village",
+      "spot": "south-gate",
+      "quality": "medium",
+      "legacyParam": false,
+      "loadS": 7,
+      "ciFpsReference": 4.2,
+      "shadowDrawCalls": 0,
+      "dynresGate": {
+        "loaded": 6961,
+        "changes": 2,
+        "early": 0
+      },
+      "diag": {
+        "quality": "medium",
+        "worldQuality": {
+          "source": "stage64",
+          "world": {
+            "worldCasters": false,
+            "casterCull": false,
+            "range": 0,
+            "cullMode": "none"
+          },
+          "activeCasters": null,
+          "totalCasters": null
+        },
+        "shadowCfg": {
+          "enabled": true,
+          "mapSize": 1024,
+          "filter": "pcf",
+          "pcfQuality": "medium"
+        },
+        "postProcess": false,
+        "canvasAntialias": true,
+        "maxPixelRatio": 1.5,
+        "hwScaling": 1,
+        "renderSize": [
+          852,
+          393
+        ],
+        "shadow": {
+          "enabled": true,
+          "size": 1024,
+          "pcss": false,
+          "pcf": true,
+          "filteringQuality": 1,
+          "refreshRate": 1,
+          "casters": 0,
+          "enabledCasters": 0,
+          "skinnedCasters": 0,
+          "casterTriangles": 0
+        },
+        "main": {
+          "activeMeshes": 103,
+          "activeTriangles": 169630
+        },
+        "drawCalls": 76,
+        "receivers": 61,
+        "meshes": 143,
+        "materials": 148,
+        "textures": 86,
+        "skeletons": 18,
+        "animationGroups": 93,
+        "effects": 30,
+        "avatarTriangles": 9609,
+        "art": "loaded",
+        "phases": {
+          "marksMs": {
+            "engine": 1021,
+            "firstFrame": 1574,
+            "playable": 1271,
+            "mapReady": 6468,
+            "shadersReady": 6961,
+            "stable": 10173
+          },
+          "loadMs": {
+            "firstFrame": 1574,
+            "playable": 1271,
+            "mapReady": 6468,
+            "shaderCompile": 493,
+            "loaded": 6961
+          },
+          "loading": {
+            "seconds": 8.7,
+            "frames": 25,
+            "avgFps": 2.9,
+            "low1": 1.7,
+            "minFps": 1.7,
+            "hitches": 25,
+            "frames33": 25,
+            "frames100": 25
+          },
+          "steady": {
+            "seconds": 6,
+            "frames": 24,
+            "avgFps": 4,
+            "low1": 3.4,
+            "minFps": 3.4,
+            "hitches": 24,
+            "frames33": 24,
+            "frames100": 24
+          },
+          "arrival": null,
+          "resolutionLog": [
+            {
+              "t": 10995,
+              "from": 1.5,
+              "to": 1.25,
+              "why": "down（2 秒平均 3.7 FPS）"
+            },
+            {
+              "t": 14028,
+              "from": 1.25,
+              "to": 1,
+              "why": "down（2 秒平均 3.9 FPS）"
+            }
+          ],
+          "note": "毫秒從頁面導覽開始計算；loading＝stable 之前的幀、steady＝stable 之後（按「重新量測」只重設 steady）；shaderCompile＝美術載入完成到全部 Shader 就緒"
+        },
+        "resolution": {
+          "requestedMax": 1.5,
+          "actual": 1,
+          "hardwareScaling": 1,
+          "width": 852,
+          "height": 393,
+          "dynamicSteps": [
+            1.5,
+            1.25,
+            1
+          ],
+          "dynamicStep": 2,
+          "dynamicEngaged": true,
+          "locked": false,
+          "dpr": 3
+        },
+        "avgFps5": 4.1,
+        "marks": [
+          [
+            "sw:village-ctor",
+            855
+          ],
+          [
+            "sw:start",
+            1271
+          ],
+          [
+            "sw:art-loaded",
+            6468
+          ]
+        ],
+        "shadowOff": {
+          "drawCalls": 76,
+          "triangles": 169630
+        }
+      },
+      "errors": []
+    },
+    {
+      "build": "after",
+      "map": "starsprout",
+      "spot": "camp",
+      "quality": "high",
+      "legacyParam": false,
+      "loadS": 10.1,
+      "ciFpsReference": 5,
+      "shadowDrawCalls": 9,
+      "dynresGate": {
+        "loaded": 7876,
+        "changes": 1,
+        "early": 0
+      },
+      "diag": {
+        "map": "starsprout",
+        "quality": "high",
+        "worldQuality": {
+          "source": "stage64",
+          "world": {
+            "worldCasters": true,
+            "casterCull": true,
+            "range": 31.11269837220809,
+            "cullMode": "shadow-reach"
+          },
+          "cull": {
+            "total": 14,
+            "active": 9,
+            "culled": 5
+          }
+        },
+        "maxPixelRatio": 1.25,
+        "hwScaling": 1,
+        "renderSize": [
+          852,
+          393
+        ],
+        "shadow": {
+          "enabled": true,
+          "size": 1024,
+          "pcss": false,
+          "pcf": true,
+          "filteringQuality": 1,
+          "casters": 14,
+          "skinnedCasters": 0,
+          "casterTrianglesListed": 42650
+        },
+        "main": {
+          "activeMeshes": 51,
+          "activeTriangles": 280749
+        },
+        "drawCalls": 69,
+        "meshes": 269,
+        "materials": 96,
+        "textures": 135,
+        "monsters": 27,
+        "pos": [
+          -56,
+          -60
+        ],
+        "phases": {
+          "marksMs": {
+            "engine": 1779,
+            "firstFrame": 8605,
+            "playable": 7851,
+            "mapReady": 7851,
+            "shadersReady": 7876,
+            "stable": 10901
+          },
+          "loadMs": {
+            "firstFrame": 8605,
+            "playable": 7851,
+            "mapReady": 7851,
+            "shaderCompile": 25,
+            "loaded": 7876
+          },
+          "loading": {
+            "seconds": 2.8,
+            "frames": 10,
+            "avgFps": 3.6,
+            "low1": 2,
+            "minFps": 2,
+            "hitches": 10,
+            "frames33": 10,
+            "frames100": 10
+          },
+          "steady": {
+            "seconds": 8.3,
+            "frames": 42,
+            "avgFps": 5,
+            "low1": 3.7,
+            "minFps": 3.7,
+            "hitches": 42,
+            "frames33": 42,
+            "frames100": 42
+          },
+          "arrival": null,
+          "resolutionLog": [
+            {
+              "t": 11941,
+              "from": 1.25,
+              "to": 1,
+              "why": "down（2 秒平均 4.6 FPS）"
+            }
+          ],
+          "note": "毫秒從頁面導覽開始計算；loading＝stable 之前的幀、steady＝stable 之後（按「重新量測」只重設 steady）；shaderCompile＝美術載入完成到全部 Shader 就緒"
+        },
+        "resolution": {
+          "requestedMax": 1.25,
+          "actual": 1,
+          "hardwareScaling": 1,
+          "width": 852,
+          "height": 393,
+          "dynamicSteps": [
+            1.25,
+            1
+          ],
+          "dynamicStep": 1,
+          "dynamicEngaged": true,
+          "locked": false,
+          "dpr": 3
+        },
+        "avgFps5": 5.1,
+        "shadowOff": {
+          "drawCalls": 60,
+          "triangles": 247261
+        }
+      },
+      "errors": []
+    },
+    {
+      "build": "after",
+      "map": "starsprout",
+      "spot": "camp",
+      "quality": "high",
+      "legacyParam": true,
+      "loadS": 8.4,
+      "ciFpsReference": 4,
+      "shadowDrawCalls": 13,
+      "dynresGate": {
+        "loaded": 5170,
+        "changes": 3,
+        "early": 0
+      },
+      "diag": {
+        "map": "starsprout",
+        "quality": "high",
+        "worldQuality": {
+          "source": "legacy",
+          "world": {
+            "worldCasters": true,
+            "casterCull": false,
+            "range": null,
+            "cullMode": "none"
+          },
+          "cull": null
+        },
+        "maxPixelRatio": 2,
+        "hwScaling": 1,
+        "renderSize": [
+          852,
+          393
+        ],
+        "shadow": {
+          "enabled": true,
+          "size": 2048,
+          "pcss": true,
+          "pcf": false,
+          "filteringQuality": 1,
+          "casters": 14,
+          "skinnedCasters": 0,
+          "casterTrianglesListed": 42650
+        },
+        "main": {
+          "activeMeshes": 51,
+          "activeTriangles": 289911
+        },
+        "drawCalls": 73,
+        "meshes": 269,
+        "materials": 96,
+        "textures": 135,
+        "monsters": 27,
+        "pos": [
+          -56,
+          -60
+        ],
+        "phases": {
+          "marksMs": {
+            "engine": 1533,
+            "firstFrame": 6139,
+            "playable": 5150,
+            "mapReady": 5150,
+            "shadersReady": 5170,
+            "stable": 8276
+          },
+          "loadMs": {
+            "firstFrame": 6139,
+            "playable": 5150,
+            "mapReady": 5150,
+            "shaderCompile": 20,
+            "loaded": 5170
+          },
+          "loading": {
+            "seconds": 2.7,
+            "frames": 6,
+            "avgFps": 2.2,
+            "low1": 1.7,
+            "minFps": 1.7,
+            "hitches": 6,
+            "frames33": 6,
+            "frames100": 6
+          },
+          "steady": {
+            "seconds": 9.4,
+            "frames": 32,
+            "avgFps": 3.4,
+            "low1": 2.2,
+            "minFps": 2.2,
+            "hitches": 32,
+            "frames33": 32,
+            "frames100": 32
+          },
+          "arrival": null,
+          "resolutionLog": [
+            {
+              "t": 9155,
+              "from": 2,
+              "to": 1.5,
+              "why": "down（2 秒平均 2.4 FPS）"
+            },
+            {
+              "t": 12328,
+              "from": 1.5,
+              "to": 1.25,
+              "why": "down（2 秒平均 3.2 FPS）"
+            },
+            {
+              "t": 15576,
+              "from": 1.25,
+              "to": 1,
+              "why": "down（2 秒平均 3.7 FPS）"
+            }
+          ],
+          "note": "毫秒從頁面導覽開始計算；loading＝stable 之前的幀、steady＝stable 之後（按「重新量測」只重設 steady）；shaderCompile＝美術載入完成到全部 Shader 就緒"
+        },
+        "resolution": {
+          "requestedMax": 2,
+          "actual": 1,
+          "hardwareScaling": 1,
+          "width": 852,
+          "height": 393,
+          "dynamicSteps": [
+            2,
+            1.5,
+            1.25,
+            1
+          ],
+          "dynamicStep": 3,
+          "dynamicEngaged": true,
+          "locked": false,
+          "dpr": 3
+        },
+        "avgFps5": 3.8,
+        "shadowOff": {
+          "drawCalls": 60,
+          "triangles": 247261
+        }
+      },
+      "errors": []
+    },
+    {
+      "build": "after",
+      "map": "starsprout",
+      "spot": "camp",
+      "quality": "medium",
+      "legacyParam": false,
+      "loadS": 6.3,
+      "ciFpsReference": 5.5,
+      "shadowDrawCalls": 4,
+      "dynresGate": {
+        "loaded": 4202,
+        "changes": 2,
+        "early": 0
+      },
+      "diag": {
+        "map": "starsprout",
+        "quality": "medium",
+        "worldQuality": {
+          "source": "stage64",
+          "world": {
+            "worldCasters": false,
+            "casterCull": false,
+            "range": 0,
+            "cullMode": "none"
+          },
+          "cull": null
+        },
+        "maxPixelRatio": 1.5,
+        "hwScaling": 1,
+        "renderSize": [
+          852,
+          393
+        ],
+        "shadow": {
+          "enabled": true,
+          "size": 1024,
+          "pcss": false,
+          "pcf": true,
+          "filteringQuality": 1,
+          "casters": 4,
+          "skinnedCasters": 0,
+          "casterTrianglesListed": 9162
+        },
+        "main": {
+          "activeMeshes": 51,
+          "activeTriangles": 256423
+        },
+        "drawCalls": 64,
+        "meshes": 269,
+        "materials": 96,
+        "textures": 135,
+        "monsters": 27,
+        "pos": [
+          -56,
+          -60
+        ],
+        "phases": {
+          "marksMs": {
+            "engine": 1507,
+            "firstFrame": 4818,
+            "playable": 4186,
+            "mapReady": 4186,
+            "shadersReady": 4202,
+            "stable": 7226
+          },
+          "loadMs": {
+            "firstFrame": 4818,
+            "playable": 4186,
+            "mapReady": 4186,
+            "shaderCompile": 16,
+            "loaded": 4202
+          },
+          "loading": {
+            "seconds": 2.8,
+            "frames": 10,
+            "avgFps": 3.5,
+            "low1": 2.6,
+            "minFps": 2.6,
+            "hitches": 10,
+            "frames33": 10,
+            "frames100": 10
+          },
+          "steady": {
+            "seconds": 8.2,
+            "frames": 41,
+            "avgFps": 5,
+            "low1": 3.5,
+            "minFps": 3.5,
+            "hitches": 41,
+            "frames33": 41,
+            "frames100": 41
+          },
+          "arrival": null,
+          "resolutionLog": [
+            {
+              "t": 8169,
+              "from": 1.5,
+              "to": 1.25,
+              "why": "down（2 秒平均 4.1 FPS）"
+            },
+            {
+              "t": 11312,
+              "from": 1.25,
+              "to": 1,
+              "why": "down（2 秒平均 5.0 FPS）"
+            }
+          ],
+          "note": "毫秒從頁面導覽開始計算；loading＝stable 之前的幀、steady＝stable 之後（按「重新量測」只重設 steady）；shaderCompile＝美術載入完成到全部 Shader 就緒"
+        },
+        "resolution": {
+          "requestedMax": 1.5,
+          "actual": 1,
+          "hardwareScaling": 1,
+          "width": 852,
+          "height": 393,
+          "dynamicSteps": [
+            1.5,
+            1.25,
+            1
+          ],
+          "dynamicStep": 2,
+          "dynamicEngaged": true,
+          "locked": false,
+          "dpr": 3
+        },
+        "avgFps5": 5.3,
+        "shadowOff": {
+          "drawCalls": 60,
+          "triangles": 247261
+        }
+      },
+      "errors": []
+    },
+    {
+      "build": "after",
+      "map": "starsprout",
+      "spot": "crown-ruins",
+      "quality": "high",
+      "legacyParam": false,
+      "loadS": 6.1,
+      "ciFpsReference": 4.7,
+      "shadowDrawCalls": 10,
+      "dynresGate": {
+        "loaded": 4037,
+        "changes": 1,
+        "early": 0
+      },
+      "diag": {
+        "map": "starsprout",
+        "quality": "high",
+        "worldQuality": {
+          "source": "stage64",
+          "world": {
+            "worldCasters": true,
+            "casterCull": true,
+            "range": 31.11269837220809,
+            "cullMode": "shadow-reach"
+          },
+          "cull": {
+            "total": 15,
+            "active": 10,
+            "culled": 5
+          }
+        },
+        "maxPixelRatio": 1.25,
+        "hwScaling": 1,
+        "renderSize": [
+          852,
+          393
+        ],
+        "shadow": {
+          "enabled": true,
+          "size": 1024,
+          "pcss": false,
+          "pcf": true,
+          "filteringQuality": 1,
+          "casters": 15,
+          "skinnedCasters": 1,
+          "casterTrianglesListed": 40063
+        },
+        "main": {
+          "activeMeshes": 27,
+          "activeTriangles": 167537
+        },
+        "drawCalls": 47,
+        "meshes": 269,
+        "materials": 98,
+        "textures": 135,
+        "monsters": 27,
+        "pos": [
+          0,
+          66
+        ],
+        "phases": {
+          "marksMs": {
+            "engine": 1453,
+            "firstFrame": 4689,
+            "playable": 4009,
+            "mapReady": 4009,
+            "shadersReady": 4037,
+            "stable": 7082
+          },
+          "loadMs": {
+            "firstFrame": 4689,
+            "playable": 4009,
+            "mapReady": 4009,
+            "shaderCompile": 28,
+            "loaded": 4037
+          },
+          "loading": {
+            "seconds": 2.8,
+            "frames": 10,
+            "avgFps": 3.5,
+            "low1": 2.3,
+            "minFps": 2.3,
+            "hitches": 10,
+            "frames33": 10,
+            "frames100": 10
+          },
+          "steady": {
+            "seconds": 8.3,
+            "frames": 38,
+            "avgFps": 4.6,
+            "low1": 2.9,
+            "minFps": 2.9,
+            "hitches": 38,
+            "frames33": 38,
+            "frames100": 38
+          },
+          "arrival": null,
+          "resolutionLog": [
+            {
+              "t": 7919,
+              "from": 1.25,
+              "to": 1,
+              "why": "down（2 秒平均 3.8 FPS）"
+            }
+          ],
+          "note": "毫秒從頁面導覽開始計算；loading＝stable 之前的幀、steady＝stable 之後（按「重新量測」只重設 steady）；shaderCompile＝美術載入完成到全部 Shader 就緒"
+        },
+        "resolution": {
+          "requestedMax": 1.25,
+          "actual": 1,
+          "hardwareScaling": 1,
+          "width": 852,
+          "height": 393,
+          "dynamicSteps": [
+            1.25,
+            1
+          ],
+          "dynamicStep": 1,
+          "dynamicEngaged": true,
+          "locked": false,
+          "dpr": 3
+        },
+        "avgFps5": 4.7,
+        "shadowOff": {
+          "drawCalls": 37,
+          "triangles": 128770
+        }
+      },
+      "errors": []
+    },
+    {
+      "build": "after",
+      "map": "starsprout",
+      "spot": "crown-ruins",
+      "quality": "high",
+      "legacyParam": true,
+      "loadS": 8.1,
+      "ciFpsReference": 3.5,
+      "shadowDrawCalls": 12,
+      "dynresGate": {
+        "loaded": 4621,
+        "changes": 3,
+        "early": 0
+      },
+      "diag": {
+        "map": "starsprout",
+        "quality": "high",
+        "worldQuality": {
+          "source": "legacy",
+          "world": {
+            "worldCasters": true,
+            "casterCull": false,
+            "range": null,
+            "cullMode": "none"
+          },
+          "cull": null
+        },
+        "maxPixelRatio": 2,
+        "hwScaling": 1,
+        "renderSize": [
+          852,
+          393
+        ],
+        "shadow": {
+          "enabled": true,
+          "size": 2048,
+          "pcss": true,
+          "pcf": false,
+          "filteringQuality": 1,
+          "casters": 15,
+          "skinnedCasters": 1,
+          "casterTrianglesListed": 40063
+        },
+        "main": {
+          "activeMeshes": 27,
+          "activeTriangles": 168833
+        },
+        "drawCalls": 49,
+        "meshes": 269,
+        "materials": 98,
+        "textures": 135,
+        "monsters": 27,
+        "pos": [
+          0,
+          66
+        ],
+        "phases": {
+          "marksMs": {
+            "engine": 1874,
+            "firstFrame": 5610,
+            "playable": 4599,
+            "mapReady": 4599,
+            "shadersReady": 4621,
+            "stable": 8039
+          },
+          "loadMs": {
+            "firstFrame": 5610,
+            "playable": 4599,
+            "mapReady": 4599,
+            "shaderCompile": 22,
+            "loaded": 4621
+          },
+          "loading": {
+            "seconds": 3,
+            "frames": 6,
+            "avgFps": 2,
+            "low1": 1.8,
+            "minFps": 1.8,
+            "hitches": 6,
+            "frames33": 6,
+            "frames100": 6
+          },
+          "steady": {
+            "seconds": 9.6,
+            "frames": 29,
+            "avgFps": 3,
+            "low1": 2.1,
+            "minFps": 2.1,
+            "hitches": 29,
+            "frames33": 29,
+            "frames100": 29
+          },
+          "arrival": null,
+          "resolutionLog": [
+            {
+              "t": 8508,
+              "from": 2,
+              "to": 1.5,
+              "why": "down（2 秒平均 2.1 FPS）"
+            },
+            {
+              "t": 11818,
+              "from": 1.5,
+              "to": 1.25,
+              "why": "down（2 秒平均 2.7 FPS）"
+            },
+            {
+              "t": 14951,
+              "from": 1.25,
+              "to": 1,
+              "why": "down（2 秒平均 3.2 FPS）"
+            }
+          ],
+          "note": "毫秒從頁面導覽開始計算；loading＝stable 之前的幀、steady＝stable 之後（按「重新量測」只重設 steady）；shaderCompile＝美術載入完成到全部 Shader 就緒"
+        },
+        "resolution": {
+          "requestedMax": 2,
+          "actual": 1,
+          "hardwareScaling": 1,
+          "width": 852,
+          "height": 393,
+          "dynamicSteps": [
+            2,
+            1.5,
+            1.25,
+            1
+          ],
+          "dynamicStep": 3,
+          "dynamicEngaged": true,
+          "locked": false,
+          "dpr": 3
+        },
+        "avgFps5": 3.4,
+        "shadowOff": {
+          "drawCalls": 37,
+          "triangles": 128770
+        }
+      },
+      "errors": []
+    },
+    {
+      "build": "after",
+      "map": "starsprout",
+      "spot": "crown-ruins",
+      "quality": "medium",
+      "legacyParam": false,
+      "loadS": 6,
+      "ciFpsReference": 5.3,
+      "shadowDrawCalls": 5,
+      "dynresGate": {
+        "loaded": 3785,
+        "changes": 2,
+        "early": 0
+      },
+      "diag": {
+        "map": "starsprout",
+        "quality": "medium",
+        "worldQuality": {
+          "source": "stage64",
+          "world": {
+            "worldCasters": false,
+            "casterCull": false,
+            "range": 0,
+            "cullMode": "none"
+          },
+          "cull": null
+        },
+        "maxPixelRatio": 1.5,
+        "hwScaling": 1,
+        "renderSize": [
+          852,
+          393
+        ],
+        "shadow": {
+          "enabled": true,
+          "size": 1024,
+          "pcss": false,
+          "pcf": true,
+          "filteringQuality": 1,
+          "casters": 5,
+          "skinnedCasters": 1,
+          "casterTrianglesListed": 18625
+        },
+        "main": {
+          "activeMeshes": 27,
+          "activeTriangles": 147395
+        },
+        "drawCalls": 42,
+        "meshes": 269,
+        "materials": 98,
+        "textures": 135,
+        "monsters": 27,
+        "pos": [
+          0,
+          66
+        ],
+        "phases": {
+          "marksMs": {
+            "engine": 1320,
+            "firstFrame": 4423,
+            "playable": 3763,
+            "mapReady": 3763,
+            "shadersReady": 3785,
+            "stable": 7017
+          },
+          "loadMs": {
+            "firstFrame": 4423,
+            "playable": 3763,
+            "mapReady": 3763,
+            "shaderCompile": 22,
+            "loaded": 3785
+          },
+          "loading": {
+            "seconds": 3,
+            "frames": 10,
+            "avgFps": 3.3,
+            "low1": 2.5,
+            "minFps": 2.5,
+            "hitches": 10,
+            "frames33": 10,
+            "frames100": 10
+          },
+          "steady": {
+            "seconds": 8.2,
+            "frames": 39,
+            "avgFps": 4.8,
+            "low1": 3.3,
+            "minFps": 3.3,
+            "hitches": 39,
+            "frames33": 39,
+            "frames100": 39
+          },
+          "arrival": null,
+          "resolutionLog": [
+            {
+              "t": 7834,
+              "from": 1.5,
+              "to": 1.25,
+              "why": "down（2 秒平均 3.6 FPS）"
+            },
+            {
+              "t": 11012,
+              "from": 1.25,
+              "to": 1,
+              "why": "down（2 秒平均 4.6 FPS）"
+            }
+          ],
+          "note": "毫秒從頁面導覽開始計算；loading＝stable 之前的幀、steady＝stable 之後（按「重新量測」只重設 steady）；shaderCompile＝美術載入完成到全部 Shader 就緒"
+        },
+        "resolution": {
+          "requestedMax": 1.5,
+          "actual": 1,
+          "hardwareScaling": 1,
+          "width": 852,
+          "height": 393,
+          "dynamicSteps": [
+            1.5,
+            1.25,
+            1
+          ],
+          "dynamicStep": 2,
+          "dynamicEngaged": true,
+          "locked": false,
+          "dpr": 3
+        },
+        "avgFps5": 5.2,
+        "shadowOff": {
+          "drawCalls": 37,
+          "triangles": 128770
+        }
+      },
+      "errors": []
+    },
+    {
+      "build": "after",
+      "map": "junkyard",
+      "spot": "entry",
+      "quality": "high",
+      "legacyParam": false,
+      "loadS": 9.1,
+      "ciFpsReference": 4.3,
+      "shadowDrawCalls": 3,
+      "dynresGate": {
+        "loaded": 6593,
+        "changes": 1,
+        "early": 0
+      },
+      "diag": {
+        "map": "junkyard",
+        "quality": "high",
+        "worldQuality": {
+          "source": "stage64",
+          "world": {
+            "worldCasters": true,
+            "casterCull": true,
+            "range": 32,
+            "cullMode": "map-native"
+          },
+          "cull": null
+        },
+        "maxPixelRatio": 1.25,
+        "hwScaling": 1,
+        "renderSize": [
+          852,
+          393
+        ],
+        "shadow": {
+          "enabled": true,
+          "size": 1024,
+          "pcss": false,
+          "pcf": true,
+          "filteringQuality": 1,
+          "casters": 3,
+          "skinnedCasters": 0,
+          "casterTrianglesListed": 1304
+        },
+        "main": {
+          "activeMeshes": 103,
+          "activeTriangles": 270184
+        },
+        "drawCalls": 106,
+        "meshes": 571,
+        "materials": 155,
+        "textures": 294,
+        "monsters": 60,
+        "pos": [
+          0,
+          -118
+        ],
+        "phases": {
+          "marksMs": {
+            "engine": 1849,
+            "firstFrame": 7122,
+            "playable": 6503,
+            "mapReady": 6504,
+            "shadersReady": 6593,
+            "stable": 9804
+          },
+          "loadMs": {
+            "firstFrame": 7122,
+            "playable": 6503,
+            "mapReady": 6504,
+            "shaderCompile": 89,
+            "loaded": 6593
+          },
+          "loading": {
+            "seconds": 3.2,
+            "frames": 10,
+            "avgFps": 3.2,
+            "low1": 2.4,
+            "minFps": 2.4,
+            "hitches": 10,
+            "frames33": 10,
+            "frames100": 10
+          },
+          "steady": {
+            "seconds": 8.4,
+            "frames": 35,
+            "avgFps": 4.2,
+            "low1": 3.1,
+            "minFps": 3.1,
+            "hitches": 35,
+            "frames33": 35,
+            "frames100": 35
+          },
+          "arrival": null,
+          "resolutionLog": [
+            {
+              "t": 10375,
+              "from": 1.25,
+              "to": 1,
+              "why": "down（2 秒平均 3.4 FPS）"
+            }
+          ],
+          "note": "毫秒從頁面導覽開始計算；loading＝stable 之前的幀、steady＝stable 之後（按「重新量測」只重設 steady）；shaderCompile＝美術載入完成到全部 Shader 就緒"
+        },
+        "resolution": {
+          "requestedMax": 1.25,
+          "actual": 1,
+          "hardwareScaling": 1,
+          "width": 852,
+          "height": 393,
+          "dynamicSteps": [
+            1.25,
+            1
+          ],
+          "dynamicStep": 1,
+          "dynamicEngaged": true,
+          "locked": false,
+          "dpr": 3
+        },
+        "avgFps5": 4.2,
+        "shadowOff": {
+          "drawCalls": 103,
+          "triangles": 268880
+        }
+      },
+      "errors": []
+    },
+    {
+      "build": "after",
+      "map": "junkyard",
+      "spot": "entry",
+      "quality": "high",
+      "legacyParam": true,
+      "loadS": 9.3,
+      "ciFpsReference": 3.6,
+      "shadowDrawCalls": 3,
+      "dynresGate": {
+        "loaded": 5859,
+        "changes": 3,
+        "early": 0
+      },
+      "diag": {
+        "map": "junkyard",
+        "quality": "high",
+        "worldQuality": {
+          "source": "legacy",
+          "world": {
+            "worldCasters": true,
+            "casterCull": true,
+            "range": 32,
+            "cullMode": "map-native"
+          },
+          "cull": null
+        },
+        "maxPixelRatio": 2,
+        "hwScaling": 1,
+        "renderSize": [
+          852,
+          393
+        ],
+        "shadow": {
+          "enabled": true,
+          "size": 2048,
+          "pcss": true,
+          "pcf": false,
+          "filteringQuality": 1,
+          "casters": 3,
+          "skinnedCasters": 0,
+          "casterTrianglesListed": 1304
+        },
+        "main": {
+          "activeMeshes": 103,
+          "activeTriangles": 270184
+        },
+        "drawCalls": 106,
+        "meshes": 571,
+        "materials": 155,
+        "textures": 294,
+        "monsters": 60,
+        "pos": [
+          0,
+          -118
+        ],
+        "phases": {
+          "marksMs": {
+            "engine": 1370,
+            "firstFrame": 6742,
+            "playable": 5754,
+            "mapReady": 5754,
+            "shadersReady": 5859,
+            "stable": 9181
+          },
+          "loadMs": {
+            "firstFrame": 6742,
+            "playable": 5754,
+            "mapReady": 5754,
+            "shaderCompile": 105,
+            "loaded": 5859
+          },
+          "loading": {
+            "seconds": 3,
+            "frames": 7,
+            "avgFps": 2.3,
+            "low1": 2,
+            "minFps": 2,
+            "hitches": 7,
+            "frames33": 7,
+            "frames100": 7
+          },
+          "steady": {
+            "seconds": 9.2,
+            "frames": 30,
+            "avgFps": 3.3,
+            "low1": 2.5,
+            "minFps": 2.5,
+            "hitches": 30,
+            "frames33": 30,
+            "frames100": 30
+          },
+          "arrival": null,
+          "resolutionLog": [
+            {
+              "t": 9976,
+              "from": 2,
+              "to": 1.5,
+              "why": "down（2 秒平均 2.5 FPS）"
+            },
+            {
+              "t": 13111,
+              "from": 1.5,
+              "to": 1.25,
+              "why": "down（2 秒平均 3.2 FPS）"
+            },
+            {
+              "t": 16143,
+              "from": 1.25,
+              "to": 1,
+              "why": "down（2 秒平均 3.3 FPS）"
+            }
+          ],
+          "note": "毫秒從頁面導覽開始計算；loading＝stable 之前的幀、steady＝stable 之後（按「重新量測」只重設 steady）；shaderCompile＝美術載入完成到全部 Shader 就緒"
+        },
+        "resolution": {
+          "requestedMax": 2,
+          "actual": 1,
+          "hardwareScaling": 1,
+          "width": 852,
+          "height": 393,
+          "dynamicSteps": [
+            2,
+            1.5,
+            1.25,
+            1
+          ],
+          "dynamicStep": 3,
+          "dynamicEngaged": true,
+          "locked": false,
+          "dpr": 3
+        },
+        "avgFps5": 3.4,
+        "shadowOff": {
+          "drawCalls": 103,
+          "triangles": 268880
+        }
+      },
+      "errors": []
+    },
+    {
+      "build": "after",
+      "map": "junkyard",
+      "spot": "entry",
+      "quality": "medium",
+      "legacyParam": false,
+      "loadS": 7.5,
+      "ciFpsReference": 4.5,
+      "shadowDrawCalls": 3,
+      "dynresGate": {
+        "loaded": 5148,
+        "changes": 2,
+        "early": 0
+      },
+      "diag": {
+        "map": "junkyard",
+        "quality": "medium",
+        "worldQuality": {
+          "source": "stage64",
+          "world": {
+            "worldCasters": false,
+            "casterCull": true,
+            "range": 20,
+            "cullMode": "map-native"
+          },
+          "cull": null
+        },
+        "maxPixelRatio": 1.5,
+        "hwScaling": 1,
+        "renderSize": [
+          852,
+          393
+        ],
+        "shadow": {
+          "enabled": true,
+          "size": 1024,
+          "pcss": false,
+          "pcf": true,
+          "filteringQuality": 1,
+          "casters": 3,
+          "skinnedCasters": 0,
+          "casterTrianglesListed": 1304
+        },
+        "main": {
+          "activeMeshes": 94,
+          "activeTriangles": 188412
+        },
+        "drawCalls": 97,
+        "meshes": 552,
+        "materials": 147,
+        "textures": 294,
+        "monsters": 60,
+        "pos": [
+          0,
+          -118
+        ],
+        "phases": {
+          "marksMs": {
+            "engine": 1726,
+            "firstFrame": 5643,
+            "playable": 5095,
+            "mapReady": 5095,
+            "shadersReady": 5148,
+            "stable": 8399
+          },
+          "loadMs": {
+            "firstFrame": 5643,
+            "playable": 5095,
+            "mapReady": 5095,
+            "shaderCompile": 53,
+            "loaded": 5148
+          },
+          "loading": {
+            "seconds": 3.2,
+            "frames": 11,
+            "avgFps": 3.4,
+            "low1": 2.5,
+            "minFps": 2.5,
+            "hitches": 11,
+            "frames33": 11,
+            "frames100": 11
+          },
+          "steady": {
+            "seconds": 8.3,
+            "frames": 34,
+            "avgFps": 4.1,
+            "low1": 3,
+            "minFps": 3,
+            "hitches": 34,
+            "frames33": 34,
+            "frames100": 34
+          },
+          "arrival": null,
+          "resolutionLog": [
+            {
+              "t": 9210,
+              "from": 1.5,
+              "to": 1.25,
+              "why": "down（2 秒平均 3.7 FPS）"
+            },
+            {
+              "t": 12399,
+              "from": 1.25,
+              "to": 1,
+              "why": "down（2 秒平均 3.9 FPS）"
+            }
+          ],
+          "note": "毫秒從頁面導覽開始計算；loading＝stable 之前的幀、steady＝stable 之後（按「重新量測」只重設 steady）；shaderCompile＝美術載入完成到全部 Shader 就緒"
+        },
+        "resolution": {
+          "requestedMax": 1.5,
+          "actual": 1,
+          "hardwareScaling": 1,
+          "width": 852,
+          "height": 393,
+          "dynamicSteps": [
+            1.5,
+            1.25,
+            1
+          ],
+          "dynamicStep": 2,
+          "dynamicEngaged": true,
+          "locked": false,
+          "dpr": 3
+        },
+        "avgFps5": 4.4,
+        "shadowOff": {
+          "drawCalls": 94,
+          "triangles": 187108
+        }
+      },
+      "errors": []
+    },
+    {
+      "build": "after",
+      "map": "junkyard",
+      "spot": "monsters",
+      "quality": "high",
+      "legacyParam": false,
+      "loadS": 8.3,
+      "ciFpsReference": 4.9,
+      "shadowDrawCalls": 6,
+      "dynresGate": {
+        "loaded": 5846,
+        "changes": 1,
+        "early": 0
+      },
+      "diag": {
+        "map": "junkyard",
+        "quality": "high",
+        "worldQuality": {
+          "source": "stage64",
+          "world": {
+            "worldCasters": true,
+            "casterCull": true,
+            "range": 32,
+            "cullMode": "map-native"
+          },
+          "cull": null
+        },
+        "maxPixelRatio": 1.25,
+        "hwScaling": 1,
+        "renderSize": [
+          852,
+          393
+        ],
+        "shadow": {
+          "enabled": true,
+          "size": 1024,
+          "pcss": false,
+          "pcf": true,
+          "filteringQuality": 1,
+          "casters": 6,
+          "skinnedCasters": 0,
+          "casterTrianglesListed": 21565
+        },
+        "main": {
+          "activeMeshes": 99,
+          "activeTriangles": 279043
+        },
+        "drawCalls": 110,
+        "meshes": 586,
+        "materials": 155,
+        "textures": 294,
+        "monsters": 60,
+        "pos": [
+          8,
+          -70
+        ],
+        "phases": {
+          "marksMs": {
+            "engine": 1685,
+            "firstFrame": 6494,
+            "playable": 5767,
+            "mapReady": 5767,
+            "shadersReady": 5846,
+            "stable": 9060
+          },
+          "loadMs": {
+            "firstFrame": 6494,
+            "playable": 5767,
+            "mapReady": 5767,
+            "shaderCompile": 79,
+            "loaded": 5846
+          },
+          "loading": {
+            "seconds": 3.2,
+            "frames": 11,
+            "avgFps": 3.5,
+            "low1": 2.1,
+            "minFps": 2.1,
+            "hitches": 11,
+            "frames33": 11,
+            "frames100": 11
+          },
+          "steady": {
+            "seconds": 8.4,
+            "frames": 37,
+            "avgFps": 4.4,
+            "low1": 3.4,
+            "minFps": 3.4,
+            "hitches": 37,
+            "frames33": 37,
+            "frames100": 37
+          },
+          "arrival": null,
+          "resolutionLog": [
+            {
+              "t": 10088,
+              "from": 1.25,
+              "to": 1,
+              "why": "down（2 秒平均 4.0 FPS）"
+            }
+          ],
+          "note": "毫秒從頁面導覽開始計算；loading＝stable 之前的幀、steady＝stable 之後（按「重新量測」只重設 steady）；shaderCompile＝美術載入完成到全部 Shader 就緒"
+        },
+        "resolution": {
+          "requestedMax": 1.25,
+          "actual": 1,
+          "hardwareScaling": 1,
+          "width": 852,
+          "height": 393,
+          "dynamicSteps": [
+            1.25,
+            1
+          ],
+          "dynamicStep": 1,
+          "dynamicEngaged": true,
+          "locked": false,
+          "dpr": 3
+        },
+        "avgFps5": 4.5,
+        "shadowOff": {
+          "drawCalls": 104,
+          "triangles": 257478
+        }
+      },
+      "errors": []
+    },
+    {
+      "build": "after",
+      "map": "junkyard",
+      "spot": "monsters",
+      "quality": "high",
+      "legacyParam": true,
+      "loadS": 9,
+      "ciFpsReference": 4.3,
+      "shadowDrawCalls": 6,
+      "dynresGate": {
+        "loaded": 5832,
+        "changes": 3,
+        "early": 0
+      },
+      "diag": {
+        "map": "junkyard",
+        "quality": "high",
+        "worldQuality": {
+          "source": "legacy",
+          "world": {
+            "worldCasters": true,
+            "casterCull": true,
+            "range": 32,
+            "cullMode": "map-native"
+          },
+          "cull": null
+        },
+        "maxPixelRatio": 2,
+        "hwScaling": 1,
+        "renderSize": [
+          852,
+          393
+        ],
+        "shadow": {
+          "enabled": true,
+          "size": 2048,
+          "pcss": true,
+          "pcf": false,
+          "filteringQuality": 1,
+          "casters": 6,
+          "skinnedCasters": 0,
+          "casterTrianglesListed": 21565
+        },
+        "main": {
+          "activeMeshes": 99,
+          "activeTriangles": 279043
+        },
+        "drawCalls": 110,
+        "meshes": 586,
+        "materials": 155,
+        "textures": 294,
+        "monsters": 60,
+        "pos": [
+          8,
+          -70
+        ],
+        "phases": {
+          "marksMs": {
+            "engine": 1870,
+            "firstFrame": 6611,
+            "playable": 5746,
+            "mapReady": 5746,
+            "shadersReady": 5832,
+            "stable": 9099
+          },
+          "loadMs": {
+            "firstFrame": 6611,
+            "playable": 5746,
+            "mapReady": 5746,
+            "shaderCompile": 86,
+            "loaded": 5832
+          },
+          "loading": {
+            "seconds": 3.2,
+            "frames": 8,
+            "avgFps": 2.5,
+            "low1": 2,
+            "minFps": 2,
+            "hitches": 8,
+            "frames33": 8,
+            "frames100": 8
+          },
+          "steady": {
+            "seconds": 9,
+            "frames": 32,
+            "avgFps": 3.6,
+            "low1": 2.7,
+            "minFps": 2.7,
+            "hitches": 32,
+            "frames33": 32,
+            "frames100": 32
+          },
+          "arrival": null,
+          "resolutionLog": [
+            {
+              "t": 9795,
+              "from": 2,
+              "to": 1.5,
+              "why": "down（2 秒平均 2.8 FPS）"
+            },
+            {
+              "t": 12973,
+              "from": 1.5,
+              "to": 1.25,
+              "why": "down（2 秒平均 3.2 FPS）"
+            },
+            {
+              "t": 15986,
+              "from": 1.25,
+              "to": 1,
+              "why": "down（2 秒平均 3.7 FPS）"
+            }
+          ],
+          "note": "毫秒從頁面導覽開始計算；loading＝stable 之前的幀、steady＝stable 之後（按「重新量測」只重設 steady）；shaderCompile＝美術載入完成到全部 Shader 就緒"
+        },
+        "resolution": {
+          "requestedMax": 2,
+          "actual": 1,
+          "hardwareScaling": 1,
+          "width": 852,
+          "height": 393,
+          "dynamicSteps": [
+            2,
+            1.5,
+            1.25,
+            1
+          ],
+          "dynamicStep": 3,
+          "dynamicEngaged": true,
+          "locked": false,
+          "dpr": 3
+        },
+        "avgFps5": 3.9,
+        "shadowOff": {
+          "drawCalls": 104,
+          "triangles": 257478
+        }
+      },
+      "errors": []
+    },
+    {
+      "build": "after",
+      "map": "junkyard",
+      "spot": "monsters",
+      "quality": "medium",
+      "legacyParam": false,
+      "loadS": 8.3,
+      "ciFpsReference": 5.3,
+      "shadowDrawCalls": 7,
+      "dynresGate": {
+        "loaded": 5975,
+        "changes": 2,
+        "early": 0
+      },
+      "diag": {
+        "map": "junkyard",
+        "quality": "medium",
+        "worldQuality": {
+          "source": "stage64",
+          "world": {
+            "worldCasters": false,
+            "casterCull": true,
+            "range": 20,
+            "cullMode": "map-native"
+          },
+          "cull": null
+        },
+        "maxPixelRatio": 1.5,
+        "hwScaling": 1,
+        "renderSize": [
+          852,
+          393
+        ],
+        "shadow": {
+          "enabled": true,
+          "size": 1024,
+          "pcss": false,
+          "pcf": true,
+          "filteringQuality": 1,
+          "casters": 6,
+          "skinnedCasters": 0,
+          "casterTrianglesListed": 12219
+        },
+        "main": {
+          "activeMeshes": 97,
+          "activeTriangles": 183823
+        },
+        "drawCalls": 107,
+        "meshes": 576,
+        "materials": 147,
+        "textures": 294,
+        "monsters": 60,
+        "pos": [
+          8,
+          -70
+        ],
+        "phases": {
+          "marksMs": {
+            "engine": 1898,
+            "firstFrame": 6394,
+            "playable": 5849,
+            "mapReady": 5849,
+            "shadersReady": 5975,
+            "stable": 9198
+          },
+          "loadMs": {
+            "firstFrame": 6394,
+            "playable": 5849,
+            "mapReady": 5849,
+            "shaderCompile": 126,
+            "loaded": 5975
+          },
+          "loading": {
+            "seconds": 3.2,
+            "frames": 13,
+            "avgFps": 4.1,
+            "low1": 2.6,
+            "minFps": 2.6,
+            "hitches": 13,
+            "frames33": 13,
+            "frames100": 13
+          },
+          "steady": {
+            "seconds": 8.3,
+            "frames": 41,
+            "avgFps": 5,
+            "low1": 3.5,
+            "minFps": 3.5,
+            "hitches": 41,
+            "frames33": 41,
+            "frames100": 41
+          },
+          "arrival": null,
+          "resolutionLog": [
+            {
+              "t": 10070,
+              "from": 1.5,
+              "to": 1.25,
+              "why": "down（2 秒平均 4.6 FPS）"
+            },
+            {
+              "t": 13261,
+              "from": 1.25,
+              "to": 1,
+              "why": "down（2 秒平均 4.9 FPS）"
+            }
+          ],
+          "note": "毫秒從頁面導覽開始計算；loading＝stable 之前的幀、steady＝stable 之後（按「重新量測」只重設 steady）；shaderCompile＝美術載入完成到全部 Shader 就緒"
+        },
+        "resolution": {
+          "requestedMax": 1.5,
+          "actual": 1,
+          "hardwareScaling": 1,
+          "width": 852,
+          "height": 393,
+          "dynamicSteps": [
+            1.5,
+            1.25,
+            1
+          ],
+          "dynamicStep": 2,
+          "dynamicEngaged": true,
+          "locked": false,
+          "dpr": 3
+        },
+        "avgFps5": 5.2,
+        "shadowOff": {
+          "drawCalls": 100,
+          "triangles": 159604
+        }
+      },
+      "errors": []
+    }
+  ],
+  "failures": [],
+  "finishedAt": "2026-12-02T16:10:29.548Z"
+}
