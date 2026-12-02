@@ -29,6 +29,12 @@ jobs:
           ln -s "$PWD/node_modules" /tmp/before/node_modules
           (cd /tmp/before && npx vite build)
       - run: npx playwright install --with-deps webkit chromium
+      - name: Stage 7.5 village Roan walk-rate failure — rerun (standalone village page, chromium, before & after)
+        id: v
+        continue-on-error: true
+        run: |
+          node tests/e2e/run-village-full-e2e.mjs /tmp/before/dist chromium "$PWD/test-results/village-rerun-before" || echo "before: failures"
+          node tests/e2e/run-village-full-e2e.mjs dist chromium "$PWD/test-results/village-rerun-after"
       - name: Stage 7.5 junkyard walk failure — rerun x3 before/after with frame counts
         id: j
         continue-on-error: true
@@ -41,7 +47,7 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/res && cp -r test-results/. /tmp/res/ 2>/dev/null || true
-          echo "{\"walkdiag\":\"${{ steps.j.outcome }}\",\"junkyardE2E\":\"${{ steps.jo.outcome }}\"}" > /tmp/res/outcomes.json
+          echo "{\"village\":\"${{ steps.v.outcome }}\",\"walkdiag\":\"${{ steps.j.outcome }}\",\"junkyardE2E\":\"${{ steps.jo.outcome }}\"}" > /tmp/res/outcomes.json
           cd /tmp/res
           git init -q && git checkout -q -b "results/stage88-p2-walk-${GITHUB_RUN_ID}"
           git config user.name "github-actions[bot]"
