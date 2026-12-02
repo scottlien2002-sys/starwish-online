@@ -1,0 +1,58 @@
+name: Stage 8.8-P2 perf (3 maps before/after draw counts, dynres tests, junkyard walk diagnosis; CI is not iPhone; no deploy)
+on:
+  push:
+    branches: [perf/stage88-p2]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: perf-stage88-p2
+  cancel-in-progress: false
+jobs:
+  p2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+      - run: npm run typecheck
+      - name: Unit (incl. dynamic resolution, world quality P1/P2)
+        run: npm test
+      - run: npm run build
+      - name: Build "before" (a0169a91 = P1 accepted on iPhone)
+        run: |
+          rm -rf /tmp/before && mkdir -p /tmp/before
+          git archive a0169a91b5a7f28cd6c7857c2bc09a0f9ea0d5f9 | tar -x -C /tmp/before
+          ln -s "$PWD/node_modules" /tmp/before/node_modules
+          (cd /tmp/before && npx vite build)
+      - run: npx playwright install --with-deps webkit chromium
+      - name: Three maps before/after (same CI, same spots, same viewport) + dynres gate
+        id: w
+        continue-on-error: true
+        run: node tests/e2e/run-world-perf-diag.mjs /tmp/before/dist dist "$PWD/test-results/world-perf"
+      - name: Stage 7.5 junkyard walk failure — rerun x3 before/after with frame counts
+        id: j
+        continue-on-error: true
+        run: node tests/e2e/run-junkyard-walk-diag.mjs /tmp/before/dist dist "$PWD/test-results/junkyard-walk"
+      - name: Stage 7.5 junkyard E2E rerun (original test, P2 build)
+        id: jo
+        continue-on-error: true
+        run: node tests/e2e/run-junkyard-e2e.mjs dist chromium,webkit "$PWD/test-results/junkyard-e2e-rerun"
+      - name: Push results
+        if: always()
+        run: |
+          mkdir -p /tmp/res && cp -r test-results/. /tmp/res/ 2>/dev/null || true
+          echo "{\"world\":\"${{ steps.w.outcome }}\",\"walkdiag\":\"${{ steps.j.outcome }}\",\"junkyardE2E\":\"${{ steps.jo.outcome }}\"}" > /tmp/res/outcomes.json
+          cd /tmp/res
+          git init -q && git checkout -q -b "results/stage88-p2-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Stage 8.8-P2 perf ${GITHUB_SHA::7}" || exit 0
+          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "results/stage88-p2-${GITHUB_RUN_ID}"
+      - if: steps.w.outcome != 'success'
+        run: exit 1
