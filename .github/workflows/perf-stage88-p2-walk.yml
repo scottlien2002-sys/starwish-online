@@ -1,12 +1,12 @@
-name: Stage 8.8-P2 perf (3 maps before/after draw counts, dynres tests, junkyard walk diagnosis; CI is not iPhone; no deploy)
+name: Stage 8.8-P2 junkyard walk diagnosis (Stage 7.5 failure rerun; CI only; no deploy)
 on:
   push:
-    branches: [perf/stage88-p2]
+    branches: [perf/stage88-p2-walk]
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: perf-stage88-p2
+  group: perf-stage88-p2-walk
   cancel-in-progress: false
 jobs:
   p2:
@@ -21,8 +21,6 @@ jobs:
           node-version: 22
       - run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
       - run: npm run typecheck
-      - name: Unit (incl. dynamic resolution, world quality P1/P2)
-        run: npm test
       - run: npm run build
       - name: Build "before" (a0169a91 = P1 accepted on iPhone)
         run: |
@@ -31,10 +29,6 @@ jobs:
           ln -s "$PWD/node_modules" /tmp/before/node_modules
           (cd /tmp/before && npx vite build)
       - run: npx playwright install --with-deps webkit chromium
-      - name: Three maps before/after (same CI, same spots, same viewport) + dynres gate
-        id: w
-        continue-on-error: true
-        run: node tests/e2e/run-world-perf-diag.mjs /tmp/before/dist dist "$PWD/test-results/world-perf"
       - name: Stage 7.5 junkyard walk failure — rerun x3 before/after with frame counts
         id: j
         continue-on-error: true
@@ -47,12 +41,12 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/res && cp -r test-results/. /tmp/res/ 2>/dev/null || true
-          echo "{\"world\":\"${{ steps.w.outcome }}\",\"walkdiag\":\"${{ steps.j.outcome }}\",\"junkyardE2E\":\"${{ steps.jo.outcome }}\"}" > /tmp/res/outcomes.json
+          echo "{\"walkdiag\":\"${{ steps.j.outcome }}\",\"junkyardE2E\":\"${{ steps.jo.outcome }}\"}" > /tmp/res/outcomes.json
           cd /tmp/res
-          git init -q && git checkout -q -b "results/stage88-p2-${GITHUB_RUN_ID}"
+          git init -q && git checkout -q -b "results/stage88-p2-walk-${GITHUB_RUN_ID}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A && git commit -qm "Stage 8.8-P2 perf ${GITHUB_SHA::7}" || exit 0
-          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "results/stage88-p2-${GITHUB_RUN_ID}"
-      - if: steps.w.outcome != 'success'
+          git add -A && git commit -qm "Stage 8.8-P2 walk ${GITHUB_SHA::7}" || exit 0
+          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "results/stage88-p2-walk-${GITHUB_RUN_ID}"
+      - if: steps.j.outcome != 'success'
         run: exit 1
