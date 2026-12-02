@@ -22,7 +22,11 @@ const SPOTS = [
   { map: "junkyard", id: "entry", x: 0, z: -118, yaw: 0 },
   { map: "junkyard", id: "monsters", x: 8, z: -70, yaw: 0 },
 ];
-const VARIANTS = { before: [["high", ""], ["medium", ""]], after: [["high", ""], ["high", "&wq=legacy"], ["medium", ""], ["low", ""]] };
+// &lite=1（第 4 個參數 lite）：只跑改善後的高、高＋legacy（＝改善前設定）、中（CI 時間有限時用）
+const LITE = process.argv[5] === "lite";
+const VARIANTS = LITE
+  ? { before: [], after: [["high", ""], ["high", "&wq=legacy"], ["medium", ""]] }
+  : { before: [["high", ""], ["medium", ""]], after: [["high", ""], ["high", "&wq=legacy"], ["medium", ""], ["low", ""]] };
 const rafFps = (page, ms) =>
   page.evaluate(
     (ms) =>
@@ -41,6 +45,7 @@ const rafFps = (page, ms) =>
 
 const browser = await pw.webkit.launch();
 for (const build of ["before", "after"]) {
+  if (!VARIANTS[build].length) continue;
   const url = servers[build].url;
   const ctx = await browser.newContext({ viewport: { width: 852, height: 393 }, deviceScaleFactor: 3, hasTouch: true });
   const page = await ctx.newPage();

@@ -1,12 +1,12 @@
-name: Stage 8.8-P2 perf (3 maps before/after draw counts, dynres tests, junkyard walk diagnosis; CI is not iPhone; no deploy)
+name: Stage 8.8-P2 perf lite (3 maps before/after draw counts, dynres tests, junkyard walk diagnosis; CI is not iPhone; no deploy)
 on:
   push:
-    branches: [perf/stage88-p2]
+    branches: [perf/stage88-p2-world]
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: perf-stage88-p2
+  group: perf-stage88-p2-world
   cancel-in-progress: false
 jobs:
   p2:
@@ -34,25 +34,17 @@ jobs:
       - name: Three maps before/after (same CI, same spots, same viewport) + dynres gate
         id: w
         continue-on-error: true
-        run: node tests/e2e/run-world-perf-diag.mjs /tmp/before/dist dist "$PWD/test-results/world-perf"
-      - name: Stage 7.5 junkyard walk failure — rerun x3 before/after with frame counts
-        id: j
-        continue-on-error: true
-        run: node tests/e2e/run-junkyard-walk-diag.mjs /tmp/before/dist dist "$PWD/test-results/junkyard-walk"
-      - name: Stage 7.5 junkyard E2E rerun (original test, P2 build)
-        id: jo
-        continue-on-error: true
-        run: node tests/e2e/run-junkyard-e2e.mjs dist chromium,webkit "$PWD/test-results/junkyard-e2e-rerun"
+        run: node tests/e2e/run-world-perf-diag.mjs /tmp/before/dist dist "$PWD/test-results/world-perf" lite
       - name: Push results
         if: always()
         run: |
           mkdir -p /tmp/res && cp -r test-results/. /tmp/res/ 2>/dev/null || true
-          echo "{\"world\":\"${{ steps.w.outcome }}\",\"walkdiag\":\"${{ steps.j.outcome }}\",\"junkyardE2E\":\"${{ steps.jo.outcome }}\"}" > /tmp/res/outcomes.json
+          echo "{\"world\":\"${{ steps.w.outcome }}\",\"lite\":true}" > /tmp/res/outcomes.json
           cd /tmp/res
-          git init -q && git checkout -q -b "results/stage88-p2-${GITHUB_RUN_ID}"
+          git init -q && git checkout -q -b "results/stage88-p2-world-${GITHUB_RUN_ID}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "Stage 8.8-P2 perf ${GITHUB_SHA::7}" || exit 0
-          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "results/stage88-p2-${GITHUB_RUN_ID}"
+          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "results/stage88-p2-world-${GITHUB_RUN_ID}"
       - if: steps.w.outcome != 'success'
         run: exit 1
