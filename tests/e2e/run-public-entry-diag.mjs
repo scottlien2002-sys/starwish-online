@@ -89,7 +89,7 @@ async function waitPlayable(page, c, ms) {
 const mst = (page) =>
   page.evaluate(() => { const c = window.__mpWorld?.client; return c ? { state: c.state, map: c.map?.id ?? null, x: c.local.x, z: c.local.z } : null; }).catch(() => null);
 const drive = (page, x, z) => page.evaluate(([x, z]) => { if (window.__mpWorld) window.__mpWorld.driveOverride = x === 0 && z === 0 ? null : { x, z }; }, [x, z]).catch(() => {});
-async function walkInto(page, tx, tz, to, ms) {
+async function walkInto(page, tx, tz, to, ms, r = 0.3) {
   const t0 = Date.now();
   let best = Infinity;
   let bestAt = Date.now();
@@ -99,6 +99,7 @@ async function walkInto(page, tx, tz, to, ms) {
     if (s?.map === to) break;
     if (!s) { await page.waitForTimeout(300).catch(() => {}); continue; }
     const dx = tx - s.x, dz = tz - s.z, l = Math.hypot(dx, dz) || 1;
+    if (to === null && l < r) break;
     if (l < best - 0.3) { best = l; bestAt = Date.now(); }
     else if (Date.now() - bestAt > 3000) { await drive(page, (-dz / l) * side, (dx / l) * side); await page.waitForTimeout(900); side = -side; best = Infinity; bestAt = Date.now(); continue; }
     await drive(page, dx / l, dz / l);
@@ -141,8 +142,16 @@ async function mpTravel(page, c, step) {
   if (!c.junkyard) return;
   // 原野北端傳送門 → 垃圾場
   const fn = await page.evaluate(() => window.__starwishPlay.world.info().portals.find((q) => q.id === "field-north")).catch(() => null);
-  const nav2 = page.waitForNavigation({ timeout: 900000 }).catch(() => null);
-  const w2 = await walkInto(page, fn?.x ?? 0, fn?.z ?? 82, "junkyard", 840000);
+  // 沿原野主路線（src/maps/starsprout/layout.ts MAIN_ROUTE；B1 橋座標由 layout 公式計算）走到北端，直線會被地形擋住
+  const ROUTE = [[-48, -55], [-38, -42], [-46, -26], [-29.3, -12.9], [-25.6, -7.0], [-18.4, 5.0], [-15.2, 10.1], [2, -2], [24, 4], [36, 16], [8, 20], [-30, 30], [-14, 44], [0, 42], [0, 44], [0, 54], [0, 66]];
+  const t2 = Date.now();
+  for (const [x, z] of ROUTE) {
+    await walkInto(page, x, z, null, 150000, 2);
+    const s = await mst(page);
+    if (s?.map !== "starsprout") break;
+  }
+  const nav2 = page.waitForNavigation({ timeout: 600000 }).catch(() => null);
+  const w2 = (await walkInto(page, fn?.x ?? 0, fn?.z ?? 82, "junkyard", 300000)) + (Date.now() - t2);
   await nav2;
   const j = await waitWild(page, "junkyard", 300000);
   step("多人：原野 → 垃圾場（走進北端傳送門）", j, { walkMs: w2, portal: fn && [fn.x, fn.z], s: await mst(page) });
@@ -226,12 +235,22 @@ for (const c of CASES) {
       const s0 = (await snapshot(page)).v ?? pl.snap.v;
       // 移動 2 秒
       const api = s0.api === "world" ? "__starwishWorld" : "__starwishPlay";
-      await page.evaluate((a) => window[a].setMove(0, 1), api);
-      await page.waitForTimeout(4000);
-      await page.evaluate((a) => window[a].setMove(0, 0), api);
-      const s1 = (await snapshot(page)).v;
-      const moved = s0.pos && s1?.pos ? Math.hypot(s1.pos[0] - s0.pos[0], s1.pos[2] - s0.pos[2]) : 0;
-      step(`[${round}] 移動`, moved > 0.5, { from: s0.pos, to: s1?.pos, moved: Math.round(moved * 100) / 100 });
+      // 前、後、左、右輪流試：第二輪通常站在噴泉邊，往前會被噴泉擋住（那是正常的碰撞，不是不能動）
+      let moved = 0;
+      let s1 = null;
+      const tried = [];
+      for (const [mx, my] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+        const a0 = (await snapshot(page)).v;
+        await page.evaluate(([a, x, y]) => window[a].setMove(x, y), [api, mx, my]);
+        await page.waitForTimeout(4000);
+        await page.evaluate((a) => window[a].setMove(0, 0), api);
+        s1 = (await snapshot(page)).v;
+        const d = a0?.pos && s1?.pos ? Math.hypot(s1.pos[0] - a0.pos[0], s1.pos[2] - a0.pos[2]) : 0;
+        tried.push({ dir: [mx, my], from: a0?.pos, to: s1?.pos, moved: Math.round(d * 100) / 100 });
+        moved = Math.max(moved, d);
+        if (d > 0.5) break;
+      }
+      step(`[${round}] 移動`, moved > 0.5, { tried });
       // 攻擊（原野、垃圾場）；村莊沒有戰鬥 → 確認介面按鈕存在
       if (s0.api === "play") {
         const before = await page.evaluate(() => window.__starwishPlay.info().combat ?? null).catch(() => null);
