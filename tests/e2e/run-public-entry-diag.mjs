@@ -174,15 +174,17 @@ for (const c of CASES) {
   page.on("response", (r) => {
     if (r.status() >= 400) log.badResponses.push(`${r.status()} ${r.url().slice(0, 200)}`);
   });
+  // 不保存憑證：token、角色 id 一律遮蔽
+  const redact = (t) => t.replace(/"(token|cid|resume|pass(word)?|key)":"[^"]*"/g, '"$1":"***"');
   page.on("websocket", (ws) => {
     log.ws.push(`open ${ws.url()}`);
     ws.on("framesent", (f) => {
       const s = String(f.payload);
-      if (log.ws.length < 80 && !/"t":"in"|"t":"input"/.test(s)) log.ws.push(`→ ${s.slice(0, 160)}`);
+      if (log.ws.length < 80 && !/"t":"(in|input|ping)"/.test(s)) log.ws.push(`→ ${redact(s).slice(0, 160)}`);
     });
     ws.on("framereceived", (f) => {
       const s = String(f.payload);
-      if (log.ws.length < 80 && /welcome|hello|error|kick|map|replaced|refuse|version|proto/.test(s.slice(0, 60))) log.ws.push(`← ${s.slice(0, 200)}`);
+      if (log.ws.length < 80 && /welcome|hello|error|kick|map|replaced|refuse|version|proto/.test(s.slice(0, 60))) log.ws.push(`← ${redact(s).slice(0, 200)}`);
     });
     ws.on("close", () => log.wsClosed.push(Date.now()));
     ws.on("socketerror", (e) => log.ws.push(`socketerror ${e}`));
