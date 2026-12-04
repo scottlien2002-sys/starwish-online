@@ -14,14 +14,14 @@ const pw = await loadPlaywright();
 
 const DEFAULT_CASES = [
   // id, 預覽路徑, 畫質, 額外參數, 多人, 瀏覽器, 裝置, 存檔（new＝全新、existing＝同一個瀏覽器資料再進一次）
-  { id: "p2-high-mp-iphone-land", path: "preview-stage88-perf2", quality: "high", mp: true, browser: "webkit", device: "iphone-land", save: "new+existing", travel: true },
+  { id: "p2-high-mp-iphone-land", path: "preview-stage88-perf2", quality: "high", mp: true, browser: "webkit", device: "iphone-land", save: "new+existing", travel: true, junkyard: true },
   { id: "p2-high-mp-iphone-port", path: "preview-stage88-perf2", quality: "high", mp: true, browser: "webkit", device: "iphone-port", save: "new" },
   { id: "p2-high-sp-iphone-land", path: "preview-stage88-perf2", quality: "high", mp: false, browser: "webkit", device: "iphone-land", save: "new+existing", travel: true },
   { id: "p2-medium-mp-iphone-land", path: "preview-stage88-perf2", quality: "medium", mp: true, browser: "webkit", device: "iphone-land", save: "new" },
   { id: "p2-legacy-mp-iphone-land", path: "preview-stage88-perf2", quality: "high", extra: "&wq=legacy", mp: true, browser: "webkit", device: "iphone-land", save: "new" },
-  { id: "p1-high-mp-iphone-land", path: "preview-stage88-perf", quality: "high", mp: true, browser: "webkit", device: "iphone-land", save: "new+existing" },
+  { id: "p1-high-mp-iphone-land", path: "preview-stage88-perf", quality: "high", mp: true, browser: "webkit", device: "iphone-land", save: "new+existing", travel: true, junkyard: true },
   { id: "p1-high-sp-iphone-land", path: "preview-stage88-perf", quality: "high", mp: false, browser: "webkit", device: "iphone-land", save: "new" },
-  { id: "p2-high-mp-chromium", path: "preview-stage88-perf2", quality: "high", mp: true, browser: "chromium", device: "mobile-land", save: "new+existing", travel: true },
+  { id: "p2-high-mp-chromium", path: "preview-stage88-perf2", quality: "high", mp: true, browser: "chromium", device: "mobile-land", save: "new+existing", travel: true, junkyard: true },
   { id: "p1-high-mp-chromium", path: "preview-stage88-perf", quality: "high", mp: true, browser: "chromium", device: "mobile-land", save: "new" },
 ];
 const CASES = process.argv[3] ? JSON.parse(readFileSync(process.argv[3], "utf8")) : DEFAULT_CASES;
@@ -61,7 +61,7 @@ const snapshot = (page) =>
         v = { api: "world", map: "village", mp: i.mp?.state ?? null, pid: i.mp?.pid ?? null, room: i.mp?.room ?? null, pos: i.pos?.map((n) => Math.round(n * 10) / 10), art: i.art };
       } else if (p?.ready) {
         const i = p.info();
-        v = { api: "play", map: i.map ?? i.mapId ?? null, mp: i.mp?.state ?? null, pid: i.mp?.pid ?? null, room: i.mp?.room ?? null, pos: i.pos?.map?.((n) => Math.round(n * 10) / 10) ?? i.pos, gameTime: i.gameTime, hp: i.hp };
+        v = { api: "play", map: p.world?.info?.().map ?? null, mp: i.mp?.state ?? null, pid: i.mp?.pid ?? null, room: i.mp?.room ?? null, pos: i.pos?.map?.((n) => Math.round(n * 10) / 10) ?? i.pos, gameTime: i.gameTime, hp: i.hp };
       }
     } catch (e) {
       v = { infoError: String(e) };
@@ -83,6 +83,77 @@ async function waitPlayable(page, c, ms) {
     await page.waitForTimeout(500);
   }
   return { ok: false, ms: Date.now() - t0, snap: last };
+}
+
+// ---- 多人換地圖：實際走進傳送門（伺服器決定換地圖），座標用 __mpWorld.client.local
+const mst = (page) =>
+  page.evaluate(() => { const c = window.__mpWorld?.client; return c ? { state: c.state, map: c.map?.id ?? null, x: c.local.x, z: c.local.z } : null; }).catch(() => null);
+const drive = (page, x, z) => page.evaluate(([x, z]) => { if (window.__mpWorld) window.__mpWorld.driveOverride = x === 0 && z === 0 ? null : { x, z }; }, [x, z]).catch(() => {});
+async function walkInto(page, tx, tz, to, ms) {
+  const t0 = Date.now();
+  let best = Infinity;
+  let bestAt = Date.now();
+  let side = 1;
+  while (Date.now() - t0 < ms) {
+    const s = await mst(page);
+    if (s?.map === to) break;
+    if (!s) { await page.waitForTimeout(300).catch(() => {}); continue; }
+    const dx = tx - s.x, dz = tz - s.z, l = Math.hypot(dx, dz) || 1;
+    if (l < best - 0.3) { best = l; bestAt = Date.now(); }
+    else if (Date.now() - bestAt > 3000) { await drive(page, (-dz / l) * side, (dx / l) * side); await page.waitForTimeout(900); side = -side; best = Infinity; bestAt = Date.now(); continue; }
+    await drive(page, dx / l, dz / l);
+    await page.waitForTimeout(100);
+  }
+  await drive(page, 0, 0);
+  return Date.now() - t0;
+}
+const waitWild = (page, map, ms) =>
+  page.waitForFunction((m) => window.__starwishPlay?.ready === true && window.__starwishPlay.info().mp?.state === "online" && window.__starwishPlay.world?.info().map === m && window.__starwishPlay.info().gameTime > 0.5, map, { timeout: ms }).then(() => true).catch(() => false);
+async function wildChecks(page, c, label, step) {
+  const a = await mst(page);
+  await page.evaluate(() => window.__starwishPlay.setMove(0, 1));
+  await page.waitForTimeout(4000);
+  await page.evaluate(() => window.__starwishPlay.setMove(0, 0));
+  const b = await mst(page);
+  step(`${label}：移動`, !!a && !!b && Math.hypot(b.x - a.x, b.z - a.z) > 0.5, { from: a && [a.x, a.z], to: b && [b.x, b.z] });
+  // 鎖定最近的怪物並攻擊：伺服器回應（扣血或拒絕原因）都算有反應；不能有例外
+  const r = await page.evaluate(async () => {
+    const p = window.__starwishPlay;
+    const locked = p.lockNearest?.() ?? null;
+    const before = p.lockState?.().current ?? null;
+    p.press("attack");
+    await new Promise((r) => setTimeout(r, 2500));
+    const ls = p.lockState?.();
+    return { locked: JSON.stringify(locked)?.slice(0, 80) ?? null, target: before, rejects: ls?.rejects?.slice(-3) ?? null, field: p.info().mp?.field ? JSON.stringify(p.info().mp.field).slice(0, 200) : null };
+  }).catch((e) => ({ error: String(e) }));
+  step(`${label}：攻擊（送出、沒有例外）`, !r.error, r);
+  await page.screenshot({ path: `${outDir}${c.id}_${label}.png` }).catch(() => {});
+}
+async function mpTravel(page, c, step) {
+  // 村莊南門 (0, −44) → 原野營地
+  const nav1 = page.waitForNavigation({ timeout: 360000 }).catch(() => null);
+  const w1 = await walkInto(page, 0, -44.5, "starsprout", 300000);
+  await nav1;
+  const f = await waitWild(page, "starsprout", 300000);
+  step("多人：村莊 → 原野（走進南門）", f, { walkMs: w1, s: await mst(page) });
+  if (!f) { await page.screenshot({ path: `${outDir}${c.id}_stuck_field.png` }).catch(() => {}); return; }
+  await wildChecks(page, c, "原野", step);
+  if (!c.junkyard) return;
+  // 原野北端傳送門 → 垃圾場
+  const fn = await page.evaluate(() => window.__starwishPlay.world.info().portals.find((q) => q.id === "field-north")).catch(() => null);
+  const nav2 = page.waitForNavigation({ timeout: 900000 }).catch(() => null);
+  const w2 = await walkInto(page, fn?.x ?? 0, fn?.z ?? 82, "junkyard", 840000);
+  await nav2;
+  const j = await waitWild(page, "junkyard", 300000);
+  step("多人：原野 → 垃圾場（走進北端傳送門）", j, { walkMs: w2, portal: fn && [fn.x, fn.z], s: await mst(page) });
+  if (!j) { await page.screenshot({ path: `${outDir}${c.id}_stuck_junkyard.png` }).catch(() => {}); return; }
+  await wildChecks(page, c, "垃圾場", step);
+  // 既有存檔在垃圾場：重新整理後直接進垃圾場
+  await page.reload({ waitUntil: "load" });
+  const j2 = await waitWild(page, "junkyard", 300000);
+  step("多人：在垃圾場重新整理（既有存檔）→ 直接進垃圾場", j2, await mst(page));
+  if (j2) await wildChecks(page, c, "垃圾場重新整理後", step);
+  else await page.screenshot({ path: `${outDir}${c.id}_stuck_junkyard_reload.png` }).catch(() => {});
 }
 
 const report = { startedAt: new Date().toISOString(), base: BASE, server: MP_SERVER, note: "CI 的 Chromium／WebKit；iPhone 是 Playwright 裝置模擬（WebKit），不是 iPhone 實機", cases: [] };
@@ -128,7 +199,8 @@ for (const c of CASES) {
     for (const round of rounds) {
       const t0 = Date.now();
       await page.goto(url + (round === "new" ? "&newgame=1" : ""), { waitUntil: "load", timeout: 120000 });
-      if (round === "new") {
+      if (round === "new" && !c.mp) {
+        // 單機新存檔 → 創角畫面；多人模式的角色由伺服器建立（設計如此，沒有創角畫面）
         const cc = await page.waitForSelector(".char-create", { timeout: 90000 }).then(() => true).catch(() => false);
         step(`[${round}] 出現創角畫面`, cc, cc ? null : await snapshot(page).catch(() => null));
         if (cc) {
@@ -143,11 +215,17 @@ for (const c of CASES) {
         await page.screenshot({ path: `${outDir}${c.id}_${round}_stuck.png` }).catch(() => {});
         break;
       }
-      const s0 = pl.snap.v;
+      // 地圖美術載入期間 CI 只有不到 1 FPS：等「地圖就緒」再測移動（有階段資料的版本；沒有就等 8 秒）
+      const mr = await page
+        .waitForFunction(() => { const a = window.__starwishWorld?.ready ? window.__starwishWorld : window.__starwishPlay; const d = a?.diag?.(); return d ? d.phases?.marksMs?.mapReady != null : null; }, null, { timeout: 180000, polling: 1000 })
+        .then(() => true)
+        .catch(() => false);
+      if (!mr) await page.waitForTimeout(8000);
+      const s0 = (await snapshot(page)).v ?? pl.snap.v;
       // 移動 2 秒
       const api = s0.api === "world" ? "__starwishWorld" : "__starwishPlay";
       await page.evaluate((a) => window[a].setMove(0, 1), api);
-      await page.waitForTimeout(2500);
+      await page.waitForTimeout(4000);
       await page.evaluate((a) => window[a].setMove(0, 0), api);
       const s1 = (await snapshot(page)).v;
       const moved = s0.pos && s1?.pos ? Math.hypot(s1.pos[0] - s0.pos[0], s1.pos[2] - s0.pos[2]) : 0;
@@ -161,8 +239,9 @@ for (const c of CASES) {
         step(`[${round}] 攻擊（送出、沒有例外）`, errs === 0, { before: before && JSON.stringify(before).slice(0, 120) });
       }
       await page.screenshot({ path: `${outDir}${c.id}_${round}_${s0.map}.png` }).catch(() => {});
-      // 換地圖：村莊 → 原野
-      if (c.travel && round === rounds[rounds.length - 1] && s0.api === "world") {
+      if (c.travel && c.mp && round === rounds[rounds.length - 1] && s0.api === "world") await mpTravel(page, c, step);
+      // 換地圖：村莊 → 原野（單機）
+      if (c.travel && !c.mp && round === rounds[rounds.length - 1] && s0.api === "world") {
         await page.evaluate(() => window.__starwishWorld.toField());
         const pf = await page
           .waitForFunction((mp) => window.__starwishPlay?.ready === true && window.__starwishPlay.info().gameTime > 0.5 && (!mp || window.__starwishPlay.info().mp?.state === "online"), c.mp, { timeout: 240000 })
