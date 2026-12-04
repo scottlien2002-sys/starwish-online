@@ -200,14 +200,17 @@ let fail = 0;
 
 for (const c of CASES) {
   const browser = await pw[c.browser].launch();
-  const ctx = await browser.newContext(contextOptions(c));
+  const ctx = await browser.newContext({ ...contextOptions(c), ...(c.sw === "block" ? { serviceWorkers: "block" } : {}) });
   await ctx.addInitScript(INIT);
   await ctx.tracing.start({ screenshots: true, snapshots: true });
   const page = await ctx.newPage();
   // P2-R1 故障注入：讓指定分塊回 503 指定次數，驗證自動重新載入（例：{"fail503":{"match":"StarsproutVegetation","times":1}}）
   let injected = 0;
+  let seenMatch = 0;
   if (c.fail503) {
     await ctx.route((u) => u.pathname.includes(c.fail503.match) && u.pathname.endsWith(".js"), (r) => {
+      // skip：前幾次照常放行（例如第一輪先讓 Service Worker 安裝好，第二輪才注入）
+      if ((c.fail503.skip ?? 0) > seenMatch++) return r.continue();
       if (injected < c.fail503.times) {
         injected++;
         return r.fulfill({ status: 503, body: "injected 503" });

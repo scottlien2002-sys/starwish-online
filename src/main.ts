@@ -3,6 +3,15 @@ import { Game } from "./game/Game.ts";
 import { bootWaitStatus } from "./ui/bootWait.ts";
 import { LOAD_RETRY_MAX, isChunkLoadError, nextRetry, readRetry, reloadForRetry, revalidateChunks, writeRetry } from "./ui/loadRetry.ts";
 
+// Stage 8.8-P2-R1：程式分塊 503 重試（public/sw-retry.js，只管本預覽資料夾的 assets/*.js、*.css）。&nosw=1 可關閉。
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  if (new URLSearchParams(location.search).has("nosw")) {
+    void navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => void r.unregister())).catch(() => {});
+  } else {
+    void navigator.serviceWorker.register(new URL("./sw-retry.js", location.href), { scope: "./" }).catch((e) => console.warn("[sw-retry] register failed", e));
+  }
+}
+
 const status = document.getElementById("boot-status");
 const boot = document.getElementById("boot-screen");
 
@@ -26,19 +35,52 @@ function fail(message: string): void {
   if (status) {
     status.textContent = message;
     status.classList.add("error");
-    if (isChunkLoadError(message) && !document.getElementById("boot-reload")) {
-      const b = document.createElement("button");
-      b.id = "boot-reload";
-      b.textContent = "重新載入";
-      b.style.cssText = "display:block;margin:14px auto 0;padding:10px 22px;border:0;border-radius:12px;background:#e8c46e;font-weight:700;font-size:16px";
-      b.onclick = () => {
-        writeRetry(0, Date.now());
-        b.disabled = true;
-        void revalidateChunks(message).then(() => reloadForRetry());
-      };
-      status.after(b);
-    }
+    if (isChunkLoadError(message)) addReloadButton(message);
   }
+}
+
+function addReloadButton(message: string): void {
+  if (!status || document.getElementById("boot-reload")) return;
+  const b = document.createElement("button");
+  b.id = "boot-reload";
+  b.textContent = "重新載入";
+  b.style.cssText = "display:block;margin:14px auto 0;padding:10px 22px;border:0;border-radius:12px;background:#e8c46e;font-weight:700;font-size:16px";
+  b.onclick = () => {
+    writeRetry(0, Date.now());
+    b.disabled = true;
+    void revalidateChunks(message).then(() => reloadForRetry());
+  };
+  status.after(b);
+}
+
+// Stage 8.8-P2-R1：開機訊息 45 秒完全沒變（例如 Babylon 著色器分塊 503 被吞掉，永遠停在「載入中…」）
+// → 加上說明與「重新載入」按鈕；畫面照常繼續等，不自動重整、不改流程
+const BOOT_STUCK_S = 45;
+{
+  let last = "";
+  let since = Date.now();
+  const iv = window.setInterval(() => {
+    if (!status || !document.body.contains(status) || boot?.classList.contains("hidden") || status.classList.contains("error")) {
+      window.clearInterval(iv);
+      return;
+    }
+    const raw = (status.textContent ?? "").replace(/（已等待.*$/, "");
+    if (raw !== last) {
+      last = raw;
+      since = Date.now();
+      return;
+    }
+    // 多人伺服器等待（喚醒）另有 bootWait 的秒數說明，這裡不插手
+    if (Date.now() - since >= BOOT_STUCK_S * 1000 && !/伺服器/.test(raw) && !document.getElementById("boot-reload")) {
+      console.warn("[boot] status unchanged for", BOOT_STUCK_S, "s:", raw);
+      const hint = document.createElement("div");
+      hint.id = "boot-stuck";
+      hint.textContent = `載入超過 ${BOOT_STUCK_S} 秒沒有進度，可能有遊戲資料沒下載成功，可按「重新載入」再試。`;
+      hint.style.cssText = "margin-top:10px;font-size:14px;opacity:.85";
+      status.after(hint);
+      addReloadButton("Importing a module script failed.");
+    }
+  }, 1000);
 }
 
 function hasWebGL(): boolean {
