@@ -75,8 +75,15 @@ const snapshot = (page) =>
 async function waitPlayable(page, c, ms) {
   const t0 = Date.now();
   let last = null;
+  const boot = [];
+  let lastBoot = "";
   while (Date.now() - t0 < ms) {
     last = await snapshot(page).catch((e) => ({ evalError: String(e) }));
+    // 開機畫面文字的時間軸（例如「連線多人伺服器…（N 秒；免費測試主機休眠中…）」→ 判斷伺服器喚醒時間）
+    const bt = await page.evaluate(() => document.getElementById("boot-status")?.textContent ?? "").catch(() => "");
+    const key = bt.replace(/[0-9]+ 秒/, "N 秒");
+    if (key !== lastBoot) { boot.push({ ms: Date.now() - t0, text: bt.slice(0, 80) }); lastBoot = key; }
+    if (last) last.bootTimeline = boot;
     const v = last?.v;
     if (v && !v.infoError && (!c.mp || v.mp === "online")) return { ok: true, ms: Date.now() - t0, snap: last };
     if (last?.create) return { ok: false, create: true, ms: Date.now() - t0, snap: last };
