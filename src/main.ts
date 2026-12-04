@@ -3,14 +3,8 @@ import { Game } from "./game/Game.ts";
 import { bootWaitStatus } from "./ui/bootWait.ts";
 import { LOAD_RETRY_MAX, isChunkLoadError, nextRetry, readRetry, reloadForRetry, revalidateChunks, writeRetry } from "./ui/loadRetry.ts";
 
-// Stage 8.8-P2-R1：程式分塊 503 重試（public/sw-retry.js，只管本預覽資料夾的 assets/*.js、*.css）。&nosw=1 可關閉。
-if ("serviceWorker" in navigator && location.protocol === "https:") {
-  if (new URLSearchParams(location.search).has("nosw")) {
-    void navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => void r.unregister())).catch(() => {});
-  } else {
-    void navigator.serviceWorker.register(new URL("./sw-retry.js", location.href), { scope: "./" }).catch((e) => console.warn("[sw-retry] register failed", e));
-  }
-}
+// Stage 8.8-P2-R1：告訴 index.html 的開機保護「遊戲程式已開始執行」；Service Worker 註冊也在 index.html
+(window as unknown as { __starwishMainStarted?: boolean }).__starwishMainStarted = true;
 
 const status = document.getElementById("boot-status");
 const boot = document.getElementById("boot-screen");
