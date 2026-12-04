@@ -1,0 +1,2117 @@
+{
+  "startedAt": "2026-12-04T03:44:51.056Z",
+  "base": "https://scottlien2002-sys.github.io/starwish-online",
+  "server": "wss://starwish-mp-test.onrender.com/ws",
+  "note": "CI 的 Chromium／WebKit；iPhone 是 Playwright 裝置模擬（WebKit），不是 iPhone 實機",
+  "cases": [
+    {
+      "id": "p2-high-mp-iphone-land",
+      "path": "preview-stage88-perf2",
+      "quality": "high",
+      "mp": true,
+      "browser": "webkit",
+      "device": "iphone-land",
+      "save": "new+existing",
+      "travel": true,
+      "url": "https://scottlien2002-sys.github.io/starwish-online/preview-stage88-perf2/?play=world&quality=high&lod=hq&mp=1&server=wss://starwish-mp-test.onrender.com/ws",
+      "steps": [
+        {
+          "name": "[new] 出現創角畫面",
+          "ok": false,
+          "detail": {
+            "v": {
+              "api": "world",
+              "map": "village",
+              "mp": "online",
+              "pid": 1,
+              "room": "village-1",
+              "pos": [
+                6.2,
+                0,
+                10.8
+              ],
+              "art": "loaded"
+            },
+            "create": false,
+            "overlays": [],
+            "diag": {
+              "rejections": [],
+              "contextLost": 0,
+              "contextRestored": 0,
+              "errors": []
+            },
+            "title": "星願物語 Starwish Online",
+            "text": "Lv.1 初心者 HP100/100 MP40/40 EXP0.0% 2 FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） FPS 1｜平均 2 Draw 88｜232k 1.25x｜模型 HQ 畫質："
+          }
+        },
+        {
+          "name": "[new] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 398,
+            "loadTotalMs": 92649,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 1,
+                "room": "village-1",
+                "pos": [
+                  6.2,
+                  0,
+                  10.8
+                ],
+                "art": "loaded"
+              },
+              "create": false,
+              "overlays": [],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP100/100 MP40/40 EXP0.0% 2 FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） FPS 1｜平均 2 Draw 88｜232k 1.25x｜模型 HQ 畫質："
+            }
+          }
+        },
+        {
+          "name": "[new] 移動",
+          "ok": true,
+          "detail": {
+            "from": [
+              6.2,
+              0,
+              10.8
+            ],
+            "to": [
+              4.5,
+              0,
+              7.8
+            ],
+            "moved": 3.45
+          }
+        },
+        {
+          "name": "[existing] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 2491,
+            "loadTotalMs": 3129,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 1,
+                "room": "village-1",
+                "pos": [
+                  4.5,
+                  0,
+                  7.8
+                ],
+                "art": "載入 mage_hq.glb"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物回到星芽村（100 金幣）（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多人 線上｜同場 0 人｜延遲 0 ms｜FPS 0"
+            }
+          }
+        },
+        {
+          "name": "[existing] 移動",
+          "ok": true,
+          "detail": {
+            "from": [
+              4.5,
+              0,
+              7.8
+            ],
+            "to": [
+              3.7,
+              0,
+              6.5
+            ],
+            "moved": 1.53
+          }
+        },
+        {
+          "name": "村莊 → 原野",
+          "ok": false,
+          "detail": {
+            "api": "world",
+            "map": "village",
+            "mp": "online",
+            "pid": 1,
+            "room": "village-1",
+            "pos": [
+              3.7,
+              0,
+              6.5
+            ],
+            "art": "loaded"
+          }
+        },
+        {
+          "name": "沒有未捕捉例外、未處理 Promise、WebGL context lost",
+          "ok": true,
+          "detail": {
+            "pageErrors": [],
+            "rejections": [],
+            "contextLost": 0
+          }
+        },
+        {
+          "name": "資源沒有 4xx／5xx、沒有失敗的請求",
+          "ok": true,
+          "detail": {
+            "bad": [],
+            "failed": []
+          }
+        }
+      ],
+      "ok": false,
+      "final": {
+        "v": {
+          "api": "world",
+          "map": "village",
+          "mp": "online",
+          "pid": 1,
+          "room": "village-1",
+          "pos": [
+            3.7,
+            0,
+            6.5
+          ],
+          "art": "loaded"
+        },
+        "create": false,
+        "overlays": [],
+        "diag": {
+          "rejections": [],
+          "contextLost": 0,
+          "contextRestored": 0,
+          "errors": []
+        },
+        "title": "星願物語 Starwish Online",
+        "text": "Lv.1 初心者 HP100/100 MP40/40 EXP0.0% 3 FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物回到星芽村（100 金幣）（測試設定・非正式數值） FPS 3｜平均 3 Draw 88｜248k 1x｜模型 HQ 畫質：高 選單🟢 多人 線上｜同場 1 人｜延遲 302 ms"
+      },
+      "log": {
+        "console": [],
+        "pageErrors": [],
+        "requestFailed": [],
+        "badResponses": [],
+        "ws": [
+          "open wss://starwish-mp-test.onrender.com/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":1,\"cid\":\"4b25d1d5-33c8-4212-a9a5-9c08953193e7\",\"token\":\"QG4me7NvgCjKHW0cA1DIi9A9zkoLUibJ\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":false,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\"",
+          "→ {\"t\":\"ping\",\"c\":80173}",
+          "→ {\"t\":\"ping\",\"c\":84042}",
+          "→ {\"t\":\"ping\",\"c\":86968}",
+          "→ {\"t\":\"ping\",\"c\":88435}",
+          "→ {\"t\":\"ping\",\"c\":89789}",
+          "→ {\"t\":\"ping\",\"c\":91025}",
+          "→ {\"t\":\"ping\",\"c\":92246}",
+          "→ {\"t\":\"ping\",\"c\":93475}",
+          "→ {\"t\":\"ping\",\"c\":94688}",
+          "→ {\"t\":\"ping\",\"c\":96283}",
+          "open wss://starwish-mp-test.onrender.com/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"QG4me7NvgCjKHW0cA1DIi9A9zkoLUibJ\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":1,\"cid\":\"4b25d1d5-33c8-4212-a9a5-9c08953193e7\",\"token\":\"QG4me7NvgCjKHW0cA1DIi9A9zkoLUibJ\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",",
+          "→ {\"t\":\"ping\",\"c\":1393}",
+          "→ {\"t\":\"ping\",\"c\":2742}",
+          "→ {\"t\":\"ping\",\"c\":3926}",
+          "→ {\"t\":\"ping\",\"c\":5025}",
+          "→ {\"t\":\"ping\",\"c\":6407}",
+          "→ {\"t\":\"ping\",\"c\":8051}",
+          "→ {\"t\":\"ping\",\"c\":9100}",
+          "→ {\"t\":\"ping\",\"c\":10304}",
+          "→ {\"t\":\"ping\",\"c\":11440}",
+          "→ {\"t\":\"ping\",\"c\":12588}",
+          "→ {\"t\":\"ping\",\"c\":13910}",
+          "→ {\"t\":\"ping\",\"c\":15238}",
+          "→ {\"t\":\"ping\",\"c\":16520}",
+          "→ {\"t\":\"ping\",\"c\":17833}",
+          "→ {\"t\":\"ping\",\"c\":19096}",
+          "→ {\"t\":\"ping\",\"c\":20380}",
+          "→ {\"t\":\"ping\",\"c\":21643}",
+          "→ {\"t\":\"ping\",\"c\":22932}",
+          "→ {\"t\":\"ping\",\"c\":24197}",
+          "→ {\"t\":\"ping\",\"c\":25448}",
+          "→ {\"t\":\"ping\",\"c\":26694}",
+          "→ {\"t\":\"ping\",\"c\":27954}",
+          "→ {\"t\":\"ping\",\"c\":29246}",
+          "→ {\"t\":\"ping\",\"c\":30542}",
+          "→ {\"t\":\"ping\",\"c\":31829}",
+          "→ {\"t\":\"ping\",\"c\":33097}",
+          "→ {\"t\":\"ping\",\"c\":34360}",
+          "→ {\"t\":\"ping\",\"c\":35625}",
+          "→ {\"t\":\"ping\",\"c\":36900}",
+          "→ {\"t\":\"ping\",\"c\":38156}",
+          "→ {\"t\":\"ping\",\"c\":39441}",
+          "→ {\"t\":\"ping\",\"c\":40692}",
+          "→ {\"t\":\"ping\",\"c\":41962}",
+          "→ {\"t\":\"ping\",\"c\":43229}",
+          "→ {\"t\":\"ping\",\"c\":44497}",
+          "→ {\"t\":\"ping\",\"c\":45776}",
+          "→ {\"t\":\"ping\",\"c\":47047}",
+          "→ {\"t\":\"ping\",\"c\":48323}",
+          "→ {\"t\":\"ping\",\"c\":49577}",
+          "→ {\"t\":\"ping\",\"c\":50843}",
+          "→ {\"t\":\"ping\",\"c\":51847}",
+          "→ {\"t\":\"ping\",\"c\":53158}",
+          "→ {\"t\":\"ping\",\"c\":54450}",
+          "→ {\"t\":\"ping\",\"c\":55732}",
+          "→ {\"t\":\"ping\",\"c\":56993}",
+          "→ {\"t\":\"ping\",\"c\":58266}",
+          "→ {\"t\":\"ping\",\"c\":59510}",
+          "→ {\"t\":\"ping\",\"c\":60794}",
+          "→ {\"t\":\"ping\",\"c\":62080}",
+          "→ {\"t\":\"ping\",\"c\":63353}",
+          "→ {\"t\":\"ping\",\"c\":64647}",
+          "→ {\"t\":\"ping\",\"c\":65962}",
+          "→ {\"t\":\"ping\",\"c\":67293}",
+          "→ {\"t\":\"ping\",\"c\":68619}",
+          "→ {\"t\":\"ping\",\"c\":69947}",
+          "→ {\"t\":\"ping\",\"c\":70948}",
+          "→ {\"t\":\"ping\",\"c\":72272}",
+          "→ {\"t\":\"ping\",\"c\":73605}",
+          "→ {\"t\":\"ping\",\"c\":74938}",
+          "→ {\"t\":\"ping\",\"c\":76304}",
+          "→ {\"t\":\"ping\",\"c\":77633}",
+          "→ {\"t\":\"ping\",\"c\":78649}",
+          "→ {\"t\":\"ping\",\"c\":79979}",
+          "→ {\"t\":\"ping\",\"c\":81293}"
+        ],
+        "wsClosed": [
+          1796355990141
+        ]
+      }
+    },
+    {
+      "id": "p2-high-mp-iphone-port",
+      "path": "preview-stage88-perf2",
+      "quality": "high",
+      "mp": true,
+      "browser": "webkit",
+      "device": "iphone-port",
+      "save": "new",
+      "url": "https://scottlien2002-sys.github.io/starwish-online/preview-stage88-perf2/?play=world&quality=high&lod=hq&mp=1&server=wss://starwish-mp-test.onrender.com/ws",
+      "steps": [
+        {
+          "name": "[new] 出現創角畫面",
+          "ok": false,
+          "detail": {
+            "v": {
+              "api": "world",
+              "map": "village",
+              "mp": "online",
+              "pid": 2,
+              "room": "village-1",
+              "pos": [
+                10.8,
+                0,
+                6.3
+              ],
+              "art": "loaded"
+            },
+            "create": false,
+            "overlays": [],
+            "diag": {
+              "rejections": [],
+              "contextLost": 0,
+              "contextRestored": 0,
+              "errors": []
+            },
+            "title": "星願物語 Starwish Online",
+            "text": "Lv.1 初心者 HP100/100 MP40/40 EXP0.0% 4 FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） FPS 4｜平均 4 Draw 81｜222k 1x｜模型 HQ 畫質：高 選"
+          }
+        },
+        {
+          "name": "[new] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 238,
+            "loadTotalMs": 92766,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 2,
+                "room": "village-1",
+                "pos": [
+                  10.8,
+                  0,
+                  6.3
+                ],
+                "art": "loaded"
+              },
+              "create": false,
+              "overlays": [],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP100/100 MP40/40 EXP0.0% 4 FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） FPS 4｜平均 4 Draw 81｜222k 1x｜模型 HQ 畫質：高 選"
+            }
+          }
+        },
+        {
+          "name": "[new] 移動",
+          "ok": true,
+          "detail": {
+            "from": [
+              10.8,
+              0,
+              6.3
+            ],
+            "to": [
+              6.3,
+              0,
+              3.7
+            ],
+            "moved": 5.2
+          }
+        },
+        {
+          "name": "沒有未捕捉例外、未處理 Promise、WebGL context lost",
+          "ok": true,
+          "detail": {
+            "pageErrors": [],
+            "rejections": [],
+            "contextLost": 0
+          }
+        },
+        {
+          "name": "資源沒有 4xx／5xx、沒有失敗的請求",
+          "ok": true,
+          "detail": {
+            "bad": [],
+            "failed": []
+          }
+        }
+      ],
+      "ok": false,
+      "final": {
+        "v": {
+          "api": "world",
+          "map": "village",
+          "mp": "online",
+          "pid": 2,
+          "room": "village-1",
+          "pos": [
+            6.3,
+            0,
+            3.7
+          ],
+          "art": "loaded"
+        },
+        "create": false,
+        "overlays": [],
+        "diag": {
+          "rejections": [],
+          "contextLost": 0,
+          "contextRestored": 0,
+          "errors": []
+        },
+        "title": "星願物語 Starwish Online",
+        "text": "Lv.1 初心者 HP100/100 MP40/40 EXP0.0% 4 FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） FPS 4｜平均 4 Draw 77｜217k 1x｜模型 HQ 畫質：高 選"
+      },
+      "log": {
+        "console": [],
+        "pageErrors": [],
+        "requestFailed": [],
+        "badResponses": [],
+        "ws": [
+          "open wss://starwish-mp-test.onrender.com/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":2,\"cid\":\"208c1294-2724-4b0f-b326-04d83874ae91\",\"token\":\"fH-SDYlZ6AyKXFn8QLGwKXpx_40RTj1W\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":false,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\"",
+          "→ {\"t\":\"ping\",\"c\":2953}",
+          "→ {\"t\":\"ping\",\"c\":4450}",
+          "→ {\"t\":\"ping\",\"c\":5717}",
+          "→ {\"t\":\"ping\",\"c\":6857}",
+          "→ {\"t\":\"ping\",\"c\":8104}",
+          "→ {\"t\":\"ping\",\"c\":9343}",
+          "→ {\"t\":\"ping\",\"c\":10546}",
+          "→ {\"t\":\"ping\",\"c\":11788}",
+          "→ {\"t\":\"ping\",\"c\":12918}",
+          "→ {\"t\":\"ping\",\"c\":14191}",
+          "→ {\"t\":\"ping\",\"c\":15464}",
+          "→ {\"t\":\"ping\",\"c\":16722}",
+          "→ {\"t\":\"ping\",\"c\":17820}",
+          "→ {\"t\":\"ping\",\"c\":18866}",
+          "→ {\"t\":\"ping\",\"c\":19943}",
+          "→ {\"t\":\"ping\",\"c\":21042}",
+          "→ {\"t\":\"ping\",\"c\":22115}",
+          "→ {\"t\":\"ping\",\"c\":23203}",
+          "→ {\"t\":\"ping\",\"c\":24291}",
+          "→ {\"t\":\"ping\",\"c\":25351}",
+          "→ {\"t\":\"ping\",\"c\":26399}",
+          "→ {\"t\":\"ping\",\"c\":27441}",
+          "→ {\"t\":\"ping\",\"c\":28499}",
+          "→ {\"t\":\"ping\",\"c\":29564}",
+          "→ {\"t\":\"ping\",\"c\":30588}",
+          "→ {\"t\":\"ping\",\"c\":31795}",
+          "→ {\"t\":\"ping\",\"c\":33014}",
+          "→ {\"t\":\"ping\",\"c\":34230}",
+          "→ {\"t\":\"ping\",\"c\":35451}",
+          "→ {\"t\":\"ping\",\"c\":36690}",
+          "→ {\"t\":\"ping\",\"c\":37697}",
+          "→ {\"t\":\"ping\",\"c\":38942}",
+          "→ {\"t\":\"ping\",\"c\":39952}",
+          "→ {\"t\":\"ping\",\"c\":41178}",
+          "→ {\"t\":\"ping\",\"c\":42405}",
+          "→ {\"t\":\"ping\",\"c\":43648}",
+          "→ {\"t\":\"ping\",\"c\":44862}",
+          "→ {\"t\":\"ping\",\"c\":46066}",
+          "→ {\"t\":\"ping\",\"c\":47276}",
+          "→ {\"t\":\"ping\",\"c\":48276}",
+          "→ {\"t\":\"ping\",\"c\":49277}",
+          "→ {\"t\":\"ping\",\"c\":50525}",
+          "→ {\"t\":\"ping\",\"c\":51544}",
+          "→ {\"t\":\"ping\",\"c\":52566}",
+          "→ {\"t\":\"ping\",\"c\":53577}",
+          "→ {\"t\":\"ping\",\"c\":54586}",
+          "→ {\"t\":\"ping\",\"c\":55591}",
+          "→ {\"t\":\"ping\",\"c\":56822}",
+          "→ {\"t\":\"ping\",\"c\":58062}",
+          "→ {\"t\":\"ping\",\"c\":59077}",
+          "→ {\"t\":\"ping\",\"c\":60102}",
+          "→ {\"t\":\"ping\",\"c\":61356}",
+          "→ {\"t\":\"ping\",\"c\":62582}",
+          "→ {\"t\":\"ping\",\"c\":63820}",
+          "→ {\"t\":\"ping\",\"c\":65051}",
+          "→ {\"t\":\"ping\",\"c\":66055}",
+          "→ {\"t\":\"ping\",\"c\":67077}",
+          "→ {\"t\":\"ping\",\"c\":68094}",
+          "→ {\"t\":\"ping\",\"c\":69156}",
+          "→ {\"t\":\"ping\",\"c\":70176}",
+          "→ {\"t\":\"ping\",\"c\":71407}",
+          "→ {\"t\":\"ping\",\"c\":72654}",
+          "→ {\"t\":\"ping\",\"c\":73872}",
+          "→ {\"t\":\"ping\",\"c\":75102}",
+          "→ {\"t\":\"ping\",\"c\":76324}",
+          "→ {\"t\":\"ping\",\"c\":77557}",
+          "→ {\"t\":\"ping\",\"c\":78810}",
+          "→ {\"t\":\"ping\",\"c\":80041}",
+          "→ {\"t\":\"ping\",\"c\":81042}",
+          "→ {\"t\":\"ping\",\"c\":82070}",
+          "→ {\"t\":\"ping\",\"c\":83072}",
+          "→ {\"t\":\"ping\",\"c\":84073}",
+          "→ {\"t\":\"ping\",\"c\":85082}",
+          "→ {\"t\":\"ping\",\"c\":86327}",
+          "→ {\"t\":\"ping\",\"c\":87355}",
+          "→ {\"t\":\"ping\",\"c\":88584}",
+          "→ {\"t\":\"ping\",\"c\":89799}"
+        ],
+        "wsClosed": []
+      }
+    },
+    {
+      "id": "p2-high-sp-iphone-land",
+      "path": "preview-stage88-perf2",
+      "quality": "high",
+      "mp": false,
+      "browser": "webkit",
+      "device": "iphone-land",
+      "save": "new+existing",
+      "travel": true,
+      "url": "https://scottlien2002-sys.github.io/starwish-online/preview-stage88-perf2/?play=world&quality=high&lod=hq",
+      "steps": [
+        {
+          "name": "[new] 出現創角畫面",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "[new] 進入可操作狀態",
+          "ok": true,
+          "detail": {
+            "ms": 1076,
+            "loadTotalMs": 3592,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": null,
+                "pid": null,
+                "room": null,
+                "pos": [
+                  0,
+                  0,
+                  -12.5
+                ],
+                "art": "載入 env_hq.glb"
+              },
+              "create": false,
+              "overlays": [],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物歡迎，驗證！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） 畫質：高 選單"
+            }
+          }
+        },
+        {
+          "name": "[new] 移動",
+          "ok": true,
+          "detail": {
+            "from": [
+              0,
+              0,
+              -12.5
+            ],
+            "to": [
+              0,
+              0,
+              -8
+            ],
+            "moved": 4.5
+          }
+        },
+        {
+          "name": "[existing] 進入可操作狀態",
+          "ok": true,
+          "detail": {
+            "ms": 1683,
+            "loadTotalMs": 2635,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": null,
+                "pid": null,
+                "room": null,
+                "pos": [
+                  0,
+                  0,
+                  -8
+                ],
+                "art": "載入 knight_hq.glb"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:載入中…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物回到星芽村（100 金幣）（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 載入中…"
+            }
+          }
+        },
+        {
+          "name": "[existing] 移動",
+          "ok": true,
+          "detail": {
+            "from": [
+              0,
+              0,
+              -8
+            ],
+            "to": [
+              0,
+              0,
+              -7.3
+            ],
+            "moved": 0.7
+          }
+        },
+        {
+          "name": "村莊 → 原野",
+          "ok": true,
+          "detail": {
+            "api": "play",
+            "map": null,
+            "mp": null,
+            "pid": null,
+            "room": null,
+            "pos": [
+              -56,
+              2,
+              -64
+            ],
+            "gameTime": 0.7,
+            "hp": 100
+          }
+        },
+        {
+          "name": "原野移動",
+          "ok": true,
+          "detail": {
+            "from": [
+              -56,
+              2,
+              -64
+            ],
+            "to": [
+              -53.3,
+              2,
+              -61
+            ]
+          }
+        },
+        {
+          "name": "沒有未捕捉例外、未處理 Promise、WebGL context lost",
+          "ok": true,
+          "detail": {
+            "pageErrors": [],
+            "rejections": [],
+            "contextLost": 0
+          }
+        },
+        {
+          "name": "資源沒有 4xx／5xx、沒有失敗的請求",
+          "ok": false,
+          "detail": {
+            "bad": [],
+            "failed": [
+              "Load request cancelled blob:https://scottlien2002-sys.github.io/d2e44145-bd01-4610-ba3b-e39230b386da",
+              "Load request cancelled blob:https://scottlien2002-sys.github.io/125ef77f-5764-4c34-b97e-b925a4905a3a"
+            ]
+          }
+        }
+      ],
+      "ok": false,
+      "final": {
+        "v": {
+          "api": "play",
+          "map": null,
+          "mp": null,
+          "pid": null,
+          "room": null,
+          "pos": [
+            -53.3,
+            2,
+            -61
+          ],
+          "gameTime": 1.7000000000000004,
+          "hp": 100
+        },
+        "create": false,
+        "overlays": [],
+        "diag": {
+          "rejections": [],
+          "contextLost": 0,
+          "contextRestored": 0,
+          "errors": []
+        },
+        "title": "星願物語 Starwish Online",
+        "text": "Lv.1 初心者 HP100/100 MP40/40 EXP0.0% 2 FPS Stage 8.8 星芽原野 男・HQ・測試設定 攻擊背包寵物星芽原野：往東走到「星露草坪」打星露啵啵。回星芽村：走進營地的藍色傳送陣；北端傳送門通往星廢垃圾場 FPS 2｜平均 2 Draw 99｜359k 1x｜模型 HQ 畫質：高 "
+      },
+      "log": {
+        "console": [],
+        "pageErrors": [],
+        "requestFailed": [
+          "Load request cancelled blob:https://scottlien2002-sys.github.io/d2e44145-bd01-4610-ba3b-e39230b386da",
+          "Load request cancelled blob:https://scottlien2002-sys.github.io/125ef77f-5764-4c34-b97e-b925a4905a3a"
+        ],
+        "badResponses": [],
+        "ws": [],
+        "wsClosed": []
+      }
+    },
+    {
+      "id": "p2-medium-mp-iphone-land",
+      "path": "preview-stage88-perf2",
+      "quality": "medium",
+      "mp": true,
+      "browser": "webkit",
+      "device": "iphone-land",
+      "save": "new",
+      "url": "https://scottlien2002-sys.github.io/starwish-online/preview-stage88-perf2/?play=world&quality=medium&lod=hq&mp=1&server=wss://starwish-mp-test.onrender.com/ws",
+      "steps": [
+        {
+          "name": "[new] 出現創角畫面",
+          "ok": false,
+          "detail": {
+            "v": {
+              "api": "world",
+              "map": "village",
+              "mp": "online",
+              "pid": 3,
+              "room": "village-1",
+              "pos": [
+                12.5,
+                0,
+                0
+              ],
+              "art": "loaded"
+            },
+            "create": false,
+            "overlays": [],
+            "diag": {
+              "rejections": [],
+              "contextLost": 0,
+              "contextRestored": 0,
+              "errors": []
+            },
+            "title": "星願物語 Starwish Online",
+            "text": "Lv.1 初心者 HP100/100 MP40/40 EXP0.0% 4 FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） FPS 4｜平均 4 Draw 54｜134k 1x｜模型 HQ 畫質：中 選"
+          }
+        },
+        {
+          "name": "[new] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 287,
+            "loadTotalMs": 91746,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 3,
+                "room": "village-1",
+                "pos": [
+                  12.5,
+                  0,
+                  0
+                ],
+                "art": "loaded"
+              },
+              "create": false,
+              "overlays": [],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP100/100 MP40/40 EXP0.0% 4 FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） FPS 4｜平均 4 Draw 54｜134k 1x｜模型 HQ 畫質：中 選"
+            }
+          }
+        },
+        {
+          "name": "[new] 移動",
+          "ok": true,
+          "detail": {
+            "from": [
+              12.5,
+              0,
+              0
+            ],
+            "to": [
+              7.5,
+              0,
+              0
+            ],
+            "moved": 5
+          }
+        },
+        {
+          "name": "沒有未捕捉例外、未處理 Promise、WebGL context lost",
+          "ok": true,
+          "detail": {
+            "pageErrors": [],
+            "rejections": [],
+            "contextLost": 0
+          }
+        },
+        {
+          "name": "資源沒有 4xx／5xx、沒有失敗的請求",
+          "ok": true,
+          "detail": {
+            "bad": [],
+            "failed": []
+          }
+        }
+      ],
+      "ok": false,
+      "final": {
+        "v": {
+          "api": "world",
+          "map": "village",
+          "mp": "online",
+          "pid": 3,
+          "room": "village-1",
+          "pos": [
+            7.5,
+            0,
+            0
+          ],
+          "art": "loaded"
+        },
+        "create": false,
+        "overlays": [],
+        "diag": {
+          "rejections": [],
+          "contextLost": 0,
+          "contextRestored": 0,
+          "errors": []
+        },
+        "title": "星願物語 Starwish Online",
+        "text": "Lv.1 初心者 HP100/100 MP40/40 EXP0.0% 4 FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） FPS 4｜平均 4 Draw 53｜131k 1x｜模型 HQ 畫質：中 選"
+      },
+      "log": {
+        "console": [],
+        "pageErrors": [],
+        "requestFailed": [],
+        "badResponses": [],
+        "ws": [
+          "open wss://starwish-mp-test.onrender.com/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":3,\"cid\":\"f3ad1336-b624-47ed-a035-4473307a786f\",\"token\":\"O_JXqaEAKzN7DjUDK5eXl0IdIMIWb97Y\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":false,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\"",
+          "→ {\"t\":\"ping\",\"c\":2007}",
+          "→ {\"t\":\"ping\",\"c\":3017}",
+          "→ {\"t\":\"ping\",\"c\":4601}",
+          "→ {\"t\":\"ping\",\"c\":5623}",
+          "→ {\"t\":\"ping\",\"c\":6691}",
+          "→ {\"t\":\"ping\",\"c\":7893}",
+          "→ {\"t\":\"ping\",\"c\":8911}",
+          "→ {\"t\":\"ping\",\"c\":10520}",
+          "→ {\"t\":\"ping\",\"c\":11561}",
+          "→ {\"t\":\"ping\",\"c\":12574}",
+          "→ {\"t\":\"ping\",\"c\":13681}",
+          "→ {\"t\":\"ping\",\"c\":14782}",
+          "→ {\"t\":\"ping\",\"c\":15872}",
+          "→ {\"t\":\"ping\",\"c\":17066}",
+          "→ {\"t\":\"ping\",\"c\":18071}",
+          "→ {\"t\":\"ping\",\"c\":19087}",
+          "→ {\"t\":\"ping\",\"c\":20097}",
+          "→ {\"t\":\"ping\",\"c\":21316}",
+          "→ {\"t\":\"ping\",\"c\":22531}",
+          "→ {\"t\":\"ping\",\"c\":23717}",
+          "→ {\"t\":\"ping\",\"c\":24904}",
+          "→ {\"t\":\"ping\",\"c\":26087}",
+          "→ {\"t\":\"ping\",\"c\":27276}",
+          "→ {\"t\":\"ping\",\"c\":28475}",
+          "→ {\"t\":\"ping\",\"c\":29656}",
+          "→ {\"t\":\"ping\",\"c\":30871}",
+          "→ {\"t\":\"ping\",\"c\":32052}",
+          "→ {\"t\":\"ping\",\"c\":33227}",
+          "→ {\"t\":\"ping\",\"c\":34407}",
+          "→ {\"t\":\"ping\",\"c\":35596}",
+          "→ {\"t\":\"ping\",\"c\":36815}",
+          "→ {\"t\":\"ping\",\"c\":38004}",
+          "→ {\"t\":\"ping\",\"c\":39135}",
+          "→ {\"t\":\"ping\",\"c\":40264}",
+          "→ {\"t\":\"ping\",\"c\":41389}",
+          "→ {\"t\":\"ping\",\"c\":42518}",
+          "→ {\"t\":\"ping\",\"c\":43647}",
+          "→ {\"t\":\"ping\",\"c\":44776}",
+          "→ {\"t\":\"ping\",\"c\":45905}",
+          "→ {\"t\":\"ping\",\"c\":47026}",
+          "→ {\"t\":\"ping\",\"c\":48155}",
+          "→ {\"t\":\"ping\",\"c\":49282}",
+          "→ {\"t\":\"ping\",\"c\":50426}",
+          "→ {\"t\":\"ping\",\"c\":51552}",
+          "→ {\"t\":\"ping\",\"c\":52675}",
+          "→ {\"t\":\"ping\",\"c\":53789}",
+          "→ {\"t\":\"ping\",\"c\":54903}",
+          "→ {\"t\":\"ping\",\"c\":56029}",
+          "→ {\"t\":\"ping\",\"c\":57153}",
+          "→ {\"t\":\"ping\",\"c\":58273}",
+          "→ {\"t\":\"ping\",\"c\":59384}",
+          "→ {\"t\":\"ping\",\"c\":60521}",
+          "→ {\"t\":\"ping\",\"c\":61640}",
+          "→ {\"t\":\"ping\",\"c\":62764}",
+          "→ {\"t\":\"ping\",\"c\":63892}",
+          "→ {\"t\":\"ping\",\"c\":65012}",
+          "→ {\"t\":\"ping\",\"c\":66125}",
+          "→ {\"t\":\"ping\",\"c\":67241}",
+          "→ {\"t\":\"ping\",\"c\":68355}",
+          "→ {\"t\":\"ping\",\"c\":69468}",
+          "→ {\"t\":\"ping\",\"c\":70580}",
+          "→ {\"t\":\"ping\",\"c\":71704}",
+          "→ {\"t\":\"ping\",\"c\":72817}",
+          "→ {\"t\":\"ping\",\"c\":73935}",
+          "→ {\"t\":\"ping\",\"c\":75049}",
+          "→ {\"t\":\"ping\",\"c\":76163}",
+          "→ {\"t\":\"ping\",\"c\":77278}",
+          "→ {\"t\":\"ping\",\"c\":78399}",
+          "→ {\"t\":\"ping\",\"c\":79508}",
+          "→ {\"t\":\"ping\",\"c\":80614}",
+          "→ {\"t\":\"ping\",\"c\":81729}",
+          "→ {\"t\":\"ping\",\"c\":82836}",
+          "→ {\"t\":\"ping\",\"c\":83937}",
+          "→ {\"t\":\"ping\",\"c\":85039}",
+          "→ {\"t\":\"ping\",\"c\":86160}",
+          "→ {\"t\":\"ping\",\"c\":87268}",
+          "→ {\"t\":\"ping\",\"c\":88373}"
+        ],
+        "wsClosed": []
+      }
+    },
+    {
+      "id": "p2-legacy-mp-iphone-land",
+      "path": "preview-stage88-perf2",
+      "quality": "high",
+      "extra": "&wq=legacy",
+      "mp": true,
+      "browser": "webkit",
+      "device": "iphone-land",
+      "save": "new",
+      "url": "https://scottlien2002-sys.github.io/starwish-online/preview-stage88-perf2/?play=world&quality=high&lod=hq&wq=legacy&mp=1&server=wss://starwish-mp-test.onrender.com/ws",
+      "steps": [
+        {
+          "name": "[new] 出現創角畫面",
+          "ok": false,
+          "detail": {
+            "v": {
+              "api": "world",
+              "map": "village",
+              "mp": "online",
+              "pid": 4,
+              "room": "village-1",
+              "pos": [
+                10.8,
+                0,
+                -6.2
+              ],
+              "art": "loaded"
+            },
+            "create": false,
+            "overlays": [],
+            "diag": {
+              "rejections": [],
+              "contextLost": 0,
+              "contextRestored": 0,
+              "errors": []
+            },
+            "title": "星願物語 Starwish Online",
+            "text": "Lv.1 初心者 HP100/100 MP40/40 EXP0.0% 2 FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） FPS 2｜平均 2 Draw 89｜265k 1x｜模型 HQ 畫質：高 選"
+          }
+        },
+        {
+          "name": "[new] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 11,
+            "loadTotalMs": 91785,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 4,
+                "room": "village-1",
+                "pos": [
+                  10.8,
+                  0,
+                  -6.2
+                ],
+                "art": "loaded"
+              },
+              "create": false,
+              "overlays": [],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP100/100 MP40/40 EXP0.0% 2 FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） FPS 2｜平均 2 Draw 89｜265k 1x｜模型 HQ 畫質：高 選"
+            }
+          }
+        },
+        {
+          "name": "[new] 移動",
+          "ok": true,
+          "detail": {
+            "from": [
+              10.8,
+              0,
+              -6.2
+            ],
+            "to": [
+              8.6,
+              0,
+              -4.9
+            ],
+            "moved": 2.56
+          }
+        },
+        {
+          "name": "沒有未捕捉例外、未處理 Promise、WebGL context lost",
+          "ok": true,
+          "detail": {
+            "pageErrors": [],
+            "rejections": [],
+            "contextLost": 0
+          }
+        },
+        {
+          "name": "資源沒有 4xx／5xx、沒有失敗的請求",
+          "ok": true,
+          "detail": {
+            "bad": [],
+            "failed": []
+          }
+        }
+      ],
+      "ok": false,
+      "final": {
+        "v": {
+          "api": "world",
+          "map": "village",
+          "mp": "online",
+          "pid": 4,
+          "room": "village-1",
+          "pos": [
+            8.6,
+            0,
+            -4.9
+          ],
+          "art": "loaded"
+        },
+        "create": false,
+        "overlays": [],
+        "diag": {
+          "rejections": [],
+          "contextLost": 0,
+          "contextRestored": 0,
+          "errors": []
+        },
+        "title": "星願物語 Starwish Online",
+        "text": "Lv.1 初心者 HP100/100 MP40/40 EXP0.0% 2 FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） FPS 2｜平均 2 Draw 85｜251k 1x｜模型 HQ 畫質：高 選"
+      },
+      "log": {
+        "console": [],
+        "pageErrors": [],
+        "requestFailed": [],
+        "badResponses": [],
+        "ws": [
+          "open wss://starwish-mp-test.onrender.com/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":4,\"cid\":\"c52af0f7-4004-4f2f-8cc2-c4d497ebc1ae\",\"token\":\"Ia4exi0PM8z_xgAG1dTO0fxdT13oDWgQ\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":false,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\"",
+          "→ {\"t\":\"ping\",\"c\":1913}",
+          "→ {\"t\":\"ping\",\"c\":2957}",
+          "→ {\"t\":\"ping\",\"c\":4178}",
+          "→ {\"t\":\"ping\",\"c\":5998}",
+          "→ {\"t\":\"ping\",\"c\":7674}",
+          "→ {\"t\":\"ping\",\"c\":9391}",
+          "→ {\"t\":\"ping\",\"c\":11146}",
+          "→ {\"t\":\"ping\",\"c\":12931}",
+          "→ {\"t\":\"ping\",\"c\":14846}",
+          "→ {\"t\":\"ping\",\"c\":16040}",
+          "→ {\"t\":\"ping\",\"c\":17181}",
+          "→ {\"t\":\"ping\",\"c\":19367}",
+          "→ {\"t\":\"ping\",\"c\":21175}",
+          "→ {\"t\":\"ping\",\"c\":22965}",
+          "→ {\"t\":\"ping\",\"c\":24791}",
+          "→ {\"t\":\"ping\",\"c\":26216}",
+          "→ {\"t\":\"ping\",\"c\":27650}",
+          "→ {\"t\":\"ping\",\"c\":28968}",
+          "→ {\"t\":\"ping\",\"c\":30304}",
+          "→ {\"t\":\"ping\",\"c\":31538}",
+          "→ {\"t\":\"ping\",\"c\":32630}",
+          "→ {\"t\":\"ping\",\"c\":33694}",
+          "→ {\"t\":\"ping\",\"c\":34776}",
+          "→ {\"t\":\"ping\",\"c\":35872}",
+          "→ {\"t\":\"ping\",\"c\":36950}",
+          "→ {\"t\":\"ping\",\"c\":38012}",
+          "→ {\"t\":\"ping\",\"c\":39077}",
+          "→ {\"t\":\"ping\",\"c\":40149}",
+          "→ {\"t\":\"ping\",\"c\":41222}",
+          "→ {\"t\":\"ping\",\"c\":42288}",
+          "→ {\"t\":\"ping\",\"c\":43366}",
+          "→ {\"t\":\"ping\",\"c\":44439}",
+          "→ {\"t\":\"ping\",\"c\":45531}",
+          "→ {\"t\":\"ping\",\"c\":46604}",
+          "→ {\"t\":\"ping\",\"c\":47694}",
+          "→ {\"t\":\"ping\",\"c\":48763}",
+          "→ {\"t\":\"ping\",\"c\":49840}",
+          "→ {\"t\":\"ping\",\"c\":50918}",
+          "→ {\"t\":\"ping\",\"c\":51998}",
+          "→ {\"t\":\"ping\",\"c\":53083}",
+          "→ {\"t\":\"ping\",\"c\":54162}",
+          "→ {\"t\":\"ping\",\"c\":55284}",
+          "→ {\"t\":\"ping\",\"c\":56393}",
+          "→ {\"t\":\"ping\",\"c\":57497}",
+          "→ {\"t\":\"ping\",\"c\":58633}",
+          "→ {\"t\":\"ping\",\"c\":59747}",
+          "→ {\"t\":\"ping\",\"c\":60885}",
+          "→ {\"t\":\"ping\",\"c\":62002}",
+          "→ {\"t\":\"ping\",\"c\":63138}",
+          "→ {\"t\":\"ping\",\"c\":64253}",
+          "→ {\"t\":\"ping\",\"c\":65364}",
+          "→ {\"t\":\"ping\",\"c\":66471}",
+          "→ {\"t\":\"ping\",\"c\":67585}",
+          "→ {\"t\":\"ping\",\"c\":68697}",
+          "→ {\"t\":\"ping\",\"c\":69803}",
+          "→ {\"t\":\"ping\",\"c\":70928}",
+          "→ {\"t\":\"ping\",\"c\":72051}",
+          "→ {\"t\":\"ping\",\"c\":73171}",
+          "→ {\"t\":\"ping\",\"c\":74289}",
+          "→ {\"t\":\"ping\",\"c\":75402}",
+          "→ {\"t\":\"ping\",\"c\":76508}",
+          "→ {\"t\":\"ping\",\"c\":77628}",
+          "→ {\"t\":\"ping\",\"c\":78748}",
+          "→ {\"t\":\"ping\",\"c\":79872}",
+          "→ {\"t\":\"ping\",\"c\":81010}",
+          "→ {\"t\":\"ping\",\"c\":82114}",
+          "→ {\"t\":\"ping\",\"c\":83233}",
+          "→ {\"t\":\"ping\",\"c\":84357}",
+          "→ {\"t\":\"ping\",\"c\":85487}",
+          "→ {\"t\":\"ping\",\"c\":86640}",
+          "→ {\"t\":\"ping\",\"c\":87767}",
+          "→ {\"t\":\"ping\",\"c\":88925}",
+          "→ {\"t\":\"ping\",\"c\":90053}",
+          "→ {\"t\":\"ping\",\"c\":91207}",
+          "→ {\"t\":\"ping\",\"c\":92365}",
+          "→ {\"t\":\"ping\",\"c\":93476}",
+          "→ {\"t\":\"ping\",\"c\":94569}"
+        ],
+        "wsClosed": []
+      }
+    },
+    {
+      "id": "p1-high-mp-iphone-land",
+      "path": "preview-stage88-perf",
+      "quality": "high",
+      "mp": true,
+      "browser": "webkit",
+      "device": "iphone-land",
+      "save": "new+existing",
+      "url": "https://scottlien2002-sys.github.io/starwish-online/preview-stage88-perf/?play=world&quality=high&lod=hq&mp=1&server=wss://starwish-mp-test.onrender.com/ws",
+      "steps": [
+        {
+          "name": "[new] 出現創角畫面",
+          "ok": false,
+          "detail": {
+            "v": {
+              "api": "world",
+              "map": "village",
+              "mp": "online",
+              "pid": 5,
+              "room": "village-1",
+              "pos": [
+                6.2,
+                0,
+                -10.8
+              ],
+              "art": "loaded"
+            },
+            "create": false,
+            "overlays": [],
+            "diag": {
+              "rejections": [],
+              "contextLost": 0,
+              "contextRestored": 0,
+              "errors": []
+            },
+            "title": "星願物語 Starwish Online",
+            "text": "Lv.1 初心者 HP100/100 MP40/40 EXP0.0% 3 FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） FPS 3｜平均 3 Draw 85｜254k 1x｜模型 HQ 畫質：高 選"
+          }
+        },
+        {
+          "name": "[new] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 358,
+            "loadTotalMs": 92610,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 5,
+                "room": "village-1",
+                "pos": [
+                  6.2,
+                  0,
+                  -10.8
+                ],
+                "art": "loaded"
+              },
+              "create": false,
+              "overlays": [],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP100/100 MP40/40 EXP0.0% 3 FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） FPS 3｜平均 3 Draw 85｜254k 1x｜模型 HQ 畫質：高 選"
+            }
+          }
+        },
+        {
+          "name": "[new] 移動",
+          "ok": true,
+          "detail": {
+            "from": [
+              6.2,
+              0,
+              -10.8
+            ],
+            "to": [
+              4.2,
+              0,
+              -7.4
+            ],
+            "moved": 3.94
+          }
+        },
+        {
+          "name": "[existing] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 1484,
+            "loadTotalMs": 2129,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 5,
+                "room": "village-1",
+                "pos": [
+                  4.2,
+                  0,
+                  -7.4
+                ],
+                "art": "載入 fountain_hq.glb"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物回到星芽村（100 金幣）（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多人 線上｜同場 1 人｜延遲 0 ms｜FPS 0"
+            }
+          }
+        },
+        {
+          "name": "[existing] 移動",
+          "ok": true,
+          "detail": {
+            "from": [
+              4.2,
+              0,
+              -7.4
+            ],
+            "to": [
+              3.6,
+              0,
+              -6.3
+            ],
+            "moved": 1.25
+          }
+        },
+        {
+          "name": "沒有未捕捉例外、未處理 Promise、WebGL context lost",
+          "ok": true,
+          "detail": {
+            "pageErrors": [],
+            "rejections": [],
+            "contextLost": 0
+          }
+        },
+        {
+          "name": "資源沒有 4xx／5xx、沒有失敗的請求",
+          "ok": true,
+          "detail": {
+            "bad": [],
+            "failed": []
+          }
+        }
+      ],
+      "ok": false,
+      "final": {
+        "v": {
+          "api": "world",
+          "map": "village",
+          "mp": "online",
+          "pid": 5,
+          "room": "village-1",
+          "pos": [
+            3.6,
+            0,
+            -6.3
+          ],
+          "art": "loaded"
+        },
+        "create": false,
+        "overlays": [],
+        "diag": {
+          "rejections": [],
+          "contextLost": 0,
+          "contextRestored": 0,
+          "errors": []
+        },
+        "title": "星願物語 Starwish Online",
+        "text": "Lv.1 初心者 HP100/100 MP40/40 EXP0.0% 1 FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物回到星芽村（100 金幣）（測試設定・非正式數值） FPS 2｜平均 2 Draw 82｜259k 1.25x｜模型 HQ 畫質：高 選單🟢 多人 線上｜同場 1 人｜延遲 383"
+      },
+      "log": {
+        "console": [],
+        "pageErrors": [],
+        "requestFailed": [],
+        "badResponses": [],
+        "ws": [
+          "open wss://starwish-mp-test.onrender.com/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":5,\"cid\":\"25577940-fa4f-4d07-86a1-ef69fd1e0075\",\"token\":\"U_ixicVnvCDyQJprL8WchefjbVgzSdF8\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":false,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\"",
+          "→ {\"t\":\"ping\",\"c\":3362}",
+          "→ {\"t\":\"ping\",\"c\":4387}",
+          "→ {\"t\":\"ping\",\"c\":5953}",
+          "→ {\"t\":\"ping\",\"c\":7392}",
+          "→ {\"t\":\"ping\",\"c\":8840}",
+          "→ {\"t\":\"ping\",\"c\":9918}",
+          "→ {\"t\":\"ping\",\"c\":11271}",
+          "→ {\"t\":\"ping\",\"c\":12489}",
+          "→ {\"t\":\"ping\",\"c\":13513}",
+          "→ {\"t\":\"ping\",\"c\":14575}",
+          "→ {\"t\":\"ping\",\"c\":15581}",
+          "→ {\"t\":\"ping\",\"c\":16583}",
+          "→ {\"t\":\"ping\",\"c\":17982}",
+          "→ {\"t\":\"ping\",\"c\":19290}",
+          "→ {\"t\":\"ping\",\"c\":20640}",
+          "→ {\"t\":\"ping\",\"c\":21977}",
+          "→ {\"t\":\"ping\",\"c\":23296}",
+          "→ {\"t\":\"ping\",\"c\":24609}",
+          "→ {\"t\":\"ping\",\"c\":25919}",
+          "→ {\"t\":\"ping\",\"c\":27230}",
+          "→ {\"t\":\"ping\",\"c\":28536}",
+          "→ {\"t\":\"ping\",\"c\":29817}",
+          "→ {\"t\":\"ping\",\"c\":31007}",
+          "→ {\"t\":\"ping\",\"c\":32170}",
+          "→ {\"t\":\"ping\",\"c\":33279}",
+          "→ {\"t\":\"ping\",\"c\":34405}",
+          "→ {\"t\":\"ping\",\"c\":35517}",
+          "→ {\"t\":\"ping\",\"c\":36637}",
+          "→ {\"t\":\"ping\",\"c\":37765}",
+          "→ {\"t\":\"ping\",\"c\":38881}",
+          "→ {\"t\":\"ping\",\"c\":40012}",
+          "→ {\"t\":\"ping\",\"c\":41122}",
+          "→ {\"t\":\"ping\",\"c\":42249}",
+          "→ {\"t\":\"ping\",\"c\":43372}",
+          "→ {\"t\":\"ping\",\"c\":44499}",
+          "→ {\"t\":\"ping\",\"c\":45627}",
+          "→ {\"t\":\"ping\",\"c\":46741}",
+          "→ {\"t\":\"ping\",\"c\":47859}",
+          "→ {\"t\":\"ping\",\"c\":48963}",
+          "→ {\"t\":\"ping\",\"c\":50082}",
+          "→ {\"t\":\"ping\",\"c\":51213}",
+          "→ {\"t\":\"ping\",\"c\":52334}",
+          "→ {\"t\":\"ping\",\"c\":53462}",
+          "→ {\"t\":\"ping\",\"c\":54600}",
+          "→ {\"t\":\"ping\",\"c\":55721}",
+          "→ {\"t\":\"ping\",\"c\":56838}",
+          "→ {\"t\":\"ping\",\"c\":57939}",
+          "→ {\"t\":\"ping\",\"c\":59040}",
+          "→ {\"t\":\"ping\",\"c\":60150}",
+          "→ {\"t\":\"ping\",\"c\":61279}",
+          "→ {\"t\":\"ping\",\"c\":62392}",
+          "→ {\"t\":\"ping\",\"c\":63503}",
+          "→ {\"t\":\"ping\",\"c\":64614}",
+          "→ {\"t\":\"ping\",\"c\":65733}",
+          "→ {\"t\":\"ping\",\"c\":66865}",
+          "→ {\"t\":\"ping\",\"c\":68026}",
+          "→ {\"t\":\"ping\",\"c\":69147}",
+          "→ {\"t\":\"ping\",\"c\":70254}",
+          "→ {\"t\":\"ping\",\"c\":71358}",
+          "→ {\"t\":\"ping\",\"c\":72465}",
+          "→ {\"t\":\"ping\",\"c\":73563}",
+          "→ {\"t\":\"ping\",\"c\":74700}",
+          "→ {\"t\":\"ping\",\"c\":75822}",
+          "→ {\"t\":\"ping\",\"c\":76936}",
+          "→ {\"t\":\"ping\",\"c\":78039}",
+          "→ {\"t\":\"ping\",\"c\":79160}",
+          "→ {\"t\":\"ping\",\"c\":80268}",
+          "→ {\"t\":\"ping\",\"c\":81389}",
+          "→ {\"t\":\"ping\",\"c\":82505}",
+          "→ {\"t\":\"ping\",\"c\":83638}",
+          "→ {\"t\":\"ping\",\"c\":84771}",
+          "→ {\"t\":\"ping\",\"c\":85928}",
+          "→ {\"t\":\"ping\",\"c\":87052}",
+          "→ {\"t\":\"ping\",\"c\":88166}",
+          "→ {\"t\":\"ping\",\"c\":89274}",
+          "→ {\"t\":\"ping\",\"c\":90374}",
+          "→ {\"t\":\"ping\",\"c\":91492}",
+          "open wss://starwish-mp-test.onrender.com/ws"
+        ],
+        "wsClosed": [
+          1796356688073
+        ]
+      }
+    },
+    {
+      "id": "p1-high-sp-iphone-land",
+      "path": "preview-stage88-perf",
+      "quality": "high",
+      "mp": false,
+      "browser": "webkit",
+      "device": "iphone-land",
+      "save": "new",
+      "url": "https://scottlien2002-sys.github.io/starwish-online/preview-stage88-perf/?play=world&quality=high&lod=hq",
+      "steps": [
+        {
+          "name": "[new] 出現創角畫面",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "[new] 進入可操作狀態",
+          "ok": true,
+          "detail": {
+            "ms": 1215,
+            "loadTotalMs": 3700,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": null,
+                "pid": null,
+                "room": null,
+                "pos": [
+                  0,
+                  0,
+                  -12.5
+                ],
+                "art": "載入 fountain_hq.glb"
+              },
+              "create": false,
+              "overlays": [],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物歡迎，驗證！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） 畫質：高 選單"
+            }
+          }
+        },
+        {
+          "name": "[new] 移動",
+          "ok": true,
+          "detail": {
+            "from": [
+              0,
+              0,
+              -12.5
+            ],
+            "to": [
+              0,
+              0,
+              -8
+            ],
+            "moved": 4.5
+          }
+        },
+        {
+          "name": "沒有未捕捉例外、未處理 Promise、WebGL context lost",
+          "ok": true,
+          "detail": {
+            "pageErrors": [],
+            "rejections": [],
+            "contextLost": 0
+          }
+        },
+        {
+          "name": "資源沒有 4xx／5xx、沒有失敗的請求",
+          "ok": true,
+          "detail": {
+            "bad": [],
+            "failed": []
+          }
+        }
+      ],
+      "ok": true,
+      "final": {
+        "v": {
+          "api": "world",
+          "map": "village",
+          "mp": null,
+          "pid": null,
+          "room": null,
+          "pos": [
+            0,
+            0,
+            -8
+          ],
+          "art": "loaded"
+        },
+        "create": false,
+        "overlays": [],
+        "diag": {
+          "rejections": [],
+          "contextLost": 0,
+          "contextRestored": 0,
+          "errors": []
+        },
+        "title": "星願物語 Starwish Online",
+        "text": "Lv.1 初心者 HP100/100 MP40/40 EXP0.0% 2 FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物歡迎，驗證！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） FPS 2｜平均 2 Draw 89｜349k 1.25x｜模型 HQ "
+      },
+      "log": {
+        "console": [],
+        "pageErrors": [],
+        "requestFailed": [],
+        "badResponses": [],
+        "ws": [],
+        "wsClosed": []
+      }
+    },
+    {
+      "id": "p2-high-mp-chromium",
+      "path": "preview-stage88-perf2",
+      "quality": "high",
+      "mp": true,
+      "browser": "chromium",
+      "device": "mobile-land",
+      "save": "new+existing",
+      "travel": true,
+      "url": "https://scottlien2002-sys.github.io/starwish-online/preview-stage88-perf2/?play=world&quality=high&lod=hq&mp=1&server=wss://starwish-mp-test.onrender.com/ws",
+      "steps": [
+        {
+          "name": "[new] 出現創角畫面",
+          "ok": false,
+          "detail": {
+            "v": {
+              "api": "world",
+              "map": "village",
+              "mp": "online",
+              "pid": 6,
+              "room": "village-1",
+              "pos": [
+                0,
+                0,
+                -12.5
+              ],
+              "art": "loaded"
+            },
+            "create": false,
+            "overlays": [],
+            "diag": {
+              "rejections": [],
+              "contextLost": 0,
+              "contextRestored": 0,
+              "errors": []
+            },
+            "title": "星願物語 Starwish Online",
+            "text": "Lv.1 初心者 HP 100/100 MP 40/40 EXP 0.0% 2 FPS Stage 7 星芽村 男・HQ・測試設定 攻擊 背包 寵物 歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） FPS 2｜平均 2 Draw 86｜261k 1x｜模型 HQ "
+          }
+        },
+        {
+          "name": "[new] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 1310,
+            "loadTotalMs": 94380,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 6,
+                "room": "village-1",
+                "pos": [
+                  0,
+                  0,
+                  -12.5
+                ],
+                "art": "loaded"
+              },
+              "create": false,
+              "overlays": [],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP 100/100 MP 40/40 EXP 0.0% 2 FPS Stage 7 星芽村 男・HQ・測試設定 攻擊 背包 寵物 歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） FPS 2｜平均 2 Draw 86｜261k 1x｜模型 HQ "
+            }
+          }
+        },
+        {
+          "name": "[new] 移動",
+          "ok": true,
+          "detail": {
+            "from": [
+              0,
+              0,
+              -12.5
+            ],
+            "to": [
+              0,
+              0,
+              -7.5
+            ],
+            "moved": 5
+          }
+        },
+        {
+          "name": "[existing] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 1252,
+            "loadTotalMs": 2771,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 6,
+                "room": "village-1",
+                "pos": [
+                  0,
+                  0,
+                  -7.5
+                ],
+                "art": "loading"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊 背包 寵物 回到星芽村（100 金幣）（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多人 線上｜同場 0 人｜延遲 0 ms｜FPS 0"
+            }
+          }
+        },
+        {
+          "name": "[existing] 移動",
+          "ok": false,
+          "detail": {
+            "from": [
+              0,
+              0,
+              -7.5
+            ],
+            "to": [
+              0,
+              0,
+              -7.3
+            ],
+            "moved": 0.2
+          }
+        },
+        {
+          "name": "村莊 → 原野",
+          "ok": false,
+          "detail": {
+            "api": "world",
+            "map": "village",
+            "mp": "online",
+            "pid": 6,
+            "room": "village-1",
+            "pos": [
+              0,
+              0,
+              -7.3
+            ],
+            "art": "loaded"
+          }
+        },
+        {
+          "name": "沒有未捕捉例外、未處理 Promise、WebGL context lost",
+          "ok": true,
+          "detail": {
+            "pageErrors": [],
+            "rejections": [],
+            "contextLost": 0
+          }
+        },
+        {
+          "name": "資源沒有 4xx／5xx、沒有失敗的請求",
+          "ok": true,
+          "detail": {
+            "bad": [],
+            "failed": []
+          }
+        }
+      ],
+      "ok": false,
+      "final": {
+        "v": {
+          "api": "world",
+          "map": "village",
+          "mp": "online",
+          "pid": 6,
+          "room": "village-1",
+          "pos": [
+            0,
+            0,
+            -7.3
+          ],
+          "art": "loaded"
+        },
+        "create": false,
+        "overlays": [],
+        "diag": {
+          "rejections": [],
+          "contextLost": 0,
+          "contextRestored": 0,
+          "errors": []
+        },
+        "title": "星願物語 Starwish Online",
+        "text": "Lv.1 初心者 HP 100/100 MP 40/40 EXP 0.0% 2 FPS Stage 7 星芽村 男・HQ・測試設定 攻擊 背包 寵物 回到星芽村（100 金幣）（測試設定・非正式數值） FPS 2｜平均 2 Draw 88｜282k 1x｜模型 HQ 畫質：高 選單 🟢 多人 線上｜同場 1 人｜延遲"
+      },
+      "log": {
+        "console": [
+          "warning: [.WebGL-0x2a1c01c4f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "warning: [.WebGL-0x2a1c01c4f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "warning: [.WebGL-0x2a1c01c4f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "warning: [.WebGL-0x2a1c01c4f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+        ],
+        "pageErrors": [],
+        "requestFailed": [],
+        "badResponses": [],
+        "ws": [
+          "open wss://starwish-mp-test.onrender.com/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":6,\"cid\":\"2082f788-cc08-4a1c-ab5b-c71f50055fda\",\"token\":\"c-k69lTSvvcKGri6Oun4b3YZF-FIKRFX\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":false,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\"",
+          "→ {\"t\":\"ping\",\"c\":1591.1999999999534}",
+          "→ {\"t\":\"ping\",\"c\":2773.4000000000233}",
+          "→ {\"t\":\"ping\",\"c\":4023.1999999999534}",
+          "→ {\"t\":\"ping\",\"c\":5066.699999999953}",
+          "→ {\"t\":\"ping\",\"c\":6222.099999999977}",
+          "→ {\"t\":\"ping\",\"c\":7345.300000000047}",
+          "→ {\"t\":\"ping\",\"c\":8774.699999999953}",
+          "→ {\"t\":\"ping\",\"c\":10073.199999999953}",
+          "→ {\"t\":\"ping\",\"c\":11535.5}",
+          "→ {\"t\":\"ping\",\"c\":12911.699999999953}",
+          "→ {\"t\":\"ping\",\"c\":14381.599999999977}",
+          "→ {\"t\":\"ping\",\"c\":15831.300000000047}",
+          "→ {\"t\":\"ping\",\"c\":17286.199999999953}",
+          "→ {\"t\":\"ping\",\"c\":18500.199999999953}",
+          "→ {\"t\":\"ping\",\"c\":19953.099999999977}",
+          "→ {\"t\":\"ping\",\"c\":21450.699999999953}",
+          "→ {\"t\":\"ping\",\"c\":22464}",
+          "→ {\"t\":\"ping\",\"c\":23498.199999999953}",
+          "→ {\"t\":\"ping\",\"c\":24571.099999999977}",
+          "→ {\"t\":\"ping\",\"c\":25630}",
+          "→ {\"t\":\"ping\",\"c\":26694.800000000047}",
+          "→ {\"t\":\"ping\",\"c\":27750}",
+          "→ {\"t\":\"ping\",\"c\":28809.099999999977}",
+          "→ {\"t\":\"ping\",\"c\":29863.099999999977}",
+          "→ {\"t\":\"ping\",\"c\":30922.5}",
+          "→ {\"t\":\"ping\",\"c\":31988.900000000023}",
+          "→ {\"t\":\"ping\",\"c\":33051.69999999995}",
+          "→ {\"t\":\"ping\",\"c\":34145.09999999998}",
+          "→ {\"t\":\"ping\",\"c\":35209.59999999998}",
+          "→ {\"t\":\"ping\",\"c\":36322.80000000005}",
+          "→ {\"t\":\"ping\",\"c\":37427.90000000002}",
+          "→ {\"t\":\"ping\",\"c\":38541}",
+          "→ {\"t\":\"ping\",\"c\":39655}",
+          "→ {\"t\":\"ping\",\"c\":40771.5}",
+          "→ {\"t\":\"ping\",\"c\":41890.80000000005}",
+          "→ {\"t\":\"ping\",\"c\":43008}",
+          "→ {\"t\":\"ping\",\"c\":44138.80000000005}",
+          "→ {\"t\":\"ping\",\"c\":45240.19999999995}",
+          "→ {\"t\":\"ping\",\"c\":46342.90000000002}",
+          "→ {\"t\":\"ping\",\"c\":47455.90000000002}",
+          "→ {\"t\":\"ping\",\"c\":48702.19999999995}",
+          "→ {\"t\":\"ping\",\"c\":49815.30000000005}",
+          "→ {\"t\":\"ping\",\"c\":50944.09999999998}",
+          "→ {\"t\":\"ping\",\"c\":52066.30000000005}",
+          "→ {\"t\":\"ping\",\"c\":53202.5}",
+          "→ {\"t\":\"ping\",\"c\":54319.30000000005}",
+          "→ {\"t\":\"ping\",\"c\":55442.5}",
+          "→ {\"t\":\"ping\",\"c\":56805.59999999998}",
+          "→ {\"t\":\"ping\",\"c\":58167.80000000005}",
+          "→ {\"t\":\"ping\",\"c\":59690.19999999995}",
+          "→ {\"t\":\"ping\",\"c\":60852.09999999998}",
+          "→ {\"t\":\"ping\",\"c\":61992.90000000002}",
+          "→ {\"t\":\"ping\",\"c\":63283.40000000002}",
+          "→ {\"t\":\"ping\",\"c\":64566.40000000002}",
+          "→ {\"t\":\"ping\",\"c\":65985.09999999998}",
+          "→ {\"t\":\"ping\",\"c\":67203.19999999995}",
+          "→ {\"t\":\"ping\",\"c\":68417.30000000005}",
+          "→ {\"t\":\"ping\",\"c\":69684.80000000005}",
+          "→ {\"t\":\"ping\",\"c\":70894.19999999995}",
+          "→ {\"t\":\"ping\",\"c\":72177.5}",
+          "→ {\"t\":\"ping\",\"c\":73405.09999999998}",
+          "→ {\"t\":\"ping\",\"c\":74588.90000000002}",
+          "→ {\"t\":\"ping\",\"c\":75744.09999999998}",
+          "→ {\"t\":\"ping\",\"c\":76898.30000000005}",
+          "→ {\"t\":\"ping\",\"c\":78051.09999999998}",
+          "→ {\"t\":\"ping\",\"c\":79197.80000000005}",
+          "→ {\"t\":\"ping\",\"c\":80356.59999999998}",
+          "→ {\"t\":\"ping\",\"c\":81719.5}",
+          "→ {\"t\":\"ping\",\"c\":83027.90000000002}",
+          "→ {\"t\":\"ping\",\"c\":84328.19999999995}",
+          "→ {\"t\":\"ping\",\"c\":85632.80000000005}",
+          "→ {\"t\":\"ping\",\"c\":86943.69999999995}",
+          "→ {\"t\":\"ping\",\"c\":88247}",
+          "→ {\"t\":\"ping\",\"c\":89547.40000000002}",
+          "→ {\"t\":\"ping\",\"c\":90871.59999999998}",
+          "→ {\"t\":\"ping\",\"c\":92192}",
+          "→ {\"t\":\"ping\",\"c\":93502.30000000005}",
+          "open wss://starwish-mp-test.onrender.com/ws"
+        ],
+        "wsClosed": []
+      }
+    },
+    {
+      "id": "p1-high-mp-chromium",
+      "path": "preview-stage88-perf",
+      "quality": "high",
+      "mp": true,
+      "browser": "chromium",
+      "device": "mobile-land",
+      "save": "new",
+      "url": "https://scottlien2002-sys.github.io/starwish-online/preview-stage88-perf/?play=world&quality=high&lod=hq&mp=1&server=wss://starwish-mp-test.onrender.com/ws",
+      "steps": [
+        {
+          "name": "[new] 出現創角畫面",
+          "ok": false,
+          "detail": {
+            "v": {
+              "api": "world",
+              "map": "village",
+              "mp": "online",
+              "pid": 7,
+              "room": "village-1",
+              "pos": [
+                -6.3,
+                0,
+                -10.8
+              ],
+              "art": "loaded"
+            },
+            "create": false,
+            "overlays": [],
+            "diag": {
+              "rejections": [],
+              "contextLost": 0,
+              "contextRestored": 0,
+              "errors": []
+            },
+            "title": "星願物語 Starwish Online",
+            "text": "Lv.1 初心者 HP 100/100 MP 40/40 EXP 0.0% 2 FPS Stage 7 星芽村 男・HQ・測試設定 攻擊 背包 寵物 歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） FPS 2｜平均 2 Draw 90｜261k 1x｜模型 HQ "
+          }
+        },
+        {
+          "name": "[new] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 1286,
+            "loadTotalMs": 95031,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 7,
+                "room": "village-1",
+                "pos": [
+                  -6.3,
+                  0,
+                  -10.8
+                ],
+                "art": "loaded"
+              },
+              "create": false,
+              "overlays": [],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP 100/100 MP 40/40 EXP 0.0% 2 FPS Stage 7 星芽村 男・HQ・測試設定 攻擊 背包 寵物 歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） FPS 2｜平均 2 Draw 90｜261k 1x｜模型 HQ "
+            }
+          }
+        },
+        {
+          "name": "[new] 移動",
+          "ok": true,
+          "detail": {
+            "from": [
+              -6.3,
+              0,
+              -10.8
+            ],
+            "to": [
+              -3.8,
+              0,
+              -6.5
+            ],
+            "moved": 4.97
+          }
+        },
+        {
+          "name": "沒有未捕捉例外、未處理 Promise、WebGL context lost",
+          "ok": true,
+          "detail": {
+            "pageErrors": [],
+            "rejections": [],
+            "contextLost": 0
+          }
+        },
+        {
+          "name": "資源沒有 4xx／5xx、沒有失敗的請求",
+          "ok": true,
+          "detail": {
+            "bad": [],
+            "failed": []
+          }
+        }
+      ],
+      "ok": false,
+      "final": {
+        "v": {
+          "api": "world",
+          "map": "village",
+          "mp": "online",
+          "pid": 7,
+          "room": "village-1",
+          "pos": [
+            -3.8,
+            0,
+            -6.5
+          ],
+          "art": "loaded"
+        },
+        "create": false,
+        "overlays": [],
+        "diag": {
+          "rejections": [],
+          "contextLost": 0,
+          "contextRestored": 0,
+          "errors": []
+        },
+        "title": "星願物語 Starwish Online",
+        "text": "Lv.1 初心者 HP 100/100 MP 40/40 EXP 0.0% 2 FPS Stage 7 星芽村 男・HQ・測試設定 攻擊 背包 寵物 歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） FPS 2｜平均 2 Draw 84｜257k 1x｜模型 HQ "
+      },
+      "log": {
+        "console": [
+          "warning: [.WebGL-0x270404f33000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "warning: [.WebGL-0x270404f33000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "warning: [.WebGL-0x270404f33000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "warning: [.WebGL-0x270404f33000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+        ],
+        "pageErrors": [],
+        "requestFailed": [],
+        "badResponses": [],
+        "ws": [
+          "open wss://starwish-mp-test.onrender.com/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":7,\"cid\":\"2e00a444-103a-42aa-90d1-cccc13c849b0\",\"token\":\"-OecVD-J03mZbn3jk8mmTrgLICbI-8Pf\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":false,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\"",
+          "→ {\"t\":\"ping\",\"c\":4161.699999999953}",
+          "→ {\"t\":\"ping\",\"c\":5356.59999999986}",
+          "→ {\"t\":\"ping\",\"c\":6463.299999999814}",
+          "→ {\"t\":\"ping\",\"c\":7488.09999999986}",
+          "→ {\"t\":\"ping\",\"c\":8605.799999999814}",
+          "→ {\"t\":\"ping\",\"c\":9762.899999999907}",
+          "→ {\"t\":\"ping\",\"c\":10973.09999999986}",
+          "→ {\"t\":\"ping\",\"c\":12543.399999999907}",
+          "→ {\"t\":\"ping\",\"c\":13746.199999999953}",
+          "→ {\"t\":\"ping\",\"c\":15116.09999999986}",
+          "→ {\"t\":\"ping\",\"c\":16128.59999999986}",
+          "→ {\"t\":\"ping\",\"c\":17594.59999999986}",
+          "→ {\"t\":\"ping\",\"c\":19046.5}",
+          "→ {\"t\":\"ping\",\"c\":20088.199999999953}",
+          "→ {\"t\":\"ping\",\"c\":21120.09999999986}",
+          "→ {\"t\":\"ping\",\"c\":22142.399999999907}",
+          "→ {\"t\":\"ping\",\"c\":23201.199999999953}",
+          "→ {\"t\":\"ping\",\"c\":24271.799999999814}",
+          "→ {\"t\":\"ping\",\"c\":25356.799999999814}",
+          "→ {\"t\":\"ping\",\"c\":26447.5}",
+          "→ {\"t\":\"ping\",\"c\":27515}",
+          "→ {\"t\":\"ping\",\"c\":28583.899999999907}",
+          "→ {\"t\":\"ping\",\"c\":29644.399999999907}",
+          "→ {\"t\":\"ping\",\"c\":30712.699999999953}",
+          "→ {\"t\":\"ping\",\"c\":31969.399999999907}",
+          "→ {\"t\":\"ping\",\"c\":33014.19999999995}",
+          "→ {\"t\":\"ping\",\"c\":34075.09999999986}",
+          "→ {\"t\":\"ping\",\"c\":35122.19999999995}",
+          "→ {\"t\":\"ping\",\"c\":36181.799999999814}",
+          "→ {\"t\":\"ping\",\"c\":37218.89999999991}",
+          "→ {\"t\":\"ping\",\"c\":38286.5}",
+          "→ {\"t\":\"ping\",\"c\":39363.09999999986}",
+          "→ {\"t\":\"ping\",\"c\":40441.69999999995}",
+          "→ {\"t\":\"ping\",\"c\":41549.19999999995}",
+          "→ {\"t\":\"ping\",\"c\":42626.299999999814}",
+          "→ {\"t\":\"ping\",\"c\":43708}",
+          "→ {\"t\":\"ping\",\"c\":44783.09999999986}",
+          "→ {\"t\":\"ping\",\"c\":45859.69999999995}",
+          "→ {\"t\":\"ping\",\"c\":46947.69999999995}",
+          "→ {\"t\":\"ping\",\"c\":48032.39999999991}",
+          "→ {\"t\":\"ping\",\"c\":49118.59999999986}",
+          "→ {\"t\":\"ping\",\"c\":50220.89999999991}",
+          "→ {\"t\":\"ping\",\"c\":51351.09999999986}",
+          "→ {\"t\":\"ping\",\"c\":52421.299999999814}",
+          "→ {\"t\":\"ping\",\"c\":53494.5}",
+          "→ {\"t\":\"ping\",\"c\":54595.799999999814}",
+          "→ {\"t\":\"ping\",\"c\":55776.799999999814}",
+          "→ {\"t\":\"ping\",\"c\":56871.69999999995}",
+          "→ {\"t\":\"ping\",\"c\":57996.09999999986}",
+          "→ {\"t\":\"ping\",\"c\":59626.19999999995}",
+          "→ {\"t\":\"ping\",\"c\":60838.59999999986}",
+          "→ {\"t\":\"ping\",\"c\":61963}",
+          "→ {\"t\":\"ping\",\"c\":63142.39999999991}",
+          "→ {\"t\":\"ping\",\"c\":65007.69999999995}",
+          "→ {\"t\":\"ping\",\"c\":66387.19999999995}",
+          "→ {\"t\":\"ping\",\"c\":67592}",
+          "→ {\"t\":\"ping\",\"c\":68790}",
+          "→ {\"t\":\"ping\",\"c\":70007.29999999981}",
+          "→ {\"t\":\"ping\",\"c\":71138.19999999995}",
+          "→ {\"t\":\"ping\",\"c\":72378.79999999981}",
+          "→ {\"t\":\"ping\",\"c\":73529}",
+          "→ {\"t\":\"ping\",\"c\":74693.5}",
+          "→ {\"t\":\"ping\",\"c\":75834.8999999999}",
+          "→ {\"t\":\"ping\",\"c\":76977.3999999999}",
+          "→ {\"t\":\"ping\",\"c\":78110.8999999999}",
+          "→ {\"t\":\"ping\",\"c\":79246.79999999981}",
+          "→ {\"t\":\"ping\",\"c\":80382.59999999986}",
+          "→ {\"t\":\"ping\",\"c\":81694.79999999981}",
+          "→ {\"t\":\"ping\",\"c\":83004.8999999999}",
+          "→ {\"t\":\"ping\",\"c\":84287.19999999995}",
+          "→ {\"t\":\"ping\",\"c\":85576.5}",
+          "→ {\"t\":\"ping\",\"c\":86862}",
+          "→ {\"t\":\"ping\",\"c\":88146.59999999986}",
+          "→ {\"t\":\"ping\",\"c\":89429.29999999981}",
+          "→ {\"t\":\"ping\",\"c\":90717.19999999995}",
+          "→ {\"t\":\"ping\",\"c\":92019.59999999986}",
+          "→ {\"t\":\"ping\",\"c\":93311.59999999986}"
+        ],
+        "wsClosed": []
+      }
+    }
+  ],
+  "finishedAt": "2026-12-04T04:06:42.319Z"
+}
