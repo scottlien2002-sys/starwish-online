@@ -65,7 +65,7 @@ export function reloadForRetry(): void {
 /** 錯誤訊息裡的分塊網址（Chrome／Firefox 會附；Safari 不附） */
 export function chunkUrlFromMessage(msg: string): string | null {
   const m = /(https?:\/\/\S+?\.js)\b/.exec(msg);
-  return m ? m[1] : null;
+  return m?.[1] ?? null;
 }
 
 /** 要重新驗證的分塊：訊息有網址就只驗那個；否則用這一頁載過的同站 assets/*.js（Resource Timing） */
@@ -92,6 +92,7 @@ export async function revalidateChunks(msg: string): Promise<number> {
   const worker = async (): Promise<void> => {
     while (i < urls.length) {
       const u = urls[i++];
+      if (!u) break;
       try {
         await fetch(u, { cache: "no-cache", credentials: "same-origin" });
       } catch {
