@@ -12,7 +12,7 @@
     <meta name="apple-mobile-web-app-title" content="星願物語" />
     <meta name="theme-color" content="#9fd8ff" />
     <title>星願物語 Starwish Online</title>
-    <script type="module" crossorigin src="./assets/index-BTi3VhoR.js"></script>
+    <script type="module" crossorigin src="./assets/index-ahQ7ZWK4.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-P3Pd_6ND.js">
     <link rel="modulepreload" crossorigin href="./assets/observable.pure-H-M_hi7F.js">
     <link rel="modulepreload" crossorigin href="./assets/performanceConfigurator-UtxC_Odd.js">
@@ -594,5 +594,95 @@
       <div class="boot-sub">Starwish Online · W1 測試版</div>
       <div class="boot-status" id="boot-status">載入中…</div>
     </div>
+    <!--
+      Stage 8.8-P2-R1：開機保護（一般 script，不依賴遊戲程式）
+      公開網址實測：GitHub Pages 偶發對 Babylon 分塊（default.fragment、decalFragment…）回 503；
+      這些是開機程式的靜態依賴，失敗時遊戲程式完全不會執行，WebKit 會永遠停在「載入中…」、沒有任何錯誤畫面。
+      1. 註冊 sw-retry.js（分塊 5xx 先重試，&nosw=1 關閉）
+      2. 開機程式載入失敗（script 元素的 error 事件）→ 重新驗證本頁分塊後自動重新整理，最多 2 次；之後顯示「重新載入」
+      3. 60 秒內遊戲程式都沒開始執行 → 顯示說明與「重新載入」，不自動重整
+    -->
+    <script>
+      (function () {
+        var KEY = "starwish.loadRetry", MAX = 2, WIN = 120000;
+        var noSw = /[?&]nosw(=|&|$)/.test(location.search);
+        if ("serviceWorker" in navigator && location.protocol === "https:" && !noSw) {
+          try { navigator.serviceWorker.register("./sw-retry.js", { scope: "./" })["catch"](function () {}); } catch (e) {}
+        }
+        function st() { return document.getElementById("boot-status"); }
+        function revalidate() {
+          var names = [];
+          try { names = performance.getEntriesByType("resource").map(function (e) { return e.name; }); } catch (e) {}
+          var urls = names.filter(function (n, i) { return n.indexOf(location.origin) === 0 && /\/assets\/[^\/?#]+\.js(\?|#|$)/.test(n) && names.indexOf(n) === i; });
+          if (!window.fetch) return Promise.resolve();
+          var i = 0;
+          function worker() {
+            if (i >= urls.length) return Promise.resolve();
+            var u = urls[i++];
+            return fetch(u, { cache: "no-cache", credentials: "same-origin" })["catch"](function () {}).then(worker);
+          }
+          var ws = [];
+          for (var k = 0; k < 8; k++) ws.push(worker());
+          return Promise.race([Promise.all(ws), new Promise(function (r) { setTimeout(r, 8000); })]);
+        }
+        function reload() {
+          try { var u = new URL(location.href); u.searchParams["delete"]("newgame"); history.replaceState(history.state, "", u.toString()); } catch (e) {}
+          location.reload();
+        }
+        function button() {
+          var s = st();
+          if (!s || document.getElementById("boot-reload")) return;
+          var b = document.createElement("button");
+          b.id = "boot-reload";
+          b.textContent = "重新載入";
+          b.style.cssText = "display:block;margin:14px auto 0;padding:10px 22px;border:0;border-radius:12px;background:#e8c46e;font-weight:700;font-size:16px";
+          b.onclick = function () {
+            try { sessionStorage.setItem(KEY, JSON.stringify({ n: 0, at: Date.now() })); } catch (e) {}
+            b.disabled = true;
+            revalidate().then(reload);
+          };
+          s.parentNode.insertBefore(b, s.nextSibling);
+        }
+        var failed = false;
+        function onFail() {
+          if (failed || window.__starwishMainStarted) return;
+          failed = true;
+          var prev = null;
+          try { prev = JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch (e) {}
+          var now = Date.now();
+          var n = prev && typeof prev.n === "number" && now - prev.at < WIN ? prev.n : 0;
+          var s = st();
+          console.warn("[boot-guard] entry module failed; retry", n + 1);
+          if (n < MAX) {
+            n++;
+            try { sessionStorage.setItem(KEY, JSON.stringify({ n: n, at: now })); } catch (e) {}
+            var wait = n === 1 ? 1500 : 4000;
+            if (s) s.textContent = "遊戲資料下載失敗（網路或主機暫時錯誤），" + Math.round(wait / 1000) + " 秒後自動重新載入（第 " + n + "／" + MAX + " 次）…";
+            var t0 = Date.now();
+            revalidate().then(function () { setTimeout(reload, Math.max(0, wait - (Date.now() - t0))); });
+          } else {
+            if (s) { s.textContent = "星願物語載入失敗：遊戲資料下載失敗（Importing a module script failed），請按「重新載入」再試。"; s.className += " error"; }
+            button();
+          }
+        }
+        window.addEventListener("error", function (e) {
+          var t = e && e.target;
+          if (t && t.tagName === "SCRIPT" && t.type === "module") onFail();
+        }, true);
+        setTimeout(function () {
+          if (window.__starwishMainStarted || failed) return;
+          console.warn("[boot-guard] main not started after 60 s");
+          var s = st();
+          if (s && !document.getElementById("boot-stuck")) {
+            var h = document.createElement("div");
+            h.id = "boot-stuck";
+            h.textContent = "載入超過 60 秒沒有進度，可能有遊戲資料沒下載成功，可按「重新載入」再試。";
+            h.style.cssText = "margin-top:10px;font-size:14px;opacity:.85";
+            s.parentNode.insertBefore(h, s.nextSibling);
+          }
+          button();
+        }, 60000);
+      })();
+    </script>
   </body>
 </html>
