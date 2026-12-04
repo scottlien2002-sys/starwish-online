@@ -6,6 +6,8 @@
  * 瀏覽器會記住失敗的模組，同一頁重試 import 仍會失敗，所以改用整頁重新整理：
  *   - 最多自動重試 2 次（1.5 秒、4 秒後）；2 分鐘內的失敗累計，避免無限重整
  *   - 重試網址移除 &newgame=1，避免重新整理時又清掉剛建立的存檔
+ *   - 用「重新整理」（location.reload），不用一般跳轉：WebKit 模擬實測（run 47315695176）一般跳轉會沿用
+ *     記憶體快取裡的失敗結果，503 只發生 1 次也會連續失敗；重新整理會要求瀏覽器重新驗證子資源
  *   - 超過次數：保留錯誤訊息並顯示「重新載入」按鈕
  * 只處理「下載程式失敗」這一類錯誤；其他錯誤照原樣顯示。
  */
@@ -45,4 +47,14 @@ export function writeRetry(n: number, at: number): void {
   } catch {
     // 私密瀏覽等無法存取：只會少了次數上限的保護，按鈕仍可手動重試
   }
+}
+
+/** 先把網址換成不含 newgame 的版本，再整頁重新整理（重新驗證快取，不沿用失敗的分塊） */
+export function reloadForRetry(): void {
+  try {
+    history.replaceState(history.state, "", retryUrl(location.href));
+  } catch {
+    // 換不了網址也照樣重新整理
+  }
+  location.reload();
 }

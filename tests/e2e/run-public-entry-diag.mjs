@@ -118,6 +118,15 @@ async function walkInto(page, tx, tz, to, ms, r = 0.3) {
 const waitWild = (page, map, ms) =>
   page.waitForFunction((m) => window.__starwishPlay?.ready === true && window.__starwishPlay.info().mp?.state === "online" && window.__starwishPlay.world?.info().map === m && window.__starwishPlay.info().gameTime > 0.5, map, { timeout: ms }).then(() => true).catch(() => false);
 async function wildChecks(page, c, label, step) {
+  // 已知問題（交接 D）：原野重新整理後偶發又被送回村莊；檢查前先確認 1.5 秒內仍在同一張野外地圖，否則留下證據而不是丟例外
+  await page.waitForTimeout(1500);
+  const still = await page.evaluate(() => ({ play: !!window.__starwishPlay?.ready, map: window.__starwishPlay?.world?.info().map ?? window.__starwishWorld?.info?.().map ?? null, href: location.href.replace(/server=[^&]*/, "server=…") })).catch((e) => ({ error: String(e).slice(0, 200) }));
+  if (!still.play) {
+    await page.waitForTimeout(5000);
+    step(`${label}：重新整理後仍停在${label}（沒有被送回其他地圖）`, false, { still, after: await mst(page) });
+    await page.screenshot({ path: `${outDir}${c.id}_bounce.png` }).catch(() => {});
+    return;
+  }
   const a = await mst(page);
   await page.evaluate(() => window.__starwishPlay.setMove(0, 1));
   await page.waitForTimeout(4000);
@@ -323,7 +332,10 @@ for (const c of CASES) {
   // 只排除「本測試自己注入」的 503，其餘 4xx／5xx 照常算失敗
   let skip = injected;
   const bad = log.badResponses.filter((x) => !/favicon/.test(x) && !(skip > 0 && x.startsWith("503 ") && c.fail503 && x.includes(c.fail503.match) && skip--));
-  step("資源沒有 4xx／5xx、沒有失敗的請求", bad.length === 0 && log.requestFailed.length === 0, { bad: bad.slice(0, 5), failed: log.requestFailed.slice(0, 5) });
+  // 本測試注入 503 的那幾個請求，瀏覽器另外會報「取消／ERR_ABORTED」；同樣只排除注入的次數
+  let skipF = injected;
+  const failed = log.requestFailed.filter((x) => !(skipF > 0 && c.fail503 && x.includes(c.fail503.match) && skipF--));
+  step("資源沒有 4xx／5xx、沒有失敗的請求", bad.length === 0 && failed.length === 0, { bad: bad.slice(0, 5), failed: failed.slice(0, 5) });
   if (!r.ok) {
     fail++;
     await ctx.tracing.stop({ path: `${outDir}${c.id}_trace.zip` }).catch(() => {});
