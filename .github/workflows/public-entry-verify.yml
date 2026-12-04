@@ -1,0 +1,40 @@
+name: Public entry verify (real public URLs; Chromium + WebKit iPhone emulation; not iPhone hardware)
+on:
+  push:
+    branches: ["verify/public-entry-**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: public-entry-${{ github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  entry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps webkit chromium
+      - name: Open the public URLs and enter the game
+        id: e
+        continue-on-error: true
+        run: |
+          CASES=""
+          [ -f public-entry-cases.json ] && CASES=public-entry-cases.json
+          node tests/e2e/run-public-entry-diag.mjs "$PWD/test-results/public-entry" $CASES
+      - name: Push results
+        if: always()
+        run: |
+          mkdir -p /tmp/res && cp -r test-results/. /tmp/res/ 2>/dev/null || true
+          cd /tmp/res
+          git init -q && git checkout -q -b "results/public-entry-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "public entry ${GITHUB_SHA::7}" || exit 0
+          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "results/public-entry-${GITHUB_RUN_ID}"
+      - if: steps.e.outcome != 'success'
+        run: exit 1

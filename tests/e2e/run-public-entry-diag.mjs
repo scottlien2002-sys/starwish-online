@@ -1,0 +1,205 @@
+// Stage 8.8-P2-R1：公開網址「能不能真的進入遊戲」自動驗證（CI 的 Chromium／WebKit；WebKit＋iPhone 模擬不是 iPhone 實機）。
+// 對每一組情境：實際開啟公開網址 → 創角或讀存檔 → 等到可操作 → 移動 → 攻擊 →（可選）換地圖，
+// 同時收集 Console 錯誤、未捕捉例外、未處理的 Promise、失敗的請求與 4xx/5xx、WebGL context lost、WebSocket 訊框，失敗時保留截圖與 Playwright Trace。
+// 用法：node tests/e2e/run-public-entry-diag.mjs <輸出資料夾> [cases.json]
+// 環境變數：BASE（預設 https://scottlien2002-sys.github.io/starwish-online）、MP_SERVER（預設 wss://starwish-mp-test.onrender.com/ws）
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { loadPlaywright } from "./static-server.mjs";
+
+const outDir = (process.argv[2] ?? "test-results/public-entry").replace(/\/?$/, "/");
+mkdirSync(outDir, { recursive: true });
+const BASE = process.env.BASE ?? "https://scottlien2002-sys.github.io/starwish-online";
+const MP_SERVER = process.env.MP_SERVER ?? "wss://starwish-mp-test.onrender.com/ws";
+const pw = await loadPlaywright();
+
+const DEFAULT_CASES = [
+  // id, 預覽路徑, 畫質, 額外參數, 多人, 瀏覽器, 裝置, 存檔（new＝全新、existing＝同一個瀏覽器資料再進一次）
+  { id: "p2-high-mp-iphone-land", path: "preview-stage88-perf2", quality: "high", mp: true, browser: "webkit", device: "iphone-land", save: "new+existing", travel: true },
+  { id: "p2-high-mp-iphone-port", path: "preview-stage88-perf2", quality: "high", mp: true, browser: "webkit", device: "iphone-port", save: "new" },
+  { id: "p2-high-sp-iphone-land", path: "preview-stage88-perf2", quality: "high", mp: false, browser: "webkit", device: "iphone-land", save: "new+existing", travel: true },
+  { id: "p2-medium-mp-iphone-land", path: "preview-stage88-perf2", quality: "medium", mp: true, browser: "webkit", device: "iphone-land", save: "new" },
+  { id: "p2-legacy-mp-iphone-land", path: "preview-stage88-perf2", quality: "high", extra: "&wq=legacy", mp: true, browser: "webkit", device: "iphone-land", save: "new" },
+  { id: "p1-high-mp-iphone-land", path: "preview-stage88-perf", quality: "high", mp: true, browser: "webkit", device: "iphone-land", save: "new+existing" },
+  { id: "p1-high-sp-iphone-land", path: "preview-stage88-perf", quality: "high", mp: false, browser: "webkit", device: "iphone-land", save: "new" },
+  { id: "p2-high-mp-chromium", path: "preview-stage88-perf2", quality: "high", mp: true, browser: "chromium", device: "mobile-land", save: "new+existing", travel: true },
+  { id: "p1-high-mp-chromium", path: "preview-stage88-perf", quality: "high", mp: true, browser: "chromium", device: "mobile-land", save: "new" },
+];
+const CASES = process.argv[3] ? JSON.parse(readFileSync(process.argv[3], "utf8")) : DEFAULT_CASES;
+
+function contextOptions(c) {
+  if (c.device === "iphone-port" || c.device === "iphone-land") {
+    const d = pw.devices["iPhone 13"];
+    const land = c.device === "iphone-land";
+    return { ...d, viewport: land ? { width: d.viewport.height, height: d.viewport.width } : d.viewport, screen: land ? { width: d.screen.height, height: d.screen.width } : d.screen };
+  }
+  return { viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, hasTouch: true, isMobile: false };
+}
+
+const INIT = () => {
+  window.__diag = { rejections: [], contextLost: 0, contextRestored: 0, errors: [] };
+  window.addEventListener("unhandledrejection", (e) => window.__diag.rejections.push(String(e.reason?.stack ?? e.reason).slice(0, 400)));
+  window.addEventListener("error", (e) => window.__diag.errors.push(String(e.message).slice(0, 300)));
+  const orig = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (...a) {
+    if (!this.__diagHooked) {
+      this.__diagHooked = true;
+      this.addEventListener("webglcontextlost", () => window.__diag.contextLost++);
+      this.addEventListener("webglcontextrestored", () => window.__diag.contextRestored++);
+    }
+    return orig.apply(this, a);
+  };
+};
+
+const snapshot = (page) =>
+  page.evaluate(() => {
+    const w = window.__starwishWorld;
+    const p = window.__starwishPlay;
+    let v = null;
+    try {
+      if (w?.ready) {
+        const i = w.info();
+        v = { api: "world", map: "village", mp: i.mp?.state ?? null, pid: i.mp?.pid ?? null, room: i.mp?.room ?? null, pos: i.pos?.map((n) => Math.round(n * 10) / 10), art: i.art };
+      } else if (p?.ready) {
+        const i = p.info();
+        v = { api: "play", map: i.map ?? i.mapId ?? null, mp: i.mp?.state ?? null, pid: i.mp?.pid ?? null, room: i.mp?.room ?? null, pos: i.pos?.map?.((n) => Math.round(n * 10) / 10) ?? i.pos, gameTime: i.gameTime, hp: i.hp };
+      }
+    } catch (e) {
+      v = { infoError: String(e) };
+    }
+    const create = !!document.querySelector(".char-create");
+    const vis = (el) => !!el && getComputedStyle(el).display !== "none" && getComputedStyle(el).visibility !== "hidden" && el.getBoundingClientRect().height > 0;
+    const overlays = [...document.querySelectorAll("[class*=load],[id*=load],[class*=overlay],[class*=boot]")].filter(vis).map((e) => `${e.tagName}.${String(e.className).slice(0, 40)}#${e.id}:${(e.textContent ?? "").trim().slice(0, 60)}`).slice(0, 6);
+    return { v, create, overlays, diag: window.__diag, title: document.title, text: document.body.innerText.slice(0, 160).replace(/\s+/g, " ") };
+  });
+
+async function waitPlayable(page, c, ms) {
+  const t0 = Date.now();
+  let last = null;
+  while (Date.now() - t0 < ms) {
+    last = await snapshot(page).catch((e) => ({ evalError: String(e) }));
+    const v = last?.v;
+    if (v && !v.infoError && (!c.mp || v.mp === "online")) return { ok: true, ms: Date.now() - t0, snap: last };
+    if (last?.create) return { ok: false, create: true, ms: Date.now() - t0, snap: last };
+    await page.waitForTimeout(500);
+  }
+  return { ok: false, ms: Date.now() - t0, snap: last };
+}
+
+const report = { startedAt: new Date().toISOString(), base: BASE, server: MP_SERVER, note: "CI 的 Chromium／WebKit；iPhone 是 Playwright 裝置模擬（WebKit），不是 iPhone 實機", cases: [] };
+let fail = 0;
+
+for (const c of CASES) {
+  const browser = await pw[c.browser].launch();
+  const ctx = await browser.newContext(contextOptions(c));
+  await ctx.addInitScript(INIT);
+  await ctx.tracing.start({ screenshots: true, snapshots: true });
+  const page = await ctx.newPage();
+  const log = { console: [], pageErrors: [], requestFailed: [], badResponses: [], ws: [], wsClosed: [] };
+  page.on("console", (m) => {
+    if (m.type() === "error" || m.type() === "warning") log.console.push(`${m.type()}: ${m.text().slice(0, 300)}`);
+  });
+  page.on("pageerror", (e) => log.pageErrors.push(String(e.stack ?? e).slice(0, 600)));
+  page.on("requestfailed", (r) => log.requestFailed.push(`${r.failure()?.errorText} ${r.url().slice(0, 200)}`));
+  page.on("response", (r) => {
+    if (r.status() >= 400) log.badResponses.push(`${r.status()} ${r.url().slice(0, 200)}`);
+  });
+  page.on("websocket", (ws) => {
+    log.ws.push(`open ${ws.url()}`);
+    ws.on("framesent", (f) => {
+      const s = String(f.payload);
+      if (log.ws.length < 80 && !/"t":"in"|"t":"input"/.test(s)) log.ws.push(`→ ${s.slice(0, 160)}`);
+    });
+    ws.on("framereceived", (f) => {
+      const s = String(f.payload);
+      if (log.ws.length < 80 && /welcome|hello|error|kick|map|replaced|refuse|version|proto/.test(s.slice(0, 60))) log.ws.push(`← ${s.slice(0, 200)}`);
+    });
+    ws.on("close", () => log.wsClosed.push(Date.now()));
+    ws.on("socketerror", (e) => log.ws.push(`socketerror ${e}`));
+  });
+  const url = `${BASE}/${c.path}/?play=world&quality=${c.quality}&lod=hq${c.extra ?? ""}${c.mp ? `&mp=1&server=${MP_SERVER}` : ""}`;
+  const r = { ...c, url, steps: [], ok: true };
+  const step = (name, ok, detail) => {
+    r.steps.push({ name, ok, detail });
+    if (!ok) r.ok = false;
+    console.log(`  ${ok ? "PASS" : "FAIL"} ${c.id} ${name}${detail ? ` ${JSON.stringify(detail).slice(0, 400)}` : ""}`);
+  };
+  try {
+    const rounds = c.save === "new+existing" ? ["new", "existing"] : [c.save ?? "new"];
+    for (const round of rounds) {
+      const t0 = Date.now();
+      await page.goto(url + (round === "new" ? "&newgame=1" : ""), { waitUntil: "load", timeout: 120000 });
+      if (round === "new") {
+        const cc = await page.waitForSelector(".char-create", { timeout: 90000 }).then(() => true).catch(() => false);
+        step(`[${round}] 出現創角畫面`, cc, cc ? null : await snapshot(page).catch(() => null));
+        if (cc) {
+          await page.fill("#cc-name", "驗證");
+          await page.click(`button[data-g="male"]`);
+          await page.click("#cc-go");
+        }
+      }
+      const pl = await waitPlayable(page, c, 240000);
+      step(`[${round}] 進入可操作狀態${c.mp ? "（多人 online）" : ""}`, pl.ok, { ms: pl.ms, loadTotalMs: Date.now() - t0, snap: pl.snap });
+      if (!pl.ok) {
+        await page.screenshot({ path: `${outDir}${c.id}_${round}_stuck.png` }).catch(() => {});
+        break;
+      }
+      const s0 = pl.snap.v;
+      // 移動 2 秒
+      const api = s0.api === "world" ? "__starwishWorld" : "__starwishPlay";
+      await page.evaluate((a) => window[a].setMove(0, 1), api);
+      await page.waitForTimeout(2500);
+      await page.evaluate((a) => window[a].setMove(0, 0), api);
+      const s1 = (await snapshot(page)).v;
+      const moved = s0.pos && s1?.pos ? Math.hypot(s1.pos[0] - s0.pos[0], s1.pos[2] - s0.pos[2]) : 0;
+      step(`[${round}] 移動`, moved > 0.5, { from: s0.pos, to: s1?.pos, moved: Math.round(moved * 100) / 100 });
+      // 攻擊（原野、垃圾場）；村莊沒有戰鬥 → 確認介面按鈕存在
+      if (s0.api === "play") {
+        const before = await page.evaluate(() => window.__starwishPlay.info().combat ?? null).catch(() => null);
+        await page.evaluate(() => window.__starwishPlay.press("attack"));
+        await page.waitForTimeout(1500);
+        const errs = log.pageErrors.length;
+        step(`[${round}] 攻擊（送出、沒有例外）`, errs === 0, { before: before && JSON.stringify(before).slice(0, 120) });
+      }
+      await page.screenshot({ path: `${outDir}${c.id}_${round}_${s0.map}.png` }).catch(() => {});
+      // 換地圖：村莊 → 原野
+      if (c.travel && round === rounds[rounds.length - 1] && s0.api === "world") {
+        await page.evaluate(() => window.__starwishWorld.toField());
+        const pf = await page
+          .waitForFunction((mp) => window.__starwishPlay?.ready === true && window.__starwishPlay.info().gameTime > 0.5 && (!mp || window.__starwishPlay.info().mp?.state === "online"), c.mp, { timeout: 240000 })
+          .then(() => true)
+          .catch(() => false);
+        const sf = await snapshot(page).catch(() => null);
+        step("村莊 → 原野", pf, sf?.v);
+        if (pf) {
+          await page.evaluate(() => window.__starwishPlay.setMove(0, 1));
+          await page.waitForTimeout(2500);
+          await page.evaluate(() => window.__starwishPlay.setMove(0, 0));
+          const s2 = await snapshot(page);
+          step("原野移動", s2.v?.pos && sf.v?.pos ? Math.hypot(s2.v.pos[0] - sf.v.pos[0], s2.v.pos[2] - sf.v.pos[2]) > 0.5 : false, { from: sf.v?.pos, to: s2.v?.pos });
+          await page.screenshot({ path: `${outDir}${c.id}_field.png` }).catch(() => {});
+        }
+      }
+    }
+  } catch (e) {
+    step("例外", false, String(e).slice(0, 400));
+  }
+  const fin = await snapshot(page).catch(() => null);
+  r.final = fin;
+  r.log = log;
+  const fatal = log.pageErrors.length + (fin?.diag?.rejections?.length ?? 0) + (fin?.diag?.contextLost ?? 0);
+  step("沒有未捕捉例外、未處理 Promise、WebGL context lost", fatal === 0, { pageErrors: log.pageErrors.slice(0, 3), rejections: fin?.diag?.rejections?.slice(0, 3), contextLost: fin?.diag?.contextLost });
+  const bad = log.badResponses.filter((x) => !/favicon/.test(x));
+  step("資源沒有 4xx／5xx、沒有失敗的請求", bad.length === 0 && log.requestFailed.length === 0, { bad: bad.slice(0, 5), failed: log.requestFailed.slice(0, 5) });
+  if (!r.ok) {
+    fail++;
+    await ctx.tracing.stop({ path: `${outDir}${c.id}_trace.zip` }).catch(() => {});
+    await page.screenshot({ path: `${outDir}${c.id}_final.png` }).catch(() => {});
+  } else await ctx.tracing.stop().catch(() => {});
+  report.cases.push(r);
+  console.log(`${r.ok ? "PASS" : "FAIL"} ${c.id}`);
+  await browser.close();
+}
+report.finishedAt = new Date().toISOString();
+writeFileSync(`${outDir}report.json`, JSON.stringify(report, null, 2));
+console.log(fail ? `FAIL ${fail}/${CASES.length} 組` : `PASS ${CASES.length}/${CASES.length} 組`);
+process.exit(fail ? 1 : 0);
