@@ -238,6 +238,10 @@ for (const c of CASES) {
       }
       const pl = await waitPlayable(page, c, 240000);
       step(`[${round}] 進入可操作狀態${c.mp ? "（多人 online）" : ""}`, pl.ok, { ms: pl.ms, loadTotalMs: Date.now() - t0, snap: pl.snap });
+      // 開機畫面：同一則沒有秒數的訊息不可停超過 8 秒（伺服器喚醒時要看得出還在等，不像當機）
+      const tl = pl.snap?.bootTimeline ?? [];
+      const frozen = tl.map((e, i) => ({ text: e.text, s: Math.round(((tl[i + 1]?.ms ?? pl.ms) - e.ms) / 1000) })).filter((e) => e.text && !/秒/.test(e.text) && e.s > 8);
+      step(`[${round}] 開機訊息沒有超過 8 秒不動`, frozen.length === 0, { frozen, timeline: tl });
       if (!pl.ok) {
         await page.screenshot({ path: `${outDir}${c.id}_${round}_stuck.png` }).catch(() => {});
         break;

@@ -1,5 +1,6 @@
 import "./style.css";
 import { Game } from "./game/Game.ts";
+import { bootWaitStatus } from "./ui/bootWait.ts";
 
 const status = document.getElementById("boot-status");
 const boot = document.getElementById("boot-screen");
@@ -58,9 +59,17 @@ function main(): void {
           // Stage 8.1：多人模式（?mp=1）— 先連線，地圖與位置以伺服器為準
           if (params.get("mp") === "1") {
             const mpm = await import("./net/mpBoot.ts");
-            await mpm.bootMultiplayer(world, hudRoot, params, (s) => {
-              if (status) status.textContent = s;
+            // Stage 8.8-P2-R1：免費測試主機休眠時，喚醒期間（登入設定查詢最長 90 秒、連線最長 120 秒）
+            // 原本有一段只顯示「確認多人伺服器登入設定…」、沒有秒數也沒有說明，看起來像當機。
+            // 同一個步驟停留超過 4 秒時，補上已等待秒數與說明（不改多人流程與逾時，只改顯示）。
+            const wait = bootWaitStatus((t) => {
+              if (status) status.textContent = t;
             });
+            try {
+              await mpm.bootMultiplayer(world, hudRoot, params, wait.set);
+            } finally {
+              wait.stop();
+            }
           }
           // Stage 8.8：星芽原野與星廢垃圾場共用同一套野外遊戲（地圖由存檔決定）
           if (world.save.character.map === "starsprout" || world.save.character.map === "junkyard") {
