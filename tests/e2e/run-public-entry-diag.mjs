@@ -190,6 +190,17 @@ for (const c of CASES) {
   await ctx.addInitScript(INIT);
   await ctx.tracing.start({ screenshots: true, snapshots: true });
   const page = await ctx.newPage();
+  // P2-R1 故障注入：讓指定分塊回 503 指定次數，驗證自動重新載入（例：{"fail503":{"match":"StarsproutVegetation","times":1}}）
+  let injected = 0;
+  if (c.fail503) {
+    await ctx.route((u) => u.pathname.includes(c.fail503.match) && u.pathname.endsWith(".js"), (r) => {
+      if (injected < c.fail503.times) {
+        injected++;
+        return r.fulfill({ status: 503, body: "injected 503" });
+      }
+      return r.continue();
+    });
+  }
   const log = { console: [], pageErrors: [], requestFailed: [], badResponses: [], ws: [], wsClosed: [] };
   page.on("console", (m) => {
     if (m.type() === "error" || m.type() === "warning") log.console.push(`${m.type()}: ${m.text().slice(0, 300)}`);
@@ -308,7 +319,10 @@ for (const c of CASES) {
   r.log = log;
   const fatal = log.pageErrors.length + (fin?.diag?.rejections?.length ?? 0) + (fin?.diag?.contextLost ?? 0);
   step("沒有未捕捉例外、未處理 Promise、WebGL context lost", fatal === 0, { pageErrors: log.pageErrors.slice(0, 3), rejections: fin?.diag?.rejections?.slice(0, 3), contextLost: fin?.diag?.contextLost });
-  const bad = log.badResponses.filter((x) => !/favicon/.test(x));
+  if (c.fail503) step(`故障注入：${c.fail503.match} 回 503 共 ${c.fail503.times} 次，之後自動重新載入並進入遊戲`, injected === c.fail503.times && r.steps.every((x) => x.ok || /資源沒有/.test(x.name)), { injected });
+  // 只排除「本測試自己注入」的 503，其餘 4xx／5xx 照常算失敗
+  let skip = injected;
+  const bad = log.badResponses.filter((x) => !/favicon/.test(x) && !(skip > 0 && x.startsWith("503 ") && c.fail503 && x.includes(c.fail503.match) && skip--));
   step("資源沒有 4xx／5xx、沒有失敗的請求", bad.length === 0 && log.requestFailed.length === 0, { bad: bad.slice(0, 5), failed: log.requestFailed.slice(0, 5) });
   if (!r.ok) {
     fail++;
