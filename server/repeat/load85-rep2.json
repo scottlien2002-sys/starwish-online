@@ -1,0 +1,176 @@
+{
+  "note": "CI／本機伺服器數據，不是 iPhone 實機結果（iPhone 畫面效能由實機測試填寫）",
+  "limits": {
+    "tickAvgMs": 10,
+    "tickMaxMs": 50,
+    "maxCorrectionCm": 200,
+    "positionMaxCm": 5
+  },
+  "env": {
+    "node": "v22.23.5",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 4,
+    "memGB": 15.6,
+    "ci": true
+  },
+  "crashed": false,
+  "scenarios": [
+    {
+      "players": 20,
+      "durationS": 20,
+      "joinMs": 1333,
+      "onlineAtStart": 20,
+      "onlineAtEnd": 20,
+      "notOnline": [],
+      "laggedBots": 4,
+      "server": {
+        "cpuPctAvg": 8.1,
+        "cpuPctMax": 13.6,
+        "rssMBMax": 153,
+        "rssGrowthMB": 5,
+        "heapGrowthMB": 2,
+        "heapMBMax": 37,
+        "tickAvgMs": 1.39,
+        "tickMaxMs": 4.804,
+        "bytesOutPerSecAvg": 377287,
+        "bytesInPerSecAvg": 23050,
+        "msgsOutPerSecAvg": 442,
+        "bytesOutPerPlayerPerSec": 18864
+      },
+      "clients": {
+        "cmdsOk": 95,
+        "cmdErrors": {
+          "no_combat_here": 17,
+          "out_of_range": 16,
+          "busy": 9,
+          "target_dead": 1
+        },
+        "castsSeen": 95,
+        "displacements": 38,
+        "reconnects": 8,
+        "drops": 8,
+        "maxCorrectionCm": 49,
+        "snapCorrections": 0,
+        "duplicateEvents": 0,
+        "positionPairs": 262,
+        "positionMaxCm": 0,
+        "positionMovingAtStop": [
+          {
+            "lastDisp": {
+              "s": "whirlwind",
+              "md": 1517
+            },
+            "dispEndsInMs": 308,
+            "lastSkillMsAgo": 1473
+          }
+        ],
+        "positionPairsSettled": 16,
+        "positionMaxCmSettled": 0,
+        "positionSettleMs": 1206,
+        "positionUnsettled": 0,
+        "positionDiag": []
+      },
+      "junk": {
+        "sent": 195,
+        "reopened": 4
+      },
+      "boss": null,
+      "duplicates": {
+        "hits": 0,
+        "dies": 0,
+        "exp": 0,
+        "hitsSeen": 590,
+        "diesSeen": 162,
+        "expEvents": 14
+      },
+      "internal": {
+        "first": {
+          "pending": 4,
+          "locks": 1,
+          "resolvedCasts": 0,
+          "events": 1,
+          "loot": 0,
+          "bossActive": 0,
+          "bossLog": 0,
+          "hitAudit": 0,
+          "threat": 0,
+          "dmgBy": 0,
+          "buffs": 0,
+          "srv_conns": 21,
+          "srv_live": 21,
+          "srv_rooms": 2,
+          "srv_ledger": 1,
+          "srv_slowTicks": 0,
+          "srv_gcLog": 3
+        },
+        "last": {
+          "pending": 0,
+          "locks": 0,
+          "resolvedCasts": 0,
+          "events": 0,
+          "loot": 16,
+          "bossActive": 0,
+          "bossLog": 0,
+          "hitAudit": 36,
+          "threat": 0,
+          "dmgBy": 0,
+          "buffs": 0,
+          "srv_conns": 20,
+          "srv_live": 22,
+          "srv_rooms": 2,
+          "srv_ledger": 138,
+          "srv_slowTicks": 0,
+          "srv_gcLog": 24
+        },
+        "killsSettled": 10,
+        "duplicateKillsBlocked": 0,
+        "duplicateHitsBlocked": 0,
+        "afterGrace": {
+          "pending": 0,
+          "locks": 0,
+          "resolvedCasts": 0,
+          "events": 0,
+          "loot": 16,
+          "bossActive": 0,
+          "bossLog": 0,
+          "hitAudit": 36,
+          "threat": 0,
+          "dmgBy": 0,
+          "buffs": 0,
+          "srv_conns": 0,
+          "srv_live": 0,
+          "srv_rooms": 2,
+          "srv_ledger": 138,
+          "srv_slowTicks": 0,
+          "srv_gcLog": 26
+        },
+        "leakOk": true,
+        "boundedOk": true,
+        "junkSessions": 4
+      },
+      "reach": {
+        "blocked": {},
+        "attacksAccepted": 95,
+        "hitsResolved": 36,
+        "areaClamped": 0
+      },
+      "slowTicks": [],
+      "loopDelayMs": {
+        "p50": 10.1,
+        "p99": 11.8,
+        "max": 21.2
+      },
+      "gcRecent": {
+        "count": 24,
+        "maxMs": 1.4,
+        "totalMs": 16
+      },
+      "finalStats": {
+        "badMessages": 195,
+        "kicked": 3
+      },
+      "samples": 19,
+      "pass": true
+    }
+  ]
+}
