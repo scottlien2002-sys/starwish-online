@@ -107,6 +107,33 @@ jobs:
           done
           exit 1
 
+      - name: Public entry gate (real public URL; Stage 8.8 previews)
+        # Stage 8.8-P2-R1（2026-12-04 使用者要求）：部署成功不等於能玩 → 實際開啟剛發布的公開網址，
+        # 單機＋多人（Render 測試伺服器）、WebKit iPhone 模擬（直向／橫向）與 Chromium：進入可操作、移動、攻擊、換地圖，
+        # 沒有未捕捉例外、未處理 Promise、WebGL context lost、資源 4xx/5xx。CI 與 iPhone 模擬都不是 iPhone 實機。
+        id: entrygate
+        if: startsWith(github.ref, 'refs/heads/feature/render-stage88')
+        continue-on-error: true
+        run: |
+          DIR="preview-${GITHUB_REF_NAME#feature/render-}"
+          BASE="https://scottlien2002-sys.github.io/starwish-online"
+          for i in $(seq 1 60); do
+            C=$(curl -fsS "$BASE/$DIR/preview.json?t=$(date +%s)" 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).commit)}catch{console.log("")}})')
+            [ "$C" = "$GITHUB_SHA" ] && break
+            sleep 10
+          done
+          [ "$C" = "$GITHUB_SHA" ] || { echo "::error::公開網址 /$DIR/ 10 分鐘內沒有更新到 ${GITHUB_SHA::7}"; exit 1; }
+          cat > /tmp/entry-cases.json <<EOF
+          [
+            { "id": "sp-high-iphone-land", "path": "$DIR", "quality": "high", "mp": false, "browser": "webkit", "device": "iphone-land", "save": "new+existing", "travel": true },
+            { "id": "mp-high-iphone-land", "path": "$DIR", "quality": "high", "mp": true, "browser": "webkit", "device": "iphone-land", "save": "new+existing", "travel": true },
+            { "id": "mp-high-iphone-port", "path": "$DIR", "quality": "high", "mp": true, "browser": "webkit", "device": "iphone-port", "save": "new" },
+            { "id": "mp-medium-iphone-land", "path": "$DIR", "quality": "medium", "mp": true, "browser": "webkit", "device": "iphone-land", "save": "new" },
+            { "id": "mp-high-chromium", "path": "$DIR", "quality": "high", "mp": true, "browser": "chromium", "device": "mobile-land", "save": "new+existing", "travel": true }
+          ]
+          EOF
+          node tests/e2e/run-public-entry-diag.mjs "$PWD/test-results/public-entry" /tmp/entry-cases.json
+
       - name: HUD layout test (WebKit)
         id: hud
         continue-on-error: true
@@ -122,7 +149,7 @@ jobs:
           mkdir -p dist/ci-report
           cp -r test-results/. dist/ci-report/ 2>/dev/null || true
           cat > dist/ci-report/summary.json <<EOF
-          {"commit":"${GITHUB_SHA}","runId":"${GITHUB_RUN_ID}","hud":"${{ steps.hud.outcome }}","e2e":"${{ steps.e2e.outcome }}","mapE2e":"${{ steps.mape2e.outcome }}","builtAt":"$(date -u +%FT%TZ)"}
+          {"commit":"${GITHUB_SHA}","runId":"${GITHUB_RUN_ID}","hud":"${{ steps.hud.outcome }}","e2e":"${{ steps.e2e.outcome }}","mapE2e":"${{ steps.mape2e.outcome }}","publicEntry":"${{ steps.entrygate.outcome }}","builtAt":"$(date -u +%FT%TZ)"}
           EOF
           cp package-lock.json dist/ci-report/package-lock.json
 
@@ -143,7 +170,7 @@ jobs:
           git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages
 
       - name: Fail job if browser tests failed
-        if: steps.hud.outcome == 'failure' || steps.e2e.outcome == 'failure' || steps.mape2e.outcome == 'failure' || steps.playe2e.outcome == 'failure' || steps.villagee2e.outcome == 'failure'
+        if: steps.entrygate.outcome == 'failure' || steps.hud.outcome == 'failure' || steps.e2e.outcome == 'failure' || steps.mape2e.outcome == 'failure' || steps.playe2e.outcome == 'failure' || steps.villagee2e.outcome == 'failure'
         run: |
           echo "瀏覽器測試未通過，詳見網站 ci-report/ 或上方記錄"
           exit 1
