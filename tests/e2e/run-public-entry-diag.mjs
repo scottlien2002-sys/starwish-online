@@ -163,7 +163,12 @@ async function mpTravel(page, c, step, url) {
   if (!f) { await page.screenshot({ path: `${outDir}${c.id}_stuck_field.png` }).catch(() => {}); return; }
   const fh = await reloadAs(url, "starsprout");
   step(`多人：在原野以本組畫質（${c.quality}${c.extra ?? ""}）重新整理 → 直接進原野`, fh, await mst(page));
-  if (fh) await wildChecks(page, c, "原野", step);
+  if (fh) await wildChecks(page, c, "原野", step).catch(async (e) => {
+    // 檢查進行中頁面換掉（已知：原野重新整理後偶發被送回村莊，交接 D）→ 記錄證據，算失敗
+    await page.waitForTimeout(5000);
+    step("原野：重新整理後的檢查途中頁面被換掉（沒有停在原野）", false, { error: String(e).slice(0, 160), after: await mst(page), href: page.url().replace(/server=[^&]*/, "server=…") });
+    await page.screenshot({ path: `${outDir}${c.id}_bounce.png` }).catch(() => {});
+  });
   if (!c.junkyard) return;
   await reloadAs(low, "starsprout");
   // 原野北端傳送門 → 垃圾場

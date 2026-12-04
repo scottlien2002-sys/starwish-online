@@ -1,7 +1,7 @@
 import "./style.css";
 import { Game } from "./game/Game.ts";
 import { bootWaitStatus } from "./ui/bootWait.ts";
-import { LOAD_RETRY_MAX, isChunkLoadError, nextRetry, readRetry, reloadForRetry, writeRetry } from "./ui/loadRetry.ts";
+import { LOAD_RETRY_MAX, isChunkLoadError, nextRetry, readRetry, reloadForRetry, revalidateChunks, writeRetry } from "./ui/loadRetry.ts";
 
 const status = document.getElementById("boot-status");
 const boot = document.getElementById("boot-screen");
@@ -15,7 +15,11 @@ function fail(message: string): void {
       const wait = n === 1 ? 1500 : 4000;
       if (status) status.textContent = `遊戲資料下載失敗（網路或主機暫時錯誤），${Math.round(wait / 1000)} 秒後自動重新載入（第 ${n}／${LOAD_RETRY_MAX} 次）…`;
       console.warn("[load-retry]", n, message);
-      window.setTimeout(() => reloadForRetry(), wait);
+      const t0 = Date.now();
+      void revalidateChunks(message).then((n) => {
+        console.warn("[load-retry] revalidated", n, "chunks in", Date.now() - t0, "ms");
+        window.setTimeout(() => reloadForRetry(), Math.max(0, wait - (Date.now() - t0)));
+      });
       return;
     }
   }
@@ -29,7 +33,8 @@ function fail(message: string): void {
       b.style.cssText = "display:block;margin:14px auto 0;padding:10px 22px;border:0;border-radius:12px;background:#e8c46e;font-weight:700;font-size:16px";
       b.onclick = () => {
         writeRetry(0, Date.now());
-        reloadForRetry();
+        b.disabled = true;
+        void revalidateChunks(message).then(() => reloadForRetry());
       };
       status.after(b);
     }

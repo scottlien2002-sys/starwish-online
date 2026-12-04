@@ -7,7 +7,10 @@
  *   - 最多自動重試 2 次（1.5 秒、4 秒後）；2 分鐘內的失敗累計，避免無限重整
  *   - 重試網址移除 &newgame=1，避免重新整理時又清掉剛建立的存檔
  *   - 用「重新整理」（location.reload），不用一般跳轉：WebKit 模擬實測（run 47315695176）一般跳轉會沿用
- *     記憶體快取裡的失敗結果，503 只發生 1 次也會連續失敗；重新整理會要求瀏覽器重新驗證子資源
+ *     記憶體快取裡的失敗結果，503 只發生 1 次也會連續失敗
+ *   - 第 2 輪實測（run 47329980067）：WebKit 連 location.reload 也沿用失敗結果、不重新下載。
+ *     所以重新整理前先用 fetch 重新驗證這一頁載過的程式分塊（cache:"no-cache"：正常的分塊只回 304，
+ *     失敗的那個重新下載），把記憶體快取裡失敗的那筆換掉
  *   - 超過次數：保留錯誤訊息並顯示「重新載入」按鈕
  * 只處理「下載程式失敗」這一類錯誤；其他錯誤照原樣顯示。
  */
@@ -57,4 +60,45 @@ export function reloadForRetry(): void {
     // 換不了網址也照樣重新整理
   }
   location.reload();
+}
+
+/** 錯誤訊息裡的分塊網址（Chrome／Firefox 會附；Safari 不附） */
+export function chunkUrlFromMessage(msg: string): string | null {
+  const m = /(https?:\/\/\S+?\.js)\b/.exec(msg);
+  return m ? m[1] : null;
+}
+
+/** 要重新驗證的分塊：訊息有網址就只驗那個；否則用這一頁載過的同站 assets/*.js（Resource Timing） */
+export function chunkCandidates(msg: string, resourceNames: string[], origin: string): string[] {
+  const one = chunkUrlFromMessage(msg);
+  if (one) return [one];
+  const out = new Set<string>();
+  for (const n of resourceNames) {
+    if (n.startsWith(origin) && /\/assets\/[^/?#]+\.js(\?|#|$)/.test(n)) out.add(n);
+  }
+  return [...out];
+}
+
+/** 重新驗證分塊（同時最多 8 個、最多等 8 秒）；回傳嘗試的數量 */
+export async function revalidateChunks(msg: string): Promise<number> {
+  let names: string[] = [];
+  try {
+    names = performance.getEntriesByType("resource").map((e) => e.name);
+  } catch {
+    names = [];
+  }
+  const urls = chunkCandidates(msg, names, location.origin);
+  let i = 0;
+  const worker = async (): Promise<void> => {
+    while (i < urls.length) {
+      const u = urls[i++];
+      try {
+        await fetch(u, { cache: "no-cache", credentials: "same-origin" });
+      } catch {
+        // 這次也失敗就算了，重新整理後會再試一次
+      }
+    }
+  };
+  await Promise.race([Promise.all(Array.from({ length: 8 }, worker)), new Promise((r) => setTimeout(r, 8000))]);
+  return urls.length;
 }

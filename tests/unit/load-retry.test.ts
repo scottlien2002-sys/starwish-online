@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { LOAD_RETRY_MAX, LOAD_RETRY_WINDOW_MS, isChunkLoadError, nextRetry, retryUrl } from "../../src/ui/loadRetry.ts";
+import { LOAD_RETRY_MAX, LOAD_RETRY_WINDOW_MS, chunkCandidates, isChunkLoadError, nextRetry, retryUrl } from "../../src/ui/loadRetry.ts";
 
 test("8.8-P2-R1 分塊下載失敗：辨識三種瀏覽器的訊息，其他錯誤不當成下載失敗", () => {
   assert.equal(isChunkLoadError("星願物語載入失敗：Failed to fetch dynamically imported module: https://x/assets/StarsproutVegetation-CzHhJmw4.js"), true);
@@ -21,4 +21,19 @@ test("8.8-P2-R1 重試網址：移除 newgame，其他參數保留", () => {
   const u = retryUrl("https://a.b/starwish-online/preview-stage88-p2r1/?play=world&quality=high&newgame=1&mp=1&server=wss://s/ws");
   assert.ok(!u.includes("newgame"));
   assert.ok(u.includes("quality=high") && u.includes("mp=1") && u.includes("play=world"));
+});
+
+test("8.8-P2-R1 重新驗證的分塊：訊息有網址只驗那個；Safari 沒網址就用本頁載過的同站 assets/*.js", () => {
+  const o = "https://a.github.io";
+  const one = chunkCandidates("Failed to fetch dynamically imported module: https://a.github.io/s/preview-x/assets/StarsproutVegetation-CzHhJmw4.js", [], o);
+  assert.deepEqual(one, ["https://a.github.io/s/preview-x/assets/StarsproutVegetation-CzHhJmw4.js"]);
+  const many = chunkCandidates("Importing a module script failed.", [
+    "https://a.github.io/s/preview-x/assets/core-B.js",
+    "https://a.github.io/s/preview-x/assets/core-B.js",
+    "https://a.github.io/s/preview-x/assets/env_hq.glb",
+    "https://a.github.io/s/preview-x/assets/sub/x.js",
+    "https://cdn.other.com/assets/y.js",
+    "https://a.github.io/s/preview-x/index.html",
+  ], o);
+  assert.deepEqual(many, ["https://a.github.io/s/preview-x/assets/core-B.js"]);
 });
