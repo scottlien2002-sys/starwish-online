@@ -6,6 +6,7 @@ import {
   Mesh,
   type BaseTexture,
   Color3,
+  Color4,
   DirectionalLight,
   HemisphericLight,
   type Material,
@@ -14,6 +15,7 @@ import {
   RenderTargetTexture,
   Scene,
   SceneLoader,
+  StandardMaterial,
   ShadowGenerator,
   type TransformNode,
   Vector3,
@@ -139,6 +141,12 @@ export interface C10bLabApi {
   shadowState(): { renders: number; frozenAt: number | null; refreshRate: number; mapSize: number; contact: boolean; pcf: boolean; filteringQuality: number; casters: number; lastFrameShadowDraws: number; counter: boolean; mode: string };
   /** 效能分析：開關各項目各量一格 Draw Calls（只量測，不改畫面；量完恢復） */
   breakdown(): Promise<Record<string, unknown>>;
+  /**
+   * 徽記幾何量測（自動測試用，Claude C）：只顯示指定性別的徽記網格（男 tabard_star、女 overskirt_emblem），
+   * 用不受光照影響的純色（洋紅）畫在黑底上，其他網格、天空、地面都隱藏；off 恢復原狀。
+   * 需要未合併材質的網格（網址不要加 p2=1，合併後徽記與金邊是同一個網格）。回傳找到的徽記網格數。
+   */
+  emblemMask(on: boolean, gender?: C10bGender): number;
 }
 
 declare global {
@@ -656,6 +664,9 @@ export async function startNoviceC10bLab(canvas: HTMLCanvasElement, hudRoot: HTM
     r.timeline.map((w) => `\n   ${w.t0}s｜${w.fps}｜${w.cpuAvg}/${w.cpuP95}｜${w.gpuAvg ?? "-"}｜${w.le20}/${w.le37}/${w.le54}/${w.gt54}`).join("") +
     (r.contextLost ? `\n  ⚠ 測試中 WebGL Context Lost ×${r.contextLost}` : "");
 
+  // 徽記幾何量測（emblemMask）用的暫存狀態
+  let maskSaved: { meshes: [AbstractMesh, boolean, Material | null][]; clear: Color4 } | null = null;
+  let maskMat: StandardMaterial | null = null;
   const api: C10bLabApi = {
     ready: false,
     get lod() {
@@ -785,6 +796,37 @@ export async function startNoviceC10bLab(canvas: HTMLCanvasElement, hudRoot: HTM
       counter: !!drawCounter,
       mode: c10pShadowMode(opts),
     }),
+    emblemMask: (on, gender) => {
+      if (maskSaved) {
+        for (const [m, vis, mat] of maskSaved.meshes) {
+          m.isVisible = vis;
+          m.material = mat;
+        }
+        scene.clearColor = maskSaved.clear;
+        maskSaved = null;
+      }
+      if (!on) return 0;
+      const re = gender === "female" ? /overskirt_emblem/ : gender === "male" ? /tabard_star/ : /tabard_star|overskirt_emblem/;
+      maskMat ??= (() => {
+        const m = new StandardMaterial("c10bEmblemMask", scene);
+        m.disableLighting = true;
+        m.emissiveColor = new Color3(1, 0, 1);
+        m.backFaceCulling = false;
+        m.fogEnabled = false;
+        return m;
+      })();
+      maskSaved = { meshes: scene.meshes.map((m) => [m, m.isVisible, m.material] as [AbstractMesh, boolean, Material | null]), clear: scene.clearColor.clone() };
+      let found = 0;
+      for (const m of scene.meshes) {
+        if (re.test(m.name) && m.getTotalVertices() > 0) {
+          m.material = maskMat;
+          m.isVisible = true;
+          found++;
+        } else m.isVisible = false;
+      }
+      scene.clearColor = new Color4(0, 0, 0, 1);
+      return found;
+    },
     breakdown: async () => {
       const frame = (): Promise<void> => new Promise((r) => scene.onAfterRenderObservable.addOnce(() => r()));
       const measure = async (): Promise<{ draws: number; tris: number }> => {
