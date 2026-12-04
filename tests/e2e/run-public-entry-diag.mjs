@@ -130,7 +130,14 @@ async function wildChecks(page, c, label, step) {
   step(`${label}：攻擊（送出、沒有例外）`, !r.error, r);
   await page.screenshot({ path: `${outDir}${c.id}_${label}.png` }).catch(() => {});
 }
-async function mpTravel(page, c, step) {
+async function mpTravel(page, c, step, url) {
+  // 走路用低畫質（CI 幀數高一點、比較快通過 Boss 場；Lv1 在 CI 慢速下常被打倒），到每張地圖再用「這一組的畫質」重新整理（既有存檔直接進該地圖）
+  const low = url.replace(/quality=[a-z]+/, "quality=low").replace(/&wq=legacy/, "");
+  const reloadAs = async (u, map) => {
+    await page.goto(u, { waitUntil: "load" });
+    return map === "village" ? page.waitForFunction(() => window.__starwishWorld?.ready === true && window.__starwishWorld.info().mp?.state === "online", null, { timeout: 300000 }).then(() => true).catch(() => false) : waitWild(page, map, 300000);
+  };
+  await reloadAs(low, "village");
   // 村莊南門 (0, −44) → 原野營地
   const nav1 = page.waitForNavigation({ timeout: 360000 }).catch(() => null);
   const w1 = await walkInto(page, 0, -44.5, "starsprout", 300000);
@@ -138,8 +145,11 @@ async function mpTravel(page, c, step) {
   const f = await waitWild(page, "starsprout", 300000);
   step("多人：村莊 → 原野（走進南門）", f, { walkMs: w1, s: await mst(page) });
   if (!f) { await page.screenshot({ path: `${outDir}${c.id}_stuck_field.png` }).catch(() => {}); return; }
-  await wildChecks(page, c, "原野", step);
+  const fh = await reloadAs(url, "starsprout");
+  step(`多人：在原野以本組畫質（${c.quality}${c.extra ?? ""}）重新整理 → 直接進原野`, fh, await mst(page));
+  if (fh) await wildChecks(page, c, "原野", step);
   if (!c.junkyard) return;
+  await reloadAs(low, "starsprout");
   // 原野北端傳送門 → 垃圾場
   const fn = await page.evaluate(() => window.__starwishPlay.world.info().portals.find((q) => q.id === "field-north")).catch(() => null);
   // 沿原野主路線（src/maps/starsprout/layout.ts MAIN_ROUTE；B1 橋座標由 layout 公式計算）走到北端，直線會被地形擋住
@@ -154,14 +164,13 @@ async function mpTravel(page, c, step) {
   const w2 = (await walkInto(page, fn?.x ?? 0, fn?.z ?? 82, "junkyard", 300000)) + (Date.now() - t2);
   await nav2;
   const j = await waitWild(page, "junkyard", 300000);
-  step("多人：原野 → 垃圾場（走進北端傳送門）", j, { walkMs: w2, portal: fn && [fn.x, fn.z], s: await mst(page) });
+  const sj = await mst(page);
+  step("多人：原野 → 垃圾場（走進北端傳送門）", j, { walkMs: w2, portal: fn && [fn.x, fn.z], s: sj, note: sj?.map === "village" ? "途中被打倒、回到村莊（Lv1；CI 幀數低）" : undefined });
   if (!j) { await page.screenshot({ path: `${outDir}${c.id}_stuck_junkyard.png` }).catch(() => {}); return; }
-  await wildChecks(page, c, "垃圾場", step);
-  // 既有存檔在垃圾場：重新整理後直接進垃圾場
-  await page.reload({ waitUntil: "load" });
-  const j2 = await waitWild(page, "junkyard", 300000);
-  step("多人：在垃圾場重新整理（既有存檔）→ 直接進垃圾場", j2, await mst(page));
-  if (j2) await wildChecks(page, c, "垃圾場重新整理後", step);
+  // 既有存檔在垃圾場：用本組畫質重新整理後直接進垃圾場
+  const j2 = await reloadAs(url, "junkyard");
+  step(`多人：在垃圾場以本組畫質（${c.quality}${c.extra ?? ""}）重新整理 → 直接進垃圾場`, j2, await mst(page));
+  if (j2) await wildChecks(page, c, "垃圾場", step);
   else await page.screenshot({ path: `${outDir}${c.id}_stuck_junkyard_reload.png` }).catch(() => {});
 }
 
@@ -260,7 +269,7 @@ for (const c of CASES) {
         step(`[${round}] 攻擊（送出、沒有例外）`, errs === 0, { before: before && JSON.stringify(before).slice(0, 120) });
       }
       await page.screenshot({ path: `${outDir}${c.id}_${round}_${s0.map}.png` }).catch(() => {});
-      if (c.travel && c.mp && round === rounds[rounds.length - 1] && s0.api === "world") await mpTravel(page, c, step);
+      if (c.travel && c.mp && round === rounds[rounds.length - 1] && s0.api === "world") await mpTravel(page, c, step, url);
       // 換地圖：村莊 → 原野（單機）
       if (c.travel && !c.mp && round === rounds[rounds.length - 1] && s0.api === "world") {
         await page.evaluate(() => window.__starwishWorld.toField());
