@@ -1,0 +1,89 @@
+name: C P2-R1 pet & emblem regression (Claude C)
+
+# Claude C：Stage 8.8-P2-R1 寵物跟隨／徽記回歸修復的驗證。只在 fix/c-p2r1-** 分支執行；不部署、不碰 gh-pages。
+# 測試結果（含截圖）推到 results/c-p2r1-<run> 分支。
+# commit 訊息含 [full] 時另外跑完整的舊版 E2E（run-e2e.mjs，Chromium＋WebKit，約 1 小時）。
+on:
+  push:
+    branches: ["fix/c-p2r1-**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: c-p2r1-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  regress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Typecheck
+        id: typecheck
+        continue-on-error: true
+        run: npm run typecheck
+      - name: Unit tests
+        id: unit
+        continue-on-error: true
+        run: npm test
+      - name: Build
+        id: build
+        run: npm run build
+      - name: Install test browsers
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Stage 5.6 play E2E (WebKit) — the failing CI step
+        id: play
+        continue-on-error: true
+        run: |
+          mkdir -p test-results/c-p2r1
+          node tests/e2e/run-play-e2e.mjs dist webkit 2>&1 | tee test-results/c-p2r1/play-e2e.txt; exit ${PIPESTATUS[0]}
+
+      - name: Pet follow spec E2E (real game, Chromium + WebKit)
+        id: petspec
+        continue-on-error: true
+        run: node tests/e2e/run-pet-follow-spec-e2e.mjs dist chromium,webkit 2>&1 | tee test-results/c-p2r1/pet-follow-spec.txt; exit ${PIPESTATUS[0]}
+
+      - name: Emblem diagnosis (sky now vs skyflip=0, geometric mask)
+        id: embdiag
+        continue-on-error: true
+        run: node tests/e2e/c-p2r1/emblem-diag.mjs dist webkit,chromium 2>&1 | tee test-results/c-p2r1/emblem-diag.txt; exit ${PIPESTATUS[0]}
+
+      - name: Pet lab E2E (round 11 pets + monster memory)
+        id: r11
+        continue-on-error: true
+        run: node tests/e2e/run-r11-e2e.mjs dist chromium,webkit 2>&1 | tee test-results/c-p2r1/r11.txt; exit ${PIPESTATUS[0]}
+
+      - name: Full legacy E2E (run-e2e.mjs) [full]
+        id: full
+        if: contains(github.event.head_commit.message, '[full]')
+        continue-on-error: true
+        run: node tests/e2e/run-e2e.mjs dist chromium,webkit 2>&1 | tee test-results/c-p2r1/run-e2e.txt; exit ${PIPESTATUS[0]}
+
+      - name: Push results to results/c-p2r1-<run>
+        if: always()
+        run: |
+          mkdir -p /tmp/res && cp -r test-results/. /tmp/res/ 2>/dev/null || true
+          # 舊版 E2E 的大量截圖不推（只推 JSON／文字與 C 的診斷截圖）
+          find /tmp/res -path '*/c-p2r1/*' -prune -o -name '*.png' -print | xargs -r rm -f
+          cat > /tmp/res/outcome.json <<EOF
+          {"commit":"${GITHUB_SHA}","run":"${GITHUB_RUN_ID}","typecheck":"${{ steps.typecheck.outcome }}","unit":"${{ steps.unit.outcome }}","build":"${{ steps.build.outcome }}","play":"${{ steps.play.outcome }}","petSpec":"${{ steps.petspec.outcome }}","emblemDiag":"${{ steps.embdiag.outcome }}","r11":"${{ steps.r11.outcome }}","full":"${{ steps.full.outcome }}"}
+          EOF
+          cd /tmp/res
+          git init -q -b "results/c-p2r1-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "C P2-R1 regression results ${GITHUB_SHA::8} run ${GITHUB_RUN_ID}"
+          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/results/c-p2r1-${GITHUB_RUN_ID}"
+
+      - name: Fail if checks failed
+        if: steps.typecheck.outcome != 'success' || steps.unit.outcome != 'success' || steps.play.outcome != 'success' || steps.petspec.outcome != 'success' || steps.embdiag.outcome != 'success' || steps.r11.outcome != 'success' || steps.full.outcome == 'failure'
+        run: exit 1

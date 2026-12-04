@@ -68,7 +68,16 @@ for (const name of browsers) {
       await frames(6);
       const i0 = await info();
       run.results.start = i0;
-      check(`${g} ${lod}：${VER} GLB、6 隻星露啵啵、寵物＝測試設定`, i0.file === `novice_${VER}_${g}_${lod}.glb` && i0.monsters.length === 6 && i0.pets.enabled && i0.pets.mode === "preview", { file: i0.file, monsters: i0.monsters.length, pets: i0.pets });
+      // Stage 7.3 起原野另外有 M002～M007 骨骼動畫怪物（manifest 有交付才出現），所以「6 隻星露啵啵」要只數星露啵啵；
+      // 其他怪物的總數必須等於原野狀態表 fieldMonsters 交付的數量（不放寬：兩邊都要完全相等）
+      const monCount = (inf) => {
+        const bobo = inf.monsters.filter((m) => m.kind === "star_dew_bobo").length;
+        const rigged = inf.monsters.length - bobo;
+        const delivered = (inf.fieldMonsters ?? []).reduce((a, f) => a + (f.count ?? 0), 0);
+        return { bobo, rigged, delivered, total: inf.monsters.length, ok: bobo === 6 && rigged === delivered };
+      };
+      const mc0 = monCount(i0);
+      check(`${g} ${lod}：${VER} GLB、6 隻星露啵啵、寵物＝測試設定`, i0.file === `novice_${VER}_${g}_${lod}.glb` && mc0.ok && i0.pets.enabled && i0.pets.mode === "preview", { file: i0.file, monsters: mc0, pets: i0.pets });
       check("預設渲染：P3-2（無 HDR 管線）＋腳下柔邊陰影", i0.render.p3 && !i0.render.pipeline && i0.render.charShadow === "blob", i0.render);
       await shot("spawn");
 
@@ -198,7 +207,8 @@ for (const name of browsers) {
         const ok3 = await open("&pets=official");
         await frames(4);
         const oi = ok3 ? await info() : null;
-        check("&pets=official：缺正式數值 → 寵物停用並提示、遊戲照常", ok3 && oi.pets.enabled === false && /掉落率/.test(oi.pets.reason) && oi.monsters.length === 6, oi?.pets);
+        const mc3 = oi ? monCount(oi) : null;
+        check("&pets=official：缺正式數值 → 寵物停用並提示、遊戲照常", ok3 && oi.pets.enabled === false && /掉落率/.test(oi.pets.reason) && mc3.ok, { pets: oi?.pets, monsters: mc3 });
         // 角色即時陰影選項
         const ok4 = await open("&charshadow=realtime");
         await frames(6);

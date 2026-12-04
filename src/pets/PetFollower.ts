@@ -229,6 +229,11 @@ export class PetFollower {
     for (const w of this.parts.wings) w.rotation.z = (w.metadata as { side: number }).side * flap;
   }
 
+  /** 寵物目前面向（弧度，與角色 yaw 同一座標；沒有裝備時 NaN；測試用，唯讀） */
+  get facingYaw(): number {
+    return this.parts ? this.parts.root.rotation.y : Number.NaN;
+  }
+
   /** 寵物外緣到頭部外緣的水平間距（公尺；測試用） */
   get headGap(): number {
     if (!this.parts) return Number.NaN;

@@ -150,7 +150,7 @@ export interface PlayApi {
     monsterDetail: { on: boolean; near: number; mid: number; far: number; hidden: number; offscreen: number };
     /** Stage 7.3：戰鬥特效計數 */
     combatFx: { tier: string; hitFx: number; numbers: number; hurt: number; respawnFx: number; damageShown: number; knockbacks: number; knockSkipped: number } | null;
-    pets: { enabled: boolean; mode: string; reason: string; items: Record<ItemId, number>; count: number; equipped: number | null; followerVisible: boolean; followerDist: number };
+    pets: { enabled: boolean; mode: string; reason: string; items: Record<ItemId, number>; count: number; equipped: number | null; followerVisible: boolean; followerDist: number; follower: { gap: number; facing: number; playerYaw: number; pos: [number, number, number]; head: [number, number, number]; player: [number, number, number] } };
     render: { p3: boolean; pipeline: boolean; charShadow: CharShadowMode; drawCalls: number; fps: number; contextLost: number; triangles: number; veg: ReturnType<VegetationView["stats"]> | null };
   };
   setMove(x: number, y: number): void;
@@ -2340,6 +2340,8 @@ class StarsproutGame {
             equipped: eq?.id ?? null,
             followerVisible: self.follower.visible,
             followerDist: Math.hypot(fp.x - head.x, fp.y - head.y, fp.z - head.z),
+            // 寵物跟隨規格檢查用（Claude C，只讀）：頭部外緣間距、寵物面向、角色面向、位置
+            follower: { gap: self.follower.headGap, facing: self.follower.facingYaw, playerYaw: self.yaw, pos: [fp.x, fp.y, fp.z], head: [head.x, head.y, head.z], player: [self.pos.x, self.pos.y, self.pos.z] },
           },
           render: { p3: self.p3, pipeline: self.quality.postProcess, charShadow: self.charShadow, drawCalls: self.perf.drawCalls, fps: self.engine.getFps(), contextLost: self.contextLost, triangles: Math.round(self.scene.getActiveIndices() / 3), veg: self.veg?.stats() ?? null },
         };
