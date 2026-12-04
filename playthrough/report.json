@@ -1,0 +1,1565 @@
+{
+  "startedAt": "2026-12-04T09:23:46.419Z",
+  "note": "CI 軟體繪製（不是 iPhone）；FPS 不列入判定",
+  "runs": [
+    {
+      "browser": "chromium",
+      "gender": "male",
+      "checks": {
+        "創角：名稱、性別、髮型、髮色寫進存檔；職業＝初心者": {
+          "ok": true,
+          "detail": {
+            "map": "village",
+            "gender": "male",
+            "name": "小星",
+            "appearance": {
+              "hair": "hair01",
+              "hairColor": "#e08bb5",
+              "weapon": "sword"
+            },
+            "pos": [
+              0,
+              0,
+              -12.5
+            ],
+            "level": 1,
+            "job": "novice",
+            "hairTinted": 0
+          }
+        },
+        "創角後在星芽村星願之泉旁出生（離泉水中心 < 20 m）": {
+          "ok": true,
+          "detail": {
+            "pos": [
+              0,
+              0,
+              -12.5
+            ]
+          }
+        },
+        "重新整理：不會再創角，名稱、外觀、地圖保留": {
+          "ok": true,
+          "detail": {
+            "noForm": true,
+            "name": "小星"
+          }
+        },
+        "南門 → 星芽原野營地（抵達在傳送陣外）": {
+          "ok": true,
+          "detail": {
+            "x": -56,
+            "z": -64
+          }
+        },
+        "星芽原野：北端傳送門開放、通往星廢垃圾場；營地傳送陣通往星芽村": {
+          "ok": true,
+          "detail": [
+            {
+              "id": "field-camp",
+              "open": true,
+              "to": "village",
+              "x": -56,
+              "z": -68,
+              "dist": 4,
+              "fired": false
+            },
+            {
+              "id": "field-north",
+              "open": true,
+              "to": "junkyard",
+              "x": 0,
+              "z": 82,
+              "dist": 156.37135287513505,
+              "fired": false
+            }
+          ]
+        },
+        "切換地圖：名稱、金幣、背包保留": {
+          "ok": true,
+          "detail": {
+            "name": "小星",
+            "gold": 100,
+            "bag": 0
+          }
+        },
+        "星芽原野天空方向：頭頂是藍色（藍 − 紅 > 40；修正前是粉白）": {
+          "ok": true,
+          "detail": [
+            85,
+            168,
+            242
+          ]
+        },
+        "原野：打倒星露啵啵 3 隻，掉落（道具＋金幣）全部撿起、地上沒有剩下": {
+          "ok": true,
+          "detail": {
+            "kills": 3,
+            "picked": 5,
+            "owned": 7,
+            "gold": 20,
+            "goldPicked": 20,
+            "lootLeft": 0
+          }
+        },
+        "北端傳送門：走進去直接傳送到星廢垃圾場入口北側（不是測試網址）": {
+          "ok": true,
+          "detail": {
+            "pos": {
+              "x": 0,
+              "z": -124
+            },
+            "url": "http://127.0.0.1:34225/?play=world&seed=88"
+          }
+        },
+        "垃圾場：入口傳送陣開放、抵達後啟用但不會自動觸發": {
+          "ok": true,
+          "detail": {
+            "id": "junkyard-entry",
+            "open": true,
+            "to": "starsprout",
+            "x": 0,
+            "z": -134,
+            "dist": 10,
+            "fired": false
+          }
+        },
+        "切換到垃圾場：名稱、等級、經驗、金幣、背包、外觀保留": {
+          "ok": true,
+          "detail": {
+            "level": 1,
+            "gold": 120,
+            "bag": 2,
+            "goldNow": 120,
+            "bagNow": 2
+          }
+        },
+        "星廢垃圾場天空方向：頭頂是藍色（藍 − 紅 > 40）": {
+          "ok": true,
+          "detail": [
+            85,
+            168,
+            242
+          ]
+        },
+        "垃圾場怪物：M008～M014 七種都出現在 B 的出生區（60 隻；C 的模型、預設 HQ＝不減面）": {
+          "ok": true,
+          "detail": {
+            "count": 60,
+            "kinds": {
+              "junk_slime": 13,
+              "tin_soldier": 7,
+              "scrap_hound": 11,
+              "recycle_drone": 14,
+              "junk_giant": 4,
+              "scrap_mantis": 10,
+              "scrap_mech_king": 1
+            },
+            "status": [
+              {
+                "zone": "hills",
+                "zoneName": "hills",
+                "monster": "垃圾史萊姆",
+                "delivered": true,
+                "count": 13,
+                "status": "M008 垃圾史萊姆 V1（測試設定） HQ"
+              },
+              {
+                "zone": "hills",
+                "zoneName": "hills",
+                "monster": "鐵罐機兵",
+                "delivered": true,
+                "count": 7,
+                "status": "M009 鐵罐機兵 V1（測試設定） HQ"
+              },
+              {
+                "zone": "hills",
+                "zoneName": "hills",
+                "monster": "廢材獵犬",
+                "delivered": true,
+                "count": 11,
+                "status": "M010 廢材獵犬 V1（測試設定） HQ"
+              },
+              {
+                "zone": "recycle",
+                "zoneName": "recycle",
+                "monster": "回收無人機",
+                "delivered": true,
+                "count": 14,
+                "status": "M011 回收無人機 V1.1（測試設定） HQ"
+              },
+              {
+                "zone": "recycle",
+                "zoneName": "recycle",
+                "monster": "垃圾堆巨人",
+                "delivered": true,
+                "count": 4,
+                "status": "M012 垃圾堆巨人 V1（測試設定） HQ"
+              },
+              {
+                "zone": "factory",
+                "zoneName": "factory",
+                "monster": "廢鐵鐮螂",
+                "delivered": true,
+                "count": 10,
+                "status": "M013 廢鐵鐮螂 V1（測試設定） HQ"
+              },
+              {
+                "zone": "core",
+                "zoneName": "core",
+                "monster": "廢棄機甲王",
+                "delivered": true,
+                "count": 1,
+                "status": "M014 廢棄機甲王 V1.1（測試設定） HQ"
+              }
+            ]
+          }
+        },
+        "垃圾場怪物：Lv11～20、全部主動攻擊（測試設定數值）": {
+          "ok": true,
+          "detail": {
+            "junk_slime": 11,
+            "tin_soldier": 13,
+            "scrap_hound": 15,
+            "recycle_drone": 16,
+            "junk_giant": 17,
+            "scrap_mantis": 19,
+            "scrap_mech_king": 20
+          }
+        },
+        "垃圾場：同一個角色模型（沒有因換地圖重建成其他版本）": {
+          "ok": true,
+          "detail": {
+            "file": "novice_n75_male_hq.glb"
+          }
+        },
+        "垃圾場：擊敗 M008 垃圾史萊姆，得到經驗 22（D 的測試參數，單機與伺服器相同）": {
+          "ok": true,
+          "detail": {
+            "kills": 1,
+            "expBefore": 36,
+            "levelBefore": 1,
+            "expAfter": 58,
+            "levelAfter": 1,
+            "expGained": 22,
+            "bagBefore": 7,
+            "bagAfter": 7,
+            "picked": 0,
+            "lootLeft": 0
+          }
+        },
+        "垃圾場掉落與多人伺服器一致：不掉落（正式掉落表未定）": {
+          "ok": true,
+          "detail": {
+            "kills": 1,
+            "expBefore": 36,
+            "levelBefore": 1,
+            "expAfter": 58,
+            "levelAfter": 1,
+            "expGained": 22,
+            "bagBefore": 7,
+            "bagAfter": 7,
+            "picked": 0,
+            "lootLeft": 0
+          }
+        },
+        "重新整理（垃圾場）：仍在垃圾場、位置（< 1.5 m）、等級、經驗、HP、名稱保留": {
+          "ok": true,
+          "detail": {
+            "before": {
+              "pos": {
+                "x": 0.8,
+                "z": -123.2
+              },
+              "hp": 70,
+              "level": 1,
+              "exp": 58
+            },
+            "after": {
+              "pos": {
+                "x": 0.8,
+                "z": -123.2
+              },
+              "hp": 70,
+              "level": 1,
+              "exp": 58,
+              "map": "junkyard"
+            }
+          }
+        },
+        "技能冷卻：離開頁面時寫進存檔（冷卻結束的實際時間）": {
+          "ok": true,
+          "detail": {
+            "until": 1796376415926,
+            "castAt": 1796376410863,
+            "cdAtSave": 4
+          }
+        },
+        "垃圾場入口傳送陣 → 星芽原野北端抵達點 (5.5, 80.5)（B world-links-88；在傳送門外、不在 Boss 戰鬥場內）": {
+          "ok": true,
+          "detail": {
+            "x": 5.5,
+            "z": 80.5
+          }
+        },
+        "回到原野：等級、經驗、金幣、背包保留": {
+          "ok": true,
+          "detail": {
+            "level": 1,
+            "exp": 58
+          }
+        },
+        "垃圾場戰死 → 星芽村星願之泉復活（死亡次數 +1）": {
+          "ok": true,
+          "detail": {
+            "death": {
+              "seen": true
+            },
+            "f3": true,
+            "pos": [
+              6.2,
+              0,
+              10.8
+            ],
+            "deaths": 1,
+            "map": "village",
+            "level": 1,
+            "exp": 58,
+            "gold": 120,
+            "name": "小星"
+          }
+        },
+        "復活後：名稱、外觀、等級、經驗、金幣、背包保留（死亡沒有額外懲罰規則）": {
+          "ok": true,
+          "detail": {
+            "vi": {
+              "level": 1,
+              "exp": 58,
+              "gold": 120,
+              "bag": 2
+            },
+            "before": {
+              "level": 1,
+              "exp": 58,
+              "gold": 120,
+              "bag": 2
+            }
+          }
+        },
+        "死亡回村：效能報告標記為倒地回村，記錄載入階段": {
+          "ok": true,
+          "detail": {
+            "arrival": {
+              "reason": "death",
+              "from": "junkyard",
+              "to": "village",
+              "navMs": 824
+            },
+            "loadMs": {
+              "firstFrame": 1275,
+              "playable": 1008,
+              "mapReady": null,
+              "shaderCompile": null,
+              "loaded": null
+            },
+            "marks": {
+              "engine": 823,
+              "firstFrame": 1275,
+              "playable": 1008
+            }
+          }
+        },
+        "連續往返三張地圖 10 次（村莊 → 原野 → 垃圾場 → 原野 → 村莊）：每一段都到正確地圖與抵達點": {
+          "ok": true,
+          "detail": [
+            [
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true
+            ]
+          ]
+        },
+        "往返後：名稱、等級、經驗、金幣、背包、死亡次數不變（沒有重複發獎勵、沒有重建角色）": {
+          "ok": true,
+          "detail": {
+            "snap0": {
+              "level": 1,
+              "exp": 58,
+              "gold": 120,
+              "bag": 2,
+              "name": "小星",
+              "deaths": 1
+            },
+            "last": {
+              "level": 1,
+              "exp": 58,
+              "gold": 120,
+              "bag": 2,
+              "name": "小星",
+              "deaths": 1
+            }
+          }
+        }
+      },
+      "errors": [],
+      "screenshots": [
+        "chromium_01_create.png",
+        "chromium_02_village_spawn.png",
+        "chromium_03_field_north_portal.png",
+        "chromium_04_junkyard_arrive.png",
+        "chromium_05_junkyard_fight.png",
+        "chromium_06_field_from_junkyard.png",
+        "chromium_07_village_respawn.png"
+      ],
+      "results": {
+        "created": {
+          "map": "village",
+          "gender": "male",
+          "name": "小星",
+          "appearance": {
+            "hair": "hair01",
+            "hairColor": "#e08bb5",
+            "weapon": "sword"
+          },
+          "pos": [
+            0,
+            0,
+            -12.5
+          ],
+          "level": 1,
+          "job": "novice",
+          "hairTinted": 0
+        },
+        "sky_field": [
+          85,
+          168,
+          242
+        ],
+        "fieldPickup": {
+          "kills": 3,
+          "picked": 5,
+          "owned": 7,
+          "gold": 20,
+          "goldPicked": 20,
+          "lootLeft": 0
+        },
+        "junkyardArrive": {
+          "pos": {
+            "x": 0,
+            "z": -124
+          },
+          "map": "junkyard",
+          "portals": [
+            {
+              "id": "junkyard-entry",
+              "open": true,
+              "to": "starsprout",
+              "x": 0,
+              "z": -134,
+              "dist": 10,
+              "fired": false
+            }
+          ]
+        },
+        "sky_junkyard": [
+          85,
+          168,
+          242
+        ],
+        "junkyardMonsters": {
+          "count": 60,
+          "kinds": {
+            "junk_slime": 13,
+            "tin_soldier": 7,
+            "scrap_hound": 11,
+            "recycle_drone": 14,
+            "junk_giant": 4,
+            "scrap_mantis": 10,
+            "scrap_mech_king": 1
+          },
+          "status": [
+            {
+              "zone": "hills",
+              "zoneName": "hills",
+              "monster": "垃圾史萊姆",
+              "delivered": true,
+              "count": 13,
+              "status": "M008 垃圾史萊姆 V1（測試設定） HQ"
+            },
+            {
+              "zone": "hills",
+              "zoneName": "hills",
+              "monster": "鐵罐機兵",
+              "delivered": true,
+              "count": 7,
+              "status": "M009 鐵罐機兵 V1（測試設定） HQ"
+            },
+            {
+              "zone": "hills",
+              "zoneName": "hills",
+              "monster": "廢材獵犬",
+              "delivered": true,
+              "count": 11,
+              "status": "M010 廢材獵犬 V1（測試設定） HQ"
+            },
+            {
+              "zone": "recycle",
+              "zoneName": "recycle",
+              "monster": "回收無人機",
+              "delivered": true,
+              "count": 14,
+              "status": "M011 回收無人機 V1.1（測試設定） HQ"
+            },
+            {
+              "zone": "recycle",
+              "zoneName": "recycle",
+              "monster": "垃圾堆巨人",
+              "delivered": true,
+              "count": 4,
+              "status": "M012 垃圾堆巨人 V1（測試設定） HQ"
+            },
+            {
+              "zone": "factory",
+              "zoneName": "factory",
+              "monster": "廢鐵鐮螂",
+              "delivered": true,
+              "count": 10,
+              "status": "M013 廢鐵鐮螂 V1（測試設定） HQ"
+            },
+            {
+              "zone": "core",
+              "zoneName": "core",
+              "monster": "廢棄機甲王",
+              "delivered": true,
+              "count": 1,
+              "status": "M014 廢棄機甲王 V1.1（測試設定） HQ"
+            }
+          ]
+        },
+        "fight": {
+          "kills": 1,
+          "expBefore": 36,
+          "levelBefore": 1,
+          "expAfter": 58,
+          "levelAfter": 1,
+          "expGained": 22,
+          "bagBefore": 7,
+          "bagAfter": 7,
+          "picked": 0,
+          "lootLeft": 0
+        },
+        "cooldownBefore": {
+          "cast": {
+            "ok": true,
+            "skill": "charge_burst",
+            "targetId": "junk_slime#3",
+            "rate": 1
+          },
+          "cds": {
+            "triple_slash": 0,
+            "staff_cast": 0,
+            "leap_slam": 0,
+            "whirlwind": 0,
+            "star_meteor": 0,
+            "charge_burst": 4
+          },
+          "at": 1796376410863
+        },
+        "savedCooldowns": {
+          "charge_burst": 1796376415926
+        },
+        "reload": {
+          "before": {
+            "pos": {
+              "x": 0.8,
+              "z": -123.2
+            },
+            "hp": 70,
+            "level": 1,
+            "exp": 58
+          },
+          "after": {
+            "pos": {
+              "x": 0.8,
+              "z": -123.2
+            },
+            "hp": 70,
+            "level": 1,
+            "exp": 58,
+            "map": "junkyard"
+          }
+        },
+        "cooldownAfter": {
+          "cds": {
+            "triple_slash": 0,
+            "staff_cast": 0,
+            "leap_slam": 0,
+            "whirlwind": 0,
+            "star_meteor": 0,
+            "charge_burst": 0
+          },
+          "now": 1796376422020
+        },
+        "respawn": {
+          "death": {
+            "seen": true
+          },
+          "f3": true,
+          "pos": [
+            6.2,
+            0,
+            10.8
+          ],
+          "deaths": 1,
+          "map": "village",
+          "level": 1,
+          "exp": 58,
+          "gold": 120,
+          "name": "小星"
+        },
+        "respawnPhases": {
+          "arrival": {
+            "reason": "death",
+            "from": "junkyard",
+            "to": "village",
+            "navMs": 824
+          },
+          "loadMs": {
+            "firstFrame": 1275,
+            "playable": 1008,
+            "mapReady": null,
+            "shaderCompile": null,
+            "loaded": null
+          },
+          "marks": {
+            "engine": 823,
+            "firstFrame": 1275,
+            "playable": 1008
+          }
+        },
+        "roundTrips": {
+          "rounds": 10,
+          "snap0": {
+            "level": 1,
+            "exp": 58,
+            "gold": 120,
+            "bag": 2,
+            "name": "小星",
+            "deaths": 1
+          },
+          "trips": [
+            {
+              "r": 1,
+              "s": 71,
+              "legs": [
+                true,
+                true,
+                true,
+                true
+              ],
+              "data": {
+                "level": 1,
+                "exp": 58,
+                "gold": 120,
+                "bag": 2,
+                "name": "小星",
+                "deaths": 1
+              }
+            },
+            {
+              "r": 2,
+              "s": 70,
+              "legs": [
+                true,
+                true,
+                true,
+                true
+              ],
+              "data": {
+                "level": 1,
+                "exp": 58,
+                "gold": 120,
+                "bag": 2,
+                "name": "小星",
+                "deaths": 1
+              }
+            },
+            {
+              "r": 3,
+              "s": 70,
+              "legs": [
+                true,
+                true,
+                true,
+                true
+              ],
+              "data": {
+                "level": 1,
+                "exp": 58,
+                "gold": 120,
+                "bag": 2,
+                "name": "小星",
+                "deaths": 1
+              }
+            },
+            {
+              "r": 4,
+              "s": 70,
+              "legs": [
+                true,
+                true,
+                true,
+                true
+              ],
+              "data": {
+                "level": 1,
+                "exp": 58,
+                "gold": 120,
+                "bag": 2,
+                "name": "小星",
+                "deaths": 1
+              }
+            },
+            {
+              "r": 5,
+              "s": 70,
+              "legs": [
+                true,
+                true,
+                true,
+                true
+              ],
+              "data": {
+                "level": 1,
+                "exp": 58,
+                "gold": 120,
+                "bag": 2,
+                "name": "小星",
+                "deaths": 1
+              }
+            },
+            {
+              "r": 6,
+              "s": 71,
+              "legs": [
+                true,
+                true,
+                true,
+                true
+              ],
+              "data": {
+                "level": 1,
+                "exp": 58,
+                "gold": 120,
+                "bag": 2,
+                "name": "小星",
+                "deaths": 1
+              }
+            },
+            {
+              "r": 7,
+              "s": 70,
+              "legs": [
+                true,
+                true,
+                true,
+                true
+              ],
+              "data": {
+                "level": 1,
+                "exp": 58,
+                "gold": 120,
+                "bag": 2,
+                "name": "小星",
+                "deaths": 1
+              }
+            },
+            {
+              "r": 8,
+              "s": 71,
+              "legs": [
+                true,
+                true,
+                true,
+                true
+              ],
+              "data": {
+                "level": 1,
+                "exp": 58,
+                "gold": 120,
+                "bag": 2,
+                "name": "小星",
+                "deaths": 1
+              }
+            },
+            {
+              "r": 9,
+              "s": 71,
+              "legs": [
+                true,
+                true,
+                true,
+                true
+              ],
+              "data": {
+                "level": 1,
+                "exp": 58,
+                "gold": 120,
+                "bag": 2,
+                "name": "小星",
+                "deaths": 1
+              }
+            },
+            {
+              "r": 10,
+              "s": 71,
+              "legs": [
+                true,
+                true,
+                true,
+                true
+              ],
+              "data": {
+                "level": 1,
+                "exp": 58,
+                "gold": 120,
+                "bag": 2,
+                "name": "小星",
+                "deaths": 1
+              }
+            }
+          ]
+        }
+      },
+      "skipped": [
+        "男性 n75 是單一網格，沒有獨立頭髮材質 → 髮色只保存、不染色（不算通過）",
+        "重新整理花的時間超過冷卻 4 秒（剩 0）→ 還原後的剩餘冷卻沒有驗證（CI 載入慢；不算通過）"
+      ],
+      "ok": true,
+      "failed": []
+    },
+    {
+      "browser": "webkit",
+      "gender": "female",
+      "checks": {
+        "創角：名稱、性別、髮型、髮色寫進存檔；職業＝初心者": {
+          "ok": true,
+          "detail": {
+            "map": "village",
+            "gender": "female",
+            "name": "小星",
+            "appearance": {
+              "hair": "hair01",
+              "hairColor": "#e08bb5",
+              "weapon": "sword"
+            },
+            "pos": [
+              0,
+              0,
+              -12.5
+            ],
+            "level": 1,
+            "job": "novice",
+            "hairTinted": 2
+          }
+        },
+        "創角後在星芽村星願之泉旁出生（離泉水中心 < 20 m）": {
+          "ok": true,
+          "detail": {
+            "pos": [
+              0,
+              0,
+              -12.5
+            ]
+          }
+        },
+        "髮色：女性 C1.0-B5b 頭髮材質已染色": {
+          "ok": true,
+          "detail": 2
+        },
+        "重新整理：不會再創角，名稱、外觀、地圖保留": {
+          "ok": true,
+          "detail": {
+            "noForm": true,
+            "name": "小星"
+          }
+        },
+        "南門 → 星芽原野營地（抵達在傳送陣外）": {
+          "ok": true,
+          "detail": {
+            "x": -56,
+            "z": -64
+          }
+        },
+        "星芽原野：北端傳送門開放、通往星廢垃圾場；營地傳送陣通往星芽村": {
+          "ok": true,
+          "detail": [
+            {
+              "id": "field-camp",
+              "open": true,
+              "to": "village",
+              "x": -56,
+              "z": -68,
+              "dist": 4,
+              "fired": false
+            },
+            {
+              "id": "field-north",
+              "open": true,
+              "to": "junkyard",
+              "x": 0,
+              "z": 82,
+              "dist": 156.37135287513502,
+              "fired": false
+            }
+          ]
+        },
+        "切換地圖：名稱、金幣、背包保留": {
+          "ok": true,
+          "detail": {
+            "name": "小星",
+            "gold": 100,
+            "bag": 0
+          }
+        },
+        "星芽原野天空方向：頭頂是藍色（藍 − 紅 > 40；修正前是粉白）": {
+          "ok": true,
+          "detail": [
+            85,
+            168,
+            242
+          ]
+        },
+        "原野：打倒星露啵啵 3 隻，掉落（道具＋金幣）全部撿起、地上沒有剩下": {
+          "ok": true,
+          "detail": {
+            "kills": 3,
+            "picked": 5,
+            "owned": 7,
+            "gold": 20,
+            "goldPicked": 20,
+            "lootLeft": 0
+          }
+        },
+        "北端傳送門：走進去直接傳送到星廢垃圾場入口北側（不是測試網址）": {
+          "ok": true,
+          "detail": {
+            "pos": {
+              "x": 0,
+              "z": -124
+            },
+            "url": "http://127.0.0.1:34225/?play=world&seed=88"
+          }
+        },
+        "垃圾場：入口傳送陣開放、抵達後啟用但不會自動觸發": {
+          "ok": true,
+          "detail": {
+            "id": "junkyard-entry",
+            "open": true,
+            "to": "starsprout",
+            "x": 0,
+            "z": -134,
+            "dist": 10,
+            "fired": false
+          }
+        },
+        "切換到垃圾場：名稱、等級、經驗、金幣、背包、外觀保留": {
+          "ok": true,
+          "detail": {
+            "level": 1,
+            "gold": 120,
+            "bag": 2,
+            "goldNow": 120,
+            "bagNow": 2
+          }
+        },
+        "星廢垃圾場天空方向：頭頂是藍色（藍 − 紅 > 40）": {
+          "ok": true,
+          "detail": [
+            85,
+            168,
+            242
+          ]
+        },
+        "垃圾場怪物：M008～M014 七種都出現在 B 的出生區（60 隻；C 的模型、預設 HQ＝不減面）": {
+          "ok": true,
+          "detail": {
+            "count": 60,
+            "kinds": {
+              "junk_slime": 13,
+              "tin_soldier": 7,
+              "scrap_hound": 11,
+              "recycle_drone": 14,
+              "junk_giant": 4,
+              "scrap_mantis": 10,
+              "scrap_mech_king": 1
+            },
+            "status": [
+              {
+                "zone": "hills",
+                "zoneName": "hills",
+                "monster": "垃圾史萊姆",
+                "delivered": true,
+                "count": 13,
+                "status": "M008 垃圾史萊姆 V1（測試設定） HQ"
+              },
+              {
+                "zone": "hills",
+                "zoneName": "hills",
+                "monster": "鐵罐機兵",
+                "delivered": true,
+                "count": 7,
+                "status": "M009 鐵罐機兵 V1（測試設定） HQ"
+              },
+              {
+                "zone": "hills",
+                "zoneName": "hills",
+                "monster": "廢材獵犬",
+                "delivered": true,
+                "count": 11,
+                "status": "M010 廢材獵犬 V1（測試設定） HQ"
+              },
+              {
+                "zone": "recycle",
+                "zoneName": "recycle",
+                "monster": "回收無人機",
+                "delivered": true,
+                "count": 14,
+                "status": "M011 回收無人機 V1.1（測試設定） HQ"
+              },
+              {
+                "zone": "recycle",
+                "zoneName": "recycle",
+                "monster": "垃圾堆巨人",
+                "delivered": true,
+                "count": 4,
+                "status": "M012 垃圾堆巨人 V1（測試設定） HQ"
+              },
+              {
+                "zone": "factory",
+                "zoneName": "factory",
+                "monster": "廢鐵鐮螂",
+                "delivered": true,
+                "count": 10,
+                "status": "M013 廢鐵鐮螂 V1（測試設定） HQ"
+              },
+              {
+                "zone": "core",
+                "zoneName": "core",
+                "monster": "廢棄機甲王",
+                "delivered": true,
+                "count": 1,
+                "status": "M014 廢棄機甲王 V1.1（測試設定） HQ"
+              }
+            ]
+          }
+        },
+        "垃圾場怪物：Lv11～20、全部主動攻擊（測試設定數值）": {
+          "ok": true,
+          "detail": {
+            "junk_slime": 11,
+            "tin_soldier": 13,
+            "scrap_hound": 15,
+            "recycle_drone": 16,
+            "junk_giant": 17,
+            "scrap_mantis": 19,
+            "scrap_mech_king": 20
+          }
+        },
+        "垃圾場：同一個角色模型（沒有因換地圖重建成其他版本）": {
+          "ok": true,
+          "detail": {
+            "file": "novice_c10b5b_female_hq.glb"
+          }
+        },
+        "垃圾場：擊敗 M008 垃圾史萊姆，得到經驗 22（D 的測試參數，單機與伺服器相同）": {
+          "ok": true,
+          "detail": {
+            "kills": 1,
+            "expBefore": 36,
+            "levelBefore": 1,
+            "expAfter": 58,
+            "levelAfter": 1,
+            "expGained": 22,
+            "bagBefore": 7,
+            "bagAfter": 7,
+            "picked": 0,
+            "lootLeft": 0
+          }
+        },
+        "垃圾場掉落與多人伺服器一致：不掉落（正式掉落表未定）": {
+          "ok": true,
+          "detail": {
+            "kills": 1,
+            "expBefore": 36,
+            "levelBefore": 1,
+            "expAfter": 58,
+            "levelAfter": 1,
+            "expGained": 22,
+            "bagBefore": 7,
+            "bagAfter": 7,
+            "picked": 0,
+            "lootLeft": 0
+          }
+        },
+        "重新整理（垃圾場）：仍在垃圾場、位置（< 1.5 m）、等級、經驗、HP、名稱保留": {
+          "ok": true,
+          "detail": {
+            "before": {
+              "pos": {
+                "x": 0.8,
+                "z": -123.2
+              },
+              "hp": 70,
+              "level": 1,
+              "exp": 58
+            },
+            "after": {
+              "pos": {
+                "x": 0.8,
+                "z": -123.2
+              },
+              "hp": 70,
+              "level": 1,
+              "exp": 58,
+              "map": "junkyard"
+            }
+          }
+        },
+        "垃圾場入口傳送陣 → 星芽原野北端抵達點 (5.5, 80.5)（B world-links-88；在傳送門外、不在 Boss 戰鬥場內）": {
+          "ok": true,
+          "detail": {
+            "x": 5.5,
+            "z": 80.5
+          }
+        },
+        "回到原野：等級、經驗、金幣、背包保留": {
+          "ok": true,
+          "detail": {
+            "level": 1,
+            "exp": 58
+          }
+        },
+        "垃圾場戰死 → 星芽村星願之泉復活（死亡次數 +1）": {
+          "ok": true,
+          "detail": {
+            "death": {
+              "seen": true
+            },
+            "f3": true,
+            "pos": [
+              6.2,
+              0,
+              10.8
+            ],
+            "deaths": 1,
+            "map": "village",
+            "level": 1,
+            "exp": 58,
+            "gold": 120,
+            "name": "小星"
+          }
+        },
+        "復活後：名稱、外觀、等級、經驗、金幣、背包保留（死亡沒有額外懲罰規則）": {
+          "ok": true,
+          "detail": {
+            "vi": {
+              "level": 1,
+              "exp": 58,
+              "gold": 120,
+              "bag": 2
+            },
+            "before": {
+              "level": 1,
+              "exp": 58,
+              "gold": 120,
+              "bag": 2
+            }
+          }
+        },
+        "死亡回村：效能報告標記為倒地回村，記錄載入階段": {
+          "ok": true,
+          "detail": {
+            "arrival": {
+              "reason": "death",
+              "from": "junkyard",
+              "to": "village",
+              "navMs": 1637
+            },
+            "loadMs": {
+              "firstFrame": 1350,
+              "playable": 867,
+              "mapReady": 13050,
+              "shaderCompile": 893,
+              "loaded": 13943
+            },
+            "marks": {
+              "engine": 604,
+              "firstFrame": 1350,
+              "playable": 867,
+              "mapReady": 13050,
+              "shadersReady": 13943
+            }
+          }
+        },
+        "連續往返三張地圖 2 次（村莊 → 原野 → 垃圾場 → 原野 → 村莊）：每一段都到正確地圖與抵達點": {
+          "ok": true,
+          "detail": [
+            [
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true
+            ]
+          ]
+        },
+        "往返後：名稱、等級、經驗、金幣、背包、死亡次數不變（沒有重複發獎勵、沒有重建角色）": {
+          "ok": true,
+          "detail": {
+            "snap0": {
+              "level": 1,
+              "exp": 58,
+              "gold": 120,
+              "bag": 2,
+              "name": "小星",
+              "deaths": 1
+            },
+            "last": {
+              "level": 1,
+              "exp": 58,
+              "gold": 120,
+              "bag": 2,
+              "name": "小星",
+              "deaths": 1
+            }
+          }
+        }
+      },
+      "errors": [],
+      "screenshots": [
+        "webkit_01_create.png",
+        "webkit_02_village_spawn.png",
+        "webkit_03_field_north_portal.png",
+        "webkit_04_junkyard_arrive.png",
+        "webkit_05_junkyard_fight.png",
+        "webkit_06_field_from_junkyard.png",
+        "webkit_07_village_respawn.png"
+      ],
+      "results": {
+        "created": {
+          "map": "village",
+          "gender": "female",
+          "name": "小星",
+          "appearance": {
+            "hair": "hair01",
+            "hairColor": "#e08bb5",
+            "weapon": "sword"
+          },
+          "pos": [
+            0,
+            0,
+            -12.5
+          ],
+          "level": 1,
+          "job": "novice",
+          "hairTinted": 2
+        },
+        "sky_field": [
+          85,
+          168,
+          242
+        ],
+        "fieldPickup": {
+          "kills": 3,
+          "picked": 5,
+          "owned": 7,
+          "gold": 20,
+          "goldPicked": 20,
+          "lootLeft": 0
+        },
+        "junkyardArrive": {
+          "pos": {
+            "x": 0,
+            "z": -124
+          },
+          "map": "junkyard",
+          "portals": [
+            {
+              "id": "junkyard-entry",
+              "open": true,
+              "to": "starsprout",
+              "x": 0,
+              "z": -134,
+              "dist": 10,
+              "fired": false
+            }
+          ]
+        },
+        "sky_junkyard": [
+          85,
+          168,
+          242
+        ],
+        "junkyardMonsters": {
+          "count": 60,
+          "kinds": {
+            "junk_slime": 13,
+            "tin_soldier": 7,
+            "scrap_hound": 11,
+            "recycle_drone": 14,
+            "junk_giant": 4,
+            "scrap_mantis": 10,
+            "scrap_mech_king": 1
+          },
+          "status": [
+            {
+              "zone": "hills",
+              "zoneName": "hills",
+              "monster": "垃圾史萊姆",
+              "delivered": true,
+              "count": 13,
+              "status": "M008 垃圾史萊姆 V1（測試設定） HQ"
+            },
+            {
+              "zone": "hills",
+              "zoneName": "hills",
+              "monster": "鐵罐機兵",
+              "delivered": true,
+              "count": 7,
+              "status": "M009 鐵罐機兵 V1（測試設定） HQ"
+            },
+            {
+              "zone": "hills",
+              "zoneName": "hills",
+              "monster": "廢材獵犬",
+              "delivered": true,
+              "count": 11,
+              "status": "M010 廢材獵犬 V1（測試設定） HQ"
+            },
+            {
+              "zone": "recycle",
+              "zoneName": "recycle",
+              "monster": "回收無人機",
+              "delivered": true,
+              "count": 14,
+              "status": "M011 回收無人機 V1.1（測試設定） HQ"
+            },
+            {
+              "zone": "recycle",
+              "zoneName": "recycle",
+              "monster": "垃圾堆巨人",
+              "delivered": true,
+              "count": 4,
+              "status": "M012 垃圾堆巨人 V1（測試設定） HQ"
+            },
+            {
+              "zone": "factory",
+              "zoneName": "factory",
+              "monster": "廢鐵鐮螂",
+              "delivered": true,
+              "count": 10,
+              "status": "M013 廢鐵鐮螂 V1（測試設定） HQ"
+            },
+            {
+              "zone": "core",
+              "zoneName": "core",
+              "monster": "廢棄機甲王",
+              "delivered": true,
+              "count": 1,
+              "status": "M014 廢棄機甲王 V1.1（測試設定） HQ"
+            }
+          ]
+        },
+        "fight": {
+          "kills": 1,
+          "expBefore": 36,
+          "levelBefore": 1,
+          "expAfter": 58,
+          "levelAfter": 1,
+          "expGained": 22,
+          "bagBefore": 7,
+          "bagAfter": 7,
+          "picked": 0,
+          "lootLeft": 0
+        },
+        "savedCooldowns": {},
+        "reload": {
+          "before": {
+            "pos": {
+              "x": 0.8,
+              "z": -123.2
+            },
+            "hp": 70,
+            "level": 1,
+            "exp": 58
+          },
+          "after": {
+            "pos": {
+              "x": 0.8,
+              "z": -123.2
+            },
+            "hp": 70,
+            "level": 1,
+            "exp": 58,
+            "map": "junkyard"
+          }
+        },
+        "respawn": {
+          "death": {
+            "seen": true
+          },
+          "f3": true,
+          "pos": [
+            6.2,
+            0,
+            10.8
+          ],
+          "deaths": 1,
+          "map": "village",
+          "level": 1,
+          "exp": 58,
+          "gold": 120,
+          "name": "小星"
+        },
+        "respawnPhases": {
+          "arrival": {
+            "reason": "death",
+            "from": "junkyard",
+            "to": "village",
+            "navMs": 1637
+          },
+          "loadMs": {
+            "firstFrame": 1350,
+            "playable": 867,
+            "mapReady": 13050,
+            "shaderCompile": 893,
+            "loaded": 13943
+          },
+          "marks": {
+            "engine": 604,
+            "firstFrame": 1350,
+            "playable": 867,
+            "mapReady": 13050,
+            "shadersReady": 13943
+          }
+        },
+        "roundTrips": {
+          "rounds": 2,
+          "snap0": {
+            "level": 1,
+            "exp": 58,
+            "gold": 120,
+            "bag": 2,
+            "name": "小星",
+            "deaths": 1
+          },
+          "trips": [
+            {
+              "r": 1,
+              "s": 64,
+              "legs": [
+                true,
+                true,
+                true,
+                true
+              ],
+              "data": {
+                "level": 1,
+                "exp": 58,
+                "gold": 120,
+                "bag": 2,
+                "name": "小星",
+                "deaths": 1
+              }
+            },
+            {
+              "r": 2,
+              "s": 63,
+              "legs": [
+                true,
+                true,
+                true,
+                true
+              ],
+              "data": {
+                "level": 1,
+                "exp": 58,
+                "gold": 120,
+                "bag": 2,
+                "name": "小星",
+                "deaths": 1
+              }
+            }
+          ]
+        }
+      },
+      "skipped": [
+        "女性 C1.0-B5b 沒有技能動作（技能只接在男性 n75）→ 冷卻跨地圖保存只在 Chromium 男性驗證"
+      ],
+      "ok": true,
+      "failed": []
+    }
+  ],
+  "finishedAt": "2026-12-04T09:47:08.600Z",
+  "ok": true
+}
