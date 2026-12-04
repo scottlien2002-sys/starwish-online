@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: Stage 8.7R3 同一層：平地、30° 斜坡、階梯都不會因為高低差打不到
+ok 1 - Stage 8.7R3 同一層：平地、30° 斜坡、階梯都不會因為高低差打不到
+  ---
+  duration_ms: 1.276723
+  type: 'test'
+  ...
+# Subtest: Stage 8.7R3 不同層：高台（懸崖）上下互打——近戰、範圍、遠程、怪物、Boss 都打不到；跳斬容許較大；小高低差可以打
+ok 2 - Stage 8.7R3 不同層：高台（懸崖）上下互打——近戰、範圍、遠程、怪物、Boss 都打不到；跳斬容許較大；小高低差可以打
+  ---
+  duration_ms: 0.428493
+  type: 'test'
+  ...
+# Subtest: Stage 8.7R3 地形視線：同高度但中間有橋面或山脊擋住 → los_terrain；兩端腳邊的小起伏不算
+ok 3 - Stage 8.7R3 地形視線：同高度但中間有橋面或山脊擋住 → los_terrain；兩端腳邊的小起伏不算
+  ---
+  duration_ms: 0.325084
+  type: 'test'
+  ...
+# Subtest: Stage 8.7R3 碰撞視線：牆（旋轉矩形）、柱子（圓）擋住；站在阻隔物邊緣、沒有擋到時照常
+ok 4 - Stage 8.7R3 碰撞視線：牆（旋轉矩形）、柱子（圓）擋住；站在阻隔物邊緣、沒有擋到時照常
+  ---
+  duration_ms: 0.626219
+  type: 'test'
+  ...
+# Subtest: Stage 8.7R3 星芽原野既有戰鬥不受影響：營地附近 9 m 內的合法位置互打，抽樣幾乎都可以打；石柱擋住的會擋
+ok 5 - Stage 8.7R3 星芽原野既有戰鬥不受影響：營地附近 9 m 內的合法位置互打，抽樣幾乎都可以打；石柱擋住的會擋
+  ---
+  duration_ms: 633.253789
+  type: 'test'
+  ...
+# Subtest: Stage 8.8 阻隔物高度（預留）：有 top 時，視線從上面越過就不擋；沒有 top 照舊一定擋
+ok 6 - Stage 8.8 阻隔物高度（預留）：有 top 時，視線從上面越過就不擋；沒有 top 照舊一定擋
+  ---
+  duration_ms: 0.442482
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 756.694471
