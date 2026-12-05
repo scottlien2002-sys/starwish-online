@@ -1,0 +1,103 @@
+name: Stage 8.8-P3 compat + login (A; local servers; Chromium + WebKit iPhone emulation; not iPhone hardware)
+# 新舊前端 × 新舊伺服器相容性、登入等待／登入資料保護（502、逾時、重新登入、401）。全部在本機，不連 Render。
+#   新前端＝本分支；舊前端＝a634e5df（P2-R2 已驗收）；新伺服器＝本分支 multiplayer；舊伺服器＝4895f1ad（目前 Render）
+on:
+  push:
+    branches: ["integration/stage88-p3**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: p3-compat-${{ github.ref_name }}
+  cancel-in-progress: false
+env:
+  OLD_FE: a634e5dfe9bfb2e7e5bed8669fed74ab4e7b43a1
+  OLD_SRV: 4895f1ade449cb61fdb0b2d2a76b334776abdd6d
+jobs:
+  compat:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install + build (new front end, old front end, both servers)
+        run: |
+          npm install --no-audit --no-fund
+          (cd multiplayer && npm install --omit=dev --no-audit --no-fund)
+          npm run build
+          git worktree add -q /tmp/oldfe $OLD_FE
+          git worktree add -q /tmp/oldsrv $OLD_SRV
+          (cd /tmp/oldfe && npm install --no-audit --no-fund >/dev/null && npm run build >/dev/null)
+          (cd /tmp/oldsrv/multiplayer && npm install --omit=dev --no-audit --no-fund >/dev/null)
+          npx playwright install --with-deps chromium webkit
+          mkdir -p /tmp/site && cp -r dist /tmp/site/p3 && cp -r /tmp/oldfe/dist /tmp/site/accepted
+      - name: Start static site and both game servers
+        run: |
+          nohup node -e 'import("./tests/e2e/static-server.mjs").then(m=>m.serve("/tmp/site",18900))' > /tmp/static.log 2>&1 &
+          COMMON="HOST=127.0.0.1 MP_REALM=test MP_ALLOWED_ORIGINS=http://127.0.0.1:18900 MP_JUNKYARD_MAP=official MP_JUNKYARD_OPEN=1 DATABASE_URL="
+          (env $COMMON PORT=18911 nohup node multiplayer/server/main.ts > /tmp/srv-new.log 2>&1 &)
+          (cd /tmp/oldsrv && env $COMMON PORT=18912 nohup node multiplayer/server/main.ts > /tmp/srv-old.log 2>&1 &)
+          for p in 18911 18912; do for i in $(seq 60); do curl -fs http://127.0.0.1:$p/health && echo " <- $p" && break; sleep 1; done; done
+      - name: Front end x server matrix (enter, move, attack, village -> field, field reload)
+        id: m
+        continue-on-error: true
+        run: |
+          node -e '
+            const C=[];
+            for (const [fe,feName] of [["p3","new"],["accepted","old"]]) for (const [port,sv] of [[18911,"new"],[18912,"old"]]) for (const [b,dev] of [["webkit","iphone-land"],["chromium","mobile-land"]])
+              C.push({id:`fe-${feName}_srv-${sv}_${b}`,path:fe,quality:"high",mp:true,browser:b,device:dev,save:"new+existing",travel:true,server:`ws://127.0.0.1:${port}/ws`});
+            require("fs").writeFileSync("/tmp/compat-cases.json",JSON.stringify(C,null,1));'
+          BASE=http://127.0.0.1:18900 node tests/e2e/run-public-entry-diag.mjs "$PWD/test-results/p3-compat" /tmp/compat-cases.json
+      - name: Server logs
+        if: always()
+        run: |
+          mkdir -p test-results/p3-compat
+          tail -n 200 /tmp/srv-new.log > test-results/p3-compat/srv-new.log || true
+          tail -n 200 /tmp/srv-old.log > test-results/p3-compat/srv-old.log || true
+      - name: Push results
+        if: always()
+        run: |
+          mkdir -p /tmp/res && cp -r test-results/. /tmp/res/ 2>/dev/null || true
+          cd /tmp/res && git init -q -b r && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "p3 compat ${GITHUB_SHA::7}" || exit 0
+          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/results/p3-compat-${GITHUB_RUN_ID}$([ "${GITHUB_RUN_ATTEMPT:-1}" = 1 ] || echo "-a${GITHUB_RUN_ATTEMPT}")"
+      - if: steps.m.outcome != 'success'
+        run: exit 1
+
+  login:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install + build
+        run: |
+          npm install --no-audit --no-fund
+          (cd multiplayer && npm install --omit=dev --no-audit --no-fund)
+          npm run build
+          npx playwright install --with-deps chromium
+          mkdir -p /tmp/site && cp -r dist /tmp/site/preview-x
+      - name: Start static site and game server
+        run: |
+          nohup node -e 'import("./tests/e2e/static-server.mjs").then(m=>m.serve("/tmp/site",18900))' > /tmp/static.log 2>&1 &
+          (HOST=127.0.0.1 PORT=18901 MP_REALM=test MP_ALLOWED_ORIGINS=http://127.0.0.1:18900 DATABASE_URL= nohup node multiplayer/server/main.ts > /tmp/srv.log 2>&1 &)
+          for i in $(seq 60); do curl -fs http://127.0.0.1:18901/health && break; sleep 1; done
+      - name: Login matrix (awake, hold 40 s, 502 for 20 s, >90 s, re-login, guest, 401)
+        id: l
+        continue-on-error: true
+        run: OUT=test-results/p3-login bash tests/p3/login-matrix.sh | tee test-results/p3-login-summary.txt
+      - name: Push results
+        if: always()
+        run: |
+          mkdir -p /tmp/res && cp -r test-results/. /tmp/res/ 2>/dev/null || true
+          cd /tmp/res && git init -q -b r && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "p3 login ${GITHUB_SHA::7}" || exit 0
+          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/results/p3-login-${GITHUB_RUN_ID}$([ "${GITHUB_RUN_ATTEMPT:-1}" = 1 ] || echo "-a${GITHUB_RUN_ATTEMPT}")"
+      - if: steps.l.outcome != 'success'
+        run: exit 1

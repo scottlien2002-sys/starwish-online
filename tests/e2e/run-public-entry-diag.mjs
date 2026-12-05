@@ -278,7 +278,7 @@ for (const c of CASES) {
     ws.on("close", () => log.wsClosed.push(Date.now()));
     ws.on("socketerror", (e) => log.ws.push(`socketerror ${e}`));
   });
-  const url = `${BASE}/${c.path}/?play=world&quality=${c.quality}&lod=hq${c.extra ?? ""}${c.mp ? `&mp=1&server=${MP_SERVER}` : ""}`;
+  const url = `${BASE}/${c.path}/?play=world&quality=${c.quality}&lod=hq${c.extra ?? ""}${c.mp ? `&mp=1&server=${c.server ?? MP_SERVER}` : ""}`;
   const r = { ...c, url, steps: [], ok: true };
   const step = (name, ok, detail) => {
     r.steps.push({ name, ok, detail });

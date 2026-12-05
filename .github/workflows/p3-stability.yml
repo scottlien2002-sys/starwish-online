@@ -1,0 +1,46 @@
+name: Stage 8.8-P3 field 20 players x 30 min x 3 rounds (A; local server; not iPhone)
+# 使用者要求：原野 20 人 30 分鐘至少 3 輪，保留全部結果（不合格也保留 JSON）。判定沿用 load-stage85.ts 原標準，不放寬。
+on:
+  push:
+    branches: ["integration/stage88-p3**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: p3-stability-${{ github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  field:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        round: [r1, r2, r3]
+    defaults:
+      run:
+        working-directory: multiplayer
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Field 20 x 1800 s (${{ matrix.round }})
+        env:
+          LOAD_MAP: starsprout
+          LOAD_TAG: p3field-${{ matrix.round }}
+        run: |
+          mkdir -p reports
+          rc=0
+          node tests/load-stage85.ts 1800 20 | tee reports/stability-${{ matrix.round }}.txt || rc=$?
+          cp test-results/load85-p3field-${{ matrix.round }}.json test-results/load85-p3field-${{ matrix.round }}.md reports/ || true
+          exit $rc
+      - name: Push results (always)
+        if: always()
+        run: |
+          mkdir -p /tmp/res/stability && cp -r reports/. /tmp/res/stability/ 2>/dev/null || true
+          echo "{\"round\":\"${{ matrix.round }}\",\"commit\":\"${GITHUB_SHA}\",\"run\":\"${GITHUB_RUN_ID}\"}" > /tmp/res/stability/meta.json
+          cd /tmp/res && git init -q -b r && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "p3 field20x30 ${{ matrix.round }} ${GITHUB_SHA::7}"
+          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/results/p3-field20x30-${{ matrix.round }}-${GITHUB_RUN_ID}$([ "${GITHUB_RUN_ATTEMPT:-1}" = 1 ] || echo "-a${GITHUB_RUN_ATTEMPT}")"
