@@ -115,13 +115,15 @@ for (const name of browsers) {
           await hideUi();
           for (const env of extra ? ["sky"] : ["sky", "warm"]) {
             const goldMats = await page.evaluate(({ n, env }) => window[n].metalPhoto.setEnv(env), { n: apiName, env });
+            await page.evaluate((n) => window[n].metalPhoto.ready(), apiName);
             const e = { goldMaterials: goldMats, views: {} };
             for (const v of VIEWS) {
               await page.evaluate(({ n, v }) => window[n].metalPhoto.view(v), { n: apiName, v });
               await frames(6);
               const normal = await page.screenshot(v === "backFull" ? {} : { path: `${outDir}${tag}_${env}_${v}.png` });
               await page.evaluate((n) => window[n].metalPhoto.mask(true), apiName);
-              await frames(2);
+              await page.evaluate((n) => window[n].metalPhoto.ready(), apiName);
+              await frames(4);
               const mask = await page.screenshot();
               await page.evaluate((n) => window[n].metalPhoto.mask(false), apiName);
               await frames(2);

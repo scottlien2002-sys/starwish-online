@@ -27,6 +27,7 @@ export function placePhotoCamera(cam: ArcRotateCamera, pos: Vector3, yaw: number
 
 // 預設 layerMask 是 0x0FFFFFFF，遮罩用它以外的位元，地圖與天空才會完全不畫
 const MASK = 0x10000000;
+const maskMats = new WeakMap<Scene, { white: StandardMaterial; black: StandardMaterial }>();
 let saved: { meshes: [AbstractMesh, number, Material | null][]; camMask: number; clear: Color4; cam: ArcRotateCamera; scene: Scene } | null = null;
 
 /** 只畫金飾（on）／恢復（off）。回傳金飾網格數 */
@@ -41,18 +42,23 @@ export function goldMask(scene: Scene, cam: ArcRotateCamera, avatarMeshes: reado
     saved = null;
   }
   if (!on) return 0;
-  const white = new StandardMaterial("charGoldMask", scene);
-  white.disableLighting = true;
-  white.emissiveColor = new Color3(1, 1, 1);
-  white.backFaceCulling = false;
-  white.fogEnabled = false;
-  // 角色其他部位畫成黑色（仍會遮住後面的金飾），地圖、天空都不畫
-  const black = new StandardMaterial("charGoldMaskOcc", scene);
-  black.disableLighting = true;
-  black.emissiveColor = new Color3(0, 0, 0);
-  black.diffuseColor = new Color3(0, 0, 0);
-  black.specularColor = new Color3(0, 0, 0);
-  black.fogEnabled = false;
+  // 角色其他部位畫成黑色（仍會遮住後面的金飾），地圖、天空都不畫；材質每個場景只建一次（著色器只編譯一次）
+  let mm = maskMats.get(scene);
+  if (!mm) {
+    const mk = (name: string, c: number): StandardMaterial => {
+      const m = new StandardMaterial(name, scene);
+      m.disableLighting = true;
+      m.emissiveColor = new Color3(c, c, c);
+      m.diffuseColor = new Color3(0, 0, 0);
+      m.specularColor = new Color3(0, 0, 0);
+      m.backFaceCulling = false;
+      m.fogEnabled = false;
+      return m;
+    };
+    mm = { white: mk("charGoldMask", 1), black: mk("charGoldMaskOcc", 0) };
+    maskMats.set(scene, mm);
+  }
+  const { white, black } = mm;
   const all = avatarMeshes.filter((m) => m.getTotalVertices() > 0);
   const hits = all.filter((m) => isGoldMetal(m));
   saved = { meshes: all.map((m) => [m, m.layerMask, m.material]), camMask: cam.layerMask, clear: scene.clearColor.clone(), cam, scene };
@@ -69,6 +75,8 @@ export function goldMask(scene: Scene, cam: ArcRotateCamera, avatarMeshes: reado
 export interface MetalPhotoApi {
   view(v: CharPhotoView | null): void;
   mask(on: boolean): number;
+  /** 遮罩材質的著色器編譯完成（場景所有材質就緒）後才回傳 */
+  ready(): Promise<boolean>;
   setEnv(mode: MetalEnvMode): number;
   info(): { mode: MetalEnvMode; goldMaterials: number; skyProbe: boolean };
 }
@@ -100,6 +108,10 @@ export class CharMetalHook {
     return {
       view: (v) => (this.view = v),
       mask: (on) => goldMask(this.sceneOf(), this.cam(), this.meshes(), on),
+      ready: async () => {
+        await this.sceneOf().whenReadyAsync();
+        return true;
+      },
       setEnv: (m) => {
         this.mode = m;
         this.gold = applyWarmGoldMetal(this.sceneOf(), this.meshes(), this.sky, m);
