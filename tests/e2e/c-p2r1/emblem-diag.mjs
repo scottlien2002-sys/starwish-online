@@ -1,6 +1,6 @@
 // C1.0-B2 徽記回歸診斷（Claude C）：同一份建置、同一個鏡頭，比較
 //   (1) 現在的天空（Stage 8.8 修正上下顛倒後）與 &skyflip=0（舊方向）下的金色像素數＝現有測試的量法
-//   (2) 不受光照影響的幾何量測：只畫徽記網格（洋紅純色、黑底），數像素
+//   (2) 不受光照影響的幾何量測：只畫徽記網格（白色純色、黑底，鏡頭圖層遮罩），數像素
 // 截圖存到 test-results/c-p2r1/emblem/。用法：node emblem-diag.mjs dist [webkit,chromium]
 import { mkdirSync, writeFileSync } from "node:fs";
 import { loadPlaywright, serve } from "../static-server.mjs";
@@ -33,7 +33,7 @@ for (const name of browsers) {
       if (mode === "mask") {
         const d = g.getImageData(0, 0, i.width, i.height).data;
         let n = 0;
-        for (let k = 0; k < d.length; k += 4) if (d[k] > 150 && d[k + 2] > 150 && d[k + 1] < 90) n++;
+        for (let k = 0; k < d.length; k += 4) if (d[k] + d[k + 1] + d[k + 2] > 200) n++;
         return { maskPx: n };
       }
       const x0 = Math.round(i.width * 0.35), y0 = Math.round(i.height * 0.42), w = Math.round(i.width * 0.3), h = Math.round(i.height * 0.16);

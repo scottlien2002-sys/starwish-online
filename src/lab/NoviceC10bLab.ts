@@ -665,7 +665,7 @@ export async function startNoviceC10bLab(canvas: HTMLCanvasElement, hudRoot: HTM
     (r.contextLost ? `\n  ⚠ 測試中 WebGL Context Lost ×${r.contextLost}` : "");
 
   // 徽記幾何量測（emblemMask）用的暫存狀態
-  let maskSaved: { meshes: [AbstractMesh, boolean, Material | null][]; clear: Color4 } | null = null;
+  let maskSaved: { meshes: [AbstractMesh, number, Material | null][]; clear: Color4; camMask: number } | null = null;
   let maskMat: StandardMaterial | null = null;
   const api: C10bLabApi = {
     ready: false,
@@ -798,10 +798,11 @@ export async function startNoviceC10bLab(canvas: HTMLCanvasElement, hudRoot: HTM
     }),
     emblemMask: (on, gender) => {
       if (maskSaved) {
-        for (const [m, vis, mat] of maskSaved.meshes) {
-          m.isVisible = vis;
+        for (const [m, mask, mat] of maskSaved.meshes) {
+          m.layerMask = mask;
           m.material = mat;
         }
+        camera.layerMask = maskSaved.camMask;
         scene.clearColor = maskSaved.clear;
         maskSaved = null;
       }
@@ -810,22 +811,22 @@ export async function startNoviceC10bLab(canvas: HTMLCanvasElement, hudRoot: HTM
       maskMat ??= (() => {
         const m = new StandardMaterial("c10bEmblemMask", scene);
         m.disableLighting = true;
-        m.emissiveColor = new Color3(1, 0, 1);
+        m.emissiveColor = new Color3(1, 1, 1);
         m.backFaceCulling = false;
         m.fogEnabled = false;
         return m;
       })();
-      maskSaved = { meshes: scene.meshes.map((m) => [m, m.isVisible, m.material] as [AbstractMesh, boolean, Material | null]), clear: scene.clearColor.clone() };
-      let found = 0;
-      for (const m of scene.meshes) {
-        if (re.test(m.name) && m.getTotalVertices() > 0) {
-          m.material = maskMat;
-          m.isVisible = true;
-          found++;
-        } else m.isVisible = false;
+      // 用鏡頭圖層遮罩只畫徽記：其他網格（含地形、天空、草）不管怎麼更新顯示狀態都畫不出來
+      const MASK = 0x10000000;
+      const hits = scene.meshes.filter((m) => re.test(m.name) && m.getTotalVertices() > 0);
+      maskSaved = { meshes: hits.map((m) => [m, m.layerMask, m.material] as [AbstractMesh, number, Material | null]), clear: scene.clearColor.clone(), camMask: camera.layerMask };
+      for (const m of hits) {
+        m.material = maskMat;
+        m.layerMask = MASK;
       }
+      camera.layerMask = MASK;
       scene.clearColor = new Color4(0, 0, 0, 1);
-      return found;
+      return hits.length;
     },
     breakdown: async () => {
       const frame = (): Promise<void> => new Promise((r) => scene.onAfterRenderObservable.addOnce(() => r()));

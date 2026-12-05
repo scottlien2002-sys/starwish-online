@@ -48,7 +48,8 @@ for (const name of browsers) {
     const keys = ["meshes", "textures", "skeletons", "animationGroups", "transforms"];
     check("share_proper_instances_released", keys.every((k) => sh.afterDispose[k] === sh.afterContainer[k]), { afterContainer: sh.afterContainer, afterDispose: sh.afterDispose });
     // 建議的釋放方式：全部移除＋資產釋放後，只允許留下 1 張場景層級的共用貼圖（PBR 環境查表，第一次畫 PBR 時建立）
-    check("share_proper_gpu_released", sh.afterAsset.gpuTextures - sh.before.gpuTextures <= 1 && sh.afterAsset.textures <= 1 && sh.afterAsset.gpuTextures < shA.afterAsset.gpuTextures + 1, { before: sh.before, afterAsset: sh.afterAsset, currentAfterAsset: shA.afterAsset });
+    // 2026-12：A 已套用記憶體修正，兩種釋放方式結果相同；原本「比 A 的方式少」的跨次比較會因環境查表建立的先後差 1 張而誤判，改成只和自己載入前比較
+    check("share_proper_gpu_released", sh.afterAsset.gpuTextures - sh.before.gpuTextures <= 1 && sh.afterAsset.textures <= 1, { before: sh.before, afterAsset: sh.afterAsset, currentAfterAsset: shA.afterAsset });
     const cur4 = await page.evaluate(() => window.__mmem.mapSwitch(4, false));
     const cur8 = await page.evaluate(() => window.__mmem.mapSwitch(8, false));
     const fix4 = await page.evaluate(() => window.__mmem.mapSwitch(4, true));

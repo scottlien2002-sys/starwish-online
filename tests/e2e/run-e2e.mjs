@@ -2415,8 +2415,10 @@ for (const name of browsers) {
       check("HQ：沒有半透明材質、腳底在地台上", hq.transparentMaterials.length === 0 && hq.feet.every((y) => Math.abs(y - hq.baseY) < 0.03), { t: hq.transparentMaterials, feet: hq.feet, base: hq.baseY });
       const gHq = await shoot("hq", ["back", "side", "lowBack", ...EMB]);
       run.results.push({ tag: "HQ 徽記金色像素（畫面中央小框）", gold: gHq });
-      check("HQ：男生徽記與女生徽記大小相近（金色像素比 0.6～1.6）", ratioOk(gHq), gHq);
-      check("HQ：左右 45° 都看得到男生徽記", gHq.emblemL45 > gHq.emblem * 0.3 && gHq.emblemR45 > gHq.emblem * 0.3, gHq);
+      // 2026-12（Claude C）：金色像素會隨天空反射改變（Stage 8.8 天空上下顛倒修正後，同一個徽記的金色像素從 3175 → 2460、女生 2867 → 153；
+      // 網址加 &skyflip=0 會完全回到修正前的數字），所以金色像素只記錄、不再拿來判斷大小。
+      // 大小改用不受光照影響的幾何量測（只畫徽記網格、純色），門檻不變：男女比 0.6～1.6、左右 45° ≥ 正面 30%。
+      run.results.push({ tag: "HQ 徽記金色像素（只記錄；受天空反射影響）", gold: gHq });
       const bdHq = await page.evaluate(() => window.__starwishC10b.breakdown());
       run.results.push({ tag: "C1.0-B2 HQ breakdown", breakdown: bdHq });
 
@@ -2430,9 +2432,58 @@ for (const name of browsers) {
       check("Lite：各約 4 萬三角形、身高與 HQ 相同（±1 cm）", lite.chars.length === 2 && lite.chars.every((c, i) => c.triangles > 38000 && c.triangles < 42000 && Math.abs(c.height - hq.chars[i].height) < 0.01), lite.chars);
       const gLite = await shoot("lite", ["back", ...EMB]);
       run.results.push({ tag: "Lite 徽記金色像素（畫面中央小框）", gold: gLite });
-      check("Lite：男生徽記與女生徽記大小相近、左右 45° 看得到", ratioOk(gLite) && gLite.emblemL45 > gLite.emblem * 0.3 && gLite.emblemR45 > gLite.emblem * 0.3, gLite);
+      run.results.push({ tag: "Lite 徽記金色像素（只記錄；受天空反射影響）", gold: gLite });
       const bdLite = await page.evaluate(() => window.__starwishC10b.breakdown());
       run.results.push({ tag: "C1.0-B2 Lite breakdown", breakdown: bdLite });
+
+      // 徽記大小（幾何）：材質不合併的同一頁（徽記是單獨網格）只畫徽記、純色黑底，數畫面像素
+      const maskPx = (buf) =>
+        page.evaluate(async (b64) => {
+          const i = await new Promise((r) => { const im = new Image(); im.onload = () => r(im); im.src = "data:image/png;base64," + b64; });
+          const c = document.createElement("canvas");
+          c.width = i.width;
+          c.height = i.height;
+          const g = c.getContext("2d");
+          g.drawImage(i, 0, 0);
+          const d = g.getImageData(0, 0, i.width, i.height).data;
+          let n = 0;
+          for (let k = 0; k < d.length; k += 4) if (d[k] + d[k + 1] + d[k + 2] > 200) n++;
+          return n;
+        }, buf.toString("base64"));
+      const geoPage = await ctx.newPage();
+      geoPage.on("pageerror", (e) => run.errors.push(`pageerror (emblem geometry): ${e.message}`));
+      await geoPage.goto(server.url + "/?lab=c10b&quality=high&p1=1&star=2&p3=1", { waitUntil: "load" });
+      await geoPage.waitForFunction(() => window.__starwishC10b?.ready === true, null, { timeout: 120000 });
+      await frames(geoPage, 4);
+      await geoPage.evaluate(() => document.querySelectorAll(".v3-top,.lab-panel,.perf-panel,.lab-bench-result").forEach((e) => (e.style.visibility = "hidden")));
+      const geo = {};
+      for (const lod of ["hq", "lite"]) {
+        if (lod === "lite") {
+          await geoPage.evaluate(() => window.__starwishC10b.setLod("lite"));
+          await geoPage.waitForFunction(() => window.__starwishC10b.lod === "lite" && !window.__starwishC10b.loading, null, { timeout: 120000 });
+          await frames(geoPage, 4);
+        }
+        const gv = { found: {} };
+        for (const v of EMB) {
+          const gender = v.startsWith("fem") ? "female" : "male";
+          gv.found[v] = await geoPage.evaluate((g) => window.__starwishC10b.emblemMask(true, g), gender);
+          await geoPage.evaluate((x) => window.__starwishC10b.view(x), v);
+          await frames(geoPage, 3);
+          const f = `${outDir}${name}_c10b2_geo_${lod}_${v}.png`;
+          const buf = await geoPage.screenshot({ path: f });
+          run.screenshots.push(f.split("/test-results/")[1]);
+          gv[v] = await maskPx(buf);
+          await geoPage.evaluate(() => window.__starwishC10b.emblemMask(false));
+        }
+        geo[lod] = gv;
+        run.results.push({ tag: `${lod === "hq" ? "HQ" : "Lite"} 徽記幾何像素（只畫徽記網格、純色）`, geo: gv });
+      }
+      await geoPage.close();
+      const foundAll = (gv) => EMB.every((v) => gv.found[v] === 1);
+      const seen45 = (gv) => gv.emblemL45 > gv.emblem * 0.3 && gv.emblemR45 > gv.emblem * 0.3;
+      check("HQ：男生徽記與女生徽記大小相近（幾何像素比 0.6～1.6）", foundAll(geo.hq) && ratioOk(geo.hq), geo.hq);
+      check("HQ：左右 45° 都看得到男生徽記", foundAll(geo.hq) && seen45(geo.hq), geo.hq);
+      check("Lite：男生徽記與女生徽記大小相近、左右 45° 看得到", foundAll(geo.lite) && ratioOk(geo.lite) && seen45(geo.lite), geo.lite);
 
       await page.evaluate(() => window.__starwishC10b.setLod("hq"));
       await page.waitForFunction(() => window.__starwishC10b.lod === "hq" && !window.__starwishC10b.loading, null, { timeout: 120000 });
