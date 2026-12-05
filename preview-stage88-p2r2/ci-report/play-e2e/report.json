@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-05T01:07:23.816Z",
+  "startedAt": "2026-12-05T03:15:34.243Z",
   "runs": [
     {
       "browser": "webkit",
@@ -10,10 +10,16 @@
           "detail": "ok"
         },
         "male hq：c10b5a GLB、6 隻星露啵啵、寵物＝測試設定": {
-          "ok": false,
+          "ok": true,
           "detail": {
             "file": "novice_c10b5a_male_hq.glb",
-            "monsters": 27,
+            "monsters": {
+              "bobo": 6,
+              "rigged": 21,
+              "delivered": 21,
+              "total": 27,
+              "ok": true
+            },
             "pets": {
               "enabled": true,
               "mode": "preview",
@@ -28,7 +34,27 @@
               "count": 0,
               "equipped": null,
               "followerVisible": false,
-              "followerDist": 85.08914224105818
+              "followerDist": 85.09402945020678,
+              "follower": {
+                "gap": null,
+                "facing": null,
+                "playerYaw": 0.7266423406817256,
+                "pos": [
+                  0,
+                  0,
+                  0
+                ],
+                "head": [
+                  -55.883274430716355,
+                  2.813417329788208,
+                  -64.11035930255225
+                ],
+                "player": [
+                  -56,
+                  2,
+                  -64
+                ]
+              }
             }
           }
         },
@@ -38,10 +64,10 @@
             "p3": true,
             "pipeline": false,
             "charShadow": "blob",
-            "drawCalls": 131,
-            "fps": null,
+            "drawCalls": 125,
+            "fps": 0.45437334343051883,
             "contextLost": 0,
-            "triangles": 607509,
+            "triangles": 599733,
             "veg": {
               "trees": 502,
               "smalls": 566,
@@ -109,7 +135,7 @@
           "ok": true,
           "detail": {
             "attacks": 25,
-            "ms": 48054,
+            "ms": 64975,
             "kills": 3,
             "hits": 9,
             "drops": 4,
@@ -137,7 +163,7 @@
           "ok": true,
           "detail": {
             "attacks": 25,
-            "ms": 48054,
+            "ms": 64975,
             "kills": 3,
             "hits": 9,
             "drops": 4,
@@ -168,8 +194,8 @@
         "被擊倒的怪物進入死亡／等待重生": {
           "ok": true,
           "detail": [
-            "move",
-            "move",
+            "idle",
+            "idle",
             "dead",
             "dead",
             "dead",
@@ -177,24 +203,24 @@
             "idle",
             "move",
             "move",
-            "idle",
-            "move",
-            "idle",
-            "idle",
-            "move",
             "move",
             "move",
             "move",
             "idle",
-            "idle",
+            "move",
+            "move",
+            "move",
+            "move",
             "move",
             "idle",
             "move",
             "idle",
             "move",
+            "idle",
+            "move",
             "move",
             "idle",
-            "idle"
+            "move"
           ]
         },
         "寵物：孵化、餵食、進化、鑑定成功": {
@@ -227,7 +253,27 @@
                 "count": 1,
                 "equipped": 1,
                 "followerVisible": true,
-                "followerDist": 60.977997345927186
+                "followerDist": 60.97880724293332,
+                "follower": {
+                  "gap": -0.3875,
+                  "facing": 0,
+                  "playerYaw": 1.5707963267948966,
+                  "pos": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "head": [
+                    -26.151296615600586,
+                    3.165763988494873,
+                    -54.99547760009766
+                  ],
+                  "player": [
+                    -26.15723786551368,
+                    2.355678903560401,
+                    -54.82945720535837
+                  ]
+                }
               },
               "stats": {
                 "attack": 100,
@@ -256,7 +302,27 @@
               "count": 1,
               "equipped": 1,
               "followerVisible": true,
-              "followerDist": 0.4157932555285232
+              "followerDist": 0.416146337366665,
+              "follower": {
+                "gap": 0.19805019892197018,
+                "facing": 1.5707715434958407,
+                "playerYaw": 1.5707963267948966,
+                "pos": [
+                  -26.23655594944215,
+                  3.1921696164075386,
+                  -55.39763448422913
+                ],
+                "head": [
+                  -26.15876007080078,
+                  3.168090238571167,
+                  -54.989534301757814
+                ],
+                "player": [
+                  -26.15723786551368,
+                  2.355678903560401,
+                  -54.82945720535837
+                ]
+              }
             }
           }
         },
@@ -283,7 +349,27 @@
             "count": 1,
             "equipped": 1,
             "followerVisible": true,
-            "followerDist": 0.4157932555285232
+            "followerDist": 0.416146337366665,
+            "follower": {
+              "gap": 0.19805019892197018,
+              "facing": 1.5707715434958407,
+              "playerYaw": 1.5707963267948966,
+              "pos": [
+                -26.23655594944215,
+                3.1921696164075386,
+                -55.39763448422913
+              ],
+              "head": [
+                -26.15876007080078,
+                3.168090238571167,
+                -54.989534301757814
+              ],
+              "player": [
+                -26.15723786551368,
+                2.355678903560401,
+                -54.82945720535837
+              ]
+            }
           }
         },
         "寵物加成反映到角色屬性；攻速 ≤ 160 且同步到攻擊動作": {
@@ -336,15 +422,15 @@
         "實玩效能測試流程（自動打怪、報告欄位、Context Lost 0）": {
           "ok": true,
           "detail": {
-            "seconds": 11.5,
-            "avgFps": 0.8711560240439064,
-            "low1Fps": 0.828500414250207,
-            "minFps": 0.828500414250207,
+            "seconds": 10.5,
+            "avgFps": 0.6692800458934889,
+            "low1Fps": 0.6325110689437066,
+            "minFps": 0.6325110689437066,
             "avgDraw": 124,
             "kills": 0,
             "contextLost": 0,
-            "first30": 0.8711560240439064,
-            "last30": 0.8711560240439064,
+            "first30": 0.6692800458934889,
+            "last30": 0.6692800458934888,
             "quality": "high",
             "gender": "male",
             "lod": "hq",
@@ -352,22 +438,51 @@
           }
         },
         "&pets=official：缺正式數值 → 寵物停用並提示、遊戲照常": {
-          "ok": false,
+          "ok": true,
           "detail": {
-            "enabled": false,
-            "mode": "official",
-            "reason": "寵物系統尚未開放：正式設定還缺 鑑定條數機率、鑑定屬性機率、鑑定數值機率、孵化時間、時間成長經驗、各階段經驗、進化餵食次數、各階段加成倍率、飼料經驗、掉落率、鑑定費用、飼料價格、飽食度與死亡復活規則",
-            "items": {
-              "seed": 0,
-              "egg": 0,
-              "birdEgg": 0,
-              "monsterMaterial": 0,
-              "shopFeed": 0
+            "pets": {
+              "enabled": false,
+              "mode": "official",
+              "reason": "寵物系統尚未開放：正式設定還缺 鑑定條數機率、鑑定屬性機率、鑑定數值機率、孵化時間、時間成長經驗、各階段經驗、進化餵食次數、各階段加成倍率、飼料經驗、掉落率、鑑定費用、飼料價格、飽食度與死亡復活規則",
+              "items": {
+                "seed": 0,
+                "egg": 0,
+                "birdEgg": 0,
+                "monsterMaterial": 0,
+                "shopFeed": 0
+              },
+              "count": 0,
+              "equipped": null,
+              "followerVisible": false,
+              "followerDist": 85.08245040282218,
+              "follower": {
+                "gap": null,
+                "facing": null,
+                "playerYaw": 0.7266423406817256,
+                "pos": [
+                  0,
+                  0,
+                  0
+                ],
+                "head": [
+                  -55.875244492972215,
+                  2.809851303100586,
+                  -64.10214625933936
+                ],
+                "player": [
+                  -56,
+                  2,
+                  -64
+                ]
+              }
             },
-            "count": 0,
-            "equipped": null,
-            "followerVisible": false,
-            "followerDist": 85.09683545078627
+            "monsters": {
+              "bobo": 6,
+              "rigged": 21,
+              "delivered": 21,
+              "total": 27,
+              "ok": true
+            }
           }
         },
         "&charshadow=realtime 可載入": {
@@ -377,7 +492,7 @@
             "pipeline": false,
             "charShadow": "realtime",
             "drawCalls": 150,
-            "fps": 0.7535795026375283,
+            "fps": 0.5978477481068154,
             "contextLost": 0,
             "triangles": 799696,
             "veg": {
@@ -413,7 +528,7 @@
             "pipeline": false,
             "charShadow": "realtime",
             "drawCalls": 150,
-            "fps": 0.7535795026375283,
+            "fps": 0.5978477481068154,
             "contextLost": 0,
             "triangles": 799696,
             "veg": {
@@ -511,7 +626,7 @@
           },
           "kills": 0,
           "hits": 0,
-          "gameTime": 0,
+          "gameTime": 0.6,
           "drops": 0,
           "picked": 0,
           "loot": 0,
@@ -540,7 +655,7 @@
               },
               "tier": "far",
               "stride": 4,
-              "visualUpdates": 1
+              "visualUpdates": 2
             },
             {
               "id": "star_dew_bobo#2",
@@ -565,7 +680,7 @@
               },
               "tier": "far",
               "stride": 4,
-              "visualUpdates": 1
+              "visualUpdates": 2
             },
             {
               "id": "star_dew_bobo#3",
@@ -590,7 +705,7 @@
               },
               "tier": "mid",
               "stride": 2,
-              "visualUpdates": 1
+              "visualUpdates": 4
             },
             {
               "id": "star_dew_bobo#4",
@@ -615,7 +730,7 @@
               },
               "tier": "mid",
               "stride": 2,
-              "visualUpdates": 1
+              "visualUpdates": 4
             },
             {
               "id": "star_dew_bobo#5",
@@ -640,7 +755,7 @@
               },
               "tier": "mid",
               "stride": 2,
-              "visualUpdates": 1
+              "visualUpdates": 4
             },
             {
               "id": "star_dew_bobo#6",
@@ -665,7 +780,7 @@
               },
               "tier": "far",
               "stride": 4,
-              "visualUpdates": 1
+              "visualUpdates": 2
             },
             {
               "id": "moss_horn_beast#1",
@@ -701,11 +816,11 @@
                 "visible": true,
                 "animMode": "manual",
                 "shadow": false,
-                "manualSteps": 2
+                "manualSteps": 3
               },
               "tier": "far",
               "stride": 4,
-              "visualUpdates": 1
+              "visualUpdates": 2
             },
             {
               "id": "moss_horn_beast#2",
@@ -741,11 +856,11 @@
                 "visible": true,
                 "animMode": "manual",
                 "shadow": false,
-                "manualSteps": 2
+                "manualSteps": 3
               },
               "tier": "far",
               "stride": 4,
-              "visualUpdates": 1
+              "visualUpdates": 2
             },
             {
               "id": "moss_horn_beast#3",
@@ -783,8 +898,8 @@
                 "shadow": false,
                 "manualSteps": 2
               },
-              "tier": "far",
-              "stride": 4,
+              "tier": "offscreen",
+              "stride": 0,
               "visualUpdates": 1
             },
             {
@@ -823,8 +938,8 @@
                 "shadow": false,
                 "manualSteps": 2
               },
-              "tier": "mid",
-              "stride": 2,
+              "tier": "offscreen",
+              "stride": 0,
               "visualUpdates": 1
             },
             {
@@ -861,11 +976,11 @@
                 "visible": true,
                 "animMode": "manual",
                 "shadow": false,
-                "manualSteps": 2
+                "manualSteps": 5
               },
               "tier": "mid",
               "stride": 2,
-              "visualUpdates": 1
+              "visualUpdates": 4
             },
             {
               "id": "cloud_fluff_bird#6",
@@ -903,8 +1018,8 @@
                 "shadow": false,
                 "manualSteps": 2
               },
-              "tier": "hidden",
-              "stride": 8,
+              "tier": "offscreen",
+              "stride": 0,
               "visualUpdates": 1
             },
             {
@@ -943,8 +1058,8 @@
                 "shadow": false,
                 "manualSteps": 2
               },
-              "tier": "hidden",
-              "stride": 8,
+              "tier": "offscreen",
+              "stride": 0,
               "visualUpdates": 1
             },
             {
@@ -983,8 +1098,8 @@
                 "shadow": false,
                 "manualSteps": 2
               },
-              "tier": "hidden",
-              "stride": 8,
+              "tier": "offscreen",
+              "stride": 0,
               "visualUpdates": 1
             },
             {
@@ -1023,8 +1138,8 @@
                 "shadow": false,
                 "manualSteps": 2
               },
-              "tier": "hidden",
-              "stride": 8,
+              "tier": "offscreen",
+              "stride": 0,
               "visualUpdates": 1
             },
             {
@@ -1063,8 +1178,8 @@
                 "shadow": false,
                 "manualSteps": 2
               },
-              "tier": "hidden",
-              "stride": 8,
+              "tier": "offscreen",
+              "stride": 0,
               "visualUpdates": 1
             },
             {
@@ -1103,8 +1218,8 @@
                 "shadow": false,
                 "manualSteps": 2
               },
-              "tier": "hidden",
-              "stride": 8,
+              "tier": "offscreen",
+              "stride": 0,
               "visualUpdates": 1
             },
             {
@@ -1143,8 +1258,8 @@
                 "shadow": false,
                 "manualSteps": 2
               },
-              "tier": "hidden",
-              "stride": 8,
+              "tier": "offscreen",
+              "stride": 0,
               "visualUpdates": 1
             },
             {
@@ -1183,8 +1298,8 @@
                 "shadow": false,
                 "manualSteps": 2
               },
-              "tier": "hidden",
-              "stride": 8,
+              "tier": "offscreen",
+              "stride": 0,
               "visualUpdates": 1
             },
             {
@@ -1223,8 +1338,8 @@
                 "shadow": false,
                 "manualSteps": 2
               },
-              "tier": "hidden",
-              "stride": 8,
+              "tier": "offscreen",
+              "stride": 0,
               "visualUpdates": 1
             },
             {
@@ -1263,8 +1378,8 @@
                 "shadow": false,
                 "manualSteps": 2
               },
-              "tier": "hidden",
-              "stride": 8,
+              "tier": "offscreen",
+              "stride": 0,
               "visualUpdates": 1
             },
             {
@@ -1303,8 +1418,8 @@
                 "shadow": false,
                 "manualSteps": 2
               },
-              "tier": "hidden",
-              "stride": 8,
+              "tier": "offscreen",
+              "stride": 0,
               "visualUpdates": 1
             },
             {
@@ -1343,8 +1458,8 @@
                 "shadow": false,
                 "manualSteps": 2
               },
-              "tier": "hidden",
-              "stride": 8,
+              "tier": "offscreen",
+              "stride": 0,
               "visualUpdates": 1
             },
             {
@@ -1383,8 +1498,8 @@
                 "shadow": false,
                 "manualSteps": 2
               },
-              "tier": "hidden",
-              "stride": 8,
+              "tier": "offscreen",
+              "stride": 0,
               "visualUpdates": 1
             },
             {
@@ -1423,8 +1538,8 @@
                 "shadow": false,
                 "manualSteps": 2
               },
-              "tier": "hidden",
-              "stride": 8,
+              "tier": "offscreen",
+              "stride": 0,
               "visualUpdates": 1
             },
             {
@@ -1463,8 +1578,8 @@
                 "shadow": false,
                 "manualSteps": 2
               },
-              "tier": "hidden",
-              "stride": 8,
+              "tier": "offscreen",
+              "stride": 0,
               "visualUpdates": 1
             },
             {
@@ -1503,8 +1618,8 @@
                 "shadow": false,
                 "manualSteps": 2
               },
-              "tier": "hidden",
-              "stride": 8,
+              "tier": "offscreen",
+              "stride": 0,
               "visualUpdates": 1
             }
           ],
@@ -1562,10 +1677,10 @@
           "monsterDetail": {
             "on": true,
             "near": 0,
-            "mid": 5,
-            "far": 6,
-            "hidden": 16,
-            "offscreen": 0
+            "mid": 4,
+            "far": 5,
+            "hidden": 0,
+            "offscreen": 18
           },
           "combatFx": null,
           "pets": {
@@ -1582,16 +1697,36 @@
             "count": 0,
             "equipped": null,
             "followerVisible": false,
-            "followerDist": 85.08914224105818
+            "followerDist": 85.09402945020678,
+            "follower": {
+              "gap": null,
+              "facing": null,
+              "playerYaw": 0.7266423406817256,
+              "pos": [
+                0,
+                0,
+                0
+              ],
+              "head": [
+                -55.883274430716355,
+                2.813417329788208,
+                -64.11035930255225
+              ],
+              "player": [
+                -56,
+                2,
+                -64
+              ]
+            }
           },
           "render": {
             "p3": true,
             "pipeline": false,
             "charShadow": "blob",
-            "drawCalls": 131,
-            "fps": null,
+            "drawCalls": 125,
+            "fps": 0.45437334343051883,
             "contextLost": 0,
-            "triangles": 607509,
+            "triangles": 599733,
             "veg": {
               "trees": 502,
               "smalls": 566,
@@ -1626,7 +1761,7 @@
         },
         "fight": {
           "attacks": 25,
-          "ms": 48054,
+          "ms": 64975,
           "kills": 3,
           "hits": 9,
           "drops": 4,
@@ -1641,8 +1776,8 @@
           }
         },
         "monsterStates": [
-          "move",
-          "move",
+          "idle",
+          "idle",
           "dead",
           "dead",
           "dead",
@@ -1650,24 +1785,24 @@
           "idle",
           "move",
           "move",
-          "idle",
-          "move",
-          "idle",
-          "idle",
-          "move",
           "move",
           "move",
           "move",
           "idle",
-          "idle",
+          "move",
+          "move",
+          "move",
+          "move",
           "move",
           "idle",
           "move",
           "idle",
           "move",
+          "idle",
+          "move",
           "move",
           "idle",
-          "idle"
+          "move"
         ],
         "pet": {
           "id": 1,
@@ -1697,7 +1832,27 @@
               "count": 1,
               "equipped": 1,
               "followerVisible": true,
-              "followerDist": 60.977997345927186
+              "followerDist": 60.97880724293332,
+              "follower": {
+                "gap": -0.3875,
+                "facing": 0,
+                "playerYaw": 1.5707963267948966,
+                "pos": [
+                  0,
+                  0,
+                  0
+                ],
+                "head": [
+                  -26.151296615600586,
+                  3.165763988494873,
+                  -54.99547760009766
+                ],
+                "player": [
+                  -26.15723786551368,
+                  2.355678903560401,
+                  -54.82945720535837
+                ]
+              }
             },
             "stats": {
               "attack": 100,
@@ -1726,7 +1881,27 @@
             "count": 1,
             "equipped": 1,
             "followerVisible": true,
-            "followerDist": 0.4157932555285232
+            "followerDist": 0.416146337366665,
+            "follower": {
+              "gap": 0.19805019892197018,
+              "facing": 1.5707715434958407,
+              "playerYaw": 1.5707963267948966,
+              "pos": [
+                -26.23655594944215,
+                3.1921696164075386,
+                -55.39763448422913
+              ],
+              "head": [
+                -26.15876007080078,
+                3.168090238571167,
+                -54.989534301757814
+              ],
+              "player": [
+                -26.15723786551368,
+                2.355678903560401,
+                -54.82945720535837
+              ]
+            }
           }
         },
         "itemAppraisal": {
@@ -1749,15 +1924,15 @@
           "itemAffixes": "[{\"stat\":\"maxHp\",\"value\":-5}]"
         },
         "bench": {
-          "seconds": 11.5,
-          "avgFps": 0.8711560240439064,
-          "low1Fps": 0.828500414250207,
-          "minFps": 0.828500414250207,
+          "seconds": 10.5,
+          "avgFps": 0.6692800458934889,
+          "low1Fps": 0.6325110689437066,
+          "minFps": 0.6325110689437066,
           "avgDraw": 124,
           "kills": 0,
           "contextLost": 0,
-          "first30": 0.8711560240439064,
-          "last30": 0.8711560240439064,
+          "first30": 0.6692800458934889,
+          "last30": 0.6692800458934888,
           "quality": "high",
           "gender": "male",
           "lod": "hq",
@@ -1770,7 +1945,7 @@
             "pipeline": false,
             "charShadow": "realtime",
             "drawCalls": 150,
-            "fps": 0.7535795026375283,
+            "fps": 0.5978477481068154,
             "contextLost": 0,
             "triangles": 799696,
             "veg": {
@@ -1800,7 +1975,7 @@
           }
         }
       },
-      "ok": false
+      "ok": true
     },
     {
       "browser": "webkit",
@@ -1811,10 +1986,16 @@
           "detail": "ok"
         },
         "female lite：c10b5a GLB、6 隻星露啵啵、寵物＝測試設定": {
-          "ok": false,
+          "ok": true,
           "detail": {
             "file": "novice_c10b5a_female_lite.glb",
-            "monsters": 27,
+            "monsters": {
+              "bobo": 6,
+              "rigged": 21,
+              "delivered": 21,
+              "total": 27,
+              "ok": true
+            },
             "pets": {
               "enabled": true,
               "mode": "preview",
@@ -1829,7 +2010,27 @@
               "count": 0,
               "equipped": null,
               "followerVisible": false,
-              "followerDist": 85.08967250789152
+              "followerDist": 85.08967250789152,
+              "follower": {
+                "gap": null,
+                "facing": null,
+                "playerYaw": 0.7266423406817256,
+                "pos": [
+                  0,
+                  0,
+                  0
+                ],
+                "head": [
+                  -55.87294041582378,
+                  2.827999963760376,
+                  -64.11294185260108
+                ],
+                "player": [
+                  -56,
+                  2,
+                  -64
+                ]
+              }
             }
           }
         },
@@ -1910,7 +2111,7 @@
           "ok": true,
           "detail": {
             "attacks": 25,
-            "ms": 17679,
+            "ms": 23083,
             "kills": 3,
             "hits": 9,
             "drops": 4,
@@ -1938,7 +2139,7 @@
           "ok": true,
           "detail": {
             "attacks": 25,
-            "ms": 17679,
+            "ms": 23083,
             "kills": 3,
             "hits": 9,
             "drops": 4,
@@ -2028,7 +2229,27 @@
                 "count": 1,
                 "equipped": 1,
                 "followerVisible": true,
-                "followerDist": 60.97491186441374
+                "followerDist": 60.9841566372454,
+                "follower": {
+                  "gap": -0.3875,
+                  "facing": 0,
+                  "playerYaw": 1.5707963267948966,
+                  "pos": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "head": [
+                    -26.1651668548584,
+                    3.185878887176514,
+                    -54.993650360107424
+                  ],
+                  "player": [
+                    -26.15723786551368,
+                    2.355678903560401,
+                    -54.82945720535837
+                  ]
+                }
               },
               "stats": {
                 "attack": 100,
@@ -2057,7 +2278,27 @@
               "count": 1,
               "equipped": 1,
               "followerVisible": true,
-              "followerDist": 0.4226784733610684
+              "followerDist": 0.41950655458862335,
+              "follower": {
+                "gap": 0.20027407413362275,
+                "facing": 1.5707715434958407,
+                "playerYaw": 1.5707963267948966,
+                "pos": [
+                  -26.244586479134533,
+                  3.184476614322277,
+                  -55.400335581691245
+                ],
+                "head": [
+                  -26.148895263671875,
+                  3.1810192012786866,
+                  -54.99190322875977
+                ],
+                "player": [
+                  -26.15723786551368,
+                  2.355678903560401,
+                  -54.82945720535837
+                ]
+              }
             }
           }
         },
@@ -2084,7 +2325,27 @@
             "count": 1,
             "equipped": 1,
             "followerVisible": true,
-            "followerDist": 0.4226784733610684
+            "followerDist": 0.41950655458862335,
+            "follower": {
+              "gap": 0.20027407413362275,
+              "facing": 1.5707715434958407,
+              "playerYaw": 1.5707963267948966,
+              "pos": [
+                -26.244586479134533,
+                3.184476614322277,
+                -55.400335581691245
+              ],
+              "head": [
+                -26.148895263671875,
+                3.1810192012786866,
+                -54.99190322875977
+              ],
+              "player": [
+                -26.15723786551368,
+                2.355678903560401,
+                -54.82945720535837
+              ]
+            }
           }
         },
         "寵物加成反映到角色屬性；攻速 ≤ 160 且同步到攻擊動作": {
@@ -2138,14 +2399,14 @@
           "ok": true,
           "detail": {
             "seconds": 10.4,
-            "avgFps": 2.8721876495931067,
-            "low1Fps": 2.6041666666666665,
-            "minFps": 2.6041666666666665,
-            "avgDraw": 105.13333333333334,
+            "avgFps": 2.220505889167793,
+            "low1Fps": 2.0964360587002098,
+            "minFps": 2.0964360587002098,
+            "avgDraw": 106.65217391304348,
             "kills": 1,
             "contextLost": 0,
-            "first30": 2.872187649593107,
-            "last30": 2.872187649593106,
+            "first30": 2.220505889167793,
+            "last30": 2.220505889167793,
             "quality": "medium",
             "gender": "female",
             "lod": "lite",
@@ -2158,10 +2419,10 @@
             "p3": true,
             "pipeline": false,
             "charShadow": "blob",
-            "drawCalls": 99,
-            "fps": 2.8721876495931085,
+            "drawCalls": 106,
+            "fps": 2.160138248847926,
             "contextLost": 0,
-            "triangles": 190935,
+            "triangles": 198783,
             "veg": {
               "trees": 502,
               "smalls": 566,
@@ -2174,16 +2435,16 @@
               "lod": {
                 "mode": "lod",
                 "hi": 2,
-                "mid": 64,
-                "lo": 427,
-                "culled": 575,
-                "grassShown": 272,
-                "flowersShown": 95,
-                "tris": 74120,
+                "mid": 59,
+                "lo": 428,
+                "culled": 579,
+                "grassShown": 271,
+                "flowersShown": 94,
+                "tris": 72294,
                 "meshes": 14,
                 "casters": 0,
                 "drawnMeshes": 14,
-                "drawnTris": 74120
+                "drawnTris": 72294
               }
             }
           }
@@ -3328,7 +3589,27 @@
             "count": 0,
             "equipped": null,
             "followerVisible": false,
-            "followerDist": 85.08967250789152
+            "followerDist": 85.08967250789152,
+            "follower": {
+              "gap": null,
+              "facing": null,
+              "playerYaw": 0.7266423406817256,
+              "pos": [
+                0,
+                0,
+                0
+              ],
+              "head": [
+                -55.87294041582378,
+                2.827999963760376,
+                -64.11294185260108
+              ],
+              "player": [
+                -56,
+                2,
+                -64
+              ]
+            }
           },
           "render": {
             "p3": true,
@@ -3372,7 +3653,7 @@
         },
         "fight": {
           "attacks": 25,
-          "ms": 17679,
+          "ms": 23083,
           "kills": 3,
           "hits": 9,
           "drops": 4,
@@ -3443,7 +3724,27 @@
               "count": 1,
               "equipped": 1,
               "followerVisible": true,
-              "followerDist": 60.97491186441374
+              "followerDist": 60.9841566372454,
+              "follower": {
+                "gap": -0.3875,
+                "facing": 0,
+                "playerYaw": 1.5707963267948966,
+                "pos": [
+                  0,
+                  0,
+                  0
+                ],
+                "head": [
+                  -26.1651668548584,
+                  3.185878887176514,
+                  -54.993650360107424
+                ],
+                "player": [
+                  -26.15723786551368,
+                  2.355678903560401,
+                  -54.82945720535837
+                ]
+              }
             },
             "stats": {
               "attack": 100,
@@ -3472,7 +3773,27 @@
             "count": 1,
             "equipped": 1,
             "followerVisible": true,
-            "followerDist": 0.4226784733610684
+            "followerDist": 0.41950655458862335,
+            "follower": {
+              "gap": 0.20027407413362275,
+              "facing": 1.5707715434958407,
+              "playerYaw": 1.5707963267948966,
+              "pos": [
+                -26.244586479134533,
+                3.184476614322277,
+                -55.400335581691245
+              ],
+              "head": [
+                -26.148895263671875,
+                3.1810192012786866,
+                -54.99190322875977
+              ],
+              "player": [
+                -26.15723786551368,
+                2.355678903560401,
+                -54.82945720535837
+              ]
+            }
           }
         },
         "itemAppraisal": {
@@ -3496,14 +3817,14 @@
         },
         "bench": {
           "seconds": 10.4,
-          "avgFps": 2.8721876495931067,
-          "low1Fps": 2.6041666666666665,
-          "minFps": 2.6041666666666665,
-          "avgDraw": 105.13333333333334,
+          "avgFps": 2.220505889167793,
+          "low1Fps": 2.0964360587002098,
+          "minFps": 2.0964360587002098,
+          "avgDraw": 106.65217391304348,
           "kills": 1,
           "contextLost": 0,
-          "first30": 2.872187649593107,
-          "last30": 2.872187649593106,
+          "first30": 2.220505889167793,
+          "last30": 2.220505889167793,
           "quality": "medium",
           "gender": "female",
           "lod": "lite",
@@ -3514,10 +3835,10 @@
             "p3": true,
             "pipeline": false,
             "charShadow": "blob",
-            "drawCalls": 99,
-            "fps": 2.8721876495931085,
+            "drawCalls": 106,
+            "fps": 2.160138248847926,
             "contextLost": 0,
-            "triangles": 190935,
+            "triangles": 198783,
             "veg": {
               "trees": 502,
               "smalls": 566,
@@ -3530,25 +3851,25 @@
               "lod": {
                 "mode": "lod",
                 "hi": 2,
-                "mid": 64,
-                "lo": 427,
-                "culled": 575,
-                "grassShown": 272,
-                "flowersShown": 95,
-                "tris": 74120,
+                "mid": 59,
+                "lo": 428,
+                "culled": 579,
+                "grassShown": 271,
+                "flowersShown": 94,
+                "tris": 72294,
                 "meshes": 14,
                 "casters": 0,
                 "drawnMeshes": 14,
-                "drawnTris": 74120
+                "drawnTris": 72294
               }
             }
           }
         }
       },
-      "ok": false
+      "ok": true
     }
   ],
-  "finishedAt": "2026-12-05T01:11:30.755Z",
+  "finishedAt": "2026-12-05T03:20:58.426Z",
   "characterVersion": "c10b5a",
-  "failures": 2
+  "failures": 0
 }
