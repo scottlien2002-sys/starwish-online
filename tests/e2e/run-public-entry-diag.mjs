@@ -175,18 +175,42 @@ async function mpTravel(page, c, step, url) {
   const fn = await page.evaluate(() => window.__starwishPlay.world.info().portals.find((q) => q.id === "field-north")).catch(() => null);
   // 沿原野主路線（src/maps/starsprout/layout.ts MAIN_ROUTE；B1 橋座標由 layout 公式計算）走到北端，直線會被地形擋住
   const ROUTE = [[-48, -55], [-38, -42], [-46, -26], [-29.3, -12.9], [-25.6, -7.0], [-18.4, 5.0], [-15.2, 10.1], [2, -2], [24, 4], [36, 16], [8, 20], [-30, 30], [-14, 44], [0, 42], [0, 44], [0, 54], [0, 66]];
-  const t2 = Date.now();
-  for (const [x, z] of ROUTE) {
-    await walkInto(page, x, z, null, 150000, 2);
-    const s = await mst(page);
-    if (s?.map !== "starsprout") break;
+  // P2-R2：把「傳送」和「戰鬥死亡」分開驗證。
+  // Lv1 測試角色在 CI 低幀數下走過 Boss 場，可能被怪物打倒（這是正常遊戲規則，不改數值）。
+  // 被打倒時另外驗證「死亡 → 回村莊復活、仍在線」，再從村莊重走一次；傳送判定不變：必須真的走進北端傳送門到垃圾場。最多 3 次。
+  let j = false, w2 = 0, sj = null;
+  const deaths = [];
+  for (let attempt = 1; attempt <= 3 && !j; attempt++) {
+    const t2 = Date.now();
+    for (const [x, z] of ROUTE) {
+      await walkInto(page, x, z, null, 150000, 2);
+      const s2 = await mst(page);
+      if (s2?.map !== "starsprout") break;
+    }
+    if ((await mst(page))?.map === "starsprout") {
+      const nav2 = page.waitForNavigation({ timeout: 600000 }).catch(() => null);
+      w2 = (await walkInto(page, fn?.x ?? 0, fn?.z ?? 82, "junkyard", 300000)) + (Date.now() - t2);
+      await nav2;
+      j = await waitWild(page, "junkyard", 60000);
+    }
+    sj = await mst(page);
+    if (j) break;
+    if (sj?.map === "village") {
+      // 戰鬥死亡流程（另計）：回到村莊、伺服器仍在線
+      const okVillage = await page.waitForFunction(() => window.__starwishWorld?.ready === true && window.__starwishWorld.info().mp?.state === "online", null, { timeout: 120000 }).then(() => true).catch(() => false);
+      deaths.push({ attempt, at: sj, okVillage });
+      step(`戰鬥：傳送途中被打倒 → 回村莊、仍在線（第 ${attempt} 次；死亡流程另外驗證）`, okVillage, { s: await mst(page) });
+      if (!okVillage) break;
+      // 從村莊重走：南門 → 原野營地
+      const navR = page.waitForNavigation({ timeout: 360000 }).catch(() => null);
+      await walkInto(page, 0, -44.5, "starsprout", 300000);
+      await navR;
+      if (!(await waitWild(page, "starsprout", 300000))) break;
+    } else {
+      break; // 不是死亡（卡住、斷線…）→ 不重試，直接算傳送失敗
+    }
   }
-  const nav2 = page.waitForNavigation({ timeout: 600000 }).catch(() => null);
-  const w2 = (await walkInto(page, fn?.x ?? 0, fn?.z ?? 82, "junkyard", 300000)) + (Date.now() - t2);
-  await nav2;
-  const j = await waitWild(page, "junkyard", 300000);
-  const sj = await mst(page);
-  step("多人：原野 → 垃圾場（走進北端傳送門）", j, { walkMs: w2, portal: fn && [fn.x, fn.z], s: sj, note: sj?.map === "village" ? "途中被打倒、回到村莊（Lv1；CI 幀數低）" : undefined });
+  step("多人：原野 → 垃圾場（走進北端傳送門）", j, { walkMs: w2, portal: fn && [fn.x, fn.z], s: sj, deaths });
   if (!j) { await page.screenshot({ path: `${outDir}${c.id}_stuck_junkyard.png` }).catch(() => {}); return; }
   // 既有存檔在垃圾場：用本組畫質重新整理後直接進垃圾場
   const j2 = await reloadAs(url, "junkyard");
