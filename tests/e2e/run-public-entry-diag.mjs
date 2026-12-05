@@ -128,11 +128,23 @@ async function wildChecks(page, c, label, step) {
     return;
   }
   const a = await mst(page);
-  await page.evaluate(() => window.__starwishPlay.setMove(0, 1));
-  await page.waitForTimeout(4000);
-  await page.evaluate(() => window.__starwishPlay.setMove(0, 0));
-  const b = await mst(page);
-  step(`${label}：移動`, !!a && !!b && Math.hypot(b.x - a.x, b.z - a.z) > 0.5, { from: a && [a.x, a.z], to: b && [b.x, b.z] });
+  // P2-R2（D 的建議）：抵達點離傳送陣只有幾公尺；往「鏡頭前方」走 4 秒可能走進傳送陣，那是測試自己換了地圖，不是錯誤。
+  // 改成往遠離最近傳送陣的方向走 3 m（多人用 driveOverride，世界座標），判定（移動 > 0.5 m、仍在同一張地圖）不變。
+  const portals = await page.evaluate(() => window.__starwishPlay?.world?.info?.().portals?.map((q) => ({ id: q.id, x: q.x, z: q.z })) ?? []).catch(() => []);
+  const near = a ? portals.map((q) => ({ ...q, d: Math.hypot(q.x - a.x, q.z - a.z) })).sort((u, v) => u.d - v.d)[0] : null;
+  let b = null;
+  if (a && c.mp && near) {
+    const ux = (a.x - near.x) / (near.d || 1), uz = (a.z - near.z) / (near.d || 1);
+    await walkInto(page, a.x + ux * 3, a.z + uz * 3, null, 8000, 0.5);
+    await drive(page, 0, 0);
+    b = await mst(page);
+  } else {
+    await page.evaluate(() => window.__starwishPlay.setMove(0, 1));
+    await page.waitForTimeout(4000);
+    await page.evaluate(() => window.__starwishPlay.setMove(0, 0));
+    b = await mst(page);
+  }
+  step(`${label}：移動（仍在${label}）`, !!a && !!b && b.map === a.map && Math.hypot(b.x - a.x, b.z - a.z) > 0.5, { from: a && [a.x, a.z], to: b && [b.x, b.z], map: b?.map, nearestPortal: near && { id: near.id, d: Math.round(near.d * 10) / 10 } });
   // 鎖定最近的怪物並攻擊：伺服器回應（扣血或拒絕原因）都算有反應；不能有例外
   const r = await page.evaluate(async () => {
     const p = window.__starwishPlay;
