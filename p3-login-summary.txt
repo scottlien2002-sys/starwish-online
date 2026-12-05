@@ -1,0 +1,7 @@
+PASS awake-account：online acct=account-char token=kept | 1.7 s
+PASS hold40-account：online acct=account-char token=kept | 41.7 s
+PASS fail502-account：online acct=account-char token=kept | 21.8 s
+PASS timeout100-account：FAIL 星願物語 Starwish Online · W1 測試版 星願物語載入失敗：多人伺服器沒有回應（等待 90 秒），登入資料已保留，請稍後重新整理再試 token=kept | 91.0 s
+PASS relogin-account：online acct=account-char token=kept | 1.8 s
+PASS fail502-guest：online acct=guest token=gone | 21.7 s
+PASS bogus-token：LOGIN-DIALOG token=gone | 1.0 s
