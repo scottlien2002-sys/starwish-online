@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: Stage 8.8 三地圖跨地圖（B 的傳送門、兩人同時傳送、分頭、會合、合作、死亡回村、重連、重新登入、往返 10 次）
+ok 1 - Stage 8.8 三地圖跨地圖（B 的傳送門、兩人同時傳送、分頭、會合、合作、死亡回村、重連、重新登入、往返 10 次）
+  ---
+  duration_ms: 40714.13957
+  type: 'test'
+  ...
+# Subtest: Stage 8.8 垃圾場沒有開放時：沒有北端傳送門、存檔在垃圾場會回村莊、build 不列 junkyard
+ok 2 - Stage 8.8 垃圾場沒有開放時：沒有北端傳送門、存檔在垃圾場會回村莊、build 不列 junkyard
+  ---
+  duration_ms: 3029.786683
+  type: 'test'
+  ...
+# Subtest: Stage 8.8 Final R1 舊前端相容（RC2 不送 hello.cf）：進不了垃圾場、存檔或接回時在垃圾場 → 村莊出生點；換地圖時不沿用垃圾場座標
+ok 3 - Stage 8.8 Final R1 舊前端相容（RC2 不送 hello.cf）：進不了垃圾場、存檔或接回時在垃圾場 → 村莊出生點；換地圖時不沿用垃圾場座標
+  ---
+  duration_ms: 5981.054889
+  type: 'test'
+  ...
+# Subtest: Stage 8.8 版本資訊：/health、/metrics、welcome 都有 build；沒有環境變數時 commit＝local；不含敏感資訊
+ok 4 - Stage 8.8 版本資訊：/health、/metrics、welcome 都有 build；沒有環境變數時 commit＝local；不含敏感資訊
+  ---
+  duration_ms: 16.600848
+  type: 'test'
+  ...
+# Subtest: Stage 8.8 版本資訊：Render 的 RENDER_GIT_COMMIT／BRANCH；格式不對時不輸出
+ok 5 - Stage 8.8 版本資訊：Render 的 RENDER_GIT_COMMIT／BRANCH；格式不對時不輸出
+  ---
+  duration_ms: 0.469473
+  type: 'test'
+  ...
+# Subtest: Stage 8.8 E2E 倒地掛鉤：沒有 MP_E2E_HOOKS 時無效；開啟時立刻倒地，之後照一般流程（respawn）回村莊
+ok 6 - Stage 8.8 E2E 倒地掛鉤：沒有 MP_E2E_HOOKS 時無效；開啟時立刻倒地，之後照一般流程（respawn）回村莊
+  ---
+  duration_ms: 579.958621
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53562.370727
