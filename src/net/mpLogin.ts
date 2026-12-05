@@ -31,9 +31,9 @@ const store = (s: "local" | "session"): Storage | null => {
     return null;
   }
 };
-async function call(base: string, path: string, body?: unknown, token?: string): Promise<{ status: number; data: Record<string, unknown> }> {
+async function call(base: string, path: string, body?: unknown, token?: string, timeoutMs = 90_000): Promise<{ status: number; data: Record<string, unknown> }> {
   const ctl = new AbortController();
-  const timer = window.setTimeout(() => ctl.abort(), 90_000);
+  const timer = window.setTimeout(() => ctl.abort(), Math.max(1, timeoutMs));
   try {
     const r = await fetch(base + path, {
       method: body === undefined ? "GET" : "POST",
@@ -47,6 +47,38 @@ async function call(base: string, path: string, body?: unknown, token?: string):
     window.clearTimeout(timer);
   }
 }
+
+/** 登入前查詢的總等待上限（與原本單次查詢的 90 秒相同；不延長） */
+export const LOGIN_WAIT_MS = 90_000;
+/** 伺服器暫時沒回應時，下一次查詢前的間隔 */
+export const LOGIN_RETRY_MS = 1_000;
+
+/**
+ * Stage 8.8 診斷（D）：免費主機休眠／喚醒中時，前面的代理可能把請求卡住，也可能直接回 502/503（通常沒有 CORS 標頭 → fetch 失敗）。
+ * 原本只查一次：失敗就被當成「舊版伺服器／訪客」，已登入的玩家會被降成訪客角色；/auth/me 失敗則直接刪掉登入憑證。
+ * 改成：網路錯誤、逾時、5xx 視為「伺服器暫時沒回應」，在同一個 90 秒總上限內每秒再查一次；
+ * 只有伺服器明確回答（2xx、401、404 等）才採用結果。總上限沒有延長。
+ */
+export async function callUntilAnswered(
+  base: string,
+  path: string,
+  token: string | undefined,
+  deadline: number,
+  now: () => number = () => Date.now(),
+  sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => window.setTimeout(r, ms)),
+  doCall: typeof call = call,
+): Promise<{ status: number; data: Record<string, unknown> } | null> {
+  for (;;) {
+    const left = deadline - now();
+    if (left <= 0) return null;
+    const r = await doCall(base, path, undefined, token, left).catch(() => null);
+    if (r && r.status < 500) return r;
+    const wait = Math.min(LOGIN_RETRY_MS, deadline - now());
+    if (wait <= 0) return null;
+    await sleep(wait);
+  }
+}
+
 const ERR_TEXT: Record<string, string> = {
   invalid_credentials: "帳號或密碼錯誤",
   taken: "這個帳號名稱已被使用",
@@ -78,19 +110,29 @@ export async function mpLogin(wsUrl: string, params: URLSearchParams, status: (s
     store("session")?.removeItem(CID_KEY);
   }
   status("確認多人伺服器登入設定…");
-  const cfg = await call(base, "/auth/config").catch(() => null);
-  const guestAllowed = cfg ? cfg.data.guest !== false : true;
-  const want = params.get("login") === "1" || !guestAllowed || !!ls?.getItem(AUTH_KEY);
-  if (!want || !cfg || cfg.status === 404) return null; // 舊版伺服器沒有帳號功能 → 訪客
-  // 已登入過：確認憑證仍有效
+  const deadline = Date.now() + LOGIN_WAIT_MS;
   const saved = ls?.getItem(AUTH_KEY);
+  const cfg = await callUntilAnswered(base, "/auth/config", undefined, deadline);
+  const askLogin = params.get("login") === "1" || !!saved;
+  // 伺服器在總上限內都沒有回答：已登入（或要求登入）的玩家不能默默變成訪客 → 顯示錯誤，保留登入憑證，重新整理即可再試
+  if (!cfg) {
+    if (askLogin) throw new Error("多人伺服器沒有回應（等待 90 秒），登入資料已保留，請稍後重新整理再試");
+    return null; // 訪客：與原本相同，交給連線步驟繼續等待
+  }
+  if (cfg.status === 404) return null; // 舊版伺服器沒有帳號功能 → 訪客
+  const guestAllowed = cfg.data.guest !== false;
+  const want = askLogin || !guestAllowed;
+  if (!want) return null;
+  // 已登入過：確認憑證仍有效（只有伺服器明確回答「憑證無效」才刪除本機憑證）
   if (saved) {
-    const me = await call(base, "/auth/me", undefined, saved).catch(() => null);
+    const me = await callUntilAnswered(base, "/auth/me", saved, deadline);
     if (me && me.status === 200) {
       const chars = (me.data.characters as CharSummary[]) ?? [];
       return { auth: saved, cid: pickCharacter(chars), username: ls?.getItem(USER_KEY) ?? "" };
     }
-    ls?.removeItem(AUTH_KEY);
+    if (!me) throw new Error("多人伺服器沒有回應（等待 90 秒），登入資料已保留，請稍後重新整理再試");
+    if (me.status === 401) ls?.removeItem(AUTH_KEY);
+    else throw new Error(`多人伺服器暫時無法確認登入（${me.status}），登入資料已保留，請稍後重新整理再試`);
   }
   return showDialog(base, guestAllowed);
 }
