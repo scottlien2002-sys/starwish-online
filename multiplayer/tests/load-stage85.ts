@@ -27,6 +27,8 @@ const TAG = process.env.LOAD_TAG ? `-${process.env.LOAD_TAG}` : "";
 const SKILLS = ["triple_slash", "leap_slam", "charge_burst", "whirlwind"];
 /** Stage 8.7：LOAD_MAP=jytest → 星廢垃圾場獨立測試場景（M008～M014 測試參數＋Boss 範圍技能） */
 const MAP = process.env.LOAD_MAP === "jytest" ? "jytest" : "starsprout";
+/** 診斷（D）：LOAD_MAP=village → 機器人從星芽村出生（不指定 devMap；沒有戰鬥，只看移動） */
+const VILLAGE = process.env.LOAD_MAP === "village";
 /** 診斷用開關（預設全部開啟＝原本的測試）：LOAD_NO_DROPS=1 不做斷線重連、LOAD_NO_LAG=1 不加延遲、LOAD_NO_SKILLS=1 不放技能（沒有位移技能） */
 const NO_DROPS = process.env.LOAD_NO_DROPS === "1";
 const NO_LAG = process.env.LOAD_NO_LAG === "1";
@@ -68,7 +70,7 @@ interface Sim {
   /** 診斷（P2R1 後）：最近一次 welcome（連線／重連）時間、上一次的校正次數、大校正紀錄 */
   lastWelcomeAt: number;
   corrSeen: number;
-  bigCorr: { cm: number; lagged: boolean; sinceWelcomeMs: number; sinceSkillMs: number; dispEndsInMs: number; lastDisp: { s: string; md: number } | null; pending: number; snap: boolean; serverDisp: boolean; pred?: [number, number]; server?: [number, number]; dir?: [number, number]; held?: boolean; prev?: string; down?: boolean; map?: string }[];
+  bigCorr: { cm: number; lagged: boolean; sinceWelcomeMs: number; sinceSkillMs: number; dispEndsInMs: number; lastDisp: { s: string; md: number } | null; pending: number; snap: boolean; serverDisp: boolean; pred?: [number, number]; server?: [number, number]; dir?: [number, number]; held?: boolean; prev?: string; down?: boolean; map?: string; trace?: string }[];
   lastDisp: { s: string; md: number } | null;
   res: Map<string, number>;
   errs: Map<string, number>;
@@ -106,7 +108,7 @@ async function scenario(n: number) {
     s.c = new NetClient({
       url: `ws://127.0.0.1:${PORT}/ws`,
       name: `load${n}_${i}`,
-      devMap: MAP,
+      ...(VILLAGE ? {} : { devMap: MAP }),
       ...(lagged ? { lagMs: 120, jitterMs: 40 } : {}),
       onEvent: (e) => {
         if (e.type === "welcome") {
@@ -255,7 +257,7 @@ async function scenario(n: number) {
         const cm = s.c.stats.lastCorrectionCm;
         if (cm >= 100 && s.bigCorr.length < 50) {
           const lg = s.c.correctionLog.at(-1);
-          s.bigCorr.push({ cm, lagged: s.lagged, sinceWelcomeMs: Math.round(performance.now() - s.lastWelcomeAt), sinceSkillMs: Math.round(performance.now() - s.lastSkillAt), dispEndsInMs: Math.round(s.lastDispEndAt - performance.now()), lastDisp: s.lastDisp, pending: lg?.pending ?? -1, snap: !!lg?.snap, serverDisp: false, pred: lg?.pred, server: lg?.server, dir: [+s.dir.x.toFixed(2), +s.dir.z.toFixed(2)], held: lg?.held, down: s.c.down, map: lg?.map, prev: s.c.correctionLog.slice(-6, -1).map((e) => `${e.cm}cm@${(lg ? e.at - lg.at : 0)}ms`).join(" ") });
+          s.bigCorr.push({ cm, lagged: s.lagged, sinceWelcomeMs: Math.round(performance.now() - s.lastWelcomeAt), sinceSkillMs: Math.round(performance.now() - s.lastSkillAt), dispEndsInMs: Math.round(s.lastDispEndAt - performance.now()), lastDisp: s.lastDisp, pending: lg?.pending ?? -1, snap: !!lg?.snap, serverDisp: false, pred: lg?.pred, server: lg?.server, dir: [+s.dir.x.toFixed(2), +s.dir.z.toFixed(2)], held: lg?.held, down: s.c.down, map: lg?.map, trace: s.c.meTrace.map((e) => e.join("/")).join(" "), prev: s.c.correctionLog.slice(-6, -1).map((e) => `${e.cm}cm@${(lg ? e.at - lg.at : 0)}ms`).join(" ") });
         }
       }
     }
