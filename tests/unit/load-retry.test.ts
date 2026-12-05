@@ -73,3 +73,11 @@ test("P2-R2 找出沒載到的分塊：指定模組的靜態相依（遞迴）�
   assert.equal(chunkPathOf("https://a.github.io/s/preview-x/assets/StarsproutVegetation-CzHhJmw4.js"), "assets/StarsproutVegetation-CzHhJmw4.js");
   assert.equal(chunkPathOf("https://a.github.io/s/preview-x/assets/env.glb"), null);
 });
+
+test("P2-R2 新舊版不混用：清單裡沒有本頁載過的分塊＝已部署新版 → 不下載，交給重新整理", async () => {
+  const { sameBuild } = await import("../../src/ui/loadRetry.ts");
+  const man = { "src/a.ts": { file: "assets/a-NEW.js" }, "src/b.ts": { file: "assets/b-NEW.js" } };
+  assert.equal(sameBuild(man, new Set(["assets/a-OLD.js", "assets/b-OLD.js"])), false);
+  assert.equal(sameBuild(man, new Set(["assets/a-NEW.js"])), true);
+  assert.equal(sameBuild(man, new Set()), true);
+});

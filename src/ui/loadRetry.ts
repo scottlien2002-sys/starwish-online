@@ -184,6 +184,13 @@ export function missingChunks(man: ChunkManifest, loaded: Set<string>, seeds?: s
   return [...out].slice(0, cap);
 }
 
+/** 分塊清單與本頁是不是同一次建置：本頁成功載入的分塊至少有一個在清單裡（本頁還沒載入任何分塊時視為同一版） */
+export function sameBuild(man: ChunkManifest, loaded: Set<string>): boolean {
+  if (loaded.size === 0) return true;
+  for (const v of Object.values(man)) if (loaded.has(v.file)) return true;
+  return false;
+}
+
 let manifestP: Promise<ChunkManifest | null> | null = null;
 function loadManifest(): Promise<ChunkManifest | null> {
   manifestP ??= fetch(new URL("./chunk-manifest.json", document.baseURI).toString(), { cache: "no-cache" })
@@ -209,6 +216,11 @@ export async function refreshMissingChunks(seeds?: string[]): Promise<number> {
     }
   } catch {
     // 沒有 Resource Timing：全部當成沒載到（seeds 模式下仍有上限）
+  }
+  // 已部署新版（清單裡完全沒有本頁載過的分塊）：不要下載新版分塊混用，直接交給重新整理換成新版
+  if (!sameBuild(man, loaded)) {
+    console.warn("[load-retry] chunk manifest is from a newer build; reload instead of mixing versions");
+    return 0;
   }
   const files = missingChunks(man, loaded, seeds);
   let i = 0;
