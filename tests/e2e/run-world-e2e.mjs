@@ -369,34 +369,43 @@ for (const name of browsers) {
         });
         check("Target Lock：目標距離過遠時不施放、不進入冷卻", tlFar.dist > 13 ? !tlFar.r.ok && tlFar.r.reason === "out_of_range" && tlFar.cd === 0 : true, tlFar);
         // 點選：用畫面座標點怪物（真的點畫布，經過點擊／拖曳判斷）
-        const pickTarget = await V(() => {
-          const api = window.__starwishPlay;
-          api.lockTarget(null);
-          const i = api.info();
-          const alive = i.monsters.filter((m) => m.state !== "death" && m.hp > 0).sort((a, b) => Math.hypot(a.x - i.pos[0], a.z - i.pos[2]) - Math.hypot(b.x - i.pos[0], b.z - i.pos[2]));
-          const m = alive[0];
-          api.teleport(m.x, m.z - 5, 0);
-          return m.id;
-        });
-        // P2-R2：傳送後鏡頭會平滑跟上；CI 幀數低時 800 ms 可能還在移動。
-        // 等怪物在畫面上的位置穩定（連續兩次相差 < 6 px，最多 8 秒）再點，和真人「看到怪物才點」一樣；判定標準不變。
-        await wait(800);
-        let sp = await V((id) => window.__starwishPlay.screenOf(id), pickTarget);
-        const settle = { tries: 0, lastMove: null };
-        for (let k = 0; k < 16; k++) {
-          await wait(500);
-          const sp2 = await V((id) => window.__starwishPlay.screenOf(id), pickTarget);
-          settle.tries++;
-          settle.lastMove = sp && sp2 ? Math.round(Math.hypot(sp2.x - sp.x, sp2.y - sp.y)) : null;
-          sp = sp2;
-          if (settle.lastMove != null && settle.lastMove < 6) break;
+        // P3：怪物可能剛好在搖桿、按鈕等 HUD 下面（D 的 CI 47505666286：點在左下搖桿區，點擊沒有到畫布）。
+        // 點之前確認那個點最上層就是遊戲畫布；被 HUD 蓋住就換一個角度再站一次（最多 4 次）。判定標準不變。
+        const box = await page.locator("#game-canvas").boundingBox();
+        const OFFS = [[0, -5], [-5, 0], [5, 0], [0, 5]];
+        let pickTarget = null, sp = null;
+        const settle = { tries: 0, lastMove: null, attempts: [] };
+        for (const [ox, oz] of OFFS) {
+          pickTarget = await V(([ox, oz]) => {
+            const api = window.__starwishPlay;
+            api.lockTarget(null);
+            const i = api.info();
+            const alive = i.monsters.filter((m) => m.state !== "death" && m.hp > 0).sort((a, b) => Math.hypot(a.x - i.pos[0], a.z - i.pos[2]) - Math.hypot(b.x - i.pos[0], b.z - i.pos[2]));
+            const m = alive[0];
+            api.teleport(m.x + ox, m.z + oz, 0);
+            return m.id;
+          }, [ox, oz]);
+          // P2-R2：傳送後鏡頭會平滑跟上；等怪物在畫面上的位置穩定（連續兩次相差 < 6 px，最多 8 秒）再點
+          await wait(800);
+          sp = await V((id) => window.__starwishPlay.screenOf(id), pickTarget);
+          for (let k = 0; k < 16; k++) {
+            await wait(500);
+            const sp2 = await V((id) => window.__starwishPlay.screenOf(id), pickTarget);
+            settle.tries++;
+            settle.lastMove = sp && sp2 ? Math.round(Math.hypot(sp2.x - sp.x, sp2.y - sp.y)) : null;
+            sp = sp2;
+            if (settle.lastMove != null && settle.lastMove < 6) break;
+          }
+          const top = sp?.visible && box ? await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? `${e.tagName}#${e.id}.${String(e.className).slice(0, 30)}` : null; }, [box.x + sp.x, box.y + sp.y]) : null;
+          settle.attempts.push({ off: [ox, oz], sp: sp && [Math.round(sp.x), Math.round(sp.y), sp.visible], top });
+          if (top && top.startsWith("CANVAS#game-canvas")) break;
         }
-        const box = await page.locator("canvas").first().boundingBox();
+        const tap0 = (await V(() => window.__starwishPlay.lockState())).lastTap;
         if (sp?.visible && box) await page.mouse.click(box.x + sp.x, box.y + sp.y);
         await wait(300);
         const ls1 = await V(() => window.__starwishPlay.lockState());
         run.results.targetLockPick = { pickTarget, sp, ls1 };
-        check("Target Lock：點選怪物鎖定（畫布點擊）、腳底紅色鎖定圈、顯示取消鎖定", ls1.current?.kind === "enemy" && ls1.current.id === pickTarget && ls1.ring && ls1.ringColor[0] > ls1.ringColor[1] && ls1.cancelButton, { sp, settle, lastTap: ls1.lastTap, ls1 });
+        check("Target Lock：點選怪物鎖定（畫布點擊）、腳底紅色鎖定圈、顯示取消鎖定", ls1.current?.kind === "enemy" && ls1.current.id === pickTarget && ls1.ring && ls1.ringColor[0] > ls1.ringColor[1] && ls1.cancelButton, { sp, settle, tapReachedCanvas: JSON.stringify(ls1.lastTap) !== JSON.stringify(tap0), lastTap: ls1.lastTap, ls1 });
         // 拖曳（轉鏡頭）不會選目標
         await V(() => window.__starwishPlay.lockTarget(null));
         if (sp?.visible && box) {
