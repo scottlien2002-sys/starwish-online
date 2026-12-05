@@ -1,0 +1,388 @@
+{
+ "note": "CI Playwright WebKit（iPhone 13 參數模擬），不是 iPhone 實機",
+ "results": [
+  {
+   "id": "S1-nosw-503x1",
+   "steps": [
+    {
+     "arm": {
+      "match": "StarsproutVegetation",
+      "times": 1
+     }
+    },
+    {
+     "goto": "?play=world&quality=high"
+    },
+    {
+     "waited": 1,
+     "outcome": {
+      "create": true,
+      "play": false,
+      "main": true,
+      "boot": "載入中…",
+      "reloadBtn": false,
+      "sw": "none",
+      "retry": null
+     },
+     "entered": true
+    }
+   ],
+   "console": [
+    "warning: Service Worker registration blocked by Playwright"
+   ],
+   "requestsSeenByPage": [
+    {
+     "t": 1796428912235,
+     "url": "/assets/default.fragment-t-JYcvku.js"
+    },
+    {
+     "t": 1796428912241,
+     "url": "/assets/default.fragment-DOVP-jhi.js"
+    }
+   ],
+   "server": [],
+   "final": {
+    "create": true,
+    "play": false,
+    "main": true,
+    "boot": "載入中…",
+    "reloadBtn": false,
+    "sw": "none",
+    "retry": null
+   }
+  },
+  {
+   "id": "S2-nosw-503x1-nostore",
+   "steps": [
+    {
+     "arm": {
+      "match": "StarsproutVegetation",
+      "times": 1,
+      "headers": {
+       "cache-control": "no-store"
+      }
+     }
+    },
+    {
+     "goto": "?play=world&quality=high"
+    },
+    {
+     "waited": 1,
+     "outcome": {
+      "create": true,
+      "play": false,
+      "main": true,
+      "boot": "載入中…",
+      "reloadBtn": false,
+      "sw": "none",
+      "retry": null
+     },
+     "entered": true
+    }
+   ],
+   "console": [
+    "warning: Service Worker registration blocked by Playwright"
+   ],
+   "requestsSeenByPage": [
+    {
+     "t": 1796428914222,
+     "url": "/assets/default.fragment-t-JYcvku.js"
+    },
+    {
+     "t": 1796428914222,
+     "url": "/assets/default.fragment-DOVP-jhi.js"
+    }
+   ],
+   "server": [],
+   "final": {
+    "create": true,
+    "play": false,
+    "main": true,
+    "boot": "載入中…",
+    "reloadBtn": false,
+    "sw": "none",
+    "retry": null
+   }
+  },
+  {
+   "id": "S3-nosw-probe",
+   "steps": [
+    {
+     "arm": {
+      "match": "StarsproutVegetation",
+      "times": 1
+     }
+    },
+    {
+     "goto": "?play=world&quality=high&lr=0"
+    },
+    {
+     "waited": 1,
+     "outcome": {
+      "create": true,
+      "play": false,
+      "main": true,
+      "boot": "載入中…",
+      "reloadBtn": false,
+      "sw": "none",
+      "retry": null
+     },
+     "entered": true
+    },
+    {
+     "probe": {
+      "entries": []
+     }
+    }
+   ],
+   "console": [
+    "warning: Service Worker registration blocked by Playwright"
+   ],
+   "requestsSeenByPage": [
+    {
+     "t": 1796428916308,
+     "url": "/assets/default.fragment-t-JYcvku.js"
+    },
+    {
+     "t": 1796428916308,
+     "url": "/assets/default.fragment-DOVP-jhi.js"
+    }
+   ],
+   "server": [],
+   "final": {
+    "create": true,
+    "play": false,
+    "main": true,
+    "boot": "載入中…",
+    "reloadBtn": false,
+    "sw": "none",
+    "retry": null
+   }
+  },
+  {
+   "id": "S4-sw-2nd-visit-503x2",
+   "steps": [
+    {
+     "goto": "?play=world&quality=high"
+    },
+    {
+     "waited": 1,
+     "outcome": {
+      "create": true,
+      "play": false,
+      "main": true,
+      "boot": "載入中…",
+      "reloadBtn": false,
+      "sw": "controlled",
+      "retry": null
+     },
+     "entered": true
+    },
+    {
+     "arm": {
+      "match": "StarsproutVegetation",
+      "times": 2
+     }
+    },
+    {
+     "goto": "?play=world&quality=high"
+    },
+    {
+     "waited": 1,
+     "outcome": {
+      "create": true,
+      "play": false,
+      "main": true,
+      "boot": "載入中…",
+      "reloadBtn": false,
+      "sw": "controlled",
+      "retry": null
+     },
+     "entered": true
+    }
+   ],
+   "console": [],
+   "requestsSeenByPage": [
+    {
+     "t": 1796428918122,
+     "url": "/assets/default.fragment-t-JYcvku.js"
+    },
+    {
+     "t": 1796428918122,
+     "url": "/assets/default.fragment-DOVP-jhi.js"
+    },
+    {
+     "t": 1796428919462,
+     "url": "/assets/default.fragment-t-JYcvku.js"
+    },
+    {
+     "t": 1796428919462,
+     "url": "/assets/default.fragment-DOVP-jhi.js"
+    }
+   ],
+   "server": [],
+   "final": {
+    "create": true,
+    "play": false,
+    "main": true,
+    "boot": "載入中…",
+    "reloadBtn": false,
+    "sw": "controlled",
+    "retry": null
+   }
+  },
+  {
+   "id": "S5-sw-1st-visit-503x1",
+   "steps": [
+    {
+     "arm": {
+      "match": "StarsproutVegetation",
+      "times": 1
+     }
+    },
+    {
+     "goto": "?play=world&quality=high"
+    },
+    {
+     "waited": 1,
+     "outcome": {
+      "create": true,
+      "play": false,
+      "main": true,
+      "boot": "載入中…",
+      "reloadBtn": false,
+      "sw": "controlled",
+      "retry": null
+     },
+     "entered": true
+    }
+   ],
+   "console": [],
+   "requestsSeenByPage": [
+    {
+     "t": 1796428921244,
+     "url": "/assets/default.fragment-t-JYcvku.js"
+    },
+    {
+     "t": 1796428921244,
+     "url": "/assets/default.fragment-DOVP-jhi.js"
+    }
+   ],
+   "server": [],
+   "final": {
+    "create": true,
+    "play": false,
+    "main": true,
+    "boot": "載入中…",
+    "reloadBtn": false,
+    "sw": "controlled",
+    "retry": null
+   }
+  },
+  {
+   "id": "S6-sw-2nd-visit-shader-503x2",
+   "steps": [
+    {
+     "goto": "?play=world&quality=high"
+    },
+    {
+     "waited": 1,
+     "outcome": {
+      "create": true,
+      "play": false,
+      "main": true,
+      "boot": "載入中…",
+      "reloadBtn": false,
+      "sw": "controlled",
+      "retry": null
+     },
+     "entered": true
+    },
+    {
+     "arm": {
+      "match": "default.fragment",
+      "times": 2
+     }
+    },
+    {
+     "goto": "?play=world&quality=high"
+    },
+    {
+     "waited": 1,
+     "outcome": {
+      "create": true,
+      "play": false,
+      "main": true,
+      "boot": "載入中…",
+      "reloadBtn": false,
+      "sw": "controlled",
+      "retry": null
+     },
+     "entered": true
+    }
+   ],
+   "console": [],
+   "requestsSeenByPage": [
+    {
+     "t": 1796428923056,
+     "url": "/assets/default.fragment-t-JYcvku.js"
+    },
+    {
+     "t": 1796428923056,
+     "url": "/assets/default.fragment-DOVP-jhi.js"
+    },
+    {
+     "t": 1796428924451,
+     "url": "/assets/default.fragment-t-JYcvku.js"
+    },
+    {
+     "t": 1796428924451,
+     "url": "/assets/default.fragment-DOVP-jhi.js"
+    }
+   ],
+   "server": [
+    {
+     "t": 0,
+     "path": "/assets/default.fragment-t-JYcvku.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    },
+    {
+     "t": 3,
+     "path": "/assets/default.fragment-DOVP-jhi.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    },
+    {
+     "t": 324,
+     "path": "/assets/default.fragment-t-JYcvku.js",
+     "status": 200,
+     "sw": null,
+     "cacheCtl": "no-cache",
+     "inm": null
+    },
+    {
+     "t": 324,
+     "path": "/assets/default.fragment-DOVP-jhi.js",
+     "status": 200,
+     "sw": null,
+     "cacheCtl": "no-cache",
+     "inm": null
+    }
+   ],
+   "final": {
+    "create": true,
+    "play": false,
+    "main": true,
+    "boot": "載入中…",
+    "reloadBtn": false,
+    "sw": "controlled",
+    "retry": null
+   }
+  }
+ ]
+}
