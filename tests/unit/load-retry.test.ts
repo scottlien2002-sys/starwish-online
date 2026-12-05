@@ -37,3 +37,19 @@ test("8.8-P2-R1 重新驗證的分塊：訊息有網址只驗那個；Safari 沒
   ], o);
   assert.deepEqual(many, ["https://a.github.io/s/preview-x/assets/core-B.js"]);
 });
+
+test("P2-R2 同一頁重試分塊：下載失敗才重試，最多 2 次；其他錯誤直接丟出", async () => {
+  const { importRetry, IMPORT_RETRY_WAITS } = await import("../../src/ui/loadRetry.ts");
+  const noSleep = async () => {};
+  let n = 0;
+  const seen: number[] = [];
+  const v = await importRetry(async () => { if (n++ < 2) throw new TypeError("Importing a module script failed."); return 7; }, (k) => seen.push(k), noSleep);
+  assert.equal(v, 7);
+  assert.deepEqual(seen, [1, 2]);
+  n = 0;
+  await assert.rejects(importRetry(async () => { n++; throw new TypeError("Failed to fetch dynamically imported module: https://x/a.js"); }, undefined, noSleep));
+  assert.equal(n, IMPORT_RETRY_WAITS.length + 1, "不無限重試");
+  n = 0;
+  await assert.rejects(importRetry(async () => { n++; throw new Error("x is undefined"); }, undefined, noSleep));
+  assert.equal(n, 1, "不是下載失敗就不重試");
+});

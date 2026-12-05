@@ -16,18 +16,20 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; ch
 // ── 可控的故障伺服器 ──
 let arm = null; // { match, times, headers }
 let log = [];
+let docLoads = 0;
 const server = createServer(async (req, res) => {
   const u = new URL(req.url ?? "/", "http://x");
   if (u.pathname === "/__lab/log") return res.end(JSON.stringify(log));
   const p = decodeURIComponent(u.pathname);
+  if (p === "/" || p.endsWith("/index.html")) docLoads++;
   const hit = arm && p.includes(arm.match) && arm.times > 0;
   const entry = { t: Date.now(), path: p + u.search, status: 0, sw: req.headers["service-worker"] ?? null, cacheCtl: req.headers["cache-control"] ?? null, inm: req.headers["if-none-match"] ?? null };
   if (arm && p.includes(arm.match)) log.push(entry);
   if (hit) {
     arm.times--;
-    entry.status = 503;
-    res.writeHead(503, { "content-type": "text/html", ...(arm.headers ?? {}) });
-    return res.end("<h1>503 injected</h1>");
+    entry.status = arm.status ?? 503;
+    res.writeHead(entry.status, { "content-type": "text/html", ...(arm.headers ?? {}) });
+    return res.end(`<h1>${entry.status} injected</h1>`);
   }
   try {
     let file = normalize(join(root, p));
@@ -49,6 +51,7 @@ const BASE = `http://127.0.0.1:${server.address().port}/`;
 
 const pw = await loadPlaywright();
 const browser = await pw.webkit.launch();
+const chromium = await pw.chromium.launch();
 const dev = pw.devices["iPhone 13 landscape"] ?? pw.devices["iPhone 13"];
 
 const DEFAULT = [
@@ -71,17 +74,20 @@ async function outcome(page) {
     reloadBtn: !!document.getElementById("boot-reload"),
     sw: navigator.serviceWorker?.controller ? "controlled" : "none",
     retry: sessionStorage.getItem("starwish.loadRetry"),
+    href: location.search,
   })).catch((e) => ({ evalError: String(e).slice(0, 120) }));
 }
 
 for (const sc of scenarios) {
-  const ctx = await browser.newContext({ ...dev, serviceWorkers: sc.sw ? "allow" : "block" });
+  const br = sc.browser === "chromium" ? chromium : browser;
+  const ctx = await br.newContext({ ...dev, ...(sc.browser === "chromium" ? { defaultBrowserType: undefined } : {}), serviceWorkers: sc.sw ? "allow" : "block" });
   const page = await ctx.newPage();
   const r = { id: sc.id, steps: [], console: [], requestsSeenByPage: [] };
   page.on("console", (m) => r.console.push(`${m.type()}: ${m.text().slice(0, 300)}`));
   page.on("pageerror", (e) => r.console.push(`pageerror: ${String(e).slice(0, 300)}`));
   page.on("request", (q) => { if (/StarsproutVegetation|default\.fragment/.test(q.url())) r.requestsSeenByPage.push({ t: Date.now(), url: q.url().replace(BASE, "/") }); });
   log = [];
+  docLoads = 0;
   arm = null;
   try {
     for (const st of sc.steps) {
@@ -110,6 +116,10 @@ for (const sc of scenarios) {
         }, { u: full, kind: st.fetchReload ? "fetch" : st.importSame ? "same" : "query" }).catch((e) => ({ evalError: String(e).slice(0, 160) })) : { noUrl: m };
         r.steps.push({ [st.fetchReload ? "fetchReload" : st.importSame ? "importSame" : "importQuery"]: res, url });
       }
+      if (st.evalReload) { await page.evaluate(() => location.reload()).catch(() => {}); await page.waitForLoadState("load").catch(() => {}); r.steps.push({ evalReload: true }); }
+      if (st.sleep) { await page.waitForTimeout(st.sleep * 1000); }
+      if (st.save) { r.steps.push({ save: st.save, value: await page.evaluate(() => { try { const v = JSON.parse(localStorage.getItem("starwish.stage7.save.v1") ?? "null"); return v ? { name: v.character?.name ?? null, gender: v.character?.gender ?? null, map: v.character?.map ?? null, level: v.character?.level ?? v.character?.stats?.level ?? null, gold: v.gold ?? v.character?.gold ?? null, keys: Object.keys(v).slice(0, 12) } : null; } catch (e) { return { error: String(e) }; } }).catch((e) => ({ evalError: String(e).slice(0, 100) })) }); }
+      if (st.setGold) { await page.evaluate((g) => { const api = window.__starwishPlay ?? window.__starwishWorld; try { api?.debugSetGold?.(g); } catch {} }, st.setGold).catch(() => {}); }
       if (st.reload) { await page.reload({ waitUntil: "load" }).catch((e) => r.steps.push({ reloadError: String(e).slice(0, 120) })); r.steps.push({ reload: true }); }
       if (st.probe) {
         // 失敗後的同一頁：分別試 fetch（略過快取）、同網址 import、加參數 import，看伺服器有沒有收到
@@ -129,13 +139,15 @@ for (const sc of scenarios) {
   } catch (e) {
     r.error = String(e).slice(0, 300);
   }
+  r.docLoads = docLoads;
   r.server = log.map((x) => ({ ...x, t: x.t - (log[0]?.t ?? 0) }));
   r.final = await outcome(page);
   await page.screenshot({ path: join(outDir, `${sc.id}.png`) }).catch(() => {});
   results.push(r);
-  console.log(`${r.final?.play ? "ENTERED" : "STUCK  "} ${sc.id} final=${JSON.stringify(r.final)} server=${JSON.stringify(r.server.map((x) => `${x.status}${x.sw ? "(sw)" : ""}${x.cacheCtl ? "[" + x.cacheCtl + "]" : ""}`))} pageReq=${r.requestsSeenByPage.length}`);
+  console.log(`${r.final?.play ? "ENTERED" : "STUCK  "} ${sc.id} final=${JSON.stringify(r.final)} server=${JSON.stringify(r.server.map((x) => `${x.status}${x.sw ? "(sw)" : ""}${x.cacheCtl ? "[" + x.cacheCtl + "]" : ""}`))} pageReq=${r.requestsSeenByPage.length} docLoads=${r.docLoads} saves=${JSON.stringify(r.steps.filter((x) => x.save).map((x) => [x.save, x.value?.name, x.value?.map, x.value?.gender]))}`);
   await ctx.close();
 }
 await writeFile(join(outDir, "report.json"), JSON.stringify({ note: "CI Playwright WebKit（iPhone 13 參數模擬），不是 iPhone 實機", results }, null, 1));
 await browser.close();
+await chromium.close();
 server.close();

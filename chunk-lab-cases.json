@@ -1,7 +1,17 @@
 [
- {"id":"S7-nosw-fetchreload-then-reload","sw":false,"steps":[{"arm":{"match":"StarsproutVegetation","times":1}},{"goto":"?play=world&quality=high&g=male&lr=0"},{"wait":25},{"fetchReload":"StarsproutVegetation"},{"reload":true},{"wait":150}]},
- {"id":"S8-nosw-import-same-and-query","sw":false,"steps":[{"arm":{"match":"StarsproutVegetation","times":1}},{"goto":"?play=world&quality=high&g=male&lr=0"},{"wait":25},{"importSame":"StarsproutVegetation"},{"importQuery":"StarsproutVegetation"}]},
- {"id":"S9-nosw-plain-reload","sw":false,"steps":[{"arm":{"match":"StarsproutVegetation","times":1}},{"goto":"?play=world&quality=high&g=male&lr=0"},{"wait":25},{"reload":true},{"wait":150}]},
- {"id":"S10-fail-before-sw-then-sw-reload","sw":true,"steps":[{"arm":{"match":"StarsproutVegetation","times":1}},{"goto":"?play=world&quality=high&g=male&lr=0&nosw=1"},{"wait":25},{"goto":"?play=world&quality=high&g=male&lr=0"},{"wait":150},{"goto":"?play=world&quality=high&g=male&lr=0"},{"wait":150}]},
- {"id":"S11-nosw-new-context-control","sw":false,"steps":[{"goto":"?play=world&quality=high&g=male&lr=0"},{"wait":150}]}
+ {"id":"F1-webkit-nosw-503x1-auto","sw":false,"steps":[{"arm":{"match":"StarsproutVegetation","times":1}},{"goto":"?play=world&quality=high&g=male"},{"wait":150}]},
+ {"id":"F2-webkit-nosw-503x3-auto","sw":false,"steps":[{"arm":{"match":"StarsproutVegetation","times":3}},{"goto":"?play=world&quality=high&g=male"},{"wait":150}]},
+ {"id":"F3-webkit-nosw-503x5-auto","sw":false,"steps":[{"arm":{"match":"StarsproutVegetation","times":5}},{"goto":"?play=world&quality=high&g=male"},{"wait":150}]},
+ {"id":"F4-webkit-sw-1st-503x5","sw":true,"steps":[{"arm":{"match":"StarsproutVegetation","times":5}},{"goto":"?play=world&quality=high&g=male"},{"wait":150}]},
+ {"id":"F5-webkit-nosw-shader-503x1","sw":false,"steps":[{"arm":{"match":"default.fragment","times":1}},{"goto":"?play=world&quality=high&g=male"},{"wait":150}]},
+ {"id":"F6-webkit-nosw-permanent-503","sw":false,"steps":[{"arm":{"match":"StarsproutVegetation","times":999}},{"goto":"?play=world&quality=high&g=male"},{"wait":60},{"sleep":20}]},
+ {"id":"F7-webkit-nosw-permanent-404","sw":false,"steps":[{"arm":{"match":"StarsproutVegetation","times":999,"status":404}},{"goto":"?play=world&quality=high&g=male"},{"wait":60},{"sleep":20}]},
+ {"id":"F8-webkit-sw-permanent-503","sw":true,"steps":[{"arm":{"match":"StarsproutVegetation","times":999}},{"goto":"?play=world&quality=high&g=male"},{"wait":90},{"sleep":20}]},
+ {"id":"F9-webkit-save-kept","sw":false,"steps":[{"goto":"?play=world&quality=high&g=male&newgame=1"},{"wait":150},{"goto":"?play=world&quality=high"},{"wait":150},{"save":"before"},{"arm":{"match":"StarsproutVegetation","times":3}},{"goto":"?play=world&quality=high"},{"wait":150},{"save":"after"}]},
+ {"id":"F10-webkit-newgame-not-repeated","sw":false,"steps":[{"arm":{"match":"StarsproutVegetation","times":3}},{"goto":"?play=world&quality=high&g=female&newgame=1"},{"wait":150},{"save":"after"}]},
+ {"id":"F11-chromium-nosw-503x1-auto","browser":"chromium","sw":false,"steps":[{"arm":{"match":"StarsproutVegetation","times":1}},{"goto":"?play=world&quality=high&g=male"},{"wait":150}]},
+ {"id":"F12-chromium-nosw-503x3-auto","browser":"chromium","sw":false,"steps":[{"arm":{"match":"StarsproutVegetation","times":3}},{"goto":"?play=world&quality=high&g=male"},{"wait":150}]},
+ {"id":"F13-chromium-sw-1st-503x5","browser":"chromium","sw":true,"steps":[{"arm":{"match":"StarsproutVegetation","times":5}},{"goto":"?play=world&quality=high&g=male"},{"wait":150}]},
+ {"id":"U1-webkit-nosw-scriptreload-2s","sw":false,"steps":[{"arm":{"match":"StarsproutVegetation","times":1}},{"goto":"?play=world&quality=high&g=male&lr=0"},{"wait":25},{"evalReload":true},{"wait":60}]},
+ {"id":"U2-webkit-nosw-scriptreload-25s","sw":false,"steps":[{"arm":{"match":"StarsproutVegetation","times":1}},{"goto":"?play=world&quality=high&g=male&lr=0"},{"wait":25},{"sleep":25},{"evalReload":true},{"wait":60}]}
 ]

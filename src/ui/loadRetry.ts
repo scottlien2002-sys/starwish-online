@@ -103,3 +103,32 @@ export async function revalidateChunks(msg: string): Promise<number> {
   await Promise.race([Promise.all(Array.from({ length: 8 }, worker)), new Promise((r) => setTimeout(r, 8000))]);
   return urls.length;
 }
+
+/**
+ * P2-R2：同一頁重新載入失敗的分塊（不重新整理）。
+ * WebKit 實驗室（本機伺服器真的回 503，不經 Playwright 攔截；run 47451456186、47452700414）：
+ *   - 同一頁再 import 一次 → 成功（WebKit 沒有把失敗記在模組表裡）
+ *   - 腳本呼叫 location.reload 後，WebKit 沒有重新下載那個分塊，又失敗
+ * Chromium 則相反：同一頁的失敗會被記住，要重新整理才行 → 先在同一頁重試，不行再交給 fail() 的重新整理。
+ * 失敗的模組圖不會執行任何模組，所以重試不會重複執行程式。只重試「下載程式失敗」這類錯誤。
+ */
+export const IMPORT_RETRY_WAITS = [1000, 2500];
+
+export async function importRetry<T>(
+  load: () => Promise<T>,
+  onRetry?: (n: number) => void,
+  sleep: (ms: number) => Promise<void> = (ms) => new Promise((ok) => setTimeout(ok, ms)),
+): Promise<T> {
+  for (let i = 0; ; i++) {
+    try {
+      return await load();
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      const wait = IMPORT_RETRY_WAITS[i];
+      if (wait === undefined || !isChunkLoadError(msg)) throw e;
+      console.warn("[import-retry]", i + 1, msg);
+      onRetry?.(i + 1);
+      await sleep(wait);
+    }
+  }
+}
