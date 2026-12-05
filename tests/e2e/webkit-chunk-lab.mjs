@@ -97,6 +97,20 @@ for (const sc of scenarios) {
         }
         r.steps.push({ waited: Math.round((Date.now() - t0) / 1000), outcome: o, entered: !!o?.play });
       }
+      if (st.fetchReload || st.importSame || st.importQuery) {
+        const m = st.fetchReload || st.importSame || st.importQuery;
+        const url = r.requestsSeenByPage.map((x) => x.url).find((u) => u.includes(m));
+        const full = url ? BASE.replace(/\/$/, "") + url : null;
+        const res = full ? await page.evaluate(async ({ u, kind }) => {
+          try {
+            if (kind === "fetch") { const f = await fetch(u, { cache: "reload" }); return { fetch: f.status }; }
+            if (kind === "same") { await import(u); return { importSame: "ok" }; }
+            await import(u + "?lab=" + Date.now()); return { importQuery: "ok" };
+          } catch (e) { return { error: String(e).slice(0, 160) }; }
+        }, { u: full, kind: st.fetchReload ? "fetch" : st.importSame ? "same" : "query" }).catch((e) => ({ evalError: String(e).slice(0, 160) })) : { noUrl: m };
+        r.steps.push({ [st.fetchReload ? "fetchReload" : st.importSame ? "importSame" : "importQuery"]: res, url });
+      }
+      if (st.reload) { await page.reload({ waitUntil: "load" }).catch((e) => r.steps.push({ reloadError: String(e).slice(0, 120) })); r.steps.push({ reload: true }); }
       if (st.probe) {
         // 失敗後的同一頁：分別試 fetch（略過快取）、同網址 import、加參數 import，看伺服器有沒有收到
         const res = await page.evaluate(async (m) => {

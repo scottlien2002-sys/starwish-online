@@ -1,0 +1,7 @@
+[
+ {"id":"S7-nosw-fetchreload-then-reload","sw":false,"steps":[{"arm":{"match":"StarsproutVegetation","times":1}},{"goto":"?play=world&quality=high&g=male&lr=0"},{"wait":25},{"fetchReload":"StarsproutVegetation"},{"reload":true},{"wait":150}]},
+ {"id":"S8-nosw-import-same-and-query","sw":false,"steps":[{"arm":{"match":"StarsproutVegetation","times":1}},{"goto":"?play=world&quality=high&g=male&lr=0"},{"wait":25},{"importSame":"StarsproutVegetation"},{"importQuery":"StarsproutVegetation"}]},
+ {"id":"S9-nosw-plain-reload","sw":false,"steps":[{"arm":{"match":"StarsproutVegetation","times":1}},{"goto":"?play=world&quality=high&g=male&lr=0"},{"wait":25},{"reload":true},{"wait":150}]},
+ {"id":"S10-fail-before-sw-then-sw-reload","sw":true,"steps":[{"arm":{"match":"StarsproutVegetation","times":1}},{"goto":"?play=world&quality=high&g=male&lr=0&nosw=1"},{"wait":25},{"goto":"?play=world&quality=high&g=male&lr=0"},{"wait":150},{"goto":"?play=world&quality=high&g=male&lr=0"},{"wait":150}]},
+ {"id":"S11-nosw-new-context-control","sw":false,"steps":[{"goto":"?play=world&quality=high&g=male&lr=0"},{"wait":150}]}
+]
