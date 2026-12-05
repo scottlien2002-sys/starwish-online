@@ -750,6 +750,7 @@ try {
         const reachOf = { A: 1.7, B: 6 };
         const rejectSeen = { A: -1, B: -1 };
         const rejectLog = [];
+        const progress = {};
         while (Date.now() - tD < 70000) {
           const [ma, mb] = await Promise.all([monOf(A, m1.id), monOf(B, m2.id)]);
           for (const [key, P] of [["A", A], ["B", B]]) {
@@ -770,7 +771,21 @@ try {
               continue;
             }
             const dx = m.x - m.me[0], dz = m.z - m.me[1], d = Math.hypot(dx, dz);
-            if (d > reach) await drive(P, dx / d, dz / d);
+            // P2R1：直線靠近被石頭、樹擋住時，3 秒沒有更接近就往側邊繞 0.9 秒（和換地圖測試的走法相同）
+            const pr = (progress[P === A ? "A" : "B"] ??= { best: Infinity, at: Date.now(), side: 1, detours: 0 });
+            if (d < pr.best - 0.3) { pr.best = d; pr.at = Date.now(); }
+            if (d > reach && Date.now() - pr.at > 3000) {
+              await drive(P, (-dz / d) * pr.side, (dx / d) * pr.side);
+              await sleep(900);
+              pr.side = -pr.side;
+              pr.detours++;
+              pr.best = Infinity;
+              pr.at = Date.now();
+              continue;
+            }
+            // 繞了 2 次以上還是停在附近（被障礙擋住）：直接出手，交給前端的鎖定判定與伺服器判斷距離（伺服器量的是到怪物身體外緣）
+            const stuckNear = pr.detours >= 2 && d <= reach + 1.5;
+            if (d > reach && !stuckNear) await drive(P, dx / d, dz / d);
             else {
               await drive(P, 0, 0);
               await play(P, (sk) => (sk ? window.__starwishPlay.skill(sk) : window.__starwishPlay.press("attack")), sk);
@@ -787,7 +802,7 @@ try {
         const idsA = new Set(since(lA.log, tA0).filter((x) => x.kind === "enemy").map((x) => x.id));
         const idsB = new Set(since(lB.log, tB0).filter((x) => x.kind === "enemy").map((x) => x.id));
         const [v1a, v1b, v2a, v2b] = await Promise.all([monOf(A, m1.id), monOf(B, m1.id), monOf(A, m2.id), monOf(B, m2.id)]);
-        mp87.diff = { h10, h20, hA, hB, idsA: [...idsA], idsB: [...idsB], v: [v1a?.hp, v1b?.hp, v2a?.hp, v2b?.hp], rejectLog, reachOf, ms: Date.now() - tD };
+        mp87.diff = { h10, h20, hA, hB, idsA: [...idsA], idsB: [...idsB], v: [v1a?.hp, v1b?.hp, v2a?.hp, v2b?.hp], rejectLog, reachOf, detours: { A: progress.A?.detours ?? 0, B: progress.B?.detours ?? 0 }, ms: Date.now() - tD };
         check("Stage 8.7：A、B 同時各打各的鎖定目標，兩隻都被伺服器扣血；目標不會自動換成別隻", !!hA && !!hB && hA.hp < h10 && hB.hp < h20 && !idsA.has(m2.id) && !idsB.has(m1.id), mp87.diff);
         check("Stage 8.7：兩邊看到兩隻怪物的血量差距在一次傷害內（同一份伺服器狀態）", Math.abs((v1a?.hp ?? 0) - (v1b?.hp ?? -99)) <= 12 && Math.abs((v2a?.hp ?? 0) - (v2b?.hp ?? -99)) <= 12, mp87.diff.v);
       });
