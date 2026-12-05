@@ -27,6 +27,10 @@ const TAG = process.env.LOAD_TAG ? `-${process.env.LOAD_TAG}` : "";
 const SKILLS = ["triple_slash", "leap_slam", "charge_burst", "whirlwind"];
 /** Stage 8.7：LOAD_MAP=jytest → 星廢垃圾場獨立測試場景（M008～M014 測試參數＋Boss 範圍技能） */
 const MAP = process.env.LOAD_MAP === "jytest" ? "jytest" : "starsprout";
+/** 診斷用開關（預設全部開啟＝原本的測試）：LOAD_NO_DROPS=1 不做斷線重連、LOAD_NO_LAG=1 不加延遲、LOAD_NO_SKILLS=1 不放技能（沒有位移技能） */
+const NO_DROPS = process.env.LOAD_NO_DROPS === "1";
+const NO_LAG = process.env.LOAD_NO_LAG === "1";
+const NO_SKILLS = process.env.LOAD_NO_SKILLS === "1";
 
 const GRACE_MS = 8000;
 async function startServerProcess(): Promise<ChildProcess> {
@@ -55,6 +59,10 @@ interface Sim {
   lagged: boolean;
   lastSkillAt: number;
   lastDispEndAt: number;
+  /** 診斷（P2R1 後）：最近一次 welcome（連線／重連）時間、上一次的校正次數、大校正紀錄 */
+  lastWelcomeAt: number;
+  corrSeen: number;
+  bigCorr: { cm: number; lagged: boolean; sinceWelcomeMs: number; sinceSkillMs: number; dispEndsInMs: number; lastDisp: { s: string; md: number } | null; pending: number; snap: boolean; serverDisp: boolean }[];
   lastDisp: { s: string; md: number } | null;
   res: Map<string, number>;
   errs: Map<string, number>;
@@ -87,8 +95,8 @@ async function scenario(n: number) {
   const sims: Sim[] = [];
   const t0 = performance.now();
   for (let i = 0; i < n; i++) {
-    const lagged = i % 5 === 0;
-    const s: Sim = { c: null as unknown as NetClient, dir: { x: 0, z: 0 }, lagged, res: new Map(), errs: new Map(), casts: 0, disp: 0, welcomes: 0, lastSkillAt: 0, lastDispEndAt: 0, lastDisp: null, nextAct: 0, nextSkill: 1 + (i % 7) * 0.4, turnAt: 0, skillIdx: i % SKILLS.length, qSeen: new Set(), qDup: 0, qBase: 0, bossHits: 0, bossDup: 0, bossSeen: new Set(), hitKeys: new Set(), dupHits: 0, dieKeys: new Set(), dupDies: 0, expKeys: new Set(), dupExp: 0, expGained: 0 };
+    const lagged = !NO_LAG && i % 5 === 0;
+    const s: Sim = { c: null as unknown as NetClient, dir: { x: 0, z: 0 }, lagged, res: new Map(), errs: new Map(), casts: 0, disp: 0, welcomes: 0, lastSkillAt: 0, lastDispEndAt: 0, lastWelcomeAt: 0, corrSeen: 0, bigCorr: [], lastDisp: null, nextAct: 0, nextSkill: 1 + (i % 7) * 0.4, turnAt: 0, skillIdx: i % SKILLS.length, qSeen: new Set(), qDup: 0, qBase: 0, bossHits: 0, bossDup: 0, bossSeen: new Set(), hitKeys: new Set(), dupHits: 0, dieKeys: new Set(), dupDies: 0, expKeys: new Set(), dupExp: 0, expGained: 0 };
     s.c = new NetClient({
       url: `ws://127.0.0.1:${PORT}/ws`,
       name: `load${n}_${i}`,
@@ -97,6 +105,7 @@ async function scenario(n: number) {
       onEvent: (e) => {
         if (e.type === "welcome") {
           s.welcomes++;
+          s.lastWelcomeAt = performance.now();
           s.qSeen.clear(); // 重連後序號仍連續，但只檢查同一段連線內的重複
         }
         if (e.type === "cmd") {
@@ -171,7 +180,7 @@ async function scenario(n: number) {
   let drops = 0;
   const dropUntil = performance.now() + (DURATION_S - 3) * 1000; // 最後 3 秒不再斷線（結束時檢查重連都完成）
   const dropTimer = setInterval(() => {
-    if (performance.now() > dropUntil) return;
+    if (NO_DROPS || performance.now() > dropUntil) return;
     const s = sims[(drops * 7) % sims.length]!;
     if (s.c.state === "online") {
       s.c.dropConnection();
@@ -217,7 +226,7 @@ async function scenario(n: number) {
           s.c.command("atk", { t: best.nid });
           s.nextAct = tsec + 0.55 + Math.random() * 0.3;
         }
-        if (tsec >= s.nextSkill) {
+        if (!NO_SKILLS && tsec >= s.nextSkill) {
           // Stage 8.6R（A 的 Target Lock）：需要敵人的技能一律指定附近的怪物；
           // 附近沒有怪物時只放旋風斬（self_area，不需要目標）——跟真實玩家一樣，不送沒有目標的攻擊技能
           if (best && best.d < 6) {
@@ -233,6 +242,15 @@ async function scenario(n: number) {
         }
       }
       s.c.update(dt, s.dir.x, s.dir.z);
+      // 診斷：這一幀有沒有新的大校正（≥ 1 m）？記下當時的狀況（重連多久、技能多久、位移、延遲機器人）
+      if (s.c.stats.corrections !== s.corrSeen) {
+        s.corrSeen = s.c.stats.corrections;
+        const cm = s.c.stats.lastCorrectionCm;
+        if (cm >= 100 && s.bigCorr.length < 50) {
+          const lg = s.c.correctionLog.at(-1);
+          s.bigCorr.push({ cm, lagged: s.lagged, sinceWelcomeMs: Math.round(performance.now() - s.lastWelcomeAt), sinceSkillMs: Math.round(performance.now() - s.lastSkillAt), dispEndsInMs: Math.round(s.lastDispEndAt - performance.now()), lastDisp: s.lastDisp, pending: lg?.pending ?? -1, snap: !!lg?.snap, serverDisp: false });
+        }
+      }
     }
     if (now >= nextSample) {
       nextSample += 1000;
@@ -364,6 +382,7 @@ async function scenario(n: number) {
       reconnects: sum((s) => s.c.stats.reconnects),
       drops,
       maxCorrectionCm: Math.max(...sims.map((s) => s.c.stats.maxCorrectionCm)),
+      bigCorrections: sims.flatMap((s, i) => s.bigCorr.map((b) => ({ bot: i, ...b }))).sort((a, b) => b.cm - a.cm).slice(0, 60),
       snapCorrections: sum((s) => s.c.stats.snapCorrections),
       duplicateEvents: sum((s) => s.qDup),
       positionPairs: posPairs,
