@@ -1,0 +1,83 @@
+name: C character gold metal (Claude C)
+
+# Claude C：角色金飾色澤修正的驗證（正式遊戲三地圖 × 三段畫質截圖與量測）。只在 fix/c-p2r1-gold 執行；不部署、不碰 gh-pages。
+# 結果（含截圖）推到 results/c-gold-<run>。commit 訊息含 [full] 時另外跑 CI & Deploy 的瀏覽器測試（不部署）。
+on:
+  push:
+    branches: ["fix/c-p2r1-gold"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: c-gold-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  gold:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Typecheck
+        id: typecheck
+        continue-on-error: true
+        run: npm run typecheck
+      - name: Unit tests
+        id: unit
+        continue-on-error: true
+        run: npm test
+      - name: Build
+        id: build
+        run: npm run build
+      - name: Install test browsers
+        run: npx playwright install --with-deps chromium webkit
+      - name: In-game gold metal (3 maps x 3 qualities, WebKit + Chromium high)
+        id: gold
+        continue-on-error: true
+        run: |
+          mkdir -p test-results/c-gold
+          node tests/e2e/c-gold/run-gold-ingame.mjs dist webkit,chromium ${{ contains(github.event.head_commit.message, '[assert]') && '--assert' || '' }} 2>&1 | tee test-results/c-gold/run.txt; exit ${PIPESTATUS[0]}
+      - name: Stage 5.6 play E2E (WebKit) [full]
+        id: play
+        if: contains(github.event.head_commit.message, '[full]')
+        continue-on-error: true
+        run: node tests/e2e/run-play-e2e.mjs dist webkit 2>&1 | tee test-results/c-gold/play-e2e.txt; exit ${PIPESTATUS[0]}
+      - name: Village E2E [full]
+        id: village
+        if: contains(github.event.head_commit.message, '[full]')
+        continue-on-error: true
+        run: node tests/e2e/run-village-e2e.mjs dist chromium,webkit 2>&1 | tee test-results/c-gold/village-e2e.txt; exit ${PIPESTATUS[0]}
+      - name: Map E2E [full]
+        id: map
+        if: contains(github.event.head_commit.message, '[full]')
+        continue-on-error: true
+        run: node tests/e2e/run-map-e2e.mjs dist chromium,webkit 2>&1 | tee test-results/c-gold/map-e2e.txt; exit ${PIPESTATUS[0]}
+      - name: Full legacy E2E [full]
+        id: full
+        if: contains(github.event.head_commit.message, '[full]')
+        continue-on-error: true
+        run: node tests/e2e/run-e2e.mjs dist chromium,webkit 2>&1 | tee test-results/c-gold/run-e2e.txt; exit ${PIPESTATUS[0]}
+      - name: Push results to results/c-gold-<run>
+        if: always()
+        run: |
+          mkdir -p /tmp/res && cp -r test-results/. /tmp/res/ 2>/dev/null || true
+          find /tmp/res -path '*/c-gold/*' -prune -o -name '*.png' -print | xargs -r rm -f
+          cat > /tmp/res/outcome.json <<EOF
+          {"commit":"${GITHUB_SHA}","run":"${GITHUB_RUN_ID}","typecheck":"${{ steps.typecheck.outcome }}","unit":"${{ steps.unit.outcome }}","build":"${{ steps.build.outcome }}","gold":"${{ steps.gold.outcome }}","play":"${{ steps.play.outcome }}","village":"${{ steps.village.outcome }}","map":"${{ steps.map.outcome }}","full":"${{ steps.full.outcome }}"}
+          EOF
+          cd /tmp/res
+          git init -q -b "results/c-gold-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "C gold metal results ${GITHUB_SHA::8} run ${GITHUB_RUN_ID}"
+          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/results/c-gold-${GITHUB_RUN_ID}"
+      - name: Fail if checks failed
+        if: steps.typecheck.outcome != 'success' || steps.unit.outcome != 'success' || steps.gold.outcome != 'success' || steps.play.outcome == 'failure' || steps.village.outcome == 'failure' || steps.map.outcome == 'failure' || steps.full.outcome == 'failure'
+        run: exit 1

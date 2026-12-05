@@ -93,6 +93,8 @@ import { rollGold } from "../economy/economyConfig.ts";
 import { FieldSkills, type SkillHost, type SkillTarget } from "./fieldSkills.ts";
 import type { ClipTiming } from "../combat-vfx/core/timeline.ts";
 import { FileTools, Matrix } from "@babylonjs/core";
+import { CharMetalHook, type MetalPhotoApi } from "../characters/charPhoto.ts";
+import type { BaseTexture as MetalEnvTexture } from "@babylonjs/core";
 
 /**
  * Stage 5.6 正式遊戲整合（?play=starsprout）：男女初心者在星芽原野實際遊玩。
@@ -153,6 +155,8 @@ export interface PlayApi {
     pets: { enabled: boolean; mode: string; reason: string; items: Record<ItemId, number>; count: number; equipped: number | null; followerVisible: boolean; followerDist: number };
     render: { p3: boolean; pipeline: boolean; charShadow: CharShadowMode; drawCalls: number; fps: number; contextLost: number; triangles: number; veg: ReturnType<VegetationView["stats"]> | null };
   };
+  /** 角色金飾特寫與反射切換（測試用，Claude C） */
+  metalPhoto?: MetalPhotoApi;
   setMove(x: number, y: number): void;
   /** skill：多人模式的武器展示技能（短劍三連斬／法杖魔法彈；&mpskill= 可換），一樣要先選目標 */
   press(a: "attack" | "jump" | "skill"): void;
@@ -249,6 +253,8 @@ class StarsproutGame {
   private look: AppliedLook | null = null;
   /** Stage 8.8：天空方向檢查用（測試 API；正常遊玩永遠 false） */
   private skyPeek = false;
+  /** 角色金飾反射＋特寫測試（Claude C） */
+  private readonly metalHook = new CharMetalHook(() => this.scene, () => this.camera.camera, () => this.avatar.meshes, this.params);
   private northHinted = false;
   /** Stage 8.8：單機髮色染色的材質數（n75＝0） */
   hairTinted = 0;
@@ -602,13 +608,17 @@ class StarsproutGame {
     if (this.ws && !this.ws.mp && !useNew) this.hairTinted = tintNoviceHair(this.avatar, this.ws.save.character.appearance.hairColor);
     if (this.ws?.mp && this.version === "n75") this.equipTestWeapon(this.ws.save.character.appearance.weapon === "staff" ? "staff" : "sword", "R");
     const sky = scene.getMeshByName("PH_skyDome");
+    let skyEnv: MetalEnvTexture | null = null;
     if (sky) {
       const probe = new ReflectionProbe("playEnv", 128, scene, true, true);
       probe.position = new Vector3(0, 0.8, 0);
       probe.renderList!.push(sky);
       probe.refreshRate = RenderTargetTexture.REFRESHRATE_RENDER_ONCE;
       this.avatar.setMetalReflection(probe.cubeTexture);
+      skyEnv = probe.cubeTexture;
     }
+    // 2026-12（Claude C）：角色金飾改用暖色局部反射（天空方向修正後金色偏黃綠）；&metalenv=sky 恢復天空反射
+    this.metalHook.setup(skyEnv);
     this.avatar.root.position.copyFrom(this.pos);
     this.avatar.root.rotation.y = this.yaw;
 
@@ -878,6 +888,7 @@ class StarsproutGame {
       c.position.set(this.pos.x, this.pos.y + 2, this.pos.z);
       c.setTarget(new Vector3(this.pos.x + 0.01, this.pos.y + 60, this.pos.z));
     }
+    this.metalHook.frame(this.pos, this.yaw);
     this.sun.position.copyFrom(this.pos).subtractInPlace(this.sun.direction.scale(45));
     this.shadowCull?.update(performance.now() / 1000, this.pos.x, this.pos.z);
     this.updateMonsters(dt);
@@ -2338,6 +2349,7 @@ class StarsproutGame {
           render: { p3: self.p3, pipeline: self.quality.postProcess, charShadow: self.charShadow, drawCalls: self.perf.drawCalls, fps: self.engine.getFps(), contextLost: self.contextLost, triangles: Math.round(self.scene.getActiveIndices() / 3), veg: self.veg?.stats() ?? null },
         };
       },
+      metalPhoto: self.metalHook.api(),
       setMove: (x, y) => (self.input.moveOverride = x === 0 && y === 0 ? null : { x, y }),
       press: (a) => (a === "attack" ? void self.tryAttack(true) : a === "skill" ? void self.castSkill(self.mpWeaponSkill()) : (self.pending.jump = true)),
       lockTarget: (id, kind = "enemy") => {

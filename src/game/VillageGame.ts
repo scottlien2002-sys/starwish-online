@@ -30,6 +30,8 @@ import { FIELD_TEST } from "./fieldRules.ts";
 import { combatTuningFromStats } from "./fieldRules.ts";
 import { noviceVersionFor } from "./noviceVersion.ts";
 import { applyNoviceLook, tintNoviceHair } from "../net/mpAppearance.ts";
+import { CharMetalHook } from "../characters/charPhoto.ts";
+import type { BaseTexture as MetalEnvTexture } from "@babylonjs/core";
 
 /**
  * Stage 7：星芽村（完整遊戲循環的起點）。?play=world
@@ -58,6 +60,8 @@ declare global {
 
 class VillageGame {
   private readonly params = new URLSearchParams(location.search);
+  /** 角色金飾反射＋特寫測試（Claude C） */
+  private readonly metalHook = new CharMetalHook(() => this.scene, () => this.camera.camera, () => this.avatar.meshes, this.params);
   private readonly lod: NoviceLod = pickModelLod(this.params);
   private readonly charShadow: CharShadowMode = this.params.get("charshadow") === "realtime" ? "realtime" : "blob";
   private readonly quality: QualitySettings;
@@ -232,13 +236,17 @@ class VillageGame {
     if (w.mp && !useNew && this.avatar.version !== "n75") await applyNoviceLook(scene, this.avatar, w.gender, w.save.character.appearance);
     else if (!w.mp && !useNew) this.hairTinted = tintNoviceHair(this.avatar, w.save.character.appearance.hairColor);
     const sky = scene.getMeshByName("PH_skyDome");
+    let skyEnv: MetalEnvTexture | null = null;
     if (sky) {
       const probe = new ReflectionProbe("villageEnv", 128, scene, true, true);
       probe.position = new Vector3(0, 0.8, 0);
       probe.renderList!.push(sky);
       probe.refreshRate = RenderTargetTexture.REFRESHRATE_RENDER_ONCE;
       this.avatar.setMetalReflection(probe.cubeTexture);
+      skyEnv = probe.cubeTexture;
     }
+    // 2026-12（Claude C）：角色金飾改用暖色局部反射（天空方向修正後金色偏黃綠）；&metalenv=sky 恢復天空反射
+    this.metalHook.setup(skyEnv);
     this.avatar.root.position.copyFrom(this.pos);
     this.avatar.root.rotation.y = this.yaw;
     this.avatar.setAttackSpeed(w.pets.characterStats({ ...FIELD_TEST.baseStats }).attackSpeed);
@@ -383,6 +391,7 @@ class VillageGame {
     this.avatar.root.position.copyFrom(this.pos);
     this.avatar.root.rotation.y = this.yaw;
     this.camera.update(dt, this.pos, this.input.consumeCamera());
+    this.metalHook.frame(this.pos, this.yaw);
     this.sun.position.copyFrom(this.pos).subtractInPlace(this.sun.direction.scale(45));
     this.vshadows?.update(performance.now() / 1000, this.pos.x, this.pos.z);
     this.world.update(dt, this.pos.x, this.pos.z);
@@ -418,6 +427,7 @@ class VillageGame {
     window.__starwishWorld = {
       ready: true,
       map: "village",
+      metalPhoto: this.metalHook.api(),
       info: () => ({
         map: "village",
         gender: self.w.gender,
