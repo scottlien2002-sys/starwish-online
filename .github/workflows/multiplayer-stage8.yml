@@ -228,6 +228,15 @@ jobs:
             map: starsprout
             players: "20"
             seconds: "1800"
+          # Stage 8.8 診斷（D，只在診斷分支）：同一個 commit 再跑兩次原野 20 人 30 分鐘，不以單次結果判定
+          - id: field20x30b
+            map: starsprout
+            players: "20"
+            seconds: "1800"
+          - id: field20x30c
+            map: starsprout
+            players: "20"
+            seconds: "1800"
     defaults:
       run:
         working-directory: multiplayer
