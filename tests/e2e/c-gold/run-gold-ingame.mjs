@@ -163,7 +163,8 @@ for (const r of report.rows) {
   for (const v of ["back", "front"]) {
     const x = r.envs.warm.views[v];
     if (!x?.px) continue;
-    checks.push({ k: `${r.browser} ${r.char} ${r.map} ${r.quality} ${v}：溫暖金色（色相 25～50°、彩度 ≥ 0.45、亮度 0.45～0.97、偏黃綠 < 10%）`, ok: x.h >= 25 && x.h <= 50 && x.s >= 0.45 && x.v >= 0.45 && x.v <= 0.97 && x.olive < 0.1, detail: x });
+    // 門檻依「天空修正前」的參考畫面（同場景 &skyflip=0：色相 37～40°、亮度 0.78～0.82）訂：色相 33～45°、彩度 ≥ 0.5、亮度 0.72～0.97、偏黃綠像素 < 10%
+    checks.push({ k: `${r.browser} ${r.char} ${r.map} ${r.quality} ${v}：溫暖金色（色相 33～45°、彩度 ≥ 0.5、亮度 0.72～0.97、偏黃綠 < 10%）`, ok: x.h >= 33 && x.h <= 45 && x.s >= 0.5 && x.v >= 0.72 && x.v <= 0.97 && x.olive < 0.1, detail: x });
   }
 }
 report.checks = checks;

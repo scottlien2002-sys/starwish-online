@@ -1,12 +1,12 @@
 /** 角色金飾暖色局部反射環境的資料（純計算，不依賴 Babylon；見 warmGoldMetal.ts） */
 /** 暖色環境的漸層（sRGB）：仰角 +90°（正上方）→ −90°（正下方） */
 export const WARM_GOLD_ENV_STOPS: readonly { elev: number; rgb: readonly [number, number, number] }[] = Object.freeze([
-  { elev: 90, rgb: [255, 252, 246] }, // 正上方：接近白的暖光（天光）
-  { elev: 30, rgb: [255, 249, 238] },
-  { elev: 6, rgb: [255, 243, 222] }, // 地平線上方：暖白（日光反射，最亮的一圈）
-  { elev: -8, rgb: [206, 186, 152] }, // 地平線下方：暖沙色
-  { elev: -40, rgb: [128, 108, 82] }, // 地面：暖棕（下側的暗部）
-  { elev: -90, rgb: [92, 76, 58] },
+  { elev: 90, rgb: [255, 255, 252] }, // 正上方：中性偏暖的白光（天光）
+  { elev: 30, rgb: [255, 254, 248] },
+  { elev: 6, rgb: [255, 251, 240] }, // 地平線上方：最亮的一圈（日光反射）
+  { elev: -8, rgb: [208, 196, 172] }, // 地平線下方：暖灰沙色
+  { elev: -40, rgb: [124, 112, 94] }, // 地面：暖灰棕（下側的暗部）
+  { elev: -90, rgb: [90, 80, 66] },
 ])
 
 export const WARM_GOLD_ENV_SIZE = 32;
