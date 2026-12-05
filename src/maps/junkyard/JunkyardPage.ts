@@ -101,6 +101,12 @@ interface Sampler {
   warm: number;
   startedAt: number;
   pauses: number;
+  /** 暖身後實際用來移動的幀數（只算 walk） */
+  frames: number;
+  /** 模擬步行時間（秒）＝每幀移動用的 dt（上限 0.1 秒）總和；移動距離＝5 m/s × sim，和 CI 幀率無關 */
+  sim: number;
+  /** 真正走到（距離 < 1.2 m）的路線點：id、到達時的模擬時間；被判定卡住而跳過的點不算 */
+  reached: { id: string; idx: number; sim: number; frames: number }[];
 }
 
 class JunkyardPage {
@@ -146,6 +152,8 @@ class JunkyardPage {
   private lmNodes: Map<string, import("@babylonjs/core").TransformNode> | null = null;
   private lmMod: typeof import("./JunkyardLandmarks.ts") | null = null;
   private pauseFlag = false;
+  /** 實際執行的每幀更新次數（測試用：確認遊戲迴圈有在跑） */
+  private engineFrames = 0;
   private reportBox!: HTMLTextAreaElement;
   private readonly t0 = performance.now();
 
@@ -331,6 +339,7 @@ class JunkyardPage {
   private frame = (): void => {
     const rawDt = this.engine.getDeltaTime() / 1000;
     const dt = Math.min(rawDt, 0.1);
+    this.engineFrames++;
     this.keyboard.update();
     let moveX = 0;
     let moveZ = 0;
@@ -342,8 +351,10 @@ class JunkyardPage {
         const dx = tgt.x - this.pos.x;
         const dz = tgt.z - this.pos.z;
         const L = Math.hypot(dx, dz);
-        if (L < 1.2) smp.idx++;
-        else {
+        if (L < 1.2) {
+          smp.reached.push({ id: tgt.id, idx: smp.idx, sim: Math.round(smp.sim * 100) / 100, frames: smp.frames });
+          smp.idx++;
+        } else {
           moveX = dx / L;
           moveZ = dz / L;
           speed01 = 1;
@@ -361,7 +372,10 @@ class JunkyardPage {
     if (this.char?.dead) speed01 = 0;
     const px0 = this.pos.x;
     const pz0 = this.pos.z;
+    const walking = !!smp && !smp.done && smp.kind === "walk" && smp.warm <= 0;
+    if (walking) smp!.frames++;
     if (speed01 > 0 && !this.topCam) {
+      if (walking) smp!.sim += dt; // 與這一步的移動量用同一個 dt
       const step = WALK_SPEED * speed01 * dt;
       const r = resolveMove(this.grid, this.pos.x, this.pos.z, this.pos.x + moveX * step, this.pos.z + moveZ * step, PLAYER_RADIUS, COLLIDERS);
       if (r.blocked) this.blockedFrames++;
@@ -418,7 +432,7 @@ class JunkyardPage {
   startSampler(kind: "walk" | "tour"): void {
     const route = MAIN_ROUTE.map((p) => ({ id: p.id, x: p.x, z: p.z }));
     if (kind === "walk") this.teleport(route[0]!.x, route[0]!.z, 0);
-    this.sampler = { kind, t: 0, dts: [], draws: [], tris: [], stops: [], cur: null, idx: 1, route, stuck: [], lastProgress: 1e9, stall: 0, done: false, warm: 2, startedAt: performance.now() / 1000, pauses: 0 };
+    this.sampler = { kind, t: 0, dts: [], draws: [], tris: [], stops: [], cur: null, idx: 1, route, stuck: [], lastProgress: 1e9, stall: 0, done: false, warm: 2, startedAt: performance.now() / 1000, pauses: 0, frames: 0, sim: 0, reached: [] };
     this.pauseFlag = false;
     this.hud.toast(kind === "walk" ? `巡迴測試：以 5 m/s 走完整條路線（約 ${Math.round(this.routeLength() / WALK_SPEED)} 秒；暖身 2 秒）` : "巡迴取樣：依序傳送到 10 個區域，各取樣 3 秒", 2400);
   }
@@ -455,7 +469,9 @@ class JunkyardPage {
       if (d < s.lastProgress - 0.05) {
         s.lastProgress = d;
         s.stall = 0;
-      } else if ((s.stall += rawDt) > 4) {
+      } else if ((s.stall += Math.min(rawDt, 0.1)) > 4) {
+        // 卡住判定用模擬時間（與移動同一個 dt 上限）：CI 單一慢幀（例如 Shader 編譯 5 秒）不會被誤判成卡住；
+        // 真正卡住時角色每幀都不前進，模擬時間照樣累積到 4 秒，判定標準不變。
         s.stuck.push({ id: tgt.id, x: this.pos.x, z: this.pos.z });
         s.idx++;
         s.stall = 0;
@@ -752,7 +768,11 @@ class JunkyardPage {
       walkableArea: () => this.grid.walkableCells() * 0.25,
       startSampler: (k: "walk" | "tour") => this.startSampler(k),
       sample: () => this.lastSample,
-      sampling: () => (this.sampler ? { done: this.sampler.done, stops: this.sampler.stops.length, idx: this.sampler.idx } : null),
+      sampling: () => {
+        const s = this.sampler;
+        if (!s) return null;
+        return { done: s.done, stops: s.stops.length, idx: s.idx, kind: s.kind, warm: Math.max(0, Math.round(s.warm * 100) / 100), frames: s.frames, sim: Math.round(s.sim * 100) / 100, wall: Math.round((performance.now() / 1000 - s.startedAt) * 10) / 10, reached: s.reached.slice(), stuck: s.stuck.slice(), engineFrames: this.engineFrames, pos: [Math.round(this.pos.x * 100) / 100, Math.round(this.pos.y * 100) / 100, Math.round(this.pos.z * 100) / 100] };
+      },
       perf: () => ({ fps: this.engine.getFps(), draws: this.perf.drawCalls, tris: Math.round(this.scene.getActiveIndices() / 3), meshes: this.scene.getActiveMeshes().length, textures: this.scene.textures.length, materials: this.scene.materials.length, geometries: this.scene.geometries.length, contextLost: this.contextLost }),
       breakdown: () => {
         const groups: Record<string, { meshes: number; tris: number }> = {};
