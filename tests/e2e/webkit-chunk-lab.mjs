@@ -18,6 +18,7 @@ let arm = null; // { match, times, headers }
 let log = [];
 let docLoads = 0;
 let noStore = false;
+let labFail = 0;
 const server = createServer(async (req, res) => {
   const u = new URL(req.url ?? "/", "http://x");
   if (u.pathname === "/__lab/log") return res.end(JSON.stringify(log));
@@ -161,6 +162,14 @@ for (const sc of scenarios) {
   r.final = await outcome(page);
   await page.screenshot({ path: join(outDir, `${sc.id}.png`) }).catch(() => {});
   results.push(r);
+  // 有 expect 的情境（永久檢查用）：enter＝必須進入遊戲；button＝不可無限重整，最後要顯示「重新載入」，文件載入次數 ≤ maxDocLoads
+  if (sc.expect) {
+    const saves = r.steps.filter((x) => x.save);
+    const keep = sc.expectSaveKept ? saves.length === 2 && saves[0].value?.createdAt != null && saves[0].value.createdAt === saves[1].value?.createdAt : true;
+    r.pass = (sc.expect === "enter" ? !!r.final?.play : !r.final?.play && !!r.final?.reloadBtn && r.docLoads <= (sc.maxDocLoads ?? 3)) && keep;
+    if (!r.pass) labFail++;
+    console.log(`${r.pass ? "PASS" : "FAIL"} expect=${sc.expect}${sc.expectSaveKept ? "+save" : ""} ${sc.id}`);
+  }
   console.log(`${r.final?.play ? "ENTERED" : "STUCK  "} ${sc.id} final=${JSON.stringify(r.final)} server=${JSON.stringify(r.server.map((x) => `${x.status}${x.sw ? "(sw)" : ""}${x.cacheCtl ? "[" + x.cacheCtl + "]" : ""}`))} pageReq=${r.requestsSeenByPage.length} docLoads=${r.docLoads} saves=${JSON.stringify(r.steps.filter((x) => x.save).map((x) => [x.save, x.value?.createdAt, x.value?.map, x.value?.gender]))}`);
   await ctx.close();
 }
@@ -168,3 +177,4 @@ await writeFile(join(outDir, "report.json"), JSON.stringify({ note: "CI Playwrig
 await browser.close();
 await chromium.close();
 server.close();
+if (labFail) { console.log(`FAIL ${labFail} 組`); process.exitCode = 1; }

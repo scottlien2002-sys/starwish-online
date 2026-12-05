@@ -1,0 +1,41 @@
+name: Chunk retry gate (local 503/404 injection; WebKit iPhone emulation + Chromium; not iPhone hardware)
+on:
+  push:
+    branches: ["integration/stage88**", "feature/render-stage88**", "fix/stage88**", "lab/chunk-**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: chunk-gate-${{ github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --with-deps webkit chromium
+      - name: Run lab
+        id: e
+        continue-on-error: true
+        run: |
+          CASES=""
+          CASES=tests/e2e/chunk-lab-gate.json
+          node tests/e2e/webkit-chunk-lab.mjs dist "$PWD/test-results/chunk-lab" $CASES
+      - name: Push results
+        if: always()
+        run: |
+          mkdir -p /tmp/res && cp -r test-results/. /tmp/res/ 2>/dev/null || true
+          cd /tmp/res
+          git init -q && git checkout -q -b "results/chunk-gate-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "chunk gate ${GITHUB_SHA::7}" || exit 0
+          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "results/chunk-gate-${GITHUB_RUN_ID}"
+      - if: steps.e.outcome != 'success'
+        run: exit 1

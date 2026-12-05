@@ -1,0 +1,12 @@
+[
+ {"id":"gate-webkit-nosw-503x1","sw":false,"expect":"enter","steps":[{"arm":{"match":"StarsproutVegetation","times":1}},{"goto":"?play=world&quality=high&g=male"},{"wait":150}]},
+ {"id":"gate-webkit-nosw-503x3","sw":false,"expect":"enter","steps":[{"arm":{"match":"StarsproutVegetation","times":3}},{"goto":"?play=world&quality=high&g=male"},{"wait":150}]},
+ {"id":"gate-webkit-sw-503x5","sw":true,"expect":"enter","steps":[{"arm":{"match":"StarsproutVegetation","times":5}},{"goto":"?play=world&quality=high&g=male"},{"wait":150}]},
+ {"id":"gate-webkit-nosw-shader-503x1","sw":false,"expect":"enter","steps":[{"arm":{"match":"default.fragment","times":1}},{"goto":"?play=world&quality=high&g=male"},{"wait":150}]},
+ {"id":"gate-webkit-nosw-decal-503x1","sw":false,"expect":"enter","steps":[{"arm":{"match":"decalFragment","times":1}},{"goto":"?play=world&quality=high&g=male"},{"wait":150}]},
+ {"id":"gate-webkit-nosw-permanent-503","sw":false,"expect":"button","maxDocLoads":3,"steps":[{"arm":{"match":"StarsproutVegetation","times":999}},{"goto":"?play=world&quality=high&g=male"},{"wait":90},{"sleep":20}]},
+ {"id":"gate-webkit-nosw-button-after-outage","sw":false,"expect":"enter","steps":[{"arm":{"match":"StarsproutVegetation","times":999}},{"goto":"?play=world&quality=high&g=male"},{"wait":90},{"arm":{"match":"StarsproutVegetation","times":0}},{"click":"#boot-reload"},{"wait":150}]},
+ {"id":"gate-webkit-nosw-save-kept","sw":false,"expect":"enter","expectSaveKept":true,"steps":[{"goto":"?play=world&quality=high&g=male&newgame=1"},{"wait":150},{"goto":"?play=world&quality=high"},{"wait":150},{"save":"before"},{"newContext":true},{"arm":{"match":"StarsproutVegetation","times":3}},{"goto":"?play=world&quality=high"},{"wait":150},{"save":"after"}]},
+ {"id":"gate-chromium-nosw-503x3","browser":"chromium","sw":false,"expect":"enter","steps":[{"arm":{"match":"StarsproutVegetation","times":3}},{"goto":"?play=world&quality=high&g=male"},{"wait":150}]},
+ {"id":"gate-chromium-sw-503x5","browser":"chromium","sw":true,"expect":"enter","steps":[{"arm":{"match":"StarsproutVegetation","times":5}},{"goto":"?play=world&quality=high&g=male"},{"wait":150}]}
+]
