@@ -109,8 +109,8 @@ export class CharMetalHook {
       view: (v) => (this.view = v),
       mask: (on) => goldMask(this.sceneOf(), this.cam(), this.meshes(), on),
       ready: async () => {
-        await this.sceneOf().whenReadyAsync();
-        return true;
+        // 最多等 8 秒（有些地圖物件可能一直不就緒）
+        return Promise.race([this.sceneOf().whenReadyAsync().then(() => true), new Promise<boolean>((r) => setTimeout(() => r(false), 8000))]);
       },
       setEnv: (m) => {
         this.mode = m;
