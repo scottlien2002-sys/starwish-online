@@ -1,0 +1,1 @@
+import{f as e,l as t,p as n,u as r}from"./layout-rGx5OZFD.js";var i={id:r.id,x:r.x,z:r.z,visualR:3,triggerR:r.triggerR,open:!1,to:{map:`junkyard`,x:e.x,z:e.z,yaw:e.yaw},label:`往 星廢垃圾場（Lv11–20）`},a={id:n.id,x:n.x,z:n.z,visualR:n.visualR,triggerR:n.triggerR,open:!0,to:{map:`starsprout`,x:t.x,z:t.z,yaw:t.yaw},label:`往 星芽原野（Lv1–10）`},o=[i,a];export{a as n,o as r,i as t};
