@@ -31,6 +31,12 @@ const MAP = process.env.LOAD_MAP === "jytest" ? "jytest" : "starsprout";
 const NO_DROPS = process.env.LOAD_NO_DROPS === "1";
 const NO_LAG = process.env.LOAD_NO_LAG === "1";
 const NO_SKILLS = process.env.LOAD_NO_SKILLS === "1";
+/**
+ * 診斷結論（D）：機器人原本在「倒地中」與「斷線重連中」也一直推搖桿，客戶端持續預測移動，但伺服器（正確地）丟棄倒地時的輸入，
+ * 重連接回時這段預測一次被拉回 → CI 偶發 1～2 m 校正。遊戲本體（MpWorld.step）在離線或倒地時不送移動輸入。
+ * 機器人改成與遊戲本體相同；LOAD_RAW_INPUT=1 恢復舊行為（用來重現）。
+ */
+const RAW_INPUT = process.env.LOAD_RAW_INPUT === "1";
 
 const GRACE_MS = 8000;
 async function startServerProcess(): Promise<ChildProcess> {
@@ -241,7 +247,8 @@ async function scenario(n: number) {
           } else s.nextSkill = tsec + 0.5;
         }
       }
-      s.c.update(dt, s.dir.x, s.dir.z);
+      const blocked = !RAW_INPUT && (s.c.state !== "online" || s.c.down); // 與 MpWorld.step 相同
+      s.c.update(dt, blocked ? 0 : s.dir.x, blocked ? 0 : s.dir.z);
       // 診斷：這一幀有沒有新的大校正（≥ 1 m）？記下當時的狀況（重連多久、技能多久、位移、延遲機器人）
       if (s.c.stats.corrections !== s.corrSeen) {
         s.corrSeen = s.c.stats.corrections;
@@ -465,7 +472,7 @@ try {
 } finally {
   child.kill("SIGTERM");
 }
-const env = { node: process.version, cpu: cpus()[0]?.model, cores: cpus().length, memGB: +(totalmem() / 1073741824).toFixed(1), ci: !!process.env.CI };
+const env = { switches: { rawInput: RAW_INPUT, noDrops: NO_DROPS, noLag: NO_LAG, noSkills: NO_SKILLS }, node: process.version, cpu: cpus()[0]?.model, cores: cpus().length, memGB: +(totalmem() / 1073741824).toFixed(1), ci: !!process.env.CI };
 const report = { note: "CI／本機伺服器數據，不是 iPhone 實機結果（iPhone 畫面效能由實機測試填寫）", limits: LIMITS, env, crashed, scenarios: all };
 mkdirSync(new URL("../test-results/", import.meta.url), { recursive: true });
 writeFileSync(new URL(`../test-results/load85${TAG}.json`, import.meta.url), JSON.stringify(report, null, 2));
