@@ -10,6 +10,7 @@ import { loadPlaywright, serve } from "../static-server.mjs";
 const distDir = process.argv[2] ?? "dist";
 const browsers = (process.argv[3] && !process.argv[3].startsWith("--") ? process.argv[3] : "webkit").split(",");
 const ASSERT = process.argv.includes("--assert");
+const QUICK = process.argv.includes("--quick");
 const outDir = new URL("../../../test-results/c-gold/", import.meta.url).pathname;
 mkdirSync(outDir, { recursive: true });
 const pw = await loadPlaywright();
@@ -56,7 +57,7 @@ for (const name of browsers) {
       const da = get(ia), db = get(ib);
       let n = 0, R = 0, G = 0, B = 0, olive = 0, warm = 0, dark = 0;
       for (let k = 0; k < db.length; k += 4) {
-        if (db[k] + db[k + 1] + db[k + 2] < 600) continue; // 遮罩白色＝金飾
+        if (db[k] + db[k + 1] + db[k + 2] < 240) continue; // 遮罩亮色＝金飾（遊戲的色調處理會讓純白略暗；黑底與黑色遮擋＝0）
         const r = da[k], g = da[k + 1], bb = da[k + 2];
         R += r; G += g; B += bb; n++;
         const mx = Math.max(r, g, bb), mn = Math.min(r, g, bb), d = mx - mn;
@@ -86,6 +87,7 @@ for (const name of browsers) {
     for (const map of Object.keys(MAPS)) {
       for (const [q, extra] of [...QUALITIES.map((x) => [x, ""]), ["high", "&skyflip=0"]]) {
         if (name !== "webkit" && q !== "high") continue; // Chromium 只做高畫質（WebKit 做完整三段）
+        if (QUICK && (ch.id !== "female" || map !== "village" || q !== "high")) continue;
         const tag = `${name}_${ch.id}_${map}_${q}${extra ? "_skyold" : ""}`;
         const row = { browser: name, char: ch.id, map, quality: q, ref: !!extra, envs: {} };
         try {
@@ -124,7 +126,7 @@ for (const name of browsers) {
               await page.evaluate((n) => window[n].metalPhoto.mask(true), apiName);
               await page.evaluate((n) => window[n].metalPhoto.ready(), apiName);
               await frames(4);
-              const mask = await page.screenshot();
+              const mask = await page.screenshot(QUICK || v === "back" ? { path: `${outDir}${tag}_${env}_${v}_mask.png` } : {});
               await page.evaluate((n) => window[n].metalPhoto.mask(false), apiName);
               await frames(2);
               const m = await measure(normal.toString("base64"), mask.toString("base64"));
