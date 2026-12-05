@@ -32,6 +32,9 @@
     <script>
       (function () {
         var KEY = "starwish.loadRetry", MAX = 2, WIN = 120000;
+        // P2-R2：Resource Timing 預設只記 250 筆；遊戲有數百個分塊，超過後就不記了，
+        // 下載失敗時會找錯「沒載到的分塊」（lab run 47455531277）。放大到 4000 筆。
+        try { if (performance.setResourceTimingBufferSize) performance.setResourceTimingBufferSize(4000); } catch (e) {}
         var noSw = /[?&]nosw(=|&|$)/.test(location.search);
         if ("serviceWorker" in navigator && window.isSecureContext && !noSw) {
           try { navigator.serviceWorker.register("./sw-retry.js", { scope: "./" })["catch"](function () {}); } catch (e) {}

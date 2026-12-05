@@ -159,7 +159,7 @@ export function chunkPathOf(url: string): string | null {
  * - 沒有 seeds：已載入的分塊所直接引用（靜態＋動態）、但還沒成功載入的（著色器等延遲載入的分塊也在內）
  * loaded：已成功下載的分塊（Resource Timing；WebKit 不記錄失敗的下載，所以失敗的那個一定不在裡面）
  */
-export function missingChunks(man: ChunkManifest, loaded: Set<string>, seeds?: string[], cap = 300): string[] {
+export function missingChunks(man: ChunkManifest, loaded: Set<string>, seeds?: string[], cap = 600): string[] {
   const out = new Set<string>();
   const add = (k: string): void => {
     const f = man[k]?.file;
