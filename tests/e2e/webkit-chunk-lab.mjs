@@ -81,12 +81,16 @@ async function outcome(page) {
 
 for (const sc of scenarios) {
   const br = sc.browser === "chromium" ? chromium : browser;
-  const ctx = await br.newContext({ ...dev, ...(sc.browser === "chromium" ? { defaultBrowserType: undefined } : {}), serviceWorkers: sc.sw ? "allow" : "block" });
-  const page = await ctx.newPage();
+  const ctxOpts = { ...dev, serviceWorkers: sc.sw ? "allow" : "block" };
+  let ctx = await br.newContext(ctxOpts);
+  let page = await ctx.newPage();
   const r = { id: sc.id, steps: [], console: [], requestsSeenByPage: [] };
-  page.on("console", (m) => r.console.push(`${m.type()}: ${m.text().slice(0, 300)}`));
-  page.on("pageerror", (e) => r.console.push(`pageerror: ${String(e).slice(0, 300)}`));
-  page.on("request", (q) => { if (/StarsproutVegetation|default\.fragment/.test(q.url())) r.requestsSeenByPage.push({ t: Date.now(), url: q.url().replace(BASE, "/") }); });
+  const hook = (pg) => {
+    pg.on("console", (m) => r.console.push(`${m.type()}: ${m.text().slice(0, 300)}`));
+    pg.on("pageerror", (e) => r.console.push(`pageerror: ${String(e).slice(0, 300)}`));
+    pg.on("request", (q) => { if (/StarsproutVegetation|default\.fragment|decalFragment/.test(q.url())) r.requestsSeenByPage.push({ t: Date.now(), url: q.url().replace(BASE, "/") }); });
+  };
+  hook(page);
   log = [];
   docLoads = 0;
   noStore = !!sc.noStore;
@@ -119,6 +123,16 @@ for (const sc of scenarios) {
         r.steps.push({ [st.fetchReload ? "fetchReload" : st.importSame ? "importSame" : "importQuery"]: res, url });
       }
       if (st.evalReload) { await page.evaluate(() => location.reload()).catch(() => {}); await page.waitForLoadState("load").catch(() => {}); r.steps.push({ evalReload: true }); }
+      if (st.newContext) {
+        // 同一份存檔（localStorage）換新的瀏覽器環境：避開前一頁的記憶體快取，讓注入的 503 真的被請求到
+        await page.goto("about:blank").catch(() => {});
+        const state = await ctx.storageState();
+        await ctx.close();
+        ctx = await br.newContext({ ...ctxOpts, storageState: state });
+        page = await ctx.newPage();
+        hook(page);
+        r.steps.push({ newContext: true, origins: state.origins?.length ?? 0 });
+      }
       if (st.click) { await page.click(st.click, { timeout: 5000 }).catch((e) => r.steps.push({ clickError: String(e).slice(0, 120) })); await page.waitForLoadState("load").catch(() => {}); r.steps.push({ click: st.click }); }
       if (st.sleep) { await page.waitForTimeout(st.sleep * 1000); }
       if (st.save) { r.steps.push({ save: st.save, value: await page.evaluate(() => { try { const v = JSON.parse(localStorage.getItem("starwish.stage7.save.v1") ?? "null"); return v ? { createdAt: v.createdAt ?? null, gender: v.character?.gender ?? null, map: v.character?.map ?? null, x: v.character?.x ?? null, z: v.character?.z ?? null } : null; } catch (e) { return { error: String(e) }; } }).catch((e) => ({ evalError: String(e).slice(0, 100) })) }); }

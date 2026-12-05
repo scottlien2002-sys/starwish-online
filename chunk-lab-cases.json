@@ -1,15 +1,302 @@
 [
- {"id":"G1-webkit-nosw-503x1","sw":false,"steps":[{"arm":{"match":"StarsproutVegetation","times":1}},{"goto":"?play=world&quality=high&g=male"},{"wait":150}]},
- {"id":"G2-webkit-nosw-503x3","sw":false,"steps":[{"arm":{"match":"StarsproutVegetation","times":3}},{"goto":"?play=world&quality=high&g=male"},{"wait":150}]},
- {"id":"G3-webkit-nosw-503x6","sw":false,"steps":[{"arm":{"match":"StarsproutVegetation","times":6}},{"goto":"?play=world&quality=high&g=male"},{"wait":150}]},
- {"id":"G4-webkit-sw-503x5","sw":true,"steps":[{"arm":{"match":"StarsproutVegetation","times":5}},{"goto":"?play=world&quality=high&g=male"},{"wait":150}]},
- {"id":"G5-webkit-nosw-permanent-503-bounded","sw":false,"steps":[{"arm":{"match":"StarsproutVegetation","times":999}},{"goto":"?play=world&quality=high&g=male"},{"wait":90},{"sleep":25}]},
- {"id":"G6-webkit-nosw-permanent-404-bounded","sw":false,"steps":[{"arm":{"match":"StarsproutVegetation","times":999,"status":404}},{"goto":"?play=world&quality=high&g=male"},{"wait":90},{"sleep":25}]},
- {"id":"G7-webkit-nosw-button-after-outage","sw":false,"steps":[{"arm":{"match":"StarsproutVegetation","times":999}},{"goto":"?play=world&quality=high&g=male"},{"wait":90},{"arm":{"match":"none-xyz","times":0}},{"click":"#boot-reload"},{"wait":150}]},
- {"id":"G8-webkit-nosw-save-kept","sw":false,"noStore":true,"steps":[{"goto":"?play=world&quality=high&g=male&newgame=1"},{"wait":150},{"goto":"?play=world&quality=high"},{"wait":150},{"save":"before"},{"arm":{"match":"StarsproutVegetation","times":3}},{"goto":"?play=world&quality=high"},{"wait":150},{"save":"after"}]},
- {"id":"G9-webkit-nosw-newgame-once","sw":false,"noStore":true,"steps":[{"goto":"?play=world&quality=high&g=male&newgame=1"},{"wait":150},{"goto":"?play=world&quality=high"},{"wait":150},{"save":"before"},{"arm":{"match":"StarsproutVegetation","times":6}},{"goto":"?play=world&quality=high&g=female&newgame=1"},{"wait":150},{"save":"after"}]},
- {"id":"G10-webkit-nosw-decal-503x1","sw":false,"steps":[{"arm":{"match":"decalFragment","times":1}},{"goto":"?play=world&quality=high&g=male"},{"wait":150}]},
- {"id":"G11-chromium-nosw-503x1","browser":"chromium","sw":false,"steps":[{"arm":{"match":"StarsproutVegetation","times":1}},{"goto":"?play=world&quality=high&g=male"},{"wait":150}]},
- {"id":"G12-chromium-nosw-503x3","browser":"chromium","sw":false,"steps":[{"arm":{"match":"StarsproutVegetation","times":3}},{"goto":"?play=world&quality=high&g=male"},{"wait":150}]},
- {"id":"G13-chromium-sw-503x5","browser":"chromium","sw":true,"steps":[{"arm":{"match":"StarsproutVegetation","times":5}},{"goto":"?play=world&quality=high&g=male"},{"wait":150}]}
+ {
+  "id": "G1-webkit-nosw-503x1",
+  "sw": false,
+  "steps": [
+   {
+    "arm": {
+     "match": "StarsproutVegetation",
+     "times": 1
+    }
+   },
+   {
+    "goto": "?play=world&quality=high&g=male"
+   },
+   {
+    "wait": 150
+   }
+  ]
+ },
+ {
+  "id": "G2-webkit-nosw-503x3",
+  "sw": false,
+  "steps": [
+   {
+    "arm": {
+     "match": "StarsproutVegetation",
+     "times": 3
+    }
+   },
+   {
+    "goto": "?play=world&quality=high&g=male"
+   },
+   {
+    "wait": 150
+   }
+  ]
+ },
+ {
+  "id": "G3-webkit-nosw-503x6",
+  "sw": false,
+  "steps": [
+   {
+    "arm": {
+     "match": "StarsproutVegetation",
+     "times": 6
+    }
+   },
+   {
+    "goto": "?play=world&quality=high&g=male"
+   },
+   {
+    "wait": 150
+   }
+  ]
+ },
+ {
+  "id": "G4-webkit-sw-503x5",
+  "sw": true,
+  "steps": [
+   {
+    "arm": {
+     "match": "StarsproutVegetation",
+     "times": 5
+    }
+   },
+   {
+    "goto": "?play=world&quality=high&g=male"
+   },
+   {
+    "wait": 150
+   }
+  ]
+ },
+ {
+  "id": "G5-webkit-nosw-permanent-503-bounded",
+  "sw": false,
+  "steps": [
+   {
+    "arm": {
+     "match": "StarsproutVegetation",
+     "times": 999
+    }
+   },
+   {
+    "goto": "?play=world&quality=high&g=male"
+   },
+   {
+    "wait": 90
+   },
+   {
+    "sleep": 25
+   }
+  ]
+ },
+ {
+  "id": "G6-webkit-nosw-permanent-404-bounded",
+  "sw": false,
+  "steps": [
+   {
+    "arm": {
+     "match": "StarsproutVegetation",
+     "times": 999,
+     "status": 404
+    }
+   },
+   {
+    "goto": "?play=world&quality=high&g=male"
+   },
+   {
+    "wait": 90
+   },
+   {
+    "sleep": 25
+   }
+  ]
+ },
+ {
+  "id": "G7-webkit-nosw-button-after-outage",
+  "sw": false,
+  "steps": [
+   {
+    "arm": {
+     "match": "StarsproutVegetation",
+     "times": 999
+    }
+   },
+   {
+    "goto": "?play=world&quality=high&g=male"
+   },
+   {
+    "wait": 90
+   },
+   {
+    "arm": {
+     "match": "none-xyz",
+     "times": 0
+    }
+   },
+   {
+    "click": "#boot-reload"
+   },
+   {
+    "wait": 150
+   }
+  ]
+ },
+ {
+  "id": "G8-webkit-nosw-save-kept",
+  "sw": false,
+  "noStore": true,
+  "steps": [
+   {
+    "goto": "?play=world&quality=high&g=male&newgame=1"
+   },
+   {
+    "wait": 150
+   },
+   {
+    "goto": "?play=world&quality=high"
+   },
+   {
+    "wait": 150
+   },
+   {
+    "save": "before"
+   },
+   {
+    "newContext": true
+   },
+   {
+    "arm": {
+     "match": "StarsproutVegetation",
+     "times": 3
+    }
+   },
+   {
+    "goto": "?play=world&quality=high"
+   },
+   {
+    "wait": 150
+   },
+   {
+    "save": "after"
+   }
+  ]
+ },
+ {
+  "id": "G9-webkit-nosw-newgame-once",
+  "sw": false,
+  "noStore": true,
+  "steps": [
+   {
+    "goto": "?play=world&quality=high&g=male&newgame=1"
+   },
+   {
+    "wait": 150
+   },
+   {
+    "goto": "?play=world&quality=high"
+   },
+   {
+    "wait": 150
+   },
+   {
+    "save": "before"
+   },
+   {
+    "newContext": true
+   },
+   {
+    "arm": {
+     "match": "StarsproutVegetation",
+     "times": 6
+    }
+   },
+   {
+    "goto": "?play=world&quality=high&g=female&newgame=1"
+   },
+   {
+    "wait": 150
+   },
+   {
+    "save": "after"
+   }
+  ]
+ },
+ {
+  "id": "G10-webkit-nosw-decal-503x1",
+  "sw": false,
+  "steps": [
+   {
+    "arm": {
+     "match": "decalFragment",
+     "times": 1
+    }
+   },
+   {
+    "goto": "?play=world&quality=high&g=male"
+   },
+   {
+    "wait": 150
+   }
+  ]
+ },
+ {
+  "id": "G11-chromium-nosw-503x1",
+  "browser": "chromium",
+  "sw": false,
+  "steps": [
+   {
+    "arm": {
+     "match": "StarsproutVegetation",
+     "times": 1
+    }
+   },
+   {
+    "goto": "?play=world&quality=high&g=male"
+   },
+   {
+    "wait": 150
+   }
+  ]
+ },
+ {
+  "id": "G12-chromium-nosw-503x3",
+  "browser": "chromium",
+  "sw": false,
+  "steps": [
+   {
+    "arm": {
+     "match": "StarsproutVegetation",
+     "times": 3
+    }
+   },
+   {
+    "goto": "?play=world&quality=high&g=male"
+   },
+   {
+    "wait": 150
+   }
+  ]
+ },
+ {
+  "id": "G13-chromium-sw-503x5",
+  "browser": "chromium",
+  "sw": true,
+  "steps": [
+   {
+    "arm": {
+     "match": "StarsproutVegetation",
+     "times": 5
+    }
+   },
+   {
+    "goto": "?play=world&quality=high&g=male"
+   },
+   {
+    "wait": 150
+   }
+  ]
+ }
 ]
