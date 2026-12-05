@@ -52,12 +52,12 @@ const browser = await pw.webkit.launch();
 const dev = pw.devices["iPhone 13 landscape"] ?? pw.devices["iPhone 13"];
 
 const DEFAULT = [
-  { id: "S1-nosw-503x1", sw: false, steps: [{ arm: { match: "StarsproutVegetation", times: 1 } }, { goto: "?play=world&quality=high" }, { wait: 60 }] },
-  { id: "S2-nosw-503x1-nostore", sw: false, steps: [{ arm: { match: "StarsproutVegetation", times: 1, headers: { "cache-control": "no-store" } } }, { goto: "?play=world&quality=high" }, { wait: 60 }] },
-  { id: "S3-nosw-probe", sw: false, steps: [{ arm: { match: "StarsproutVegetation", times: 1 } }, { goto: "?play=world&quality=high&lr=0" }, { wait: 12, stopOnFail: false }, { probe: "StarsproutVegetation" }] },
-  { id: "S4-sw-2nd-visit-503x2", sw: true, steps: [{ goto: "?play=world&quality=high" }, { wait: 60 }, { arm: { match: "StarsproutVegetation", times: 2 } }, { goto: "?play=world&quality=high" }, { wait: 60 }] },
-  { id: "S5-sw-1st-visit-503x1", sw: true, steps: [{ arm: { match: "StarsproutVegetation", times: 1 } }, { goto: "?play=world&quality=high" }, { wait: 60 }] },
-  { id: "S6-sw-2nd-visit-shader-503x2", sw: true, steps: [{ goto: "?play=world&quality=high" }, { wait: 60 }, { arm: { match: "default.fragment", times: 2 } }, { goto: "?play=world&quality=high" }, { wait: 60 }] },
+  { id: "S1-nosw-503x1", sw: false, steps: [{ arm: { match: "StarsproutVegetation", times: 1 } }, { goto: "?play=world&quality=high&g=male" }, { wait: 150 }] },
+  { id: "S2-nosw-503x1-nostore", sw: false, steps: [{ arm: { match: "StarsproutVegetation", times: 1, headers: { "cache-control": "no-store" } } }, { goto: "?play=world&quality=high&g=male" }, { wait: 150 }] },
+  { id: "S3-nosw-probe", sw: false, steps: [{ arm: { match: "StarsproutVegetation", times: 1 } }, { goto: "?play=world&quality=high&g=male&lr=0" }, { wait: 20 }, { probe: "StarsproutVegetation" }] },
+  { id: "S4-sw-2nd-visit-503x2", sw: true, steps: [{ goto: "?play=world&quality=high&g=male" }, { wait: 150 }, { arm: { match: "StarsproutVegetation", times: 2 } }, { goto: "?play=world&quality=high&g=male" }, { wait: 150 }] },
+  { id: "S5-sw-1st-visit-503x1", sw: true, steps: [{ arm: { match: "StarsproutVegetation", times: 1 } }, { goto: "?play=world&quality=high&g=male" }, { wait: 150 }] },
+  { id: "S6-sw-2nd-visit-shader-503x2", sw: true, steps: [{ goto: "?play=world&quality=high&g=male" }, { wait: 150 }, { arm: { match: "default.fragment", times: 2 } }, { goto: "?play=world&quality=high&g=male" }, { wait: 150 }] },
 ];
 const scenarios = scenArg ? JSON.parse(await readFile(scenArg, "utf8")) : DEFAULT;
 const results = [];
@@ -92,10 +92,10 @@ for (const sc of scenarios) {
         let o = null;
         while (Date.now() - t0 < st.wait * 1000) {
           o = await outcome(page);
-          if (o.create || o.play) break;
+          if (o.play || o.reloadBtn) break;
           await page.waitForTimeout(500);
         }
-        r.steps.push({ waited: Math.round((Date.now() - t0) / 1000), outcome: o, entered: !!(o?.create || o?.play) });
+        r.steps.push({ waited: Math.round((Date.now() - t0) / 1000), outcome: o, entered: !!o?.play });
       }
       if (st.probe) {
         // 失敗後的同一頁：分別試 fetch（略過快取）、同網址 import、加參數 import，看伺服器有沒有收到
@@ -119,7 +119,7 @@ for (const sc of scenarios) {
   r.final = await outcome(page);
   await page.screenshot({ path: join(outDir, `${sc.id}.png`) }).catch(() => {});
   results.push(r);
-  console.log(`${r.final?.create || r.final?.play ? "ENTERED" : "STUCK  "} ${sc.id} final=${JSON.stringify(r.final)} server=${JSON.stringify(r.server.map((x) => `${x.status}${x.sw ? "(sw)" : ""}${x.cacheCtl ? "[" + x.cacheCtl + "]" : ""}`))} pageReq=${r.requestsSeenByPage.length}`);
+  console.log(`${r.final?.play ? "ENTERED" : "STUCK  "} ${sc.id} final=${JSON.stringify(r.final)} server=${JSON.stringify(r.server.map((x) => `${x.status}${x.sw ? "(sw)" : ""}${x.cacheCtl ? "[" + x.cacheCtl + "]" : ""}`))} pageReq=${r.requestsSeenByPage.length}`);
   await ctx.close();
 }
 await writeFile(join(outDir, "report.json"), JSON.stringify({ note: "CI Playwright WebKit（iPhone 13 參數模擬），不是 iPhone 實機", results }, null, 1));
