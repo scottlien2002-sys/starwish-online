@@ -91,7 +91,7 @@ jobs:
       - name: Login matrix (awake, hold 40 s, 502 for 20 s, >90 s, re-login, guest, 401)
         id: l
         continue-on-error: true
-        run: OUT=test-results/p3-login bash tests/p3/login-matrix.sh | tee test-results/p3-login-summary.txt
+        run: mkdir -p test-results && OUT=test-results/p3-login bash tests/p3/login-matrix.sh | tee test-results/p3-login-summary.txt
       - name: Push results
         if: always()
         run: |
