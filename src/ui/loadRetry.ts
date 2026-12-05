@@ -198,7 +198,12 @@ export async function refreshMissingChunks(seeds?: string[]): Promise<number> {
   if (!man) return 0;
   const loaded = new Set<string>();
   try {
-    for (const e of performance.getEntriesByType("resource")) {
+    for (const e of performance.getEntriesByType("resource") as PerformanceResourceTiming[]) {
+      // 只算「當成程式載入且成功」的：fetch 產生的紀錄（包含我們自己的重新下載）不算；
+      // 有 responseStatus 的瀏覽器（Chromium）排除 4xx／5xx（WebKit 不記錄失敗的程式載入）
+      if (e.initiatorType === "fetch") continue;
+      const st = (e as PerformanceResourceTiming & { responseStatus?: number }).responseStatus;
+      if (typeof st === "number" && st >= 400) continue;
       const p = chunkPathOf(e.name);
       if (p) loaded.add(p);
     }
@@ -212,7 +217,8 @@ export async function refreshMissingChunks(seeds?: string[]): Promise<number> {
       const f = files[i++];
       if (!f) break;
       try {
-        await fetch(new URL(f, document.baseURI).toString(), { cache: "reload", credentials: "same-origin" });
+        // no-cache：有快取的正常分塊只回 304（不重新下載內容）；失敗的那個沒有快取，會完整重新下載
+        await fetch(new URL(f, document.baseURI).toString(), { cache: "no-cache", credentials: "same-origin" });
       } catch {
         // 這次也失敗：交給下一次重試或重新整理
       }

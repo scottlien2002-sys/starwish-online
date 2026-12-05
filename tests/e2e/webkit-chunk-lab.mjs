@@ -104,7 +104,7 @@ for (const sc of scenarios) {
         let o = null;
         while (Date.now() - t0 < st.wait * 1000) {
           o = await outcome(page);
-          if (o.play || o.reloadBtn) break;
+          if (o.play || (o.reloadBtn && Date.now() - t0 > 12000)) break;
           await page.waitForTimeout(500);
         }
         r.steps.push({ waited: Math.round((Date.now() - t0) / 1000), outcome: o, entered: !!o?.play });
