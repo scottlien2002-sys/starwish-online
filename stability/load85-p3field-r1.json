@@ -1,0 +1,240 @@
+{
+  "note": "CI／本機伺服器數據，不是 iPhone 實機結果（iPhone 畫面效能由實機測試填寫）",
+  "limits": {
+    "tickAvgMs": 10,
+    "tickMaxMs": 50,
+    "maxCorrectionCm": 200,
+    "positionMaxCm": 5
+  },
+  "env": {
+    "switches": {
+      "rawInput": false,
+      "noDrops": false,
+      "noLag": false,
+      "noSkills": false
+    },
+    "node": "v22.23.5",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "cores": 4,
+    "memGB": 15.6,
+    "ci": true
+  },
+  "crashed": false,
+  "scenarios": [
+    {
+      "players": 20,
+      "durationS": 1800,
+      "joinMs": 1354,
+      "onlineAtStart": 20,
+      "onlineAtEnd": 20,
+      "notOnline": [],
+      "laggedBots": 4,
+      "server": {
+        "cpuPctAvg": 3.3,
+        "cpuPctMax": 18,
+        "rssMBMax": 156,
+        "rssGrowthMB": 6.6,
+        "heapGrowthMB": -5,
+        "heapMBMax": 41,
+        "tickAvgMs": 1.009,
+        "tickMaxMs": 6.305,
+        "bytesOutPerSecAvg": 147780,
+        "bytesInPerSecAvg": 13361,
+        "msgsOutPerSecAvg": 440,
+        "bytesOutPerPlayerPerSec": 7389
+      },
+      "clients": {
+        "cmdsOk": 2812,
+        "cmdErrors": {
+          "out_of_range": 556,
+          "busy": 409,
+          "target_dead": 106,
+          "down": 383,
+          "no_combat_here": 5946
+        },
+        "castsSeen": 2812,
+        "displacements": 1916,
+        "reconnects": 898,
+        "drops": 898,
+        "maxCorrectionCm": 144,
+        "bigCorrections": [
+          {
+            "bot": 10,
+            "cm": 144,
+            "lagged": true,
+            "sinceWelcomeMs": 18809,
+            "sinceSkillMs": 1368,
+            "dispEndsInMs": -221436,
+            "lastDisp": {
+              "s": "whirlwind",
+              "md": 1517
+            },
+            "pending": 18,
+            "snap": false,
+            "serverDisp": false,
+            "pred": [
+              -0.43,
+              49
+            ],
+            "server": [
+              0,
+              49
+            ],
+            "dir": [
+              -0.29,
+              -0.96
+            ],
+            "held": false,
+            "down": false,
+            "map": "village",
+            "trace": "723889/30/4996/1/32006/23 723905/30/4996/1/32006/20 723994/40/4996/1/32010/25 724025/50/4996/1/32014/23 724072/50/4980/1/32018/22 724121/40/4948/1/32022/21 724190/40/4948/1/32022/21 724227/30/4916/1/32026/23 724266/20/4900/1/32030/21 724328/10/4900/1/32034/21 724379/10/4900/1/32034/20 724417/0/4900/1/32038/22",
+            "prev": "33cm@-217640ms 44cm@-175121ms 99cm@-143983ms 141cm@-80972ms 95cm@-911ms"
+          },
+          {
+            "bot": 10,
+            "cm": 141,
+            "lagged": true,
+            "sinceWelcomeMs": 17885,
+            "sinceSkillMs": 2037,
+            "dispEndsInMs": -140461,
+            "lastDisp": {
+              "s": "whirlwind",
+              "md": 1517
+            },
+            "pending": 17,
+            "snap": false,
+            "serverDisp": false,
+            "pred": [
+              -34.22,
+              6.65
+            ],
+            "server": [
+              -34.22,
+              6.65
+            ],
+            "dir": [
+              -0.94,
+              -0.34
+            ],
+            "held": false,
+            "down": false,
+            "map": "village",
+            "trace": "642873/-3135/772/1/27238/19 642914/-3158/763/1/27241/22 642995/-3205/746/1/27247/24 643053/-3213/743/1/27248/21 643094/-3236/734/1/27251/23 643147/-3267/722/1/27255/23 643192/-3298/710/1/27259/22 643214/-3329/698/1/27263/19 643287/-3329/698/1/27263/20 643340/-3360/686/1/27267/23 643386/-3391/674/1/27271/22 643445/-3422/665/1/27275/21",
+            "prev": "33cm@-136768ms 25cm@-136705ms 33cm@-136668ms 44cm@-94149ms 99cm@-63011ms"
+          }
+        ],
+        "snapCorrections": 0,
+        "duplicateEvents": 0,
+        "positionPairs": 252,
+        "positionMaxCm": 0,
+        "positionMovingAtStop": [],
+        "positionPairsSettled": 0,
+        "positionMaxCmSettled": 0,
+        "positionSettleMs": 0,
+        "positionUnsettled": 0,
+        "positionDiag": []
+      },
+      "junk": {
+        "sent": 17611,
+        "reopened": 346
+      },
+      "boss": null,
+      "duplicates": {
+        "hits": 0,
+        "dies": 0,
+        "exp": 0,
+        "hitsSeen": 11189,
+        "diesSeen": 3014,
+        "expEvents": 472
+      },
+      "internal": {
+        "first": {
+          "pending": 0,
+          "locks": 0,
+          "resolvedCasts": 0,
+          "events": 0,
+          "loot": 0,
+          "bossActive": 0,
+          "bossLog": 0,
+          "hitAudit": 0,
+          "threat": 0,
+          "dmgBy": 0,
+          "buffs": 0,
+          "srv_conns": 21,
+          "srv_live": 21,
+          "srv_rooms": 2,
+          "srv_ledger": 0,
+          "srv_slowTicks": 0,
+          "srv_gcLog": 3
+        },
+        "last": {
+          "pending": 0,
+          "locks": 0,
+          "resolvedCasts": 0,
+          "events": 0,
+          "loot": 0,
+          "bossActive": 0,
+          "bossLog": 0,
+          "hitAudit": 128,
+          "threat": 0,
+          "dmgBy": 5,
+          "buffs": 0,
+          "srv_conns": 20,
+          "srv_live": 22,
+          "srv_rooms": 2,
+          "srv_ledger": 2762,
+          "srv_slowTicks": 0,
+          "srv_gcLog": 200
+        },
+        "killsSettled": 276,
+        "duplicateKillsBlocked": 0,
+        "duplicateHitsBlocked": 0,
+        "afterGrace": {
+          "pending": 0,
+          "locks": 0,
+          "resolvedCasts": 0,
+          "events": 0,
+          "loot": 0,
+          "bossActive": 0,
+          "bossLog": 0,
+          "hitAudit": 128,
+          "threat": 0,
+          "dmgBy": 5,
+          "buffs": 0,
+          "srv_conns": 0,
+          "srv_live": 0,
+          "srv_rooms": 2,
+          "srv_ledger": 2762,
+          "srv_slowTicks": 0,
+          "srv_gcLog": 200
+        },
+        "leakOk": true,
+        "boundedOk": true,
+        "junkSessions": 346
+      },
+      "reach": {
+        "blocked": {},
+        "attacksAccepted": 2812,
+        "hitsResolved": 972,
+        "areaClamped": 0
+      },
+      "slowTicks": [],
+      "loopDelayMs": {
+        "p50": 10.1,
+        "p99": 11.5,
+        "max": 19.2
+      },
+      "gcRecent": {
+        "count": 200,
+        "maxMs": 1.63,
+        "totalMs": 105.1
+      },
+      "finalStats": {
+        "badMessages": 17611,
+        "kicked": 345
+      },
+      "samples": 1799,
+      "pass": true
+    }
+  ]
+}
