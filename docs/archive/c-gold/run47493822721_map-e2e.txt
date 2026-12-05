@@ -1,0 +1,168 @@
+PASS  chromium / map hq
+   ✓ 啟動
+   ✓ 地形 16 塊
+   ✓ hq 使用 high 畫質渲染
+   ✓ HQ 地形 1 公尺網格（約 6.5 萬三角形）
+   ✓ 營地與胡蘿蔔園：物件、網格建立（6 個以內）
+   ✓ 植被：樹 ≥ 400、草叢與花有建立
+   ✓ 3D 畫面有繪製
+   ✓ 搖桿移動、角色貼地
+   ✓ 鏡頭：畫面右側單指拖曳可旋轉（canvas 接收）
+   ✓ 鏡頭：iOS 漏送 pointerup 後，下一次單指拖曳仍是旋轉（不會誤判成縮放）
+   ✓ 鏡頭：左下搖桿只移動角色，不轉鏡頭
+   ✓ 鏡頭：技能鍵／面板按鈕不會觸發鏡頭（不是 canvas）
+   ✓ 鏡頭：雙指張開拉近，距離 5–15 公尺，縮放時不旋轉
+   ✓ 鏡頭：俯角限制內、鏡頭不鑽進地面
+   ✓ 鏡頭避障：對照組（關閉）鏡頭維持 9 m（視線穿過帳篷）
+   ✓ 鏡頭避障：帳篷擋住時鏡頭拉近、在帳篷外
+   ✓ 鏡頭避障：停住時距離不抖動（40 幀變化 < 2 公分）
+   ✓ 鏡頭避障：轉開後平滑回到玩家設定距離、角度不重置
+   ✓ 溪流河道不可走、岸邊可走
+   ✓ B1 橋中央可走、橋面高於水面
+   ✓ 傳送門平時可見，走進去提示需擊敗 Boss 並達成條件
+   ✓ 標示可開關
+   ✓ 路線測試：自動沿主路前進、沒有卡住
+   ✓ 陰影品質可切換（原始 ↔ PCSS32）
+   ✓ 傳送門平台、符文附近畫面中央沒有過曝（純白像素 < 3%）
+   ✓ 報告文字（含模式）
+   ✓ 沒有 WebGL Context Lost
+   · info {"quality":"high","lod":"hq","loadMs":711.8999999999069,"chunks":16,"terrainVerts":33856,"terrainTris":64800,"drawCalls":85,"activeMeshes":51,"trianglesActive":283937.3333333333,"meshes":62,"materials":18,"textures":10,"labels":true,"props":{"props":196,"meshes":6,"triangles":14388,"detailOn":[true,false],"casters":1,"buildMs":41},"veg":{"trees":502,"smalls":566,"grass":24653,"flowers":3990,"hiChunks":29,"grassCells":1,"flowerCells":1,"shadowChunks":6,"lod":{"mode":"lod","hi":29,"mid":86,"lo":697,"culled":256,"grassShown":1209,"flowersShown":384,"tris":150940,"meshes":17,"casters":6,"drawnMeshes":16,"drawnTris":149572},"buildMs":281,"colliders":794},"nav":false,"contextLost":0,"render":"1704×786 @2x","bridges":["B1","B2"],"arena":{"x":0,"z":66,"r":12,"y":17},"portal":{"x":0,"z":82,"r":5,"y":17,"facing":3.141592653589793}}
+PASS  chromium / map lite-mid
+   ✓ 啟動
+   ✓ 地形 16 塊
+   ✓ lite-mid 使用 medium 畫質渲染
+   ✓ Lite 地形 1.5 公尺網格（約 2.9 萬三角形）
+   ✓ 營地與胡蘿蔔園：物件、網格建立（6 個以內）
+   ✓ 植被：樹 ≥ 400、草叢與花有建立
+   ✓ 3D 畫面有繪製
+   ✓ 搖桿移動、角色貼地
+   ✓ 鏡頭：畫面右側單指拖曳可旋轉（canvas 接收）
+   ✓ 鏡頭：iOS 漏送 pointerup 後，下一次單指拖曳仍是旋轉（不會誤判成縮放）
+   ✓ 鏡頭：左下搖桿只移動角色，不轉鏡頭
+   ✓ 鏡頭：技能鍵／面板按鈕不會觸發鏡頭（不是 canvas）
+   ✓ 鏡頭：雙指張開拉近，距離 5–15 公尺，縮放時不旋轉
+   ✓ 鏡頭：俯角限制內、鏡頭不鑽進地面
+   ✓ 鏡頭避障：對照組（關閉）鏡頭維持 9 m（視線穿過帳篷）
+   ✓ 鏡頭避障：帳篷擋住時鏡頭拉近、在帳篷外
+   ✓ 鏡頭避障：停住時距離不抖動（40 幀變化 < 2 公分）
+   ✓ 鏡頭避障：轉開後平滑回到玩家設定距離、角度不重置
+   ✓ 溪流河道不可走、岸邊可走
+   ✓ B1 橋中央可走、橋面高於水面
+   ✓ 傳送門平時可見，走進去提示需擊敗 Boss 並達成條件
+   ✓ 標示可開關
+   ✓ 傳送門平台、符文附近畫面中央沒有過曝（純白像素 < 3%）
+   ✓ 報告文字（含模式）
+   ✓ 沒有 WebGL Context Lost
+   · info {"quality":"medium","lod":"lite","loadMs":613.3000000007451,"chunks":16,"terrainVerts":15376,"terrainTris":28800,"drawCalls":74,"activeMeshes":51,"trianglesActive":128011.33333333333,"meshes":62,"materials":18,"textures":10,"labels":true,"props":{"props":196,"meshes":6,"triangles":14388,"detailOn":[true,false],"casters":0,"buildMs":43},"veg":{"trees":502,"smalls":566,"grass":11233,"flowers":2392,"hiChunks":8,"grassCells":1,"flowerCells":1,"shadowChunks":0,"lod":{"mode":"lod","hi":8,"mid":57,"lo":384,"culled":619,"grassShown":294,"flowersShown":126,"tris":77850,"meshes":16,"casters":0,"drawnMeshes":16,"drawnTris":77850},"buildMs":180,"colliders":794},"nav":false,"contextLost":0,"render":"1278×589 @1.5x","bridges":["B1","B2"],"arena":{"x":0,"z":66,"r":12,"y":17},"portal":{"x":0,"z":82,"r":5,"y":17,"facing":3.141592653589793}}
+PASS  chromium / map lite-low
+   ✓ 啟動
+   ✓ 地形 16 塊
+   ✓ lite-low 使用 low 畫質渲染
+   ✓ Lite 地形 1.5 公尺網格（約 2.9 萬三角形）
+   ✓ 營地與胡蘿蔔園：物件、網格建立（6 個以內）
+   ✓ 植被：樹 ≥ 400、草叢與花有建立
+   ✓ 3D 畫面有繪製
+   ✓ 搖桿移動、角色貼地
+   ✓ 鏡頭：畫面右側單指拖曳可旋轉（canvas 接收）
+   ✓ 鏡頭：iOS 漏送 pointerup 後，下一次單指拖曳仍是旋轉（不會誤判成縮放）
+   ✓ 鏡頭：左下搖桿只移動角色，不轉鏡頭
+   ✓ 鏡頭：技能鍵／面板按鈕不會觸發鏡頭（不是 canvas）
+   ✓ 鏡頭：雙指張開拉近，距離 5–15 公尺，縮放時不旋轉
+   ✓ 鏡頭：俯角限制內、鏡頭不鑽進地面
+   ✓ 鏡頭避障：對照組（關閉）鏡頭維持 9 m（視線穿過帳篷）
+   ✓ 鏡頭避障：帳篷擋住時鏡頭拉近、在帳篷外
+   ✓ 鏡頭避障：停住時距離不抖動（40 幀變化 < 2 公分）
+   ✓ 鏡頭避障：轉開後平滑回到玩家設定距離、角度不重置
+   ✓ 溪流河道不可走、岸邊可走
+   ✓ B1 橋中央可走、橋面高於水面
+   ✓ 傳送門平時可見，走進去提示需擊敗 Boss 並達成條件
+   ✓ 標示可開關
+   ✓ 傳送門平台、符文附近畫面中央沒有過曝（純白像素 < 3%）
+   ✓ 報告文字（含模式）
+   ✓ 沒有 WebGL Context Lost
+   · info {"quality":"low","lod":"lite","loadMs":580.4000000003725,"chunks":16,"terrainVerts":15376,"terrainTris":28800,"drawCalls":67,"activeMeshes":51,"trianglesActive":128011.33333333333,"meshes":62,"materials":18,"textures":7,"labels":true,"props":{"props":196,"meshes":6,"triangles":14388,"detailOn":[true,false],"casters":0,"buildMs":44},"veg":{"trees":502,"smalls":566,"grass":11233,"flowers":2392,"hiChunks":8,"grassCells":1,"flowerCells":1,"shadowChunks":0,"lod":{"mode":"lod","hi":8,"mid":57,"lo":384,"culled":619,"grassShown":294,"flowersShown":126,"tris":77850,"meshes":16,"casters":0,"drawnMeshes":16,"drawnTris":77850},"buildMs":190,"colliders":794},"nav":false,"contextLost":0,"render":"1065×491 @1.25x","bridges":["B1","B2"],"arena":{"x":0,"z":66,"r":12,"y":17},"portal":{"x":0,"z":82,"r":5,"y":17,"facing":3.141592653589793}}
+PASS  webkit / map hq
+   ✓ 啟動
+   ✓ 地形 16 塊
+   ✓ hq 使用 high 畫質渲染
+   ✓ HQ 地形 1 公尺網格（約 6.5 萬三角形）
+   ✓ 營地與胡蘿蔔園：物件、網格建立（6 個以內）
+   ✓ 植被：樹 ≥ 400、草叢與花有建立
+   ✓ 3D 畫面有繪製
+   ✓ 搖桿移動、角色貼地
+   ✓ 鏡頭：畫面右側單指拖曳可旋轉（canvas 接收）
+   ✓ 鏡頭：iOS 漏送 pointerup 後，下一次單指拖曳仍是旋轉（不會誤判成縮放）
+   ✓ 鏡頭：左下搖桿只移動角色，不轉鏡頭
+   ✓ 鏡頭：技能鍵／面板按鈕不會觸發鏡頭（不是 canvas）
+   ✓ 鏡頭：雙指張開拉近，距離 5–15 公尺，縮放時不旋轉
+   ✓ 鏡頭：俯角限制內、鏡頭不鑽進地面
+   ✓ 鏡頭避障：對照組（關閉）鏡頭維持 9 m（視線穿過帳篷）
+   ✓ 鏡頭避障：帳篷擋住時鏡頭拉近、在帳篷外
+   ✓ 鏡頭避障：停住時距離不抖動（40 幀變化 < 2 公分）
+   ✓ 鏡頭避障：轉開後平滑回到玩家設定距離、角度不重置
+   ✓ 溪流河道不可走、岸邊可走
+   ✓ B1 橋中央可走、橋面高於水面
+   ✓ 傳送門平時可見，走進去提示需擊敗 Boss 並達成條件
+   ✓ 標示可開關
+   ✓ 路線測試：自動沿主路前進、沒有卡住
+   ✓ 陰影品質可切換（原始 ↔ PCSS32）
+   ✓ 傳送門平台、符文附近畫面中央沒有過曝（純白像素 < 3%）
+   ✓ 報告文字（含模式）
+   ✓ 沒有 WebGL Context Lost
+   · info {"quality":"high","lod":"hq","loadMs":767,"chunks":16,"terrainVerts":33856,"terrainTris":64800,"drawCalls":85,"activeMeshes":51,"trianglesActive":283937.3333333333,"meshes":62,"materials":18,"textures":10,"labels":true,"props":{"props":196,"meshes":6,"triangles":14388,"detailOn":[true,false],"casters":1,"buildMs":42},"veg":{"trees":502,"smalls":566,"grass":24653,"flowers":3990,"hiChunks":29,"grassCells":1,"flowerCells":1,"shadowChunks":6,"lod":{"mode":"lod","hi":29,"mid":86,"lo":697,"culled":256,"grassShown":1209,"flowersShown":384,"tris":150940,"meshes":17,"casters":6,"drawnMeshes":16,"drawnTris":149572},"buildMs":206,"colliders":794},"nav":false,"contextLost":0,"render":"1704×786 @2x","bridges":["B1","B2"],"arena":{"x":0,"z":66,"r":12,"y":17},"portal":{"x":0,"z":82,"r":5,"y":17,"facing":3.141592653589793}}
+PASS  webkit / map lite-mid
+   ✓ 啟動
+   ✓ 地形 16 塊
+   ✓ lite-mid 使用 medium 畫質渲染
+   ✓ Lite 地形 1.5 公尺網格（約 2.9 萬三角形）
+   ✓ 營地與胡蘿蔔園：物件、網格建立（6 個以內）
+   ✓ 植被：樹 ≥ 400、草叢與花有建立
+   ✓ 3D 畫面有繪製
+   ✓ 搖桿移動、角色貼地
+   ✓ 鏡頭：畫面右側單指拖曳可旋轉（canvas 接收）
+   ✓ 鏡頭：iOS 漏送 pointerup 後，下一次單指拖曳仍是旋轉（不會誤判成縮放）
+   ✓ 鏡頭：左下搖桿只移動角色，不轉鏡頭
+   ✓ 鏡頭：技能鍵／面板按鈕不會觸發鏡頭（不是 canvas）
+   ✓ 鏡頭：雙指張開拉近，距離 5–15 公尺，縮放時不旋轉
+   ✓ 鏡頭：俯角限制內、鏡頭不鑽進地面
+   ✓ 鏡頭避障：對照組（關閉）鏡頭維持 9 m（視線穿過帳篷）
+   ✓ 鏡頭避障：帳篷擋住時鏡頭拉近、在帳篷外
+   ✓ 鏡頭避障：停住時距離不抖動（40 幀變化 < 2 公分）
+   ✓ 鏡頭避障：轉開後平滑回到玩家設定距離、角度不重置
+   ✓ 溪流河道不可走、岸邊可走
+   ✓ B1 橋中央可走、橋面高於水面
+   ✓ 傳送門平時可見，走進去提示需擊敗 Boss 並達成條件
+   ✓ 標示可開關
+   ✓ 傳送門平台、符文附近畫面中央沒有過曝（純白像素 < 3%）
+   ✓ 報告文字（含模式）
+   ✓ 沒有 WebGL Context Lost
+   · info {"quality":"medium","lod":"lite","loadMs":700,"chunks":16,"terrainVerts":15376,"terrainTris":28800,"drawCalls":74,"activeMeshes":51,"trianglesActive":128011.33333333333,"meshes":62,"materials":18,"textures":10,"labels":true,"props":{"props":196,"meshes":6,"triangles":14388,"detailOn":[true,false],"casters":0,"buildMs":42},"veg":{"trees":502,"smalls":566,"grass":11233,"flowers":2392,"hiChunks":8,"grassCells":1,"flowerCells":1,"shadowChunks":0,"lod":{"mode":"lod","hi":8,"mid":57,"lo":384,"culled":619,"grassShown":294,"flowersShown":126,"tris":77850,"meshes":16,"casters":0,"drawnMeshes":16,"drawnTris":77850},"buildMs":173,"colliders":794},"nav":false,"contextLost":0,"render":"1278×589 @1.5x","bridges":["B1","B2"],"arena":{"x":0,"z":66,"r":12,"y":17},"portal":{"x":0,"z":82,"r":5,"y":17,"facing":3.141592653589793}}
+PASS  webkit / map lite-low
+   ✓ 啟動
+   ✓ 地形 16 塊
+   ✓ lite-low 使用 low 畫質渲染
+   ✓ Lite 地形 1.5 公尺網格（約 2.9 萬三角形）
+   ✓ 營地與胡蘿蔔園：物件、網格建立（6 個以內）
+   ✓ 植被：樹 ≥ 400、草叢與花有建立
+   ✓ 3D 畫面有繪製
+   ✓ 搖桿移動、角色貼地
+   ✓ 鏡頭：畫面右側單指拖曳可旋轉（canvas 接收）
+   ✓ 鏡頭：iOS 漏送 pointerup 後，下一次單指拖曳仍是旋轉（不會誤判成縮放）
+   ✓ 鏡頭：左下搖桿只移動角色，不轉鏡頭
+   ✓ 鏡頭：技能鍵／面板按鈕不會觸發鏡頭（不是 canvas）
+   ✓ 鏡頭：雙指張開拉近，距離 5–15 公尺，縮放時不旋轉
+   ✓ 鏡頭：俯角限制內、鏡頭不鑽進地面
+   ✓ 鏡頭避障：對照組（關閉）鏡頭維持 9 m（視線穿過帳篷）
+   ✓ 鏡頭避障：帳篷擋住時鏡頭拉近、在帳篷外
+   ✓ 鏡頭避障：停住時距離不抖動（40 幀變化 < 2 公分）
+   ✓ 鏡頭避障：轉開後平滑回到玩家設定距離、角度不重置
+   ✓ 溪流河道不可走、岸邊可走
+   ✓ B1 橋中央可走、橋面高於水面
+   ✓ 傳送門平時可見，走進去提示需擊敗 Boss 並達成條件
+   ✓ 標示可開關
+   ✓ 傳送門平台、符文附近畫面中央沒有過曝（純白像素 < 3%）
+   ✓ 報告文字（含模式）
+   ✓ 沒有 WebGL Context Lost
+   · info {"quality":"low","lod":"lite","loadMs":659,"chunks":16,"terrainVerts":15376,"terrainTris":28800,"drawCalls":67,"activeMeshes":51,"trianglesActive":128011.33333333333,"meshes":62,"materials":18,"textures":7,"labels":true,"props":{"props":196,"meshes":6,"triangles":14388,"detailOn":[true,false],"casters":0,"buildMs":39},"veg":{"trees":502,"smalls":566,"grass":11233,"flowers":2392,"hiChunks":8,"grassCells":1,"flowerCells":1,"shadowChunks":0,"lod":{"mode":"lod","hi":8,"mid":57,"lo":384,"culled":619,"grassShown":294,"flowersShown":126,"tris":77850,"meshes":16,"casters":0,"drawnMeshes":16,"drawnTris":77850},"buildMs":156,"colliders":794},"nav":false,"contextLost":0,"render":"1065×491 @1.25x","bridges":["B1","B2"],"arena":{"x":0,"z":66,"r":12,"y":17},"portal":{"x":0,"z":82,"r":5,"y":17,"facing":3.141592653589793}}
+
+全部通過
