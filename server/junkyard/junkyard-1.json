@@ -1,0 +1,471 @@
+{
+  "note": "Stage 8.7 星廢垃圾場多人測試參數（testOnly／provisional；正式數值由 Claude A 決定）",
+  "isolation": {
+    "map": "jytest",
+    "monsters": [
+      [
+        "junk_slime",
+        11,
+        "water",
+        "normal",
+        160
+      ],
+      [
+        "junk_slime",
+        11,
+        "water",
+        "normal",
+        160
+      ],
+      [
+        "tin_soldier",
+        13,
+        "fire",
+        "normal",
+        190
+      ],
+      [
+        "tin_soldier",
+        13,
+        "fire",
+        "normal",
+        190
+      ],
+      [
+        "scrap_hound",
+        15,
+        "wood",
+        "normal",
+        220
+      ],
+      [
+        "recycle_drone",
+        16,
+        "light",
+        "normal",
+        200
+      ],
+      [
+        "recycle_drone",
+        16,
+        "light",
+        "normal",
+        200
+      ],
+      [
+        "junk_giant",
+        17,
+        "wood",
+        "normal",
+        380
+      ],
+      [
+        "scrap_mantis",
+        19,
+        "dark",
+        "elite",
+        1200
+      ],
+      [
+        "scrap_mech_king",
+        20,
+        "fire",
+        "boss",
+        4000
+      ]
+    ],
+    "savedMap": "village",
+    "savedPos": [
+      null,
+      null
+    ]
+  },
+  "lifecycle": {
+    "M008": {
+      "approachFromM": 5,
+      "firstHit": {
+        "d": 30,
+        "ms": 0,
+        "hp": 130
+      },
+      "hp0": 160,
+      "seqUp": 1,
+      "dies": 1
+    },
+    "M009": {
+      "approachFromM": 5,
+      "firstHit": {
+        "d": 20,
+        "ms": 0,
+        "hp": 170
+      },
+      "hp0": 190,
+      "seqUp": 1,
+      "dies": 1
+    },
+    "M010": {
+      "approachFromM": 7,
+      "firstHit": {
+        "d": 20,
+        "ms": 0,
+        "hp": 200
+      },
+      "hp0": 220,
+      "seqUp": 1,
+      "dies": 1
+    },
+    "M011": {
+      "approachFromM": 7,
+      "firstHit": {
+        "d": 20,
+        "ms": 0,
+        "hp": 180
+      },
+      "hp0": 200,
+      "seqUp": 1,
+      "dies": 1
+    },
+    "M012": {
+      "approachFromM": 6,
+      "firstHit": {
+        "d": 20,
+        "ms": 0,
+        "hp": 360
+      },
+      "hp0": 380,
+      "seqUp": 1,
+      "dies": 1
+    },
+    "M013": {
+      "approachFromM": 8,
+      "firstHit": {
+        "d": 20,
+        "ms": 0,
+        "hp": 1180
+      },
+      "hp0": 1200,
+      "seqUp": 1,
+      "dies": 1
+    },
+    "M014": {
+      "approachFromM": 12,
+      "firstHit": {
+        "d": 20,
+        "ms": 0,
+        "hp": 3980
+      },
+      "hp0": 4000,
+      "seqUp": 1,
+      "dies": 1
+    },
+    "counters": {
+      "killsSettled": 7,
+      "duplicateKillsBlocked": 0,
+      "monsterHits": 179
+    }
+  },
+  "rock": {
+    "minGapM": 1.684,
+    "maxClientErrWhenStoppedM": 0.07
+  },
+  "element_test": {
+    "playerHit": {
+      "d": 25,
+      "el": 1,
+      "crit": 0,
+      "base": 20
+    },
+    "monsterHit": {
+      "d": 13,
+      "el": 1,
+      "base": 11
+    },
+    "rules": "test-chart"
+  },
+  "element_neutral": {
+    "playerHit": {
+      "d": 20,
+      "el": 0,
+      "crit": 0,
+      "base": 20
+    },
+    "monsterHit": {
+      "d": 11,
+      "el": 0,
+      "base": 11
+    },
+    "rules": "neutral"
+  },
+  "elementMatrix": {
+    "none>none": "1",
+    "none>water": "1",
+    "none>fire": "1",
+    "none>wood": "1",
+    "none>light": "1",
+    "none>dark": "1",
+    "water>none": "1",
+    "water>water": "1",
+    "water>fire": "1.25",
+    "water>wood": "0.8",
+    "water>light": "1",
+    "water>dark": "1",
+    "fire>none": "1",
+    "fire>water": "0.8",
+    "fire>fire": "1",
+    "fire>wood": "1.25",
+    "fire>light": "1",
+    "fire>dark": "1",
+    "wood>none": "1",
+    "wood>water": "1.25",
+    "wood>fire": "0.8",
+    "wood>wood": "1",
+    "wood>light": "1",
+    "wood>dark": "1",
+    "light>none": "1",
+    "light>water": "1",
+    "light>fire": "1",
+    "light>wood": "1",
+    "light>light": "1",
+    "light>dark": "1.25",
+    "dark>none": "1",
+    "dark>water": "1",
+    "dark>fire": "1",
+    "dark>wood": "1",
+    "dark>light": "1.25",
+    "dark>dark": "1"
+  },
+  "elite": {
+    "hits": 6,
+    "byPlayer": [
+      2,
+      2,
+      2
+    ],
+    "ledgerBad": 0,
+    "dies": 1,
+    "exps": [
+      1,
+      1,
+      1
+    ],
+    "contributors": 3,
+    "afterDeath": 0,
+    "killsSettled": 1
+  },
+  "slam": {
+    "event": {
+      "k": "boss",
+      "bc": 1,
+      "m": 10,
+      "s": "M014_Slam",
+      "st": 1796434177704,
+      "x": 0,
+      "z": 2600,
+      "y": 3142,
+      "r": 1000,
+      "sh": 1,
+      "cx": 0,
+      "cz": 2517,
+      "rad": 410,
+      "tf": 150,
+      "tu": 1350,
+      "hs": [
+        1350
+      ],
+      "dur": 2600,
+      "q": 1
+    },
+    "hitAfterMs": 1354,
+    "mhIn": [
+      {
+        "d": 55,
+        "hi": 0
+      }
+    ],
+    "mhOut": 0,
+    "mhNear": 0,
+    "bhitN": 1,
+    "watcherSame": true,
+    "cancels": 0
+  },
+  "coreBlast": {
+    "event": {
+      "k": "boss",
+      "bc": 1,
+      "m": 10,
+      "s": "M014_CoreBlast",
+      "st": 1796434180874,
+      "x": 38,
+      "z": 2549,
+      "y": -3016,
+      "r": 1000,
+      "sh": 2,
+      "cx": 22,
+      "cz": 2426,
+      "rad": 900,
+      "ang": 50,
+      "tf": 200,
+      "tu": 1600,
+      "hs": [
+        1650,
+        1900,
+        2150
+      ],
+      "dur": 3000,
+      "q": 1
+    },
+    "hitsAfterMs": [
+      1655,
+      1905,
+      2156
+    ],
+    "inHits": [
+      0,
+      1,
+      2
+    ],
+    "sideHits": 0,
+    "leaverHits": [
+      0
+    ],
+    "nearHits": 0,
+    "bhitN": [
+      2,
+      1,
+      1
+    ]
+  },
+  "cancel": {
+    "why": "dead",
+    "bhit": 0,
+    "mh": 0,
+    "bend": 0,
+    "log": [
+      {
+        "b": 1,
+        "nid": 10,
+        "skill": "M014_CoreBlast",
+        "startMs": 1796434183939,
+        "ended": "dead",
+        "hits": []
+      }
+    ]
+  },
+  "lateJoin": {
+    "lateStartedAgoS": 0.50349267578125,
+    "elapsedS": 0.501,
+    "sameStart": true,
+    "lateBhit": [
+      0,
+      1,
+      2
+    ],
+    "lateEnd": 1,
+    "rcStarts": 2,
+    "rcStartedAgoS": 0.55426708984375,
+    "rcStats": {
+      "starts": 2,
+      "startsNew": 2,
+      "cancels": 0,
+      "ends": 1,
+      "hitTicks": 3
+    },
+    "rcMh": []
+  },
+  "bossKill": {
+    "per": [
+      {
+        "hits": 8,
+        "bad": 0,
+        "dies": 1,
+        "hpSeen": 0
+      },
+      {
+        "hits": 8,
+        "bad": 0,
+        "dies": 1,
+        "hpSeen": 0
+      },
+      {
+        "hits": 8,
+        "bad": 0,
+        "dies": 1,
+        "hpSeen": 0
+      },
+      {
+        "hits": 8,
+        "bad": 0,
+        "dies": 1,
+        "hpSeen": 0
+      }
+    ],
+    "killsSettled": 1,
+    "bossLog": [
+      {
+        "b": 1,
+        "nid": 10,
+        "skill": "M014_Slam",
+        "startMs": 1796434190063,
+        "ended": "dead",
+        "hits": []
+      }
+    ]
+  },
+  "mixed": {
+    "ops": {
+      "drops": 3,
+      "downs": 3,
+      "revives": 3,
+      "leaves": 1,
+      "joins": 1,
+      "attacks": 188
+    },
+    "bossCasts": [
+      "M014_Slam:end",
+      "M014_Slam:end",
+      "M014_CoreBlast:end",
+      "M014_Slam:end",
+      "M014_Slam:end",
+      "M014_CoreBlast:end",
+      "M014_Slam:end",
+      "M014_Slam:end",
+      "M014_CoreBlast:end",
+      "M014_Slam:end",
+      "M014_Slam:dead"
+    ],
+    "dupBoss": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "srvHits0": 7,
+    "cliHits0": 7,
+    "endings": [],
+    "dies": 1,
+    "expBy": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "internal": {
+      "pending": 0,
+      "locks": 0,
+      "resolvedCasts": 0,
+      "events": 0,
+      "loot": 0,
+      "bossActive": 0,
+      "bossLog": 11,
+      "hitAudit": 128,
+      "threat": 0,
+      "dmgBy": 0,
+      "buffs": 0
+    },
+    "counters": {
+      "killsSettled": 1,
+      "duplicateKillsBlocked": 0,
+      "duplicateHitsBlocked": 0
+    }
+  }
+}
