@@ -360,13 +360,13 @@ jobs:
           refs="556fee88619418bdbe4813fc4db9f43a22afe5f6"
           # A 的整合分支（integration/stage87-*）已經帶入 C 較新的特效版本（新增屬性調色盤，舊版型別收不下）：
           # 第一個（必須相容）改成這個 commit 本身的 C 程式；556fee8 與 C 的分支只記錄差異
-          if [ "${GITHUB_REF_NAME#integration/stage87-}" != "${GITHUB_REF_NAME}" ] || [ "${GITHUB_REF_NAME#integration/stage88-}" != "${GITHUB_REF_NAME}" ]; then refs="HEAD $refs"; fi
+          if [ "${GITHUB_REF_NAME#integration/stage87-}" != "${GITHUB_REF_NAME}" ] || [ "${GITHUB_REF_NAME#integration/stage88-}" != "${GITHUB_REF_NAME}" ] || [ "${GITHUB_REF_NAME#integration/multiplayer-stage8-8-p2r1}" != "${GITHUB_REF_NAME}" ]; then refs="HEAD $refs"; fi
           git rev-parse -q --verify origin/feature/combat-vfx-stage3 >/dev/null && refs="$refs origin/feature/combat-vfx-stage3"
           node tests/combatfx-compat/check.mjs $refs
       - name: Stage 8.6R Target Lock compatibility (D's server rules == A's src/game/targetLock.ts; A's branch read only)
         run: |
           # Stage 8.7（A 的整合分支）：A 的 targetLock.ts 就在這個分支裡 → 比對同一個 commit
-          if [ "${GITHUB_REF_NAME#integration/stage87-}" != "${GITHUB_REF_NAME}" ] || [ "${GITHUB_REF_NAME#integration/stage88-}" != "${GITHUB_REF_NAME}" ]; then
+          if [ "${GITHUB_REF_NAME#integration/stage87-}" != "${GITHUB_REF_NAME}" ] || [ "${GITHUB_REF_NAME#integration/stage88-}" != "${GITHUB_REF_NAME}" ] || [ "${GITHUB_REF_NAME#integration/multiplayer-stage8-8-p2r1}" != "${GITHUB_REF_NAME}" ]; then
             node tests/target-lock-compat/check.mjs HEAD
           else
             git fetch -q --depth=1 origin integration/stage76-target-lock:refs/remotes/origin/integration/stage76-target-lock
