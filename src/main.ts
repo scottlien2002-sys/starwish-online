@@ -12,7 +12,7 @@ const boot = document.getElementById("boot-screen");
 function fail(message: string): void {
   // Stage 8.8-P2-R1：程式分塊下載失敗（例如 GitHub Pages 偶發 503）→ 自動重新整理，最多 2 次
   if (isChunkLoadError(message)) {
-    const n = nextRetry(readRetry(), Date.now());
+    const n = new URLSearchParams(location.search).get("lr") === "0" ? 0 : nextRetry(readRetry(), Date.now());
     if (n > 0) {
       writeRetry(n, Date.now());
       const wait = n === 1 ? 1500 : 4000;

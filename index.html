@@ -33,7 +33,7 @@
       (function () {
         var KEY = "starwish.loadRetry", MAX = 2, WIN = 120000;
         var noSw = /[?&]nosw(=|&|$)/.test(location.search);
-        if ("serviceWorker" in navigator && location.protocol === "https:" && !noSw) {
+        if ("serviceWorker" in navigator && window.isSecureContext && !noSw) {
           try { navigator.serviceWorker.register("./sw-retry.js", { scope: "./" })["catch"](function () {}); } catch (e) {}
         }
         function st() { return document.getElementById("boot-status"); }
@@ -80,7 +80,8 @@
           var n = prev && typeof prev.n === "number" && now - prev.at < WIN ? prev.n : 0;
           var s = st();
           console.warn("[boot-guard] entry module failed; retry", n + 1);
-          if (n < MAX) {
+          // &lr=0：關閉自動重試（只供診斷用），直接顯示按鈕
+          if (n < MAX && !/[?&]lr=0(&|$)/.test(location.search)) {
             n++;
             try { sessionStorage.setItem(KEY, JSON.stringify({ n: n, at: now })); } catch (e) {}
             var wait = n === 1 ? 1500 : 4000;
