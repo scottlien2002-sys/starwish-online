@@ -194,3 +194,15 @@ test("單體技能只打指定敵人；魔法彈朝指定敵人飛（旁邊更�
   for (let i = 0; i < 300; i++) step(fs, 1 / 60);
   assert.deepEqual(st.dmg.map((d) => d.id), ["tgt"]);
 });
+
+test("P2-R2 點擊判斷用事件時間：處理時卡頓不影響；無效時間改用現在", async () => {
+  const { eventTime, isTap } = await import("../../src/game/targetLock.ts");
+  // 按下 1000 ms、放開 1080 ms（事件時間）；處理放開時已經是 1900 ms（中間卡了一幀）
+  const down = { x: 10, y: 10, t: eventTime({ timeStamp: 1000 }, 1005) };
+  const up = { x: 12, y: 11, t: eventTime({ timeStamp: 1080 }, 1900) };
+  assert.equal(isTap(down, up), true);
+  assert.equal(isTap(down, { ...up, t: 1900 }), false, "舊算法（處理時間）會誤判成長按");
+  assert.equal(eventTime({ timeStamp: 1_700_000_000_000 }, 5000), 5000, "1970 起算的舊格式");
+  assert.equal(eventTime({ timeStamp: 0 }, 5000), 5000);
+  assert.equal(eventTime({ timeStamp: Number.NaN }, 5000), 5000);
+});

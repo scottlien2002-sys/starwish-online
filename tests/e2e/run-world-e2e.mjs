@@ -378,14 +378,25 @@ for (const name of browsers) {
           api.teleport(m.x, m.z - 5, 0);
           return m.id;
         });
+        // P2-R2：傳送後鏡頭會平滑跟上；CI 幀數低時 800 ms 可能還在移動。
+        // 等怪物在畫面上的位置穩定（連續兩次相差 < 6 px，最多 8 秒）再點，和真人「看到怪物才點」一樣；判定標準不變。
         await wait(800);
-        const sp = await V((id) => window.__starwishPlay.screenOf(id), pickTarget);
+        let sp = await V((id) => window.__starwishPlay.screenOf(id), pickTarget);
+        const settle = { tries: 0, lastMove: null };
+        for (let k = 0; k < 16; k++) {
+          await wait(500);
+          const sp2 = await V((id) => window.__starwishPlay.screenOf(id), pickTarget);
+          settle.tries++;
+          settle.lastMove = sp && sp2 ? Math.round(Math.hypot(sp2.x - sp.x, sp2.y - sp.y)) : null;
+          sp = sp2;
+          if (settle.lastMove != null && settle.lastMove < 6) break;
+        }
         const box = await page.locator("canvas").first().boundingBox();
         if (sp?.visible && box) await page.mouse.click(box.x + sp.x, box.y + sp.y);
         await wait(300);
         const ls1 = await V(() => window.__starwishPlay.lockState());
         run.results.targetLockPick = { pickTarget, sp, ls1 };
-        check("Target Lock：點選怪物鎖定（畫布點擊）、腳底紅色鎖定圈、顯示取消鎖定", ls1.current?.kind === "enemy" && ls1.current.id === pickTarget && ls1.ring && ls1.ringColor[0] > ls1.ringColor[1] && ls1.cancelButton, { sp, ls1 });
+        check("Target Lock：點選怪物鎖定（畫布點擊）、腳底紅色鎖定圈、顯示取消鎖定", ls1.current?.kind === "enemy" && ls1.current.id === pickTarget && ls1.ring && ls1.ringColor[0] > ls1.ringColor[1] && ls1.cancelButton, { sp, settle, lastTap: ls1.lastTap, ls1 });
         // 拖曳（轉鏡頭）不會選目標
         await V(() => window.__starwishPlay.lockTarget(null));
         if (sp?.visible && box) {

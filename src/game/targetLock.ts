@@ -209,3 +209,13 @@ export function pickNearestOnScreen<T extends { sx: number; sy: number; visible:
 export function isTap(down: { x: number; y: number; t: number }, up: { x: number; y: number; t: number }, moveTol = 12, maxMs = 450): boolean {
   return Math.hypot(up.x - down.x, up.y - down.y) <= moveTol && up.t - down.t <= maxMs;
 }
+
+/**
+ * P2-R2：輸入事件發生的時間（毫秒，與 performance.now() 同一時間軸）。
+ * 用事件時間判斷「點一下」，主執行緒卡頓時才不會把快速點擊誤判成長按。
+ * 舊瀏覽器的 timeStamp 可能是 1970 起算或 0 → 改用現在時間。
+ */
+export function eventTime(e: { timeStamp: number }, now: number = performance.now()): number {
+  const t = e.timeStamp;
+  return Number.isFinite(t) && t > 0 && t <= now + 1000 ? t : now;
+}

@@ -42,7 +42,7 @@ import type { MonsterTarget } from "../monsters/framework/types.ts";
 import { registerBabylonVisuals } from "../monsters/babylon/registerVisuals.ts";
 import { BOBO_MODEL_IDS, BOBO_PROFILE_IDS } from "./boboVariant.ts";
 import { PreviewCombat, PREVIEW_COMBAT, separate, type PlayerAttackResult } from "./previewCombat.ts";
-import { TargetLock, TARGET_ERROR_TEXT, DEMO_SKILL_TARGET_TYPE, BASIC_ATTACK_TARGET_TYPE, pickNearestOnScreen, isTap, type TargetResolver, type TargetError, type SkillTargeting } from "./targetLock.ts";
+import { TargetLock, TARGET_ERROR_TEXT, DEMO_SKILL_TARGET_TYPE, BASIC_ATTACK_TARGET_TYPE, pickNearestOnScreen, isTap, eventTime, type TargetResolver, type TargetError, type SkillTargeting } from "./targetLock.ts";
 import { combatTuningFromStats, FIELD_TEST, zoneSpawnPoints } from "./fieldRules.ts";
 import { FieldLoot, type LootDrop } from "./fieldLoot.ts";
 import { modularAvailable, NoviceAvatar, type CharShadowMode, type NoviceGender, type NoviceLod } from "../characters/NoviceAvatar.ts";
@@ -159,7 +159,7 @@ export interface PlayApi {
   /** Stage 7.6 指定目標（測試用；遊戲內是點選怪物） */
   lockTarget(id: string | null, kind?: "enemy" | "ally" | "self"): boolean;
   lockNearest(): string | null;
-  lockState(): { current: { kind: string; id: string } | null; ring: boolean; ringColor: number[]; cancelButton: boolean; stats: unknown; rejects: unknown[]; log: unknown[] };
+  lockState(): { current: { kind: string; id: string } | null; ring: boolean; ringColor: number[]; cancelButton: boolean; stats: unknown; rejects: unknown[]; log: unknown[]; lastTap?: unknown };
   /** 在畫布座標（CSS 像素）點一下＝選目標；screenOf：怪物在畫布上的位置（CSS 像素） */
   tapScreen(x: number, y: number): string | null;
   screenOf(id: string): { x: number; y: number; visible: boolean } | null;
@@ -1543,7 +1543,9 @@ class StarsproutGame {
     let pointers = 0;
     canvas.addEventListener("pointerdown", (e) => {
       pointers++;
-      down = pointers === 1 ? { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId } : null;
+      // P2-R2：用事件本身的時間（輸入發生的時間），不用處理當下的時間。
+      // 畫面卡一下（例如著色器編譯、CI 幀數低）時，按下與放開的處理可能隔超過 450 ms，快速點一下會被誤判成長按而沒選到目標。
+      down = pointers === 1 ? { x: e.clientX, y: e.clientY, t: eventTime(e), id: e.pointerId } : null;
     });
     const up = (e: PointerEvent): void => {
       pointers = Math.max(0, pointers - 1);
@@ -1551,9 +1553,11 @@ class StarsproutGame {
       if (!d || d.id !== e.pointerId) return;
       down = null;
       if (e.type !== "pointerup") return;
-      if (!isTap(d, { x: e.clientX, y: e.clientY, t: performance.now() })) return;
+      const upT = eventTime(e);
+      const tap = isTap(d, { x: e.clientX, y: e.clientY, t: upT });
       const r = canvas.getBoundingClientRect();
-      this.pickAt(e.clientX - r.left, e.clientY - r.top);
+      const hit = tap ? this.pickAt(e.clientX - r.left, e.clientY - r.top) : null;
+      this.lastTap = { pressMs: Math.round(upT - d.t), moved: Math.round(Math.hypot(e.clientX - d.x, e.clientY - d.y)), tap, hit, x: Math.round(e.clientX - r.left), y: Math.round(e.clientY - r.top) };
     };
     canvas.addEventListener("pointerup", up);
     canvas.addEventListener("pointercancel", up);
@@ -1637,6 +1641,8 @@ class StarsproutGame {
   }
 
   readonly lockLog: { t: number; kind: string | null; id: string | null }[] = [];
+  /** 最後一次在畫布上的點擊判斷（測試／診斷用） */
+  lastTap: { pressMs: number; moved: number; tap: boolean; hit: string | null; x: number; y: number } | null = null;
   /** 技能命中紀錄（測試用：每一下的傷害與扣血前後） */
   readonly skillHitLog: { id: string; dmg: number; hpBefore: number; hpAfter: number; t: number }[] = [];
 
@@ -2363,6 +2369,7 @@ class StarsproutGame {
           stats: { ...self.targetLock.stats },
           rejects: self.castRejects.slice(-20),
           log: self.lockLog.slice(-20),
+          lastTap: self.lastTap,
         };
       },
       tapScreen: (x, y) => self.pickAt(x, y),
