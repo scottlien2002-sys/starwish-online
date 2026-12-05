@@ -1,0 +1,64 @@
+角色模型版本：c10b5a
+PASS  webkit / play male hq
+   ✓ 啟動（地圖＋角色＋怪物）
+   ✓ male hq：c10b5a GLB、6 隻星露啵啵、寵物＝測試設定
+   ✓ 預設渲染：P3-2（無 HDR 管線）＋腳下柔邊陰影
+   ✓ 移動 5 m/s、Run 動作、跑步倍率依速度
+   ✓ B5a 跨步加大：5 m/s 跑步倍率 ≤ 2.4、滑步 < 0.1 m/s
+   ✓ 移動後在原地之外、貼地
+   ✓ 跳躍
+   ✓ 攻擊命中、擊倒 3 隻星露啵啵
+   ✓ 攻擊 0.5 秒一下、0.2 秒命中（攻速 100）
+   ✓ 擊倒後掉落（測試掉落率），走近自動撿起放進背包
+   ✓ 背包數量＝撿到的數量（掉落不重複計算）
+   ✓ 被擊倒的怪物進入死亡／等待重生
+   ✓ 寵物：孵化、餵食、進化、鑑定成功
+   ✓ 寵物方案 A：再鑑定拒絕、詞條不變
+   ✓ 寵物裝備後在頭部附近跟隨（≤ 0.8 m）
+   ✓ 寵物加成反映到角色屬性；攻速 ≤ 160 且同步到攻擊動作
+   ✓ 寵物商人鑑定：孵化前鑑定個體、不能重鑑、另一顆不受影響、孵化後詞條相同
+   ✓ 重新載入：寵物、詞條、裝備、背包保留
+   ✓ 實玩效能測試流程（自動打怪、報告欄位、Context Lost 0）
+   ✓ &pets=official：缺正式數值 → 寵物停用並提示、遊戲照常
+   ✓ &charshadow=realtime 可載入
+   ✓ 沒有 WebGL Context Lost
+   · start: {"gender":"male","lod":"hq","file":"novice_c10b5a_male_hq.glb","avatarModel":{"modular":false,"weapon":null,"bones":17,"triangles":199965,"parts":[],"clips":["Attack","Hurt","Idle","Jump","Run"],"attackClips":[],"allClips":["Attack","Hurt","Idle","Jump","Run"],"version":"c10b5a","sockets":{"R":false,"L":false},"secondary":[],"loco":"Run","selfSkillStarts":0},"state":"Idle","pos":[-56,2,-64],"hp":100,"maxHp":100,"down":false,"speed":0,"runRate":0.8,"slide":-1.8079999999999998,"attack":{"interval":0.5,"hitAt":0.2,"attackSpeed":100,"damage":20},"stats":{"attack":100,"attackSpeed":100,"defense":50,"maxHp":100},"kills":0,"hits":0,"gameTime":0,"drops":0,"picked":0,"loot":0,"mp":null,"monsters":[{"id":"star_dew_bobo#1","kind":"star_dew_bobo","level":1,"aggressive":true,"provoked":false,"state":"idle","mode":"idle","hp":60,"maxHp":60,"x":-19.03,"z":-49.9,"speed":0,"attacks":{"started":0,"resolved":0,"cancelled":0,"duplicatesBlocked":0,"lastResolvedId":null,"lastCancelledId":null},"tier":"far","stride":4,"visualUpdates":1},{"id":"star_dew_bobo#2","kind":"star_dew_bobo","level":1,"aggressive":true,"provoked":false,"state":"idle","mode":"idle","hp":60,"maxHp":60,"x":-22.99,"z":-43.9,"speed":0
+   · move: {"speed":5.000000000000001,"runRate":2.2123893805309742,"slide":0,"state":"Run"}
+   · fight: {"attacks":25,"ms":64205,"kills":3,"hits":9,"drops":4,"picked":4,"loot":0,"hp":76,"attack":{"interval":0.5,"hitAt":0.2,"attackSpeed":100,"damage":20}}
+   · monsterStates: ["move","move","dead","dead","dead","move","idle","move","move","idle","move","idle","idle","move","move","move","move","idle","idle","move","idle","move","idle","move","move","idle","idle"]
+   · pet: {"id":1,"hatched":1,"fed":[true,true,true],"evo":true,"appr":true,"again":false,"first":"[{\"stat\":\"attackSpeed\",\"value\":4}]","second":"[{\"stat\":\"attackSpeed\",\"value\":4}]","after":{"pets":{"enabled":true,"mode":"preview","reason":"","items":{"seed":1,"egg":1,"birdEgg":0,"monsterMaterial":2,"shopFeed":3},"count":1,"equipped":1,"followerVisible":true,"followerDist":60.98471218239126,"follower":{"gap":-0.3875,"facing":0,"playerYaw":1.5707963267948966,"pos":[0,0,0],"head":[-26.160053253173828,3.1685258293151857,-54.99770156860352],"player":[-26.15723786551368,2.355678903560401,-54.82945720535837]}},"stats":{"attack":100,"attackSpeed":102.5,"defense":50,"maxHp":100},"attack":{"interval":0.48780487804878053,"hitAt":0.19512195121951223,"attackSpeed":102.5,"damage":20}},"follower":{"enabled":true,"mode":"preview","reason":"","items":{"seed":1,"egg":1,"birdEgg":0,"monsterMaterial":2,"shopFeed":3},"count":1,"equipped":1,"followerVisible":true,"followerDist":0.40623411006455,"follower":{"gap":0.2017694758465035,"facing":1.5707715434958407,"playerYaw":1.5707963267948966,"pos":[-26.2471251407477,3.168103553277947,-55.3919316444604],"head":[-26.153003692626953,3.166331901550293,-54.99
+   · itemAppraisal: {"target":"item:2","r1":{"ok":true,"affixes":[{"stat":"maxHp","value":-5}]},"r2":{"ok":false,"affixes":null},"other":null,"petAffixes":"[{\"stat\":\"maxHp\",\"value\":-5}]","itemAffixes":"[{\"stat\":\"maxHp\",\"value\":-5}]"}
+   · bench: {"seconds":10.3,"avgFps":0.678820791311094,"low1Fps":0.6675567423230975,"minFps":0.6675567423230975,"avgDraw":124,"kills":0,"contextLost":0,"first30":0.6788207913110937,"last30":0.6788207913110937,"quality":"high","gender":"male","lod":"hq","charShadow":"blob"}
+   · drawRealtime: 150
+   · end: {"render":{"p3":true,"pipeline":false,"charShadow":"realtime","drawCalls":150,"fps":0.5755726948313572,"contextLost":0,"triangles":799696,"veg":{"trees":502,"smalls":566,"grass":24653,"flowers":3990,"hiChunks":29,"grassCells":1,"flowerCells":1,"shadowChunks":6,"lod":{"mode":"lod","hi":29,"mid":86,"lo":697,"culled":256,"grassShown":1209,"flowersShown":384,"tris":150940,"meshes":17,"casters":6,"drawnMeshes":16,"drawnTris":149572}}}}
+PASS  webkit / play female lite
+   ✓ 啟動（地圖＋角色＋怪物）
+   ✓ female lite：c10b5a GLB、6 隻星露啵啵、寵物＝測試設定
+   ✓ 預設渲染：P3-2（無 HDR 管線）＋腳下柔邊陰影
+   ✓ 移動 5 m/s、Run 動作、跑步倍率依速度
+   ✓ B5a 跨步加大：5 m/s 跑步倍率 ≤ 2.4、滑步 < 0.1 m/s
+   ✓ 移動後在原地之外、貼地
+   ✓ 跳躍
+   ✓ 攻擊命中、擊倒 3 隻星露啵啵
+   ✓ 攻擊 0.5 秒一下、0.2 秒命中（攻速 100）
+   ✓ 擊倒後掉落（測試掉落率），走近自動撿起放進背包
+   ✓ 背包數量＝撿到的數量（掉落不重複計算）
+   ✓ 被擊倒的怪物進入死亡／等待重生
+   ✓ 寵物：孵化、餵食、進化、鑑定成功
+   ✓ 寵物方案 A：再鑑定拒絕、詞條不變
+   ✓ 寵物裝備後在頭部附近跟隨（≤ 0.8 m）
+   ✓ 寵物加成反映到角色屬性；攻速 ≤ 160 且同步到攻擊動作
+   ✓ 寵物商人鑑定：孵化前鑑定個體、不能重鑑、另一顆不受影響、孵化後詞條相同
+   ✓ 重新載入：寵物、詞條、裝備、背包保留
+   ✓ 實玩效能測試流程（自動打怪、報告欄位、Context Lost 0）
+   ✓ 沒有 WebGL Context Lost
+   · start: {"gender":"female","lod":"lite","file":"novice_c10b5a_female_lite.glb","avatarModel":{"modular":false,"weapon":null,"bones":17,"triangles":39955,"parts":[],"clips":["Attack","Hurt","Idle","Jump","Run"],"attackClips":[],"allClips":["Attack","Hurt","Idle","Jump","Run"],"version":"c10b5a","sockets":{"R":false,"L":false},"secondary":[],"loco":"Run","selfSkillStarts":0},"state":"Idle","pos":[-56,2,-64],"hp":100,"maxHp":100,"down":false,"speed":0,"runRate":1,"slide":-1.9280000000000002,"attack":{"interval":0.5,"hitAt":0.2,"attackSpeed":100,"damage":20},"stats":{"attack":100,"attackSpeed":100,"defense":50,"maxHp":100},"kills":0,"hits":0,"gameTime":0,"drops":0,"picked":0,"loot":0,"mp":null,"monsters":[{"id":"star_dew_bobo#1","kind":"star_dew_bobo","level":1,"aggressive":true,"provoked":false,"state":"idle","mode":"idle","hp":60,"maxHp":60,"x":-19.03,"z":-49.9,"speed":0,"attacks":{"started":0,"resolved":0,"cancelled":0,"duplicatesBlocked":0,"lastResolvedId":null,"lastCancelledId":null},"tier":null,"stride":1,"visualUpdates":0},{"id":"star_dew_bobo#2","kind":"star_dew_bobo","level":1,"aggressive":true,"provoked":false,"state":"idle","mode":"idle","hp":60,"maxHp":60,"x":-22.99,"z":-43.9,"spee
+   · move: {"speed":5.000000000000001,"runRate":2.074688796680498,"slide":0,"state":"Run"}
+   · fight: {"attacks":25,"ms":23060,"kills":3,"hits":9,"drops":4,"picked":4,"loot":0,"hp":76,"attack":{"interval":0.5,"hitAt":0.2,"attackSpeed":100,"damage":20}}
+   · monsterStates: ["move","move","dead","dead","dead","move","idle","move","move","idle","move","idle","idle","move","move","move","move","idle","idle","move","idle","move","idle","move","move","idle","idle"]
+   · pet: {"id":1,"hatched":1,"fed":[true,true,true],"evo":true,"appr":true,"again":false,"first":"[{\"stat\":\"attackSpeed\",\"value\":4}]","second":"[{\"stat\":\"attackSpeed\",\"value\":4}]","after":{"pets":{"enabled":true,"mode":"preview","reason":"","items":{"seed":1,"egg":1,"birdEgg":0,"monsterMaterial":2,"shopFeed":3},"count":1,"equipped":1,"followerVisible":true,"followerDist":60.98384982405146,"follower":{"gap":-0.3875,"facing":0,"playerYaw":1.5707963267948966,"pos":[0,0,0],"head":[-26.165437698364258,3.1859465980529786,-54.993177337646486],"player":[-26.15723786551368,2.355678903560401,-54.82945720535837]}},"stats":{"attack":100,"attackSpeed":102.5,"defense":50,"maxHp":100},"attack":{"interval":0.48780487804878053,"hitAt":0.19512195121951223,"attackSpeed":102.5,"damage":20}},"follower":{"enabled":true,"mode":"preview","reason":"","items":{"seed":1,"egg":1,"birdEgg":0,"monsterMaterial":2,"shopFeed":3},"count":1,"equipped":1,"followerVisible":true,"followerDist":0.4185724300073097,"follower":{"gap":0.20006264310450683,"facing":1.5707715434958407,"playerYaw":1.5707963267948966,"pos":[-26.243045181490842,3.1839944820389765,-55.40070882283922],"head":[-26.148916244506836,3.18103326797485
+   · itemAppraisal: {"target":"item:2","r1":{"ok":true,"affixes":[{"stat":"maxHp","value":-5}]},"r2":{"ok":false,"affixes":null},"other":null,"petAffixes":"[{\"stat\":\"maxHp\",\"value\":-5}]","itemAffixes":"[{\"stat\":\"maxHp\",\"value\":-5}]"}
+   · bench: {"seconds":10.4,"avgFps":2.11558803731128,"low1Fps":1.8416206261510129,"minFps":1.8416206261510129,"avgDraw":106.68181818181819,"kills":1,"contextLost":0,"first30":2.1155880373112805,"last30":2.11558803731128,"quality":"medium","gender":"female","lod":"lite","charShadow":"blob"}
+   · end: {"render":{"p3":true,"pipeline":false,"charShadow":"blob","drawCalls":106,"fps":2.067397146991937,"contextLost":0,"triangles":198783,"veg":{"trees":502,"smalls":566,"grass":11233,"flowers":2392,"hiChunks":2,"grassCells":1,"flowerCells":1,"shadowChunks":0,"lod":{"mode":"lod","hi":2,"mid":59,"lo":428,"culled":579,"grassShown":271,"flowersShown":94,"tris":72294,"meshes":14,"casters":0,"drawnMeshes":14,"drawnTris":72294}}}}
+
+全部通過
