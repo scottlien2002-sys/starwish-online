@@ -25,7 +25,8 @@ export function placePhotoCamera(cam: ArcRotateCamera, pos: Vector3, yaw: number
   cam.setTarget(new Vector3(pos.x, pos.y + v.lookY, pos.z));
 }
 
-const MASK = 0x08000000;
+// 預設 layerMask 是 0x0FFFFFFF，遮罩用它以外的位元，地圖與天空才會完全不畫
+const MASK = 0x10000000;
 let saved: { meshes: [AbstractMesh, number, Material | null][]; camMask: number; clear: Color4; cam: ArcRotateCamera; scene: Scene } | null = null;
 
 /** 只畫金飾（on）／恢復（off）。回傳金飾網格數 */
@@ -78,12 +79,13 @@ export class CharMetalHook {
   private mode: MetalEnvMode;
   private gold = 0;
   private sky: BaseTexture | null = null;
-  constructor(
-    private readonly sceneOf: () => Scene,
-    private readonly cam: () => ArcRotateCamera,
-    private readonly meshes: () => readonly AbstractMesh[],
-    params: URLSearchParams,
-  ) {
+  private readonly sceneOf: () => Scene;
+  private readonly cam: () => ArcRotateCamera;
+  private readonly meshes: () => readonly AbstractMesh[];
+  constructor(sceneOf: () => Scene, cam: () => ArcRotateCamera, meshes: () => readonly AbstractMesh[], params: URLSearchParams) {
+    this.sceneOf = sceneOf;
+    this.cam = cam;
+    this.meshes = meshes;
     this.mode = metalEnvModeFrom(params);
   }
   /** skyReflection：原本的天空反射探針（沒有天空球時為 null） */
