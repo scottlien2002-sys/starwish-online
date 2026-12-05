@@ -2,6 +2,7 @@
 // 用法：node tests/e2e/run-junkyard-e2e.mjs dist [chromium,webkit] [輸出資料夾]
 // 注意：CI 是無頭瀏覽器＋軟體繪圖，FPS 不代表 iPhone 實機（三角面、Draw Calls 才有參考價值）。
 import { mkdirSync, writeFileSync } from "node:fs";
+import { junkyardWalkCheck } from "./junkyard-walk-check.mjs";
 import { loadPlaywright, serve } from "./static-server.mjs";
 
 const distDir = process.argv[2] ?? "dist";
@@ -139,13 +140,12 @@ for (const name of browsers) {
       const p2 = await V(() => window.__starwishJunkyard.portal());
       check("入口傳送陣：走入觸發傳送回星芽原野（沒有按鈕），只觸發一次", p1.fired && p1.log.length === 1 && p1.log[0].map === "starsprout" && p2.log.length === 1, { p1, p2: p2.log.length });
 
-      // ---- 實際步行（固定前 25 秒，檢查有前進、不卡住）----
-      await V(() => window.__starwishJunkyard.startSampler("walk"));
-      await page.waitForTimeout(25000);
-      const sm = await V(() => window.__starwishJunkyard.sampling());
-      const stw = await V(() => window.__starwishJunkyard.state());
-      run.results.walk = { sm, pos: stw };
-      check("巡迴（實際步行）會沿路線前進", sm && sm.idx >= 2 && Math.hypot(stw.x, stw.z + 124) > 3, { sm, pos: [stw.x, stw.z] });
+      // ---- 實際步行（Stage 8.8 修正：依模擬步行時間＋實際更新幀數＋走到路線點判定，見 junkyard-walk-check.mjs）----
+      {
+        const w = await junkyardWalkCheck(page);
+        run.results.walk = w.evidence;
+        check(w.label, w.pass, w.evidence);
+      }
 
       // ---- 俯視地圖（只在 Chromium 高畫質直向拍；大視窗另拍）----
       if (name === "chromium" && mode === "high-portrait") {
