@@ -1,0 +1,509 @@
+{
+ "note": "CI Playwright WebKit（iPhone 13 參數模擬），不是 iPhone 實機",
+ "results": [
+  {
+   "id": "S7-nosw-fetchreload-then-reload",
+   "steps": [
+    {
+     "arm": {
+      "match": "StarsproutVegetation",
+      "times": 1
+     }
+    },
+    {
+     "goto": "?play=world&quality=high&g=male&lr=0"
+    },
+    {
+     "waited": 1,
+     "outcome": {
+      "create": false,
+      "play": false,
+      "main": true,
+      "boot": "星願物語載入失敗：Importing a module script failed.",
+      "reloadBtn": true,
+      "sw": "none",
+      "retry": null
+     },
+     "entered": false
+    },
+    {
+     "fetchReload": {
+      "fetch": 200
+     },
+     "url": "/assets/StarsproutVegetation-CzHhJmw4.js"
+    },
+    {
+     "reload": true
+    },
+    {
+     "waited": 2,
+     "outcome": {
+      "create": false,
+      "play": true,
+      "main": true,
+      "boot": "載入中…",
+      "reloadBtn": false,
+      "sw": "none",
+      "retry": null
+     },
+     "entered": true
+    }
+   ],
+   "console": [
+    "warning: Service Worker registration blocked by Playwright",
+    "error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "error: TypeError: Importing a module script failed.",
+    "warning: Service Worker registration blocked by Playwright",
+    "log: BJS - [00:14:12]: Babylon.js v9.38.1 - WebGL2 - Parallel shader compilation"
+   ],
+   "requestsSeenByPage": [
+    {
+     "t": 1796429650334,
+     "url": "/assets/default.fragment-t-JYcvku.js"
+    },
+    {
+     "t": 1796429650334,
+     "url": "/assets/default.fragment-DOVP-jhi.js"
+    },
+    {
+     "t": 1796429651219,
+     "url": "/assets/StarsproutVegetation-CzHhJmw4.js"
+    },
+    {
+     "t": 1796429651700,
+     "url": "/assets/StarsproutVegetation-CzHhJmw4.js"
+    },
+    {
+     "t": 1796429651812,
+     "url": "/assets/default.fragment-t-JYcvku.js"
+    },
+    {
+     "t": 1796429651814,
+     "url": "/assets/default.fragment-DOVP-jhi.js"
+    },
+    {
+     "t": 1796429652097,
+     "url": "/assets/StarsproutVegetation-CzHhJmw4.js"
+    }
+   ],
+   "server": [
+    {
+     "t": 0,
+     "path": "/assets/StarsproutVegetation-CzHhJmw4.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    },
+    {
+     "t": 481,
+     "path": "/assets/StarsproutVegetation-CzHhJmw4.js",
+     "status": 200,
+     "sw": null,
+     "cacheCtl": "no-cache",
+     "inm": null
+    },
+    {
+     "t": 878,
+     "path": "/assets/StarsproutVegetation-CzHhJmw4.js",
+     "status": 200,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    }
+   ],
+   "final": {
+    "create": false,
+    "play": true,
+    "main": true,
+    "boot": "載入中…",
+    "reloadBtn": false,
+    "sw": "none",
+    "retry": null
+   }
+  },
+  {
+   "id": "S8-nosw-import-same-and-query",
+   "steps": [
+    {
+     "arm": {
+      "match": "StarsproutVegetation",
+      "times": 1
+     }
+    },
+    {
+     "goto": "?play=world&quality=high&g=male&lr=0"
+    },
+    {
+     "waited": 1,
+     "outcome": {
+      "create": false,
+      "play": false,
+      "main": true,
+      "boot": "星願物語載入失敗：Importing a module script failed.",
+      "reloadBtn": true,
+      "sw": "none",
+      "retry": null
+     },
+     "entered": false
+    },
+    {
+     "importSame": {
+      "importSame": "ok"
+     },
+     "url": "/assets/StarsproutVegetation-CzHhJmw4.js"
+    },
+    {
+     "importQuery": {
+      "importQuery": "ok"
+     },
+     "url": "/assets/StarsproutVegetation-CzHhJmw4.js"
+    }
+   ],
+   "console": [
+    "warning: Service Worker registration blocked by Playwright",
+    "error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "error: TypeError: Importing a module script failed."
+   ],
+   "requestsSeenByPage": [
+    {
+     "t": 1796429655134,
+     "url": "/assets/default.fragment-t-JYcvku.js"
+    },
+    {
+     "t": 1796429655134,
+     "url": "/assets/default.fragment-DOVP-jhi.js"
+    },
+    {
+     "t": 1796429656180,
+     "url": "/assets/StarsproutVegetation-CzHhJmw4.js"
+    },
+    {
+     "t": 1796429656644,
+     "url": "/assets/StarsproutVegetation-CzHhJmw4.js"
+    },
+    {
+     "t": 1796429656650,
+     "url": "/assets/StarsproutVegetation-CzHhJmw4.js?lab=1796429656649"
+    }
+   ],
+   "server": [
+    {
+     "t": 0,
+     "path": "/assets/StarsproutVegetation-CzHhJmw4.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    },
+    {
+     "t": 462,
+     "path": "/assets/StarsproutVegetation-CzHhJmw4.js",
+     "status": 200,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    },
+    {
+     "t": 468,
+     "path": "/assets/StarsproutVegetation-CzHhJmw4.js?lab=1796429656649",
+     "status": 200,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    }
+   ],
+   "final": {
+    "create": false,
+    "play": false,
+    "main": true,
+    "boot": "星願物語載入失敗：Importing a module script failed.",
+    "reloadBtn": true,
+    "sw": "none",
+    "retry": null
+   }
+  },
+  {
+   "id": "S9-nosw-plain-reload",
+   "steps": [
+    {
+     "arm": {
+      "match": "StarsproutVegetation",
+      "times": 1
+     }
+    },
+    {
+     "goto": "?play=world&quality=high&g=male&lr=0"
+    },
+    {
+     "waited": 1,
+     "outcome": {
+      "create": false,
+      "play": false,
+      "main": true,
+      "boot": "星願物語載入失敗：Importing a module script failed.",
+      "reloadBtn": true,
+      "sw": "none",
+      "retry": null
+     },
+     "entered": false
+    },
+    {
+     "reload": true
+    },
+    {
+     "waited": 1,
+     "outcome": {
+      "create": false,
+      "play": true,
+      "main": true,
+      "boot": "載入中…",
+      "reloadBtn": false,
+      "sw": "none",
+      "retry": null
+     },
+     "entered": true
+    }
+   ],
+   "console": [
+    "warning: Service Worker registration blocked by Playwright",
+    "error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "error: TypeError: Importing a module script failed.",
+    "warning: Service Worker registration blocked by Playwright",
+    "log: BJS - [00:14:18]: Babylon.js v9.38.1 - WebGL2 - Parallel shader compilation"
+   ],
+   "requestsSeenByPage": [
+    {
+     "t": 1796429657065,
+     "url": "/assets/default.fragment-t-JYcvku.js"
+    },
+    {
+     "t": 1796429657065,
+     "url": "/assets/default.fragment-DOVP-jhi.js"
+    },
+    {
+     "t": 1796429657838,
+     "url": "/assets/StarsproutVegetation-CzHhJmw4.js"
+    },
+    {
+     "t": 1796429658404,
+     "url": "/assets/default.fragment-t-JYcvku.js"
+    },
+    {
+     "t": 1796429658404,
+     "url": "/assets/default.fragment-DOVP-jhi.js"
+    },
+    {
+     "t": 1796429658711,
+     "url": "/assets/StarsproutVegetation-CzHhJmw4.js"
+    }
+   ],
+   "server": [
+    {
+     "t": 0,
+     "path": "/assets/StarsproutVegetation-CzHhJmw4.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    },
+    {
+     "t": 872,
+     "path": "/assets/StarsproutVegetation-CzHhJmw4.js",
+     "status": 200,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    }
+   ],
+   "final": {
+    "create": false,
+    "play": true,
+    "main": true,
+    "boot": "載入中…",
+    "reloadBtn": false,
+    "sw": "none",
+    "retry": null
+   }
+  },
+  {
+   "id": "S10-fail-before-sw-then-sw-reload",
+   "steps": [
+    {
+     "arm": {
+      "match": "StarsproutVegetation",
+      "times": 1
+     }
+    },
+    {
+     "goto": "?play=world&quality=high&g=male&lr=0&nosw=1"
+    },
+    {
+     "waited": 1,
+     "outcome": {
+      "create": false,
+      "play": false,
+      "main": true,
+      "boot": "星願物語載入失敗：Importing a module script failed.",
+      "reloadBtn": true,
+      "sw": "none",
+      "retry": null
+     },
+     "entered": false
+    },
+    {
+     "goto": "?play=world&quality=high&g=male&lr=0"
+    },
+    {
+     "waited": 1,
+     "outcome": {
+      "create": false,
+      "play": true,
+      "main": true,
+      "boot": "載入中…",
+      "reloadBtn": false,
+      "sw": "controlled",
+      "retry": null
+     },
+     "entered": true
+    },
+    {
+     "goto": "?play=world&quality=high&g=male&lr=0"
+    },
+    {
+     "waited": 1,
+     "outcome": {
+      "create": false,
+      "play": true,
+      "main": true,
+      "boot": "載入中…",
+      "reloadBtn": false,
+      "sw": "controlled",
+      "retry": null
+     },
+     "entered": true
+    }
+   ],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "error: TypeError: Importing a module script failed.",
+    "log: BJS - [00:14:24]: Babylon.js v9.38.1 - WebGL2 - Parallel shader compilation",
+    "log: BJS - [00:14:25]: Babylon.js v9.38.1 - WebGL2 - Parallel shader compilation"
+   ],
+   "requestsSeenByPage": [
+    {
+     "t": 1796429662153,
+     "url": "/assets/default.fragment-t-JYcvku.js"
+    },
+    {
+     "t": 1796429662153,
+     "url": "/assets/default.fragment-DOVP-jhi.js"
+    },
+    {
+     "t": 1796429663126,
+     "url": "/assets/StarsproutVegetation-CzHhJmw4.js"
+    },
+    {
+     "t": 1796429663846,
+     "url": "/assets/default.fragment-t-JYcvku.js"
+    },
+    {
+     "t": 1796429663846,
+     "url": "/assets/default.fragment-DOVP-jhi.js"
+    },
+    {
+     "t": 1796429664203,
+     "url": "/assets/StarsproutVegetation-CzHhJmw4.js"
+    },
+    {
+     "t": 1796429665246,
+     "url": "/assets/default.fragment-t-JYcvku.js"
+    },
+    {
+     "t": 1796429665249,
+     "url": "/assets/default.fragment-DOVP-jhi.js"
+    },
+    {
+     "t": 1796429665982,
+     "url": "/assets/StarsproutVegetation-CzHhJmw4.js"
+    }
+   ],
+   "server": [
+    {
+     "t": 0,
+     "path": "/assets/StarsproutVegetation-CzHhJmw4.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    },
+    {
+     "t": 1079,
+     "path": "/assets/StarsproutVegetation-CzHhJmw4.js",
+     "status": 200,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    }
+   ],
+   "final": {
+    "create": false,
+    "play": true,
+    "main": true,
+    "boot": "載入中…",
+    "reloadBtn": false,
+    "sw": "controlled",
+    "retry": null
+   }
+  },
+  {
+   "id": "S11-nosw-new-context-control",
+   "steps": [
+    {
+     "goto": "?play=world&quality=high&g=male&lr=0"
+    },
+    {
+     "waited": 1,
+     "outcome": {
+      "create": false,
+      "play": true,
+      "main": true,
+      "boot": "載入中…",
+      "reloadBtn": false,
+      "sw": "none",
+      "retry": null
+     },
+     "entered": true
+    }
+   ],
+   "console": [
+    "warning: Service Worker registration blocked by Playwright",
+    "log: BJS - [00:14:28]: Babylon.js v9.38.1 - WebGL2 - Parallel shader compilation"
+   ],
+   "requestsSeenByPage": [
+    {
+     "t": 1796429667707,
+     "url": "/assets/default.fragment-t-JYcvku.js"
+    },
+    {
+     "t": 1796429667707,
+     "url": "/assets/default.fragment-DOVP-jhi.js"
+    },
+    {
+     "t": 1796429668463,
+     "url": "/assets/StarsproutVegetation-CzHhJmw4.js"
+    }
+   ],
+   "server": [],
+   "final": {
+    "create": false,
+    "play": true,
+    "main": true,
+    "boot": "載入中…",
+    "reloadBtn": false,
+    "sw": "none",
+    "retry": null
+   }
+  }
+ ]
+}
