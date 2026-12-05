@@ -177,7 +177,7 @@ jobs:
           set -o pipefail
           mkdir -p reports/final-r1
           for i in 1 2; do
-            for t in resume-seq resume-seq-crossmap cooldown-down final-r1-observations; do
+            for t in resume-seq resume-seq-crossmap cooldown-down final-r1-observations p2r1-stability; do
               node --test --test-reporter=tap --test-concurrency=1 tests/$t.test.ts | tee reports/final-r1/$t-$i.txt
               [ -f test-results/$t.json ] && cp test-results/$t.json reports/final-r1/$t-$i.json || true
             done

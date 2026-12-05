@@ -62,6 +62,8 @@ export interface ServerOptions {
   tls?: { cert: string; key: string };
   dev: boolean;
   graceMs: number;
+  /** Stage 8.8 P2R1：保留時間過後仍記住生命、魔力、冷卻、倒地的時間（毫秒，預設 30 分鐘） */
+  afterGraceMs?: number;
   roomCapacity: number;
   maxPlayers: number;
   allowedOrigins: string[];
@@ -98,6 +100,8 @@ interface Live {
   room: Room;
   conn: Conn | null;
   graceTimer: ReturnType<typeof setTimeout> | null;
+  /** Stage 8.8 P2R1：連線世代（每接上一條新連線 +1）；舊分頁重連時用來分辨 */
+  gen: number;
 }
 
 const PROTO_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "proto");
@@ -159,6 +163,10 @@ export class GameServer {
     transfersRefused: 0,
     /** Stage 8.8 Final R1：前端不支援目的地地圖（舊 RC2 前端走進垃圾場傳送門、存檔或接回時在垃圾場）→ 不傳送／改到村莊 */
     transfersRefusedClient: 0,
+    /** Stage 8.8 P2R1：已被其他分頁接手的舊分頁自動重連 → 拒絕 */
+    staleTabRejected: 0,
+    afterGraceRestored: 0,
+    afterGraceDownToVillage: 0,
     relocatedForClient: 0,
     /** Stage 8.8：E2E 掛鉤讓玩家倒地的次數（正式伺服器一定是 0） */
     e2eForcedDowns: 0,
@@ -539,8 +547,16 @@ export class GameServer {
     if (c.ws.readyState !== 1) return;
     let live = this.live.get(rec.id);
     if (live) {
+      // Stage 8.8 P2R1：同一頁面重連（帶 rg）但這個角色之後已經被別的頁面接手 → 這是舊分頁，拒絕（不搶回）
+      if (typeof m.rg === "number" && m.rg !== live.gen) {
+        this.stats.staleTabRejected++;
+        this.sendTo(c, { t: "err", code: "replaced", msg: "此角色已在其他分頁或裝置登入" });
+        this.close(c, 4004, "replaced");
+        return;
+      }
       // 同一角色已在線上或在保留期間：接回原本的角色
       resumed = true;
+      live.gen++;
       this.stats.resumed++;
       if (live.graceTimer) clearTimeout(live.graceTimer);
       live.graceTimer = null;
@@ -561,8 +577,10 @@ export class GameServer {
     } else {
       // Stage 8.7：jytest 只在 dev＋junkyardTest 都開啟時可以進入；其他情況照存檔地圖（存檔不會是 jytest：測試場景不存位置）
       // Stage 8.7R3／8.8：開發用出生地圖只在伺服器提供那張地圖時有效；存檔在垃圾場而伺服器沒開放 → 村莊
-      const devOk = this.opts.dev && !!m.devMap && this.mapAvailable(m.devMap) && clientCanEnter(caps, m.devMap);
-      const map: MapId = devOk ? m.devMap! : this.savedMapUsable(rec.map) && clientCanEnter(caps, rec.map) ? rec.map : "village";
+      // Stage 8.8 P2R1：保留時間過後才重新登入 → 沿用離線當下的生命、魔力、冷卻；倒地中離線 → 和按「回村」相同（不能用離線逃避死亡）
+      const memo = this.takeAfterGrace(rec.id);
+      const devOk = !memo?.down && this.opts.dev && !!m.devMap && this.mapAvailable(m.devMap) && clientCanEnter(caps, m.devMap);
+      const map: MapId = memo?.down ? "village" : devOk ? m.devMap! : this.savedMapUsable(rec.map) && clientCanEnter(caps, rec.map) ? rec.map : "village";
       if (!devOk && map !== rec.map && rec.map === "junkyard" && this.savedMapUsable(rec.map)) this.stats.relocatedForClient++;
       // Stage 8.8 Final R1：換成別的地圖時不沿用存檔座標（垃圾場的座標在村莊可能剛好合法 → 出現在奇怪的位置）
       const sp = map !== rec.map ? this.spawnPoint(map, null, null, 0) : this.spawnPoint(map, rec.x, rec.z, rec.yaw);
@@ -572,8 +590,9 @@ export class GameServer {
       player.cs.exp = rec.exp;
       player.cs.gold = rec.gold;
       const room = this.pickRoom(map);
+      if (memo) this.applyAfterGrace(player, room, memo);
       room.add(player);
-      live = { player, room, conn: c, graceTimer: null };
+      live = { player, room, conn: c, graceTimer: null, gen: 1 };
       this.live.set(rec.id, live);
       player.persistDirty = true;
     }
@@ -605,6 +624,7 @@ export class GameServer {
       map: live.room.map,
       room: live.room.key,
       resumed,
+      rg: live.gen,
       g: p.gender,
       ap: { ...p.appearance },
       name: p.name,
@@ -639,6 +659,7 @@ export class GameServer {
     live.graceTimer = setTimeout(() => {
       // 保留時間到：角色離開房間（位置已存檔，下次用憑證登入從存檔位置出生）
       this.stats.graceExpired++;
+      this.rememberAfterGrace(p, live.room);
       live.room.remove(p.pid);
       this.live.delete(p.characterId);
       void this.persist(live, true);
@@ -799,6 +820,43 @@ export class GameServer {
   }
   private respawnCount = 0;
 
+  // ---------------- Stage 8.8 P2R1：離線超過保留時間後重新登入，不能變成回血、重置冷卻、逃避死亡的方法 ----------------
+  /**
+   * 保留時間到期時記下生命、魔力、冷卻、是否倒地（只在記憶體，預設 30 分鐘；伺服器重新啟動會清掉）。
+   * 以前：重新登入一律滿血、冷卻歸零；倒地中離線再登入會回到倒地的位置、滿血（等於不用回村就復活）。
+   * 正式規則（死亡懲罰、HP／MP 是否保留）仍由企劃決定；這裡只保證「離線再登入」和「一直在線」結果相同。
+   */
+  private readonly afterGrace = new Map<string, { at: number; hp: number; mp: number; down: boolean; cds: [string, number][] }>();
+  private rememberAfterGrace(p: ServerPlayer, room: Room): void {
+    const now = Date.now();
+    const cds: [string, number][] = [];
+    for (const [k, v] of p.cs.cds) if (v > room.clock) cds.push([k, Math.round(now + (v - room.clock) * 1000)]);
+    this.afterGrace.set(p.characterId, { at: now, hp: p.cs.hp, mp: p.cs.mp, down: p.down, cds });
+    // 過期清理（上限 5000 筆，避免長時間累積）
+    const ttl = (this.opts.afterGraceMs ?? 30 * 60 * 1000);
+    for (const [k, v] of this.afterGrace) if (now - v.at > ttl || this.afterGrace.size > 5000) this.afterGrace.delete(k);
+    else break;
+  }
+  private takeAfterGrace(cid: string): { hp: number; mp: number; down: boolean; cds: [string, number][] } | null {
+    const v = this.afterGrace.get(cid);
+    if (!v) return null;
+    this.afterGrace.delete(cid);
+    if (Date.now() - v.at > (this.opts.afterGraceMs ?? 30 * 60 * 1000)) return null;
+    this.stats.afterGraceRestored++;
+    return v;
+  }
+  private applyAfterGrace(player: ServerPlayer, room: Room, memo: { hp: number; mp: number; down: boolean; cds: [string, number][] }): void {
+    const now = Date.now();
+    for (const [k, end] of memo.cds) if (end > now) player.cs.cds.set(k, room.clock + (end - now) / 1000);
+    player.cs.mp = Math.max(0, Math.min(memo.mp, player.cs.maxMp));
+    // 倒地中離線：和按「回村」相同（村莊出生點、生命回滿，與 respawn() 一致）
+    if (memo.down) {
+      this.stats.afterGraceDownToVillage++;
+      player.cs.hp = player.cs.maxHp;
+    } else player.cs.hp = Math.max(1, Math.min(memo.hp, player.cs.maxHp));
+    player.cs.statsDirty = true;
+  }
+
   /** 換外觀（髮型、髮色、武器）：只是造型，驗證後存檔並通知同房間玩家 */
   private changeAppearance(p: ServerPlayer, live: Live, payload: unknown): { ok: boolean; data?: unknown; err?: string } {
     if (!payload || typeof payload !== "object" || JSON.stringify(payload).length > 200) return { ok: false, err: "bad_appearance" };
@@ -838,7 +896,9 @@ export class GameServer {
     await this.saveProgress(p);
     if (!p.persistDirty && !force) return;
     p.persistDirty = false;
-    const patch = { map: live.room.map, x: p.x, z: p.z, yaw: p.yaw };
+    // Stage 8.8 P2R1：倒地中存檔（離線到期、伺服器關閉）→ 存成村莊出生點（和按「回村」相同；伺服器重新啟動後也不能從倒地處滿血復活）
+    const vs = p.down && live.room.map !== "jytest" ? this.spawnPoint("village", null, null, 0) : null;
+    const patch = vs ? { map: "village" as MapId, x: vs.x, z: vs.z, yaw: vs.yaw } : { map: live.room.map, x: p.x, z: p.z, yaw: p.yaw };
     let r = await this.store.savePosition(p.characterId, p.version, p.lockEpoch, patch, Date.now());
     if (!r.ok && r.reason === "conflict") {
       // 版本被本角色自己的其他寫入（外觀、裝備、經驗）推進：工作階段鎖仍是自己的 → 採用最新版本重試一次
@@ -1075,6 +1135,7 @@ export function optionsFromEnv(env: NodeJS.ProcessEnv, store?: CharacterStore): 
     e2eHooks: env.MP_E2E_HOOKS === "1",
     elementRules: env.MP_ELEMENT_RULES === "test" ? "test" : "neutral",
     graceMs: Number(env.MP_GRACE_MS ?? RECONNECT_GRACE_MS),
+    afterGraceMs: Number(env.MP_AFTER_GRACE_MS ?? 30 * 60 * 1000),
     roomCapacity: Number(env.MP_ROOM_CAPACITY ?? ROOM_CAPACITY),
     maxPlayers: Number(env.MP_MAX_PLAYERS ?? 200),
     allowedOrigins: (env.MP_ALLOWED_ORIGINS ?? "https://scottlien2002-sys.github.io").split(",").map((s) => s.trim()).filter(Boolean),

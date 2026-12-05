@@ -68,6 +68,12 @@ export interface HelloMsg {
    * 舊前端（RC2 302d528）不送 → 伺服器不讓它進垃圾場（北端傳送門對它無效；存檔在垃圾場時回村莊），避免畫面與伺服器地圖不一致
    */
   cf?: string[];
+  /**
+   * Stage 8.8 P2R1：同一個頁面重連時帶上一次 welcome 的 rg（連線世代）。
+   * 伺服器看到 rg 比目前的世代舊 → 這個分頁已經被別的分頁接手過 → 拒絕（replaced），不會把新分頁搶回去。
+   * 新開的頁面（重新整理、新分頁）沒有 rg，照舊可以接手。
+   */
+  rg?: number;
 }
 export interface InputMsg {
   t: "in";
@@ -124,6 +130,8 @@ export interface WelcomeMsg {
   map: MapId;
   room: string;
   resumed: boolean;
+  /** Stage 8.8 P2R1：這條連線的世代（同一角色每接上一條新連線 +1）；同一頁面重連時放進 hello.rg */
+  rg?: number;
   /** 伺服器儲存的角色外觀與性別（以此為準） */
   g: Gender;
   ap: AppearanceWire;

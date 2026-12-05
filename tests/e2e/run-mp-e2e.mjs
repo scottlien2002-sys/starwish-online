@@ -638,6 +638,27 @@ try {
     await step("whirlwind", async () => {
       await sleep(800);
       const okW = (await field(A)).skillsOk;
+      // Stage 8.8 P2R1（D）：冷卻遮罩改成連續取樣（每 150 ms），記錄施放後看過的最大總長／剩餘。
+      // 以前只在「伺服器接受」之後讀一次；CI 1～2 FPS 時 cast 事件晚好幾秒才到、讀的時候冷卻已經結束（A P2R1 §3：「讀到時冷卻已結束」）。
+      await play(A, () => {
+        const w = window;
+        if (w.__cdSampler) clearInterval(w.__cdSampler.timer);
+        const s = { max: 0, maxLeft: 0, firstAt: null, samples: 0, t0: Date.now(), until: null, timer: 0 };
+        s.timer = setInterval(() => {
+          try {
+            const b = (w.__starwishPlay.info().mp?.skillBar ?? []).find((x) => x.id === "whirlwind");
+            s.samples++;
+            if (b && b.total > 0) {
+              if (s.firstAt === null) s.firstAt = Date.now() - s.t0;
+              s.max = Math.max(s.max, b.total);
+              s.maxLeft = Math.max(s.maxLeft, b.left);
+            }
+            const u = w.__mpWorld?.client?.cooldownUntil?.get?.("whirlwind");
+            if (typeof u === "number") s.until = u;
+          } catch {}
+        }, 150);
+        w.__cdSampler = s;
+      });
       let rW = null;
       for (let k = 0; k < 12; k++) {
         rW = await play(A, () => window.__starwishPlay.skill("whirlwind"));
@@ -646,11 +667,19 @@ try {
       }
       check("Stage 8.7：旋風斬（self_area）不選目標也能施放（伺服器接受）", rW.ok && (await waitOk(A, "skillsOk", okW)), { rW, last: (await field(A)).lastReject });
       // RC2：技能列冷卻遮罩照伺服器（cast.cd）；馬上再按一次會被伺服器以冷卻拒絕或本機遮罩仍在
+      // 等取樣看到遮罩（最多 15 秒；遮罩出現就停）
+      let smp = null;
+      for (let k = 0; k < 50; k++) {
+        smp = await play(A, () => { const s = window.__cdSampler; return s ? { max: s.max, maxLeft: s.maxLeft, firstAt: s.firstAt, samples: s.samples, until: s.until } : null; });
+        if (smp?.max > 0) break;
+        await sleep(300);
+      }
+      await play(A, () => { if (window.__cdSampler) clearInterval(window.__cdSampler.timer); });
       const fiW = await finfo(A);
       const barW = (fiW.mp.skillBar ?? []).find((b) => b.id === "whirlwind");
       const fW = fiW.mp.field;
-      mp87.cooldown = { barW, cdFromServer: fW.cdFromServer, cdMissing: fW.cdMissing, serverYawUsed: fW.serverYawUsed, bar: fiW.mp.skillBar };
-      check("Stage 8.7 RC2：技能冷卻遮罩用伺服器的冷卻（cast.cd；長度＝伺服器值、施放後遮罩出現）", fW.cdFromServer >= 1 && fW.cdMissing === 0 && !!barW && barW.total > 0, mp87.cooldown);
+      mp87.cooldown = { barW, sampled: smp, cdFromServer: fW.cdFromServer, cdMissing: fW.cdMissing, serverYawUsed: fW.serverYawUsed, bar: fiW.mp.skillBar };
+      check("Stage 8.7 RC2：技能冷卻遮罩用伺服器的冷卻（cast.cd；長度＝伺服器值、施放後遮罩出現）", fW.cdFromServer >= 1 && fW.cdMissing === 0 && !!smp && smp.max > 0 && smp.maxLeft > 0, mp87.cooldown);
       check("Stage 8.7 RC2：自己的施放方向用伺服器的 cast.y", fW.serverYawUsed >= 1, mp87.cooldown);
       await sleep(2200);
     });
@@ -716,9 +745,26 @@ try {
         await play(B, (id) => window.__starwishPlay.lockTarget(id, "enemy"), m2.id);
         const tD = Date.now();
         let hA = null, hB = null;
+        // Stage 8.8 P2R1（D）：伺服器回「太遠」就再靠近一點（一般玩家也會這樣做）。
+        // 以前 B 停在自己畫面上的 6 m，CI 1～2 FPS 時畫面上的怪物位置落後伺服器 → 伺服器量到約 7.8 m、一直回 out_of_range，70 秒都沒有再前進（A P2R1 §3）。
+        const reachOf = { A: 1.7, B: 6 };
+        const rejectSeen = { A: -1, B: -1 };
+        const rejectLog = [];
         while (Date.now() - tD < 70000) {
           const [ma, mb] = await Promise.all([monOf(A, m1.id), monOf(B, m2.id)]);
-          for (const [P, m, reach, sk] of [[A, ma, 1.7, null], [B, mb, 6, "staff_cast"]]) {
+          for (const [key, P] of [["A", A], ["B", B]]) {
+            const ls = await play(P, () => window.__starwishPlay.lockState()).catch(() => null);
+            const far = (ls?.rejects ?? []).filter((x) => x.error === "out_of_range" && x.t > rejectSeen[key]);
+            if (rejectSeen[key] < 0) {
+              // 第一次：只記下目前最後一筆的時間（之前步驟留下的拒絕不算）
+              rejectSeen[key] = Math.max(0, ...(ls?.rejects ?? []).map((x) => x.t ?? 0));
+            } else if (far.length > 0) {
+              rejectSeen[key] = Math.max(...far.map((x) => x.t ?? 0));
+              rejectLog.push({ who: key, reject: far.at(-1), reachBefore: reachOf[key] });
+              reachOf[key] = Math.max(1.2, reachOf[key] - 1.5);
+            }
+          }
+          for (const [P, m, reach, sk] of [[A, ma, reachOf.A, null], [B, mb, reachOf.B, "staff_cast"]]) {
             if (!m || m.hp <= 0) {
               await drive(P, 0, 0);
               continue;
@@ -741,7 +787,7 @@ try {
         const idsA = new Set(since(lA.log, tA0).filter((x) => x.kind === "enemy").map((x) => x.id));
         const idsB = new Set(since(lB.log, tB0).filter((x) => x.kind === "enemy").map((x) => x.id));
         const [v1a, v1b, v2a, v2b] = await Promise.all([monOf(A, m1.id), monOf(B, m1.id), monOf(A, m2.id), monOf(B, m2.id)]);
-        mp87.diff = { h10, h20, hA, hB, idsA: [...idsA], idsB: [...idsB], v: [v1a?.hp, v1b?.hp, v2a?.hp, v2b?.hp] };
+        mp87.diff = { h10, h20, hA, hB, idsA: [...idsA], idsB: [...idsB], v: [v1a?.hp, v1b?.hp, v2a?.hp, v2b?.hp], rejectLog, reachOf, ms: Date.now() - tD };
         check("Stage 8.7：A、B 同時各打各的鎖定目標，兩隻都被伺服器扣血；目標不會自動換成別隻", !!hA && !!hB && hA.hp < h10 && hB.hp < h20 && !idsA.has(m2.id) && !idsB.has(m1.id), mp87.diff);
         check("Stage 8.7：兩邊看到兩隻怪物的血量差距在一次傷害內（同一份伺服器狀態）", Math.abs((v1a?.hp ?? 0) - (v1b?.hp ?? -99)) <= 12 && Math.abs((v2a?.hp ?? 0) - (v2b?.hp ?? -99)) <= 12, mp87.diff.v);
       });

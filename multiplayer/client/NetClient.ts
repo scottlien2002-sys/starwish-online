@@ -280,7 +280,7 @@ export class NetClient {
     this.ws = ws;
     ws.onopen = () => {
       this.logConn({ kind: "open", attempt: this.attempt });
-      this.sendRaw({ t: "hello", v: PROTOCOL_VERSION, name: this.opts.name, gender: this.opts.gender, ...(this.opts.ap ? { ap: this.opts.ap } : {}), ...(this.opts.auth ? { auth: this.opts.auth, ...(this.characterId || this.opts.cid ? { cid: this.characterId || this.opts.cid } : {}) } : this.token ? { resume: this.token } : {}), ...(this.opts.devMap ? { devMap: this.opts.devMap } : {}), cf: [...(this.opts.clientFeatures ?? CLIENT_FEATURES)] });
+      this.sendRaw({ t: "hello", v: PROTOCOL_VERSION, name: this.opts.name, gender: this.opts.gender, ...(this.opts.ap ? { ap: this.opts.ap } : {}), ...(this.opts.auth ? { auth: this.opts.auth, ...(this.characterId || this.opts.cid ? { cid: this.characterId || this.opts.cid } : {}) } : this.token ? { resume: this.token } : {}), ...(this.opts.devMap ? { devMap: this.opts.devMap } : {}), cf: [...(this.opts.clientFeatures ?? CLIENT_FEATURES)], ...(this.rg !== null ? { rg: this.rg } : {}) });
     };
     ws.onmessage = (ev: MessageEvent) => {
       const s = typeof ev.data === "string" ? ev.data : String(ev.data);
@@ -403,6 +403,17 @@ export class NetClient {
 
   /** Stage 8.5：技能位移期間暫停移動輸入（毫秒）；位移終點由伺服器決定 */
   private holdUntil = 0;
+  /**
+   * Stage 8.8 P2R1（D）：換地圖後先停住，等搖桿放開再接受移動。
+   * 以前走進傳送門時一直按著搖桿，換到新地圖後會繼續往同一個方向走（頁面還沒重新載入的那段時間）：
+   * 從村莊南門往南走進原野 → 在營地繼續往南、面向營地傳送陣；之後重新整理再往前推就走回村莊（A P2R1 §1）。
+   * 只影響自己這台的輸入；伺服器規則不變。
+   */
+  private arrivalHold = false;
+  /** Stage 8.8 P2R1：上一次 welcome 的連線世代；只在同一個 NetClient（同一頁面）重連時送出 */
+  private rg: number | null = null;
+  /** 診斷：換地圖後因為還按著搖桿而沒有送出的步數 */
+  arrivalHeldSteps = 0;
   holdInput(ms: number): void {
     this.holdUntil = Math.max(this.holdUntil, this.now() + Math.max(0, Math.min(ms, 5000)));
   }
@@ -414,7 +425,9 @@ export class NetClient {
     if (this.state === "online" && this.map) {
       this.acc = Math.min(this.acc + dt, 0.25);
       // Stage 8.5 技能位移中：自己不預測移動（位置由伺服器驗證的路徑決定，經由快照平滑追上）
-      const held = t < this.holdUntil;
+      if (this.arrivalHold && Math.hypot(inputX, inputZ) <= MOVE_DEADZONE) this.arrivalHold = false;
+      const held = t < this.holdUntil || this.arrivalHold;
+      if (this.arrivalHold && this.acc >= STEP) this.arrivalHeldSteps += Math.floor(this.acc / STEP);
       const [qx, qz] = held ? [0, 0] : quantizeDir(inputX, inputZ);
       const moving = Math.hypot(qx / 127, qz / 127) > MOVE_DEADZONE;
       while (this.acc >= STEP) {
@@ -594,6 +607,7 @@ export class NetClient {
         const reconnecting = this.state === "reconnecting";
         this.welcomeCount++;
         this.token = m.token;
+        this.rg = typeof m.rg === "number" ? m.rg : null;
         this.pid = m.pid;
         this.characterId = m.cid;
         this.gender = m.g;
@@ -633,6 +647,7 @@ export class NetClient {
         return this.onSnap(m);
       case "map": {
         this.roan = null;
+        this.arrivalHold = true;
         this.epoch = m.e;
         this.pending = [];
         this.seq = m.ack;
