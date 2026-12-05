@@ -18,7 +18,7 @@ run() { # 名稱 MODE WAKE_MS ACCOUNT(token|guest|bogus) 預期（regex）
   sleep 1
   TOKEN="$tok" PREVIEW=preview-x node $D/coldstart.mjs > "$OUT/login-$name.json" 2>"$OUT/login-$name.err"
   kill $px 2>/dev/null; wait $px 2>/dev/null
-  local out; out=$(node -e 'const j=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log(j.out+" | "+j.totalS+" s")' "$OUT/login-$name.json" 2>/dev/null || echo "NO-RESULT")
+  local out; out=$(node -e 'const j=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log(String(j.out).replace(/\s*\n\s*/g," ")+" | "+j.totalS+" s")' "$OUT/login-$name.json" 2>/dev/null || echo "NO-RESULT")
   if echo "$out" | grep -Eq "$expect"; then echo "PASS $name：$out"; else echo "FAIL $name：$out（預期 /$expect/）"; fail=1; fi
 }
 # 已登入玩家：主機醒著／卡住 40 秒／喚醒前回 502（20 秒醒）→ 帳號角色、憑證保留
