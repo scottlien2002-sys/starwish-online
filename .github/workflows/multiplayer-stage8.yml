@@ -245,8 +245,11 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p reports
-          node tests/load-stage85.ts ${{ matrix.seconds }} ${{ matrix.players }} | tee reports/stability-${{ matrix.id }}.txt
-          cp test-results/load85-${{ matrix.id }}.json test-results/load85-${{ matrix.id }}.md reports/
+          # 診斷：不合格時也保留 JSON（以前 cp 在失敗後不執行，結果分支只剩文字摘要）
+          rc=0
+          node tests/load-stage85.ts ${{ matrix.seconds }} ${{ matrix.players }} | tee reports/stability-${{ matrix.id }}.txt || rc=$?
+          cp test-results/load85-${{ matrix.id }}.json test-results/load85-${{ matrix.id }}.md reports/ || true
+          exit $rc
       - name: Push results branch
         if: always()
         run: |

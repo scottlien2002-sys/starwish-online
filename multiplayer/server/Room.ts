@@ -11,7 +11,7 @@ import { INPUT_BUDGET_MAX_S, INPUT_QUEUE_MAX_STEPS, MOVE_SPEED, STEP } from "../
 import { ANIM, toCm, toMrad, type CombatEvent, type MonTuple, type MonMeta, type ActKind, type AnimCode, type AppearanceWire, type Gender, type InputMsg, type MapId, type PlayerMeta, type PlayerTuple, type ServerMsg } from "../shared/protocol.ts";
 import type { Occluder } from "../shared/reach.ts";
 import { getMap, type MapAuthority, type PortalRule } from "../shared/maps.ts";
-import { stepMove, type MoveState } from "../shared/sim.ts";
+import { quantizeLegal, stepMove, type MoveState } from "../shared/sim.ts";
 import type { PlayerView, RoomSystem, RoomView } from "./extensions.ts";
 import type { FieldCombat } from "./combat/FieldCombat.ts";
 import { expToNext } from "../../src/core/progression.ts";
@@ -434,8 +434,11 @@ export class Room implements RoomView {
         p.persistDirty = true;
       }
       // 量化（與傳給客戶端的值一致，客戶端從這個值重播預測）
-      p.state.x = Math.round(p.state.x * 100) / 100;
-      p.state.z = Math.round(p.state.z * 100) / 100;
+      // Stage 8.8 診斷（D）：貼著碰撞邊緣時，單純四捨五入會把合法位置推進不合法區域、下面的稽核再整 tick 退回 → 伺服器卡在牆邊，
+      // 客戶端照樣滑過去（CI 原野 20 人 1～1.8 m 校正的主因）。改用「最近的合法公分格點」。
+      const q = quantizeLegal(p.state.x, p.state.z, this.auth) ?? { x: x0, z: z0 };
+      p.state.x = q.x;
+      p.state.z = q.z;
       p.state.yaw = Math.round(p.state.yaw * 1000) / 1000;
       // 稽核：移動距離不可超過速度上限；位置必須在合法區域
       const moved = Math.hypot(p.state.x - x0, p.state.z - z0);
