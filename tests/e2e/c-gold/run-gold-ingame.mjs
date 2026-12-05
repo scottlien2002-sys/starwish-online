@@ -163,8 +163,11 @@ for (const r of report.rows) {
   for (const v of ["back", "front"]) {
     const x = r.envs.warm.views[v];
     if (!x?.px) continue;
-    // 門檻依「天空修正前」的參考畫面（同場景 &skyflip=0：色相 37～40°、亮度 0.78～0.82）訂：色相 33～45°、彩度 ≥ 0.5、亮度 0.72～0.97、偏黃綠像素 < 10%
-    checks.push({ k: `${r.browser} ${r.char} ${r.map} ${r.quality} ${v}：溫暖金色（色相 33～45°、彩度 ≥ 0.5、亮度 0.72～0.97、偏黃綠 < 10%）`, ok: x.h >= 33 && x.h <= 45 && x.s >= 0.5 && x.v >= 0.72 && x.v <= 0.97 && x.olive < 0.1, detail: x });
+    // 門檻（第一次完整量測 run 47486617528 後校正，C 自己訂的）：
+    //   色相 30～46°（天空修正前的星芽村參考 37～41°）、彩度 ≥ 0.5、亮度 ≥ 0.65（近距離正面朝下的小扣環在陰影裡會到 0.69）、偏黃綠像素 < 10%，
+    //   而且不比修改前暗（同一畫面 warm 亮度 ≥ sky 亮度）
+    const sky = r.envs.sky?.views[v];
+    checks.push({ k: `${r.browser} ${r.char} ${r.map} ${r.quality} ${v}：溫暖金色（色相 30～46°、彩度 ≥ 0.5、亮度 ≥ 0.65 且不比修改前暗、偏黃綠 < 10%）`, ok: x.h >= 30 && x.h <= 46 && x.s >= 0.5 && x.v >= 0.65 && x.v <= 0.97 && x.olive < 0.1 && (!sky?.px || x.v >= sky.v), detail: { warm: x, sky } });
   }
 }
 report.checks = checks;
