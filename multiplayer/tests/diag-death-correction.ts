@@ -25,7 +25,7 @@ for (let i = 0; ; i++) {
   await sleep(100);
 }
 
-async function trial(lagMs: number, jitterMs: number, stopWhenDown: boolean, k: number) {
+async function trial(lagMs: number, jitterMs: number, stopWhenDown: boolean, k: number, dropWhileDown = false) {
   const c = new NetClient({ url: `ws://127.0.0.1:${PORT}/ws`, name: `diagD${lagMs}_${k}`, devMap: "starsprout", ...(lagMs ? { lagMs, jitterMs } : {}) });
   c.connect();
   for (let i = 0; i < 200 && c.state !== "online"; i++) await sleep(20);
@@ -36,7 +36,7 @@ async function trial(lagMs: number, jitterMs: number, stopWhenDown: boolean, k: 
     const end = performance.now() + ms;
     const iv = setInterval(() => {
       const n = performance.now();
-      const blocked = stopWhenDown && c.down;
+      const blocked = stopWhenDown && (c.down || c.state !== "online");
       c.update((n - t) / 1000, blocked ? 0 : dir.x, blocked ? 0 : dir.z);
       t = n;
       if (n >= end) { clearInterval(iv); res(); }
@@ -48,23 +48,30 @@ async function trial(lagMs: number, jitterMs: number, stopWhenDown: boolean, k: 
   const t0 = performance.now();
   c.command("dev_down");
   let downSeenMs = -1;
-  const end = t0 + 1500;
+  let end = t0 + 1500;
+  let dropped = false;
   while (performance.now() < end) {
     await step(16);
     if (downSeenMs < 0 && c.down) downSeenMs = Math.round(performance.now() - t0);
+    // 倒地中斷線重連（壓力測試每 2 秒強制斷一個機器人；CI 的大校正就發生在倒地中重連後約 0.3 秒）
+    if (dropWhileDown && !dropped && downSeenMs >= 0 && performance.now() - t0 > downSeenMs + 300) {
+      dropped = true;
+      c.dropConnection();
+      end = performance.now() + 2500;
+    }
   }
-  const corr = c.correctionLog.filter((e) => e.at >= Date.now() - 1600);
+  const corr = c.correctionLog.filter((e) => e.at >= Date.now() - (performance.now() - t0) - 50);
   const big = corr.reduce((m, e) => Math.max(m, e.cm), 0);
   c.close();
   await sleep(100);
-  return { lagMs, jitterMs, stopWhenDown, downSeenMs, newCorrections: c.stats.corrections - before, maxCorrAtDownCm: big, pendingAtCorr: corr.find((e) => e.cm === big)?.pending ?? null, maxBeforeCm: maxBefore, rttMs: c.stats.rttMs };
+  return { lagMs, jitterMs, stopWhenDown, dropWhileDown, downSeenMs, newCorrections: c.stats.corrections - before, maxCorrAtDownCm: big, corrAll: corr.map((e) => e.cm).join(","), pendingAtCorr: corr.find((e) => e.cm === big)?.pending ?? null, maxBeforeCm: maxBefore, rttMs: c.stats.rttMs };
 }
 
 const rows = [];
 for (const [lag, jit] of [[0, 0], [60, 20], [120, 40], [200, 40]] as const) {
-  for (const stop of [true, false]) {
+  for (const [stop, drop] of [[true, false], [false, false], [true, true], [false, true]] as const) {
     for (let k = 0; k < N; k++) {
-      const r = await trial(lag, jit, stop, k);
+      const r = await trial(lag, jit, stop, k, drop);
       rows.push(r);
       console.log(JSON.stringify(r));
     }
@@ -72,7 +79,7 @@ for (const [lag, jit] of [[0, 0], [60, 20], [120, 40], [200, 40]] as const) {
 }
 const groups = new Map<string, number[]>();
 for (const r of rows) {
-  const key = `lag ${r.lagMs}±${r.jitterMs} ms, ${r.stopWhenDown ? "倒地後停止輸入（遊戲本體）" : "倒地後繼續輸入（壓力測試機器人）"}`;
+  const key = `lag ${r.lagMs}±${r.jitterMs} ms, ${r.dropWhileDown ? "倒地中斷線重連, " : ""}${r.stopWhenDown ? "倒地／離線時停止輸入（遊戲本體）" : "倒地／離線時繼續輸入（舊壓力測試機器人）"}`;
   groups.set(key, [...(groups.get(key) ?? []), r.maxCorrAtDownCm]);
 }
 for (const [k, v] of groups) console.log(`${k}：倒地瞬間校正 ${Math.min(...v)}～${Math.max(...v)} cm（${v.join(", ")}）`);
