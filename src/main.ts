@@ -113,7 +113,7 @@ function main(): void {
     // ?play=world：Stage 7 完整遊戲（星芽村出生 → 南門 → 星芽原野 → 星願石返回；共用存檔）；&newgame=1 重新開始、&g=female 新存檔性別
     if (new URLSearchParams(location.search).get("play") === "world") {
       document.body.classList.add("map-mode");
-      void importRetry(() => import("./game/worldSession.ts"), onImportRetry)
+      void importRetry(() => import("./game/worldSession.ts"), onImportRetry, "src/game/worldSession.ts")
         .then(async (ws) => {
           const params = new URLSearchParams(location.search);
           // Stage 8.8：單機新存檔 → 創角畫面（名稱、性別、髮型、髮色），之後在星芽村星願之泉出生。
@@ -121,14 +121,14 @@ function main(): void {
           let created: import("./ui/CharacterCreate.ts").CreatedCharacter | null = null;
           if (params.get("mp") !== "1" && !params.has("g") && ws.WorldSession.needsCreation(params)) {
             hideBoot();
-            created = await (await importRetry(() => import("./ui/CharacterCreate.ts"), onImportRetry)).showCharacterCreate(document.body);
+            created = await (await importRetry(() => import("./ui/CharacterCreate.ts"), onImportRetry, "src/ui/CharacterCreate.ts")).showCharacterCreate(document.body);
             params.set("g", created.gender);
           }
           const world = new ws.WorldSession(params);
           if (created && world.isNew) world.applyCreation(created);
           // Stage 8.1：多人模式（?mp=1）— 先連線，地圖與位置以伺服器為準
           if (params.get("mp") === "1") {
-            const mpm = await importRetry(() => import("./net/mpBoot.ts"), onImportRetry);
+            const mpm = await importRetry(() => import("./net/mpBoot.ts"), onImportRetry, "src/net/mpBoot.ts");
             // Stage 8.8-P2-R1：免費測試主機休眠時，喚醒期間（登入設定查詢最長 90 秒、連線最長 120 秒）
             // 原本有一段只顯示「確認多人伺服器登入設定…」、沒有秒數也沒有說明，看起來像當機。
             // 同一個步驟停留超過 4 秒時，補上已等待秒數與說明（不改多人流程與逾時，只改顯示）。
@@ -143,10 +143,10 @@ function main(): void {
           }
           // Stage 8.8：星芽原野與星廢垃圾場共用同一套野外遊戲（地圖由存檔決定）
           if (world.save.character.map === "starsprout" || world.save.character.map === "junkyard") {
-            const m = await importRetry(() => import("./game/StarsproutGame.ts"), onImportRetry);
+            const m = await importRetry(() => import("./game/StarsproutGame.ts"), onImportRetry, "src/game/StarsproutGame.ts");
             await m.startStarsproutGame(canvas, hudRoot, world);
           } else {
-            const m = await importRetry(() => import("./game/VillageGame.ts"), onImportRetry);
+            const m = await importRetry(() => import("./game/VillageGame.ts"), onImportRetry, "src/game/VillageGame.ts");
             await m.startVillageGame(canvas, hudRoot, world);
           }
         })

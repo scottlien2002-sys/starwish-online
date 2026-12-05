@@ -41,15 +41,35 @@ test("8.8-P2-R1 重新驗證的分塊：訊息有網址只驗那個；Safari 沒
 test("P2-R2 同一頁重試分塊：下載失敗才重試，最多 2 次；其他錯誤直接丟出", async () => {
   const { importRetry, IMPORT_RETRY_WAITS } = await import("../../src/ui/loadRetry.ts");
   const noSleep = async () => {};
+  const refreshed: (string[] | undefined)[] = [];
+  const noRefresh = async (seeds?: string[]) => { refreshed.push(seeds); return 0; };
   let n = 0;
   const seen: number[] = [];
-  const v = await importRetry(async () => { if (n++ < 2) throw new TypeError("Importing a module script failed."); return 7; }, (k) => seen.push(k), noSleep);
+  const v = await importRetry(async () => { if (n++ < 2) throw new TypeError("Importing a module script failed."); return 7; }, (k) => seen.push(k), "src/x.ts", noSleep, noRefresh);
   assert.equal(v, 7);
   assert.deepEqual(seen, [1, 2]);
   n = 0;
-  await assert.rejects(importRetry(async () => { n++; throw new TypeError("Failed to fetch dynamically imported module: https://x/a.js"); }, undefined, noSleep));
+  await assert.rejects(importRetry(async () => { n++; throw new TypeError("Failed to fetch dynamically imported module: https://x/a.js"); }, undefined, undefined, noSleep, noRefresh));
   assert.equal(n, IMPORT_RETRY_WAITS.length + 1, "不無限重試");
   n = 0;
-  await assert.rejects(importRetry(async () => { n++; throw new Error("x is undefined"); }, undefined, noSleep));
+  await assert.rejects(importRetry(async () => { n++; throw new Error("x is undefined"); }, undefined, undefined, noSleep, noRefresh));
   assert.equal(n, 1, "不是下載失敗就不重試");
+});
+
+test("P2-R2 找出沒載到的分塊：指定模組的靜態相依（遞迴）；不指定時找已載入分塊引用的", async () => {
+  const { missingChunks, chunkPathOf } = await import("../../src/ui/loadRetry.ts");
+  const man = {
+    "src/game/VillageGame.ts": { file: "assets/VillageGame-a.js", imports: ["_shared-b.js", "src/veg.ts"], dynamicImports: ["src/art.ts"] },
+    "_shared-b.js": { file: "assets/shared-b.js", imports: ["_babylon.js"] },
+    "src/veg.ts": { file: "assets/StarsproutVegetation-c.js" },
+    "_babylon.js": { file: "assets/babylon-d.js" },
+    "src/art.ts": { file: "assets/Art-e.js" },
+    "style.css": { file: "assets/index-f.css" },
+  };
+  const loaded = new Set(["assets/VillageGame-a.js", "assets/shared-b.js", "assets/babylon-d.js"]);
+  assert.deepEqual(missingChunks(man, loaded, ["src/game/VillageGame.ts"]), ["assets/StarsproutVegetation-c.js"]);
+  assert.deepEqual(missingChunks(man, loaded).sort(), ["assets/Art-e.js", "assets/StarsproutVegetation-c.js"]);
+  assert.deepEqual(missingChunks(man, loaded, ["src/nope.ts"]), []);
+  assert.equal(chunkPathOf("https://a.github.io/s/preview-x/assets/StarsproutVegetation-CzHhJmw4.js"), "assets/StarsproutVegetation-CzHhJmw4.js");
+  assert.equal(chunkPathOf("https://a.github.io/s/preview-x/assets/env.glb"), null);
 });

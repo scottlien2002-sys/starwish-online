@@ -101,7 +101,9 @@ export async function revalidateChunks(msg: string): Promise<number> {
     }
   };
   await Promise.race([Promise.all(Array.from({ length: 8 }, worker)), new Promise((r) => setTimeout(r, 8000))]);
-  return urls.length;
+  // P2-R2：WebKit 的失敗分塊不在 Resource Timing 裡 → 另外用分塊清單找出沒載到的，重新下載
+  const missing = await refreshMissingChunks().catch(() => 0);
+  return urls.length + missing;
 }
 
 /**
@@ -114,10 +116,17 @@ export async function revalidateChunks(msg: string): Promise<number> {
  */
 export const IMPORT_RETRY_WAITS = [1000, 2500];
 
+/**
+ * 第 2 輪實驗（run 47454067171）：只重新 import 上層模組也不夠，WebKit 不會重新下載失敗的子分塊；
+ * 先用 fetch（略過快取）把「該載卻沒載到」的分塊重新下載一次（run 47452700414：這樣之後就能載入），再重試。
+ * key：Vite 分塊清單裡的原始碼路徑（例如 "src/game/VillageGame.ts"），用來找出這次 import 需要的分塊。
+ */
 export async function importRetry<T>(
   load: () => Promise<T>,
   onRetry?: (n: number) => void,
+  key?: string,
   sleep: (ms: number) => Promise<void> = (ms) => new Promise((ok) => setTimeout(ok, ms)),
+  refresh: (seeds?: string[]) => Promise<number> = refreshMissingChunks,
 ): Promise<T> {
   for (let i = 0; ; i++) {
     try {
@@ -128,7 +137,87 @@ export async function importRetry<T>(
       if (wait === undefined || !isChunkLoadError(msg)) throw e;
       console.warn("[import-retry]", i + 1, msg);
       onRetry?.(i + 1);
-      await sleep(wait);
+      const t0 = Date.now();
+      const n = await refresh(key ? [key] : undefined).catch(() => 0);
+      console.warn("[import-retry] refreshed", n, "chunks in", Date.now() - t0, "ms");
+      await sleep(Math.max(0, wait - (Date.now() - t0)));
     }
   }
+}
+
+export type ChunkManifest = Record<string, { file: string; imports?: string[]; dynamicImports?: string[] }>;
+
+/** 資源網址 → 建置輸出的相對路徑（"assets/x.js"）；不是本站分塊回 null */
+export function chunkPathOf(url: string): string | null {
+  const m = /\/(assets\/[^/?#]+\.js)(?:[?#]|$)/.exec(url);
+  return m?.[1] ?? null;
+}
+
+/**
+ * 找出「該載卻沒載到」的分塊。
+ * - seeds（原始碼路徑）：這些模組的靜態相依（遞迴）中，還沒成功載入的
+ * - 沒有 seeds：已載入的分塊所直接引用（靜態＋動態）、但還沒成功載入的（著色器等延遲載入的分塊也在內）
+ * loaded：已成功下載的分塊（Resource Timing；WebKit 不記錄失敗的下載，所以失敗的那個一定不在裡面）
+ */
+export function missingChunks(man: ChunkManifest, loaded: Set<string>, seeds?: string[], cap = 300): string[] {
+  const out = new Set<string>();
+  const add = (k: string): void => {
+    const f = man[k]?.file;
+    if (f && f.endsWith(".js") && !loaded.has(f)) out.add(f);
+  };
+  if (seeds?.length) {
+    const seen = new Set<string>();
+    const stack = [...seeds];
+    while (stack.length) {
+      const k = stack.pop()!;
+      if (seen.has(k) || !man[k]) continue;
+      seen.add(k);
+      add(k);
+      for (const d of man[k]?.imports ?? []) stack.push(d);
+    }
+  } else {
+    for (const v of Object.values(man)) {
+      if (!loaded.has(v.file)) continue;
+      for (const d of [...(v.imports ?? []), ...(v.dynamicImports ?? [])]) add(d);
+    }
+  }
+  return [...out].slice(0, cap);
+}
+
+let manifestP: Promise<ChunkManifest | null> | null = null;
+function loadManifest(): Promise<ChunkManifest | null> {
+  manifestP ??= fetch(new URL("./chunk-manifest.json", document.baseURI).toString(), { cache: "no-cache" })
+    .then((r) => (r.ok ? (r.json() as Promise<ChunkManifest>) : null))
+    .catch(() => null);
+  return manifestP;
+}
+
+/** 重新下載「該載卻沒載到」的分塊（略過快取，同時 8 個，最多等 10 秒）；回傳數量 */
+export async function refreshMissingChunks(seeds?: string[]): Promise<number> {
+  const man = await loadManifest();
+  if (!man) return 0;
+  const loaded = new Set<string>();
+  try {
+    for (const e of performance.getEntriesByType("resource")) {
+      const p = chunkPathOf(e.name);
+      if (p) loaded.add(p);
+    }
+  } catch {
+    // 沒有 Resource Timing：全部當成沒載到（seeds 模式下仍有上限）
+  }
+  const files = missingChunks(man, loaded, seeds);
+  let i = 0;
+  const worker = async (): Promise<void> => {
+    while (i < files.length) {
+      const f = files[i++];
+      if (!f) break;
+      try {
+        await fetch(new URL(f, document.baseURI).toString(), { cache: "reload", credentials: "same-origin" });
+      } catch {
+        // 這次也失敗：交給下一次重試或重新整理
+      }
+    }
+  };
+  await Promise.race([Promise.all(Array.from({ length: 8 }, worker)), new Promise((r) => setTimeout(r, 10000))]);
+  return files.length;
 }

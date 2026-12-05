@@ -17,6 +17,7 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; ch
 let arm = null; // { match, times, headers }
 let log = [];
 let docLoads = 0;
+let noStore = false;
 const server = createServer(async (req, res) => {
   const u = new URL(req.url ?? "/", "http://x");
   if (u.pathname === "/__lab/log") return res.end(JSON.stringify(log));
@@ -39,7 +40,7 @@ const server = createServer(async (req, res) => {
     const body = await readFile(file);
     entry.status = 200;
     // 模擬 GitHub Pages：max-age=600 與 ETag
-    res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream", "cache-control": "max-age=600", etag: `"${s?.mtimeMs ?? 0}-${body.length}"` });
+    res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream", "cache-control": noStore ? "no-store" : "max-age=600", etag: `"${s?.mtimeMs ?? 0}-${body.length}"` });
     res.end(body);
   } catch {
     entry.status = 404;
@@ -88,6 +89,7 @@ for (const sc of scenarios) {
   page.on("request", (q) => { if (/StarsproutVegetation|default\.fragment/.test(q.url())) r.requestsSeenByPage.push({ t: Date.now(), url: q.url().replace(BASE, "/") }); });
   log = [];
   docLoads = 0;
+  noStore = !!sc.noStore;
   arm = null;
   try {
     for (const st of sc.steps) {
@@ -117,8 +119,9 @@ for (const sc of scenarios) {
         r.steps.push({ [st.fetchReload ? "fetchReload" : st.importSame ? "importSame" : "importQuery"]: res, url });
       }
       if (st.evalReload) { await page.evaluate(() => location.reload()).catch(() => {}); await page.waitForLoadState("load").catch(() => {}); r.steps.push({ evalReload: true }); }
+      if (st.click) { await page.click(st.click, { timeout: 5000 }).catch((e) => r.steps.push({ clickError: String(e).slice(0, 120) })); await page.waitForLoadState("load").catch(() => {}); r.steps.push({ click: st.click }); }
       if (st.sleep) { await page.waitForTimeout(st.sleep * 1000); }
-      if (st.save) { r.steps.push({ save: st.save, value: await page.evaluate(() => { try { const v = JSON.parse(localStorage.getItem("starwish.stage7.save.v1") ?? "null"); return v ? { name: v.character?.name ?? null, gender: v.character?.gender ?? null, map: v.character?.map ?? null, level: v.character?.level ?? v.character?.stats?.level ?? null, gold: v.gold ?? v.character?.gold ?? null, keys: Object.keys(v).slice(0, 12) } : null; } catch (e) { return { error: String(e) }; } }).catch((e) => ({ evalError: String(e).slice(0, 100) })) }); }
+      if (st.save) { r.steps.push({ save: st.save, value: await page.evaluate(() => { try { const v = JSON.parse(localStorage.getItem("starwish.stage7.save.v1") ?? "null"); return v ? { createdAt: v.createdAt ?? null, gender: v.character?.gender ?? null, map: v.character?.map ?? null, x: v.character?.x ?? null, z: v.character?.z ?? null } : null; } catch (e) { return { error: String(e) }; } }).catch((e) => ({ evalError: String(e).slice(0, 100) })) }); }
       if (st.setGold) { await page.evaluate((g) => { const api = window.__starwishPlay ?? window.__starwishWorld; try { api?.debugSetGold?.(g); } catch {} }, st.setGold).catch(() => {}); }
       if (st.reload) { await page.reload({ waitUntil: "load" }).catch((e) => r.steps.push({ reloadError: String(e).slice(0, 120) })); r.steps.push({ reload: true }); }
       if (st.probe) {
@@ -144,7 +147,7 @@ for (const sc of scenarios) {
   r.final = await outcome(page);
   await page.screenshot({ path: join(outDir, `${sc.id}.png`) }).catch(() => {});
   results.push(r);
-  console.log(`${r.final?.play ? "ENTERED" : "STUCK  "} ${sc.id} final=${JSON.stringify(r.final)} server=${JSON.stringify(r.server.map((x) => `${x.status}${x.sw ? "(sw)" : ""}${x.cacheCtl ? "[" + x.cacheCtl + "]" : ""}`))} pageReq=${r.requestsSeenByPage.length} docLoads=${r.docLoads} saves=${JSON.stringify(r.steps.filter((x) => x.save).map((x) => [x.save, x.value?.name, x.value?.map, x.value?.gender]))}`);
+  console.log(`${r.final?.play ? "ENTERED" : "STUCK  "} ${sc.id} final=${JSON.stringify(r.final)} server=${JSON.stringify(r.server.map((x) => `${x.status}${x.sw ? "(sw)" : ""}${x.cacheCtl ? "[" + x.cacheCtl + "]" : ""}`))} pageReq=${r.requestsSeenByPage.length} docLoads=${r.docLoads} saves=${JSON.stringify(r.steps.filter((x) => x.save).map((x) => [x.save, x.value?.createdAt, x.value?.map, x.value?.gender]))}`);
   await ctx.close();
 }
 await writeFile(join(outDir, "report.json"), JSON.stringify({ note: "CI Playwright WebKit（iPhone 13 參數模擬），不是 iPhone 實機", results }, null, 1));
