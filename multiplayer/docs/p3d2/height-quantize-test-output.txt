@@ -1,0 +1,58 @@
+TAP version 13
+# P3D2_EDGE {"points":200000,"none":0,"oldCrossings":6714}
+# P3D2_STAIRS {"maxDiffNewVsOldCm":0,"maxClientPerTickCm":0.5}
+# P3D2_VILLAGE_EDGE {"3":{"before":{"windows":45000,"over1m":0,"levelMismatch":139,"crossed":249,"p99cm":1,"maxCm":9},"after":{"windows":45000,"over1m":0,"levelMismatch":0,"crossed":0,"reverted":0,"fallback":0,"stuckLong":0,"p99cm":1,"maxCm":9}},"9":{"before":{"windows":45000,"over1m":0,"levelMismatch":335,"crossed":451,"p99cm":7,"maxCm":59},"after":{"windows":45000,"over1m":0,"levelMismatch":0,"crossed":0,"reverted":0,"fallback":0,"stuckLong":0,"p99cm":5,"maxCm":26}},"18":{"before":{"windows":45000,"over1m":55,"levelMismatch":677,"crossed":800,"p99cm":16,"maxCm":135},"after":{"windows":45000,"over1m":0,"levelMismatch":0,"crossed":0,"reverted":0,"fallback":0,"stuckLong":0,"p99cm":7,"maxCm":36}}}
+# P3D2_LAG30 {"windows":24000,"over1m":0,"levelMismatch":0,"crossed":0,"fallback":0,"stuckLong":0,"p99cm":9,"maxCm":77}
+# P3D2_OTHER_MAPS {"starsprout":{"samples":34858,"same":34858,"diff":0,"none":0},"junkyard":{"samples":35907,"same":35907,"diff":0,"none":0},"jytest":{"samples":59674,"same":59674,"diff":0,"none":0}}
+# P3D2_STATS {"calls":1240746,"rounded":1209123,"neighbor":31623,"wideNeighbor":0,"layerOnly":0,"layerRejected":14440,"reachRejected":0,"none":0}
+# Subtest: 量化結果一定和量化前同一高度層，而且是合法移動（星芽村邊緣 ±3 cm，20 萬點）
+ok 1 - 量化結果一定和量化前同一高度層，而且是合法移動（星芽村邊緣 ±3 cm，20 萬點）
+  ---
+  duration_ms: 2596.641908
+  type: 'test'
+  ...
+# Subtest: B 的 D 點：(−28.8002, 5.5972) 高度 0 → 修正前量化到高度 2，修正後留在高度 0
+ok 2 - B 的 D 點：(−28.8002, 5.5972) 高度 0 → 修正前量化到高度 2，修正後留在高度 0
+  ---
+  duration_ms: 0.159921
+  type: 'test'
+  ...
+# Subtest: 合法上下石階：四座石階往上走到高台、再走下來，修正前後伺服器結果一致，客戶端分歧 < 5 cm
+ok 3 - 合法上下石階：四座石階往上走到高台、再走下來，修正前後伺服器結果一致，客戶端分歧 < 5 cm
+  ---
+  duration_ms: 37.303091
+  type: 'test'
+  ...
+# Subtest: 星芽村邊緣，延遲 3／9／18 步：≥ 1 m 拉回 0、高度層不一致 0、量化跨層 0、不合法退回 0、不卡死
+ok 4 - 星芽村邊緣，延遲 3／9／18 步：≥ 1 m 拉回 0、高度層不一致 0、量化跨層 0、不合法退回 0、不卡死
+  ---
+  duration_ms: 33840.662596
+  type: 'test'
+  ...
+# Subtest: 延遲 30 步（約 0.5 秒）：跨層 0（只記錄拉回量）
+ok 5 - 延遲 30 步（約 0.5 秒）：跨層 0（只記錄拉回量）
+  ---
+  duration_ms: 7745.991215
+  type: 'test'
+  ...
+# Subtest: 沒有台階規則的地圖（原野、正式垃圾場、測試垃圾場）：量化結果與修正前完全相同
+ok 6 - 沒有台階規則的地圖（原野、正式垃圾場、測試垃圾場）：量化結果與修正前完全相同
+  ---
+  duration_ms: 8409.33762
+  type: 'test'
+  ...
+# Subtest: quantizeStats 有計數（/metrics 用）
+ok 7 - quantizeStats 有計數（/metrics 用）
+  ---
+  duration_ms: 0.250387
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52806.408795
