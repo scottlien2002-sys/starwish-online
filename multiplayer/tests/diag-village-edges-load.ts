@@ -7,10 +7,10 @@
  *
  * 用法：node tests/diag-village-edges-load.ts [秒數=600] [人數=20] [輸出 JSON]
  *   MP_SERVER_DIR=<另一個版本的 multiplayer 目錄> 可以用舊伺服器跑同一個測試（修正前對照）
+ *   EDGE_CLIENT=<另一個版本的 NetClient.ts> 可以用舊前端（相容性）
  */
 import { spawn } from "node:child_process";
 import { writeFileSync } from "node:fs";
-import { NetClient } from "../client/NetClient.ts";
 import { getMap } from "../shared/maps.ts";
 import { PLATFORM, STAIRS, STAIR_FROM, MAX_STEP } from "../../src/maps/village/layout.ts";
 
@@ -22,6 +22,8 @@ const SRV_DIR = process.env.MP_SERVER_DIR ?? new URL("..", import.meta.url).path
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const DEG = Math.PI / 180;
 const vm = getMap("village");
+/** EDGE_CLIENT=<另一個版本的 NetClient.ts> 可以用舊前端跑同一個測試（相容性） */
+const { NetClient } = (await import(process.env.EDGE_CLIENT ?? "../client/NetClient.ts")) as typeof import("../client/NetClient.ts");
 
 const srv = spawn(process.execPath, ["server/main.ts"], { cwd: SRV_DIR, env: { ...process.env, PORT: String(PORT), HOST: "127.0.0.1", MP_REALM: "test", DATABASE_URL: "", MP_MAX_PER_ROOM: "40" }, stdio: ["ignore", "pipe", "pipe"] });
 let srvLog = "";
@@ -47,7 +49,7 @@ function edgeTarget(): { x: number; z: number; tangent: number } {
   return { x: Math.sin(st * DEG) * r + Math.cos(st * DEG) * side, z: Math.cos(st * DEG) * r - Math.sin(st * DEG) * side, tangent: side === 0 ? st : st + 180 * Math.round(Math.random()) };
 }
 
-interface Bot { c: NetClient; lag: number; lowFps: boolean; mode: "seek" | "slide" | "wander"; target: { x: number; z: number; tangent: number }; dir: { x: number; z: number }; until: number; seen: number; lastUpdate: number }
+interface Bot { c: InstanceType<typeof NetClient>; lag: number; lowFps: boolean; mode: "seek" | "slide" | "wander"; target: { x: number; z: number; tangent: number }; dir: { x: number; z: number }; until: number; seen: number; lastUpdate: number }
 const bots: Bot[] = [];
 for (let i = 0; i < N; i++) {
   const lag = i % 4 === 0 ? 0 : i % 4 === 1 || i % 4 === 2 ? 120 : 200;
@@ -68,7 +70,7 @@ while (performance.now() - t0 < SEC * 1000) {
     if (b.lowFps && now - b.lastUpdate < 100) continue; // 10 FPS
     const dt = (now - b.lastUpdate) / 1000;
     b.lastUpdate = now;
-    const c = b.c as unknown as { local: { x: number; z: number }; server: { x: number; z: number }; correctionLog: { cm: number; pred: [number, number]; server: [number, number]; pending: number; at: number }[] } & NetClient;
+    const c = b.c as unknown as { local: { x: number; z: number }; server: { x: number; z: number }; correctionLog: { cm: number; pred: [number, number]; server: [number, number]; pending: number; at: number }[] } & InstanceType<typeof NetClient>;
     const p = c.local;
     if (ts >= b.until) {
       const r = Math.random();
