@@ -232,6 +232,20 @@ jobs:
             map: starsprout
             players: "20"
             seconds: "1800"
+          # Stage 8.8-P3-D2 驗證專用（D）：同一個 commit 原野 20 人 30 分鐘再跑兩輪（共 3 輪），以及星芽村高台／石階邊緣 20 人 10 分鐘。
+          # A 整合時可略過這三列（各部門既有的穩定性流程不受影響）。
+          - id: field20x30b
+            map: starsprout
+            players: "20"
+            seconds: "1800"
+          - id: field20x30c
+            map: starsprout
+            players: "20"
+            seconds: "1800"
+          - id: villageedges20x10
+            map: village
+            players: "20"
+            seconds: "600"
     defaults:
       run:
         working-directory: multiplayer
@@ -251,6 +265,12 @@ jobs:
           mkdir -p reports
           # 診斷：不合格時也保留 JSON（以前 cp 在失敗後不執行，結果分支只剩文字摘要）
           rc=0
+          if [ "${{ matrix.id }}" = "villageedges20x10" ]; then
+            # P3-D2：星芽村高台／石階邊緣多人測試。判定：≥ 1 m 校正 0 筆、全部在線（失敗樣本保留在 JSON）
+            node tests/diag-village-edges-load.ts ${{ matrix.seconds }} ${{ matrix.players }} reports/village-edges.json | tee reports/stability-${{ matrix.id }}.txt || rc=$?
+            node -e 'const s=require("./reports/village-edges.json").summary; console.log(JSON.stringify(s)); if (s.over1m !== 0 || s.online !== s.bots) process.exit(1)' || rc=1
+            exit $rc
+          fi
           node tests/load-stage85.ts ${{ matrix.seconds }} ${{ matrix.players }} | tee reports/stability-${{ matrix.id }}.txt || rc=$?
           cp test-results/load85-${{ matrix.id }}.json test-results/load85-${{ matrix.id }}.md reports/ || true
           exit $rc
