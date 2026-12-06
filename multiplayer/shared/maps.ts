@@ -5,7 +5,7 @@
  *   星芽原野：terrain.ts 的 StarsproutTerrain / resolveMove，碰撞＝MAP_COLLIDERS＋道具＋植被（HQ 與 Lite 碰撞完全相同，已檢查）
  *   傳送陣：worldPortals.ts（村莊南門 ↔ 原野營地）
  */
-import { moveVillage, standable, RESPAWN_SLOTS, groundHeight } from "../../src/maps/village/layout.ts";
+import { moveVillage, standable, RESPAWN_SLOTS, groundHeight, MAX_STEP } from "../../src/maps/village/layout.ts";
 import { FieldTerrainQuery } from "../../src/game/fieldTerrainQuery.ts";
 import { StarsproutTerrain, resolveMove, pushOutOfColliders, type Collider } from "../../src/maps/starsprout/terrain.ts";
 import { MAP_COLLIDERS, PLAYER_RADIUS } from "../../src/maps/starsprout/route.ts";
@@ -39,6 +39,8 @@ export interface MapAuthority {
   /** 是否為合法站立位置（伺服器稽核用） */
   legal(x: number, z: number): boolean;
   ground(x: number, z: number): number;
+  /** Stage 8.8-P3-D2：地圖的台階規則（相鄰位置可接受的最大地面高度差）。有設定時，伺服器量化不會把位置換到另一個高度層 */
+  readonly maxStep?: number;
   spawn(i: number): SpawnPoint;
   readonly portals: readonly PortalRule[];
   /** Stage 8.4：原野的地形判定（Claude A FieldTerrainQuery：擊退、技能位移不穿過岩石、溪流、邊界） */
@@ -54,6 +56,7 @@ function villageAuthority(): MapAuthority {
     resolve: (x0, z0, x1, z1) => moveVillage(x0, z0, x1, z1),
     legal: (x, z) => standable(x, z),
     ground: (x, z) => groundHeight(x, z),
+    maxStep: MAX_STEP,
     spawn: (i) => {
       const s = RESPAWN_SLOTS[((i % RESPAWN_SLOTS.length) + RESPAWN_SLOTS.length) % RESPAWN_SLOTS.length]!;
       return { x: s.x, z: s.z, yaw: s.yaw };

@@ -5,6 +5,7 @@
  * - 斷線保留角色 30 秒，期間內用憑證重新連線直接接回並完整重新同步
  * - 同一角色只允許一個連線（新連線登入時踢掉舊連線）
  */
+import { quantizeStats } from "../shared/sim.ts";
 import { createServer as createHttp, type IncomingMessage, type ServerResponse, type Server } from "node:http";
 import { createServer as createHttps } from "node:https";
 import { readFileSync, existsSync } from "node:fs";
@@ -307,6 +308,8 @@ export class GameServer {
       process: { cpuPct, rssMB: Math.round(mem.rss / 1048576), heapUsedMB: Math.round(mem.heapUsed / 1048576), externalMB: Math.round(mem.external / 1048576) },
       auth: { ...this.auth.stats, allowGuest: this.opts.allowGuest !== false },
       trades: { ...this.trades.stats },
+      // Stage 8.8-P3-D2：伺服器位置量化（同高度層＋合法移動）的統計；none＝找不到格點、退回 tick 開始位置
+      quantize: { ...quantizeStats },
       uptimeS: Math.round((Date.now() - this.startedAt) / 1000),
       build: this.build,
       proto: PROTOCOL_VERSION,
