@@ -1,11 +1,11 @@
 # 變更紀錄
 
-## Stage 9.2c 死亡懲罰（2026-12-22，`6804ce6`，分支 `auto/stage9`；CI 尚未跑）
+## Stage 9.2c 死亡懲罰（2026-12-22，`6804ce6`；`integration/stage9-economy` CI 進行中）
 - Lv.5 以上倒地損失「升級所需經驗」的 5%；不降級、不扣金幣；Lv.1～4 與滿級免除。
 - 單機倒地當下結算一次並顯示提示；多人由伺服器結算一次，`down` 事件帶損失值（舊前端忽略新欄位）。
 - 測試：`tests/unit/stage92-death-penalty.test.ts`（7 項）、`multiplayer/tests/combat.test.ts` 新增 1 項（伺服器）。
 
-## Stage 9.2b 金幣掉落（2026-12-22，`6a19e90`，分支 `auto/stage9`；CI 尚未跑）
+## Stage 9.2b 金幣掉落（2026-12-22，`6a19e90`；`integration/stage9-economy` CI 進行中）
 - M001～M014 金幣掉落表（`economy.json`）；單機與伺服器共用 `rollGold`。
 - 垃圾場改為「只掉金幣」（原本不掉落）；單機與伺服器一致。jytest 測試場景維持不掉落。
 - 錢包帳本記錄金幣來源的怪物（原本一律寫星露啵啵）。
