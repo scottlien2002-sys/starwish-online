@@ -1,0 +1,1 @@
+var e=`activeDelayIndices`;function t(t,n){var r;((r=t._getGlobalContextVariable(e,null))||(r=new Set,t._setGlobalContextVariable(e,r)),r).add(n)}function n(t,n){t._getGlobalContextVariable(e,null)?.delete(n)}function r(t,n){return t._getGlobalContextVariable(e,null)?.has(n)??!1}export{t as n,n as r,r as t};

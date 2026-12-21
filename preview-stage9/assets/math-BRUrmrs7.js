@@ -1,0 +1,1 @@
+var e=(e,t,n)=>e<t?t:e>n?n:e,t=(e,t)=>1-Math.exp(-e*t);function n(e,t){let n=(t-e)%(Math.PI*2);return n>Math.PI&&(n-=Math.PI*2),n<=-Math.PI&&(n+=Math.PI*2),n}export{e as n,t as r,n as t};
