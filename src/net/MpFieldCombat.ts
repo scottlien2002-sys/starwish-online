@@ -564,6 +564,8 @@ export class MpFieldCombat {
         return;
       }
       case "down":
+        // Stage 9.2c：死亡懲罰由伺服器結算，這裡只顯示
+        if (e.p === this.client.pid && (e.xl ?? 0) > 0) this.host.toast(`倒地：損失 ${e.xl} 經驗（Lv.5 以上，升級所需的 5%；不會降級）`, 2600);
         return;
       case "bcancel":
         // Stage 8.7：Boss 施放取消 → C 的 BossCastSync 0.18 秒淡出（A 的整合程式處理）

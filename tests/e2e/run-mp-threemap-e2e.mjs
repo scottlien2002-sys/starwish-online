@@ -377,7 +377,7 @@ try {
   await sleep(1500);
   a = await st(A);
   check("村莊顯示伺服器的魔力（D Final R1：村莊也送 mp／maxMp）", a.self.maxMp > 0 && a.self.mp >= 0, { mp: a.self.mp, maxMp: a.self.maxMp });
-  check("垃圾場倒地 → 伺服器送回星芽村（滿血；等級、經驗、金幣不變，死亡沒有懲罰）", a.map === "village" && a.self.hp === a.self.maxHp && a.self.level === pre.level && a.self.exp === pre.exp && a.self.gold === pre.gold, { naturalDown, pre, now: a.self });
+  check("垃圾場倒地 → 伺服器送回星芽村（滿血；等級、經驗、金幣不變——Stage 9.2c：低於 Lv.5 沒有死亡懲罰）", a.map === "village" && a.self.hp === a.self.maxHp && a.self.level === pre.level && a.self.exp === pre.exp && a.self.gold === pre.gold, { naturalDown, pre, now: a.self });
   await A.page.reload({ waitUntil: "load" });
   await waitVillage(A);
   check("村莊重新整理：仍在村莊", (await st(A)).map === "village");

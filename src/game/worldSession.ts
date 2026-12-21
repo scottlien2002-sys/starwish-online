@@ -16,7 +16,7 @@ import { createServerGuildService } from "../economy/serverGuildService.ts";
 import type { GuildMarketService } from "../maps/village/guildMarket.ts";
 import { credit } from "../economy/wallet.ts";
 import { claimLoot } from "../core/gameSave.ts";
-import { expToNext, gainExp } from "../core/progression.ts";
+import { applyDeathPenalty, expToNext, gainExp } from "../core/progression.ts";
 
 export type ConfigMode = "test" | "official";
 
@@ -139,6 +139,13 @@ export class WorldSession {
     const ups = gainExp(this.save.character, amount);
     this.persistSoon();
     return ups;
+  }
+
+  /** Stage 9.2c：單機倒地時的死亡懲罰（Lv.5 以上損失 5% 升級經驗，不降級）。回傳損失的經驗 */
+  applyDeathPenalty(): number {
+    const lost = applyDeathPenalty(this.save.character);
+    if (lost > 0) this.persistSoon();
+    return lost;
   }
 
   /** 撿起金幣：同一個掉落物 uid 只會入帳一次（重複領取 → false） */

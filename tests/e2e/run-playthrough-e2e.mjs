@@ -379,7 +379,7 @@ for (const name of browsers) {
     vi = await V(() => window.__starwishWorld.info());
     run.results.respawn = { death, f3, pos: vi.pos, deaths: vi.deaths, map: vi.map, level: vi.level, exp: vi.exp, gold: vi.gold, name: vi.name };
     check("垃圾場戰死 → 星芽村星願之泉復活（死亡次數 +1）", f3 && death.seen && vi.map === "village" && vi.deaths === beforeDeath.deaths + 1 && Math.hypot(vi.pos[0], vi.pos[2]) < 20, run.results.respawn);
-    check("復活後：名稱、外觀、等級、經驗、金幣、背包保留（死亡沒有額外懲罰規則）", vi.name === "小星" && vi.appearance?.hairColor === "#e08bb5" && vi.level === beforeDeath.level && vi.exp === beforeDeath.exp && vi.gold === beforeDeath.gold && vi.bag.length === beforeDeath.bag, { vi: { level: vi.level, exp: vi.exp, gold: vi.gold, bag: vi.bag.length }, before: { level: beforeDeath.level, exp: beforeDeath.exp, gold: beforeDeath.gold, bag: beforeDeath.bag } });
+    check("復活後：名稱、外觀、等級、經驗、金幣、背包保留（Stage 9.2c：這個角色低於 Lv.5，新手保護沒有死亡懲罰）", vi.name === "小星" && vi.appearance?.hairColor === "#e08bb5" && vi.level === beforeDeath.level && vi.exp === beforeDeath.exp && vi.gold === beforeDeath.gold && vi.bag.length === beforeDeath.bag, { vi: { level: vi.level, exp: vi.exp, gold: vi.gold, bag: vi.bag.length }, before: { level: beforeDeath.level, exp: beforeDeath.exp, gold: beforeDeath.gold, bag: beforeDeath.bag } });
     // Stage 8.8-P3：死亡回村可以獨立量測（效能報告標記「倒地回村」，有載入時間與階段）
     const ph = await V(() => window.__starwishWorld.diag?.()?.phases ?? null).catch(() => null);
     if (ph !== null) {

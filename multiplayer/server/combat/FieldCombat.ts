@@ -18,7 +18,7 @@ import { FIELD_TEST, baseStatsForLevel, combatTuningFromStats, zoneSpawnPoints }
 import { separate } from "../../../src/game/previewCombat.ts";
 import { clampAttackSpeed } from "../../../src/core/rules.ts";
 import { ANIM_TIMING, attackPlaybackRate } from "../../../src/actors/animTiming.ts";
-import { expToNext, gainExp, levelStats } from "../../../src/core/progression.ts";
+import { applyDeathPenalty, expToNext, gainExp, levelStats } from "../../../src/core/progression.ts";
 import { rollDrops } from "../../../src/pets/petSystem.ts";
 import { rollGold } from "../../../src/economy/economyConfig.ts";
 import { createRng, type Rng } from "../../../src/core/rng.ts";
@@ -1119,13 +1119,22 @@ export class FieldCombat {
 
   /** 生命歸零 → 倒地（怪物攻擊、Boss 技能、E2E 掛鉤共用同一段） */
   private markDown(p: ServerPlayer, nowS: number): void {
+    const wasDown = p.down;
     p.down = true;
     p.cs.downAt = nowS;
     p.queue.length = 0;
     p.state.speed = 0;
     p.disp = null;
     this.counters.playersDowned++;
-    this.emit({ k: "down", p: p.pid });
+    // Stage 9.2c：死亡懲罰（伺服器權威；每次倒地只結算一次——已經倒地時再被標記倒地（E2E 掛鉤重送）不重複扣）。Lv.5 以上損失 5% 升級經驗、不降級、不扣金幣
+    const prog = { level: p.cs.level, exp: p.cs.exp };
+    const lost = wasDown ? 0 : applyDeathPenalty(prog);
+    if (lost > 0) {
+      p.cs.exp = prog.exp;
+      p.cs.progressDirty = true;
+      p.cs.statsDirty = true;
+    }
+    this.emit({ k: "down", p: p.pid, ...(lost > 0 ? { xl: lost } : {}) });
     for (const mm of this.monsters) mm.threat.delete(p.pid);
   }
 

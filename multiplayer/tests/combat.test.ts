@@ -643,3 +643,57 @@ test("擊退（Claude A Stage 7.4 規則，由伺服器決定）：第 1 下約 
     await srv.stop();
   }
 });
+
+test("Stage 9.2c 死亡懲罰（伺服器權威）：Lv.5 以上倒地損失 5% 升級經驗、不降級、不扣金幣、只結算一次；Lv.1～4 免除；down 事件帶 xl；回村後維持", async () => {
+  const srv = await startServer();
+  const a = new CombatBot(srv, "dpHigh");
+  const b = new CombatBot(srv, "dpLow");
+  try {
+    await a.online();
+    await b.online();
+    const cb = room(srv, a).combat!;
+    const hitPlayer = (cb as unknown as { damagePlayer: (m: unknown, p: unknown, base: number, blocked: boolean, nowS: number) => number }).damagePlayer.bind(cb);
+    const mon = cb.monster(1)!;
+    // A：Lv.10、經驗 600（升級需要 1250 → 5%＝62）
+    const pa = sp(srv, a);
+    pa.cs.level = 10;
+    pa.cs.exp = 600;
+    pa.cs.progressDirty = true; // 測試前提：把 Lv.10／600 當成已存檔的進度
+    const saved0 = srv.stats.progressSaved;
+    await untilT(() => srv.stats.progressSaved > saved0, 3000, "progress saved (Lv.10)").catch(() => {});
+    const goldA = pa.cs.gold;
+    const saved1 = srv.stats.progressSaved;
+    hitPlayer(mon, pa, 1e9, false, room(srv, a).clock);
+    assert.equal(pa.down, true, "A 倒地");
+    assert.deepEqual([pa.cs.level, pa.cs.exp, pa.cs.gold], [10, 538, goldA], "Lv.10：經驗 600 → 538，等級、金幣不變");
+    // 倒地中再受到傷害、E2E 掛鉤重送：不重複扣
+    hitPlayer(mon, pa, 1e9, false, room(srv, a).clock);
+    cb.forceDown(pa, room(srv, a).clock);
+    assert.equal(pa.cs.exp, 538, "同一次倒地只結算一次");
+    await untilT(() => a.ev.some((e) => e.k === "down" && e.p === a.c.pid), 2000, "A down event");
+    const downA = a.ev.filter((e): e is Extract<CombatEvent, { k: "down" }> => e.k === "down" && e.p === a.c.pid);
+    assert.equal(downA[0]!.xl, 62, "down 事件帶損失的經驗");
+    assert.ok(downA.slice(1).every((e) => !e.xl), "重送的倒地事件沒有再帶損失");
+    await untilT(() => a.c.self?.exp === 538 && a.c.self?.level === 10, 2000, "A 的前端看到伺服器的經驗");
+    // B：Lv.4（新手保護）→ 不損失
+    const pb = sp(srv, b);
+    pb.cs.level = 4;
+    pb.cs.exp = 100;
+    hitPlayer(mon, pb, 1e9, false, room(srv, b).clock);
+    assert.equal(pb.down, true, "B 倒地");
+    assert.deepEqual([pb.cs.level, pb.cs.exp], [4, 100], "Lv.4 免除");
+    await untilT(() => a.ev.some((e) => e.k === "down" && e.p === b.c.pid), 2000, "B down event");
+    assert.equal(a.ev.find((e): e is Extract<CombatEvent, { k: "down" }> => e.k === "down" && e.p === b.c.pid)!.xl, undefined, "沒有損失就不帶 xl");
+    // 回村：經驗維持扣過的值（不補回、不再扣）
+    await untilT(() => srv.stats.progressSaved > saved1, 3000, "progress saved (after penalty)").catch(() => {});
+    const r = await cmd(a, "respawn");
+    assert.equal(r.ok, true, `respawn ${r.err}`);
+    await sleep(300);
+    assert.deepEqual([sp(srv, a).cs.level, sp(srv, a).cs.exp, sp(srv, a).cs.gold], [10, 538, goldA], "回村後等級、經驗、金幣");
+    results.deathPenalty = { lv10: { before: 600, after: 538, xl: downA[0]!.xl }, lv4: { before: 100, after: pb.cs.exp }, downEventsA: downA.length };
+  } finally {
+    a.stop();
+    b.stop();
+    await srv.stop();
+  }
+});

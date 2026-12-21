@@ -223,7 +223,8 @@ type CombatEventBody =
   | { k: "lgone"; u: string; by: number }
   /** sm／sl（Stage 8.7R）：經驗來源（怪物、第幾條命）——同一位玩家同一個 sm＋sl 只會拿一次 */
   | { k: "exp"; p: number; n: number; lv: number; sm?: number; sl?: number }
-  | { k: "down"; p: number };
+  /** xl（Stage 9.2c）：這次倒地損失的經驗（死亡懲罰；0 或沒有＝沒有損失。舊前端忽略這個欄位） */
+  | { k: "down"; p: number; xl?: number };
 export interface MapChangeMsg {
   t: "map";
   map: MapId;

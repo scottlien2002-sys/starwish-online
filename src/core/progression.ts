@@ -51,6 +51,23 @@ export function gainExp(p: Progress, amount: number): number {
   return ups;
 }
 
+/**
+ * Stage 9.2c 死亡懲罰（製作端設計；理由見 docs/autonomous/GAME_DESIGN_DOCUMENT.md §死亡懲罰）：
+ *   倒地時損失「目前等級升級所需經驗」的 5%（無條件捨去，至少 1）；經驗最低扣到 0，**不會降級**；不扣金幣、不掉道具。
+ *   Lv.1～4（新手保護）與滿級（沒有經驗條）免除。單機與多人伺服器共用這個函式。
+ */
+export const DEATH_PENALTY = Object.freeze({ expLossRate: 0.05, exemptBelowLevel: 5 });
+
+/** 套用死亡懲罰（直接修改 p.exp）。回傳實際損失的經驗（免除或沒有經驗可扣 → 0） */
+export function applyDeathPenalty(p: Progress): number {
+  const lv = Math.max(1, Math.floor(Number(p.level)) || 1);
+  if (lv < DEATH_PENALTY.exemptBelowLevel || lv >= MAX_LEVEL) return 0;
+  const cur = Math.max(0, Math.floor(Number(p.exp)) || 0);
+  const loss = Math.min(cur, Math.max(1, Math.floor(expToNext(lv) * DEATH_PENALTY.expLossRate)));
+  p.exp = cur - loss;
+  return loss;
+}
+
 export function sanitizeProgress(level: unknown, exp: unknown): Progress {
   const lv = Math.max(1, Math.min(MAX_LEVEL, Math.floor(Number(level)) || 1));
   const ex = Math.max(0, Math.floor(Number(exp)) || 0);

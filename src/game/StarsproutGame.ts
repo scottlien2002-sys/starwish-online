@@ -244,6 +244,8 @@ class StarsproutGame {
   private readonly ws: WorldSession | null;
   private wpanel: WorldPanel | null = null;
   private downAt: number | null = null;
+  /** Stage 9.2c：這次進入原野後因倒地損失的經驗（測試用） */
+  private expLostOnDeath = 0;
   /** Stage 8.2：多人模式的伺服器權威戰鬥（單機為 null） */
   private mpField: MpFieldCombat | null = null;
   private look: AppliedLook | null = null;
@@ -1046,6 +1048,12 @@ class StarsproutGame {
       if (this.combat.isDown && this.downAt === null) {
         this.downAt = this.now;
         this.ws.mp?.act("death");
+        // Stage 9.2c：死亡懲罰（單機在這裡結算一次；多人由伺服器結算，前端只顯示）
+        if (!this.ws.mp) {
+          const lost = this.ws.applyDeathPenalty();
+          this.expLostOnDeath += lost;
+          if (lost > 0) this.hud.toast(`倒地：損失 ${lost} 經驗（Lv.5 以上，升級所需的 5%；不會降級）`, 2600);
+        }
       }
       if (this.downAt !== null && this.now - this.downAt >= 3 && !this.leaving) this.respawnInVillage();
     } else if (this.combat.update(this.now)) {
@@ -2563,6 +2571,7 @@ class StarsproutGame {
                 panel: self.wpanel?.where ?? "closed",
                 petGap: self.follower.headGap,
                 headHalfWidth: self.avatar.headHalfWidth,
+                expLostOnDeath: self.expLostOnDeath,
                 goldDropped: self.goldDropped,
                 goldPicked: self.goldPicked,
                 goldOnGround: self.lootGold.size,
