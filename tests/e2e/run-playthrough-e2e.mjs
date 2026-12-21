@@ -163,6 +163,10 @@ for (const name of browsers) {
           const gold0 = api.world.info().gold;
           const picked0 = api.info().picked;
           const kills0 = api.info().kills;
+          // Stage 9.2a（run 50870968294 webkit 第一次失敗：240 秒內只打倒 2 隻）：星露啵啵生命 60 → 240，而 CI 的 WebKit 軟體算繪讓遊戲時鐘比真實時間慢約 10 倍。
+          // 等待上限改用「遊戲時間」計算（與幀率無關）：3 隻約需 25 秒遊戲時間 → 上限 90 秒；真實時間 960 秒只用來防止卡死（原本 240 秒 × 生命 4 倍）
+          const g0 = api.info().gameTime;
+          const GAME_BUDGET = 90, WALL_CAP = 960000;
           let target = null;
           let kills = 0;
           const step = () => {
@@ -170,6 +174,7 @@ for (const name of browsers) {
             const w = api.world.info();
             if (i.hp < i.maxHp * 0.6) api.world.setHp(i.maxHp);
             kills = i.kills - kills0;
+            const gameSec = i.gameTime - g0;
             const enough = kills >= 3;
             if (!enough) {
               const m = i.monsters.find((x) => x.id === target && x.hp > 0 && x.state !== "death");
@@ -182,10 +187,11 @@ for (const name of browsers) {
                 api.press("attack");
               }
             } else if (w.loot.length) api.teleport(w.loot[0].x, w.loot[0].z);
-            const done = enough && (w.loot.length === 0 || performance.now() - t0 > 200000);
-            if (done || performance.now() - t0 > 240000) {
+            const over = gameSec > GAME_BUDGET || performance.now() - t0 > WALL_CAP;
+            const done = enough && (w.loot.length === 0 || gameSec > GAME_BUDGET - 15);
+            if (done || over) {
               const w2 = api.world.info();
-              res({ kills, picked: api.info().picked - picked0, owned: owned() - own0, gold: w2.gold - gold0, goldPicked: w2.goldPicked, lootLeft: w2.loot.length });
+              res({ kills, picked: api.info().picked - picked0, owned: owned() - own0, gold: w2.gold - gold0, goldPicked: w2.goldPicked, lootLeft: w2.loot.length, gameSec: Math.round(gameSec * 10) / 10, wallSec: Math.round((performance.now() - t0) / 1000) });
             } else setTimeout(step, 120);
           };
           api.toZone01?.();
@@ -242,13 +248,16 @@ for (const name of browsers) {
           const bag0 = owned();
           const gold0 = api.world.info().gold;
           const picked0 = api.info().picked;
+          // Stage 9.2a：等待上限改用遊戲時間（M008 生命 160 → 470；Lv.1 角色約 12 秒遊戲時間）→ 上限 90 秒；真實時間 960 秒只防卡死
+          const g0 = api.info().gameTime;
+          const GAME_BUDGET = 90, WALL_CAP = 960000;
           let target = null;
           let killedAt = null;
           const step = () => {
             const i = api.info();
             const w = api.world.info();
             if (i.hp < i.maxHp * 0.6) api.world.setHp(i.maxHp);
-            if (i.kills > kills0 && killedAt === null) killedAt = performance.now();
+            if (i.kills > kills0 && killedAt === null) killedAt = i.gameTime;
             if (killedAt === null) {
               if (!target) {
                 const s = i.monsters.filter((m) => m.kind === "junk_slime" && m.hp > 0 && m.state !== "death").sort((a, b) => Math.hypot(a.x - i.pos[0], a.z - i.pos[2]) - Math.hypot(b.x - i.pos[0], b.z - i.pos[2]));
@@ -263,8 +272,9 @@ for (const name of browsers) {
             } else if (w.loot.length) {
               api.teleport(w.loot[0].x, w.loot[0].z);
             }
-            const done = killedAt !== null && (w.loot.length === 0 || performance.now() - killedAt > 15000);
-            if (done || performance.now() - t0 > 240000) {
+            // 擊倒後撿掉落：最多再等 8 秒遊戲時間
+            const done = killedAt !== null && (w.loot.length === 0 || i.gameTime - killedAt > 8);
+            if (done || i.gameTime - g0 > GAME_BUDGET || performance.now() - t0 > WALL_CAP) {
               const w2 = api.world.info();
               res({ kills: api.info().kills - kills0, expBefore: exp0, levelBefore: lv0, expAfter: w2.exp, levelAfter: w2.level, expGained: w2.expGained, bagBefore: bag0, bagAfter: owned(), picked: api.info().picked - picked0, lootLeft: w2.loot.length, gold0, goldAfter: w2.gold, goldDrops: (w2.ledger ?? []).filter((l) => l.kind === "monsterDrop" && l.ref === "junk_slime").map((l) => l.amount) });
             } else setTimeout(step, 120);

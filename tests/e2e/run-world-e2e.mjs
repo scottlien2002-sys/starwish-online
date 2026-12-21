@@ -509,6 +509,9 @@ for (const name of browsers) {
           new Promise((res) => {
             const api = window.__starwishPlay;
             const t0 = performance.now();
+            // Stage 9.2a：怪物生命約 4 倍，CI 的 WebKit 軟體算繪讓遊戲時鐘比真實時間慢約 10 倍（同一類問題：run 50870968294 playthrough webkit）
+            // → 等待上限改用遊戲時間：2 隻約需 15 秒 → 上限 60 秒；真實時間 600 秒只防卡死（原本 150 秒 × 生命 4 倍）
+            const g0 = api.info().gameTime;
             const step = () => {
               const i = api.info();
               const w = api.world.info();
@@ -526,7 +529,7 @@ for (const name of browsers) {
                   api.press("attack");
                 } else if (loot.length) api.teleport(loot[0].x, loot[0].z);
               }
-              if ((i.kills >= 2 && w.loot.length === 0 && w.goldPicked > 0) || performance.now() - t0 > 150000) res({ kills: i.kills, picked: i.picked, w });
+              if ((i.kills >= 2 && w.loot.length === 0 && w.goldPicked > 0) || i.gameTime - g0 > 60 || performance.now() - t0 > 600000) res({ kills: i.kills, picked: i.picked, w, gameSec: Math.round((i.gameTime - g0) * 10) / 10, wallSec: Math.round((performance.now() - t0) / 1000) });
               else setTimeout(step, 120);
             };
             step();
