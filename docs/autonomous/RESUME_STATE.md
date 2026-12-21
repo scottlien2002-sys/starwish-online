@@ -22,3 +22,8 @@
 - 本機沒有 node_modules、不能安裝：只跑 `node --test tests/unit/*.test.ts`（starwish-toon-class 一項本機必失敗，需要 Babylon）與 `tsc --noEmit`（忽略找不到模組的錯）。
 - 看 CI 記錄：`gh api repos/scottlien2002-sys/starwish-online/actions/jobs/<id>/logs`；結果分支 `results/*`。
 - git 作者資訊與 commit 結尾格式照 repo 既有慣例。
+
+## 更新 2026-12-22 01:00（台北）
+- `e17df99`：洛恩鑑定視窗關閉後卡住的修正＋9.1 經驗值測試更新，已推 `auto/stage9`、`integration/stage9-growth`（CI 重跑中）、`feature/render-stage9`（CI & Deploy run 50848983518；gh-pages 備份 `backup/gh-pages-stage9-pre-2`）。
+- 下一步：確認上述 CI 與 `/preview-stage9/` 公開網址閘門 → 請使用者 iPhone 實測「洛恩 → 寵物鑑定 → 關閉 → 可以移動」→ 接 TASK_QUEUE 9.2a。
+- 排程續跑：「星願物語 自主開發續跑」每日 02:17、14:17（台北）。
