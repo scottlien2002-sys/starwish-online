@@ -23,3 +23,7 @@
   - 同一輪 mp82 migrated webkit 37/37、original chromium 37/37、mp81 三組 28/28。
   - 判斷：兩項都是時間相關的偶發項，與 9.1（等級數值）及洛恩修正沒有直接程式關聯；**未修復、列為偶發追蹤**，下一次推送再看第二筆資料。
 - 進行中：Multiplayer Stage 8／game、Stage 7.5 CombatFx、feature/render-stage9 CI & Deploy。
+
+## 2026-12-22 02:16　e17df99 CI 補充
+- **第一次失敗（保留，未重跑）**：Multiplayer Stage 8／game（run 50848931591，`results/mp85-game-50848931591`）：chromium 一組 45/46，失敗項「B 自動重連、同一角色、A 看到 B 恢復」（reconnects 1、resyncMs 0；trace：dropToOnline 3439 ms、seenBack 2226 ms、檢查當下 B 已 online 且 resyncMs 2654）。其餘 44/44、53/53、56/56、45/45 通過。
+- 同一輪這個項目共失敗 2 次（game、pages-c-migration mp82）。與追蹤表「重連可見性」同一項；trace 顯示最後有恢復，疑似檢查取樣早於重新同步完成（測試時序）或重連後第一筆狀態延遲。**未修復**；列入 TASK_QUEUE「9.1x 重連可見性根因」，不以重跑結案。
