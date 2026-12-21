@@ -14,3 +14,12 @@
   - 新增 E2E：鑑定視窗關閉後 busy＝false、panelOpen＝false。
   - 另以 moveVillage 掃描 9 個 NPC 周圍 3 m（2 cm 格、32 方向）：全方向卡死點 0 → 不是碰撞造成。
   - 待 iPhone 實機確認（CI 不代表實機）。
+
+## 2026-12-22 01:35　e17df99 CI（integration/stage9-growth）
+- 通過：Chunk retry gate、P3 compat＋login、three-map playthrough（playthrough、mp-threemap chromium／webkit、server-resume）、Multiplayer Stage 8 的 server、jy40x15、field20x30。
+- **第一次失敗（保留，未重跑）**：Multiplayer Stage 8／pages-c-migration（run 50848931591，結果分支 `results/mp85-pages-50848931591`）：舊公開前端 preview-mp82 migrated × chromium 35/37：
+  1. 「怪物重生同步 < 0.5 m」：A、B 兩端同一隻怪相差約 0.85 m（狀態 move、取樣時間不同步）。
+  2. 「B 自動重連、A 看到 B 恢復」：reconnects 1、resyncMs 0（與問題追蹤表既有的「重連可見性」同一項）。
+  - 同一輪 mp82 migrated webkit 37/37、original chromium 37/37、mp81 三組 28/28。
+  - 判斷：兩項都是時間相關的偶發項，與 9.1（等級數值）及洛恩修正沒有直接程式關聯；**未修復、列為偶發追蹤**，下一次推送再看第二筆資料。
+- 進行中：Multiplayer Stage 8／game、Stage 7.5 CombatFx、feature/render-stage9 CI & Deploy。
