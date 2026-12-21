@@ -1,13 +1,12 @@
 # 工作佇列（由上往下做；完成的移到 CHANGELOG）
 
 ## 進行中
-- [ ] **9.2 收尾**：`integration/stage9-economy`（`633e8f6`：9.2a 修正＋9.2b＋9.2c）的 CI；另外 `integration/stage9-balance`（`6fbebfa`）的 Stage 7.5 還沒跑完→ 逐項看結果 → 全部通過才部署 `/preview-stage9/`（先備份 gh-pages 到 `backup/gh-pages-stage9-pre-3`）
-  - 9.2a 已實作並跑過一次 CI：伺服器測試全過；3 個 E2E 失敗（見 QA_REPORT 2026-12-22 03:40 C 節）
-  - 9.2b（金幣表、垃圾場掉金幣）、9.2c（死亡懲罰）已實作，只有本機單元測試結果
+- [ ] **9.2 部署確認**：`633e8f6` 已推 `feature/render-stage9`（CI & Deploy run 50913703097）。確認公開網址閘門與整個工作流程的結果；通過後 9.2 結案（實機未驗收）
 
 ## 下一批
-- [ ] 9.2x-1 mp-threemap 重複登入逾時：看新加的 `dupLoginTimeout` 診斷，確認是不是「舊分頁因倒地重新載入」搶回連線；是的話判斷要修伺服器（rg 規則）還是修測試流程
-- [ ] 9.2x-2 P3 compat 村莊高台邊緣卡住（fe-new × srv-new，WebKit）：用 `multiplayer/tests/diag-village-walk.ts` 從 (13.6, 23.1) 往南門重現；屬於追蹤表 B-5
+- [ ] 9.2x-1 mp-threemap 重複登入逾時（WebKit，1 次，第二次 CI 沒重現）：下次出現時看 `samples.dupLoginTimeout`；根因未定
+- [ ] 9.2x-2 斜向高台邊緣「兩個方向都被擋就不動」（`tests/diag/village-walker-trap.ts` 可重現）：(a) 測試的走法加繞行點；(b) 評估讓 `resolveVillageMove` 沿斜邊滑動——這會同時改前端與伺服器的移動結果，要兩邊一致並重新部署 Render，先寫方案
+- [ ] 9.2x-3 mp-threemap「合作打倒 M008」仍是未驗證（Lv.11 也被打倒）：記錄合作期間兩人的生命、周圍怪物數、每秒受到的傷害，確認是 CI 前端太慢還是怪物聚集太多，再決定怎麼驗證
 - [ ] 9.3 藥水＋NPC 商店（伺服器權威：扣款與給物原子操作、重複請求保護）；價格以 GDD §金幣的收入為基準（Lv.10 每分鐘約 80 金幣）
 - [ ] 9.4 裝備系統（含垃圾場道具掉落表）
 - [ ] 9.5 技能與 MP（單機）

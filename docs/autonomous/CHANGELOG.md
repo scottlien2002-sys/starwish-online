@@ -1,11 +1,17 @@
 # 變更紀錄
 
-## Stage 9.2c 死亡懲罰（2026-12-22，`6804ce6`；`integration/stage9-economy` CI 進行中）
+## Stage 9.2 測試與工具（2026-12-22，`3a1f771`、`633e8f6`）
+- 伺服器 E2E 掛鉤 `dev_level`（只有 `MP_E2E_HOOKS=1` 且測試資料區有效；正式設定回 `unknown_cmd`）。
+- 單機 E2E 的打怪等待上限改用遊戲時間（CI 的 WebKit 遊戲時鐘比真實時間慢約 9 倍）。
+- 三地圖多人 E2E：重複登入逾時的診斷資料、死亡懲罰檢查。
+- 診斷工具 `tests/diag/village-walker-trap.ts`（斜向高台邊緣卡住的純邏輯重現）。
+
+## Stage 9.2c 死亡懲罰（2026-12-22，`6804ce6`；CI 通過於 `633e8f6`）
 - Lv.5 以上倒地損失「升級所需經驗」的 5%；不降級、不扣金幣；Lv.1～4 與滿級免除。
 - 單機倒地當下結算一次並顯示提示；多人由伺服器結算一次，`down` 事件帶損失值（舊前端忽略新欄位）。
 - 測試：`tests/unit/stage92-death-penalty.test.ts`（7 項）、`multiplayer/tests/combat.test.ts` 新增 1 項（伺服器）。
 
-## Stage 9.2b 金幣掉落（2026-12-22，`6a19e90`；`integration/stage9-economy` CI 進行中）
+## Stage 9.2b 金幣掉落（2026-12-22，`6a19e90`；CI 通過於 `633e8f6`）
 - M001～M014 金幣掉落表（`economy.json`）；單機與伺服器共用 `rollGold`。
 - 垃圾場改為「只掉金幣」（原本不掉落）；單機與伺服器一致。jytest 測試場景維持不掉落。
 - 錢包帳本記錄金幣來源的怪物（原本一律寫星露啵啵）。
