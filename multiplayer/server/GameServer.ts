@@ -21,7 +21,7 @@ import { elementRulesOf } from "./combat/elements.ts";
 import { buildInfo } from "./build.ts";
 import { loadOfficialJunkyard, B_JUNKYARD_HASHES, type OfficialJunkyard } from "./junkyard/officialMap.ts";
 import { FieldCombat, applyLevelStats } from "./combat/FieldCombat.ts";
-import { sanitizeProgress } from "../../src/core/progression.ts";
+import { MAX_LEVEL, sanitizeProgress } from "../../src/core/progression.ts";
 import { AuthService } from "./auth/AuthService.ts";
 import { COMBAT_TEST_RULES, STARTER_KIT_TEST, TRADE_TEST, WEAPON_ITEMS_TEST } from "./combat/rules.ts";
 import { TradeBook, parseSide, type TradeOffer } from "./trade.ts";
@@ -481,6 +481,20 @@ export class GameServer {
             live.room.combat.forceDown(p, live.room.clock);
             this.stats.e2eForcedDowns++;
             return { ok: true };
+          }
+          // Stage 9.2：E2E 測試掛鉤（同樣只有 MP_E2E_HOOKS=1 且資料區是 test）：把自己的等級設成指定值（經驗歸 0、生命與魔力依等級回滿），
+          // 讓 E2E 用符合地圖等級的角色測垃圾場（Lv.11～20；Lv.1 角色會被打倒，合作經驗一直無法驗證）
+          if (m.k === "dev_level") {
+            if (!this.opts.e2eHooks || this.store.realm !== "test") return { ok: false, err: "unknown_cmd" };
+            const lv = Math.floor(Number((m.p as { lv?: unknown } | null | undefined)?.lv));
+            if (!(lv >= 1 && lv <= MAX_LEVEL)) return { ok: false, err: "bad_level" };
+            if (p.down) return { ok: false, err: "down" };
+            p.cs.level = lv;
+            p.cs.exp = 0;
+            applyLevelStats(p.cs, true);
+            p.cs.progressDirty = true;
+            p.cs.statsDirty = true;
+            return { ok: true, data: { level: lv, maxHp: p.cs.maxHp } };
           }
           if (m.k === "appearance") return this.changeAppearance(p, live, m.p);
           if (m.k === "atk" || m.k === "sk") return this.combatCmd(p, live, m.k, m.p);

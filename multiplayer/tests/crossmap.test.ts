@@ -489,6 +489,10 @@ test("Stage 8.8 E2E 倒地掛鉤：沒有 MP_E2E_HOOKS 時無效；開啟時立�
     const r = await cmd(a, "dev_down");
     assert.deepEqual([r.ok, r.err], [false, "unknown_cmd"], "正式設定沒有這個指令");
     assert.equal(sp(off, a).down, false);
+    // Stage 9.2：等級掛鉤也一樣，正式設定無效（等級不變）
+    const rl = await cmd(a, "dev_level", { lv: 11 });
+    assert.deepEqual([rl.ok, rl.err], [false, "unknown_cmd"], "正式設定沒有 dev_level");
+    assert.equal(sp(off, a).cs.level, 1);
   } finally {
     a.stop();
     await off.stop();
@@ -497,6 +501,12 @@ test("Stage 8.8 E2E 倒地掛鉤：沒有 MP_E2E_HOOKS 時無效；開啟時立�
   const b = new MBot(on, "掛鉤開", { devMap: "starsprout" });
   try {
     await b.online();
+    // Stage 9.2：等級掛鉤（E2E 用符合地圖等級的角色）：等級、生命上限依成長表；超出範圍被拒絕
+    for (const bad of [0, 21, "x"]) assert.equal((await cmd(b, "dev_level", { lv: bad })).err, "bad_level", `dev_level ${bad}`);
+    const rl = await cmd(b, "dev_level", { lv: 11 });
+    assert.equal(rl.ok, true, `dev_level ${rl.err}`);
+    assert.deepEqual([sp(on, b).cs.level, sp(on, b).cs.exp, sp(on, b).cs.maxHp, sp(on, b).cs.hp], [11, 0, 300, 300], "Lv.11：生命 300、回滿、經驗 0");
+    await untilT(() => b.c.self?.level === 11 && b.c.self?.maxHp === 300, 2000, "client sees Lv.11");
     const r = await cmd(b, "dev_down");
     assert.equal(r.ok, true, `dev_down ${r.err}`);
     assert.equal(sp(on, b).down, true);

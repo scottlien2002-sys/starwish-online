@@ -227,6 +227,21 @@ try {
   check("重新整理（重新登入同一個角色）：回到垃圾場原位置，資料不變", b.map === "junkyard" && near(b, bPos, 1.5) && b.self.level === bPos.self.level && b.self.exp === bPos.self.exp && b.self.gold === bPos.self.gold, { before: [bPos.x, bPos.z], after: [b.x, b.z] });
 
   // ---------- 2. 合作打 M008 ----------
+  // Stage 9.2：垃圾場是 Lv.11～20 的地圖（9.2a 平衡後 Lv.1 角色幾下就倒；平衡前也一樣常被打倒 → 合作經驗一直是「未驗證」）。
+  // 用伺服器 E2E 掛鉤 dev_level 把兩人設成 Lv.11（生命 300，伺服器依成長表計算），之後的經驗、死亡懲罰都以 Lv.11 判定
+  const lvSet = [];
+  for (const P of [A, B]) {
+    await E(P, () => window.__mpWorld.client.command("dev_level", { lv: 11 })).catch(() => null);
+    let got = null;
+    for (let k = 0; k < 40; k++) {
+      got = (await st(P))?.self ?? null;
+      if (got?.level === 11 && got.maxHp === 300) break;
+      await sleep(250);
+    }
+    lvSet.push(got ? { level: got.level, hp: got.hp, maxHp: got.maxHp, exp: got.exp } : null);
+  }
+  results.samples.lvSet = lvSet;
+  check("Stage 9.2 E2E 掛鉤：兩人設成 Lv.11（伺服器依成長表：生命 300、回滿、經驗 0）", lvSet.every((x) => x && x.level === 11 && x.maxHp === 300 && x.hp === 300 && x.exp === 0), lvSet);
   a = await st(A);
   b = await st(B);
   const exp0 = [a.self?.exp ?? 0, b.self?.exp ?? 0];
@@ -338,7 +353,7 @@ try {
   a = await stR(A);
   b = await stR(B);
   results.samples.coop = { coop, exp: [a.self?.exp, b.self?.exp], exp0, lv: [a.self?.level, b.self?.level], lv0 };
-  if (coop.why === "knocked_out") skip(`合作戰鬥中有玩家被 M008 打倒（Lv1 對 Lv11，伺服器判定；地圖 ${JSON.stringify(coop.maps)}）→ 這次合作經驗沒有驗證`);
+  if (coop.why === "knocked_out") skip(`合作戰鬥中有玩家被 M008 打倒（Lv11 對 Lv11，伺服器判定；地圖 ${JSON.stringify(coop.maps)}）→ 這次合作經驗沒有驗證`);
   else if (coop.ok) {
     const gain = (s, i) => (s.self.level === lv0[i] ? s.self.exp - exp0[i] : null);
     check("合作打倒 M008：伺服器結算，兩人各得經驗一次（+55，Stage 9.1）", gain(a, 0) === 55 && gain(b, 1) === 55, results.samples.coop);
@@ -377,7 +392,11 @@ try {
   await sleep(1500);
   a = await st(A);
   check("村莊顯示伺服器的魔力（D Final R1：村莊也送 mp／maxMp）", a.self.maxMp > 0 && a.self.mp >= 0, { mp: a.self.mp, maxMp: a.self.maxMp });
-  check("垃圾場倒地 → 伺服器送回星芽村（滿血；等級、經驗、金幣不變——Stage 9.2c：低於 Lv.5 沒有死亡懲罰）", a.map === "village" && a.self.hp === a.self.maxHp && a.self.level === pre.level && a.self.exp === pre.exp && a.self.gold === pre.gold, { naturalDown, pre, now: a.self });
+  // Stage 9.2c 死亡懲罰（伺服器結算）：Lv.5～19 倒地損失升級所需經驗的 5%（最低扣到 0）、不降級、不扣金幣。
+  // naturalDown＝合作時已經被打倒：pre 是倒地之後才取的 → 經驗應該不變；用掛鉤倒地：pre 是倒地之前 → 經驗＝pre − 懲罰
+  const penalty = pre.level >= 5 && pre.level < 20 ? Math.max(1, Math.floor(pre.expNext * 0.05)) : 0;
+  const expExpected = naturalDown ? pre.exp : pre.exp - Math.min(pre.exp, penalty);
+  check("垃圾場倒地 → 伺服器送回星芽村（滿血；等級、金幣不變；經驗依 Stage 9.2c 死亡懲罰：Lv.5 以上扣升級所需的 5%、不降級）", a.map === "village" && a.self.hp === a.self.maxHp && a.self.level === pre.level && a.self.exp === expExpected && a.self.gold === pre.gold, { naturalDown, penalty, expExpected, pre, now: a.self });
   await A.page.reload({ waitUntil: "load" });
   await waitVillage(A);
   check("村莊重新整理：仍在村莊", (await st(A)).map === "village");
@@ -395,7 +414,20 @@ try {
   await B2.page.goto(`${base.replace("&newgame=1", "")}&name=${encodeURIComponent("小願")}&g=female`, { waitUntil: "load" });
   B2ref = B2;
   // R2：B 留在垃圾場時可能在新分頁載入期間被 M008 打倒、送回村莊 → 等任一地圖就緒，再比對
-  await waitAny(B2);
+  // Stage 9.2（run 50870968294 webkit 第一次失敗：這裡等 420 秒逾時，當時沒有任何診斷資料）→ 逾時的時候記下新舊分頁與伺服器的狀態再丟出原本的錯誤
+  await waitAny(B2).catch(async (err) => {
+    const pageDiag = (P) => P.page.evaluate(() => {
+      const w = window.__starwishWorld;
+      const pl = window.__starwishPlay;
+      const c = window.__mpWorld?.client;
+      let wi = null, pi = null;
+      try { wi = w?.ready ? { map: w.map, mp: w.info().mp?.state ?? null } : null; } catch (e) { wi = { err: String(e) }; }
+      try { pi = pl?.ready ? { mp: pl.info().mp?.state ?? null, gameTime: pl.info().gameTime, down: pl.info().mp?.down ?? null } : null; } catch (e) { pi = { err: String(e) }; }
+      return { url: location.href, worldReady: w?.ready ?? null, playReady: pl?.ready ?? null, world: wi, play: pi, client: c ? { state: c.state, noReconnect: c.noReconnect, reconnects: c.stats?.reconnects, map: c.stats?.map, room: c.stats?.room, self: c.self ?? null } : null, boot: document.querySelector(".boot-status")?.textContent ?? null, bootError: !!document.querySelector(".boot-status.error"), hasToken: !!sessionStorage.getItem("starwish.mp81.token") };
+    }).catch((e) => ({ err: String(e) }));
+    results.samples.dupLoginTimeout = { newTab: await pageDiag(B2), oldTab: await pageDiag(B), server: await metrics().then((m) => ({ totals: m.totals ?? null, players: (m.players_detail ?? []).map((x) => ({ pid: x.pid, name: x.name, room: x.room, connected: x.connected })) })).catch((e) => ({ err: String(e) })) };
+    throw err;
+  });
   let oldState = null;
   for (let i = 0; i < 40; i++) {
     oldState = await E(B, () => window.__mpWorld?.client?.state ?? null).catch(() => "closed");
