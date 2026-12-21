@@ -272,7 +272,7 @@ for (const name of browsers) {
         }),
     );
     run.results.fight = fight;
-    check("垃圾場：擊敗 M008 垃圾史萊姆，得到經驗 22（D 的測試參數，單機與伺服器相同）", fight.kills >= 1 && fight.expGained === 22 * fight.kills, fight);
+    check("垃圾場：擊敗 M008 垃圾史萊姆，得到經驗 55（Stage 9.1 成長曲線，單機與伺服器相同）", fight.kills >= 1 && fight.expGained === 55 * fight.kills, fight);
     check("垃圾場掉落與多人伺服器一致：不掉落（正式掉落表未定）", fight.picked === 0 && fight.lootLeft === 0 && fight.bagAfter === fight.bagBefore, fight);
     await shot("05_junkyard_fight");
 

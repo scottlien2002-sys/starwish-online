@@ -338,6 +338,8 @@ for (const name of browsers) {
       const m2 = await V(() => window.__starwishVillage.interact());
       await page.waitForTimeout(1500);
       check("洛恩：關閉後恢復巡走", m2 && !m2.talking, m2);
+      // 2026-12-22 使用者 iPhone 回報：鑑定視窗關閉後角色卡住不能動（商人選單狀態停在 appraise → busy 一直為 true）
+      check("洛恩：鑑定視窗關閉後選單也關閉、不再鎖住移動（busy＝false）", m2 && m2.busy === false && m2.panelOpen === false && m2.appraisalOpen === false, m2);
       run.results.fpsSoftware = (await V(() => window.__starwishVillage.info())).drawCalls;
       // ---------------- Stage 6.4 功能回歸 ----------------
       // NPC 距離 LOD：站在 NPC 前 2 m → 近距模型；站到村莊另一側 → 遠距模型

@@ -56,6 +56,9 @@ export class PetMerchantPanel {
     this.busy = true;
     try {
       this.state = await petMenuStep(this.state, a, petMerchantService());
+    } catch (e) {
+      // 服務出錯時顯示訊息並保留「返回／離開」，不讓選單停在無法關閉的狀態
+      this.state = a.type === "close" ? { screen: "closed" } : { screen: "message", title: "暫時無法使用", lines: [e instanceof Error ? e.message : "請稍後再試。"], back: "root" };
     } finally {
       this.busy = false;
     }

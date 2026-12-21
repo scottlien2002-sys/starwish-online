@@ -95,6 +95,8 @@ export class VillageInteract {
     // 預覽版：星靈鑑定使用明確標示的測試資料。Stage 7 完整遊戲：接上 Claude A 寵物核心（opts.appraisal）
     connectPetAppraisalService(opts.appraisal ?? createDemoAppraisalService({ delayMs: 600 }));
     this.appraisal = new PetAppraisalWindow({ avatarUrl: opts.avatarUrl, onBack: () => void this.panel.open(), onClose: () => {
+      // 鑑定視窗關閉 → 商人選單也要回到「關閉」狀態（否則 busy 一直為 true，角色無法移動、互動按鈕不再出現）
+      this.panel.close();
       this.endTalk();
       opts.onChange?.();
     } });
@@ -282,10 +284,11 @@ export class VillageInteract {
     this.endTalk();
   }
 
-  state(): { target: string | null; talking: boolean; dialog: string; panelOpen: boolean; appraisalOpen: boolean; merchantPaused: boolean } {
+  state(): { target: string | null; busy: boolean; talking: boolean; dialog: string; panelOpen: boolean; appraisalOpen: boolean; merchantPaused: boolean } {
     const t = this.target ?? this.findTarget();
     return {
       target: t ? (t.kind === "npc" ? `npc:${t.npc.id}` : t.kind === "portal" ? `portal:${t.portal.id}` : "merchant") : null,
+      busy: this.busy,
       talking: this.talking,
       dialog: this.dlg.hidden ? "" : (this.dlg.textContent ?? ""),
       panelOpen: this.panel.isOpen,

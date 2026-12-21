@@ -341,7 +341,7 @@ try {
   if (coop.why === "knocked_out") skip(`合作戰鬥中有玩家被 M008 打倒（Lv1 對 Lv11，伺服器判定；地圖 ${JSON.stringify(coop.maps)}）→ 這次合作經驗沒有驗證`);
   else if (coop.ok) {
     const gain = (s, i) => (s.self.level === lv0[i] ? s.self.exp - exp0[i] : null);
-    check("合作打倒 M008：伺服器結算，兩人各得經驗一次（+22）", gain(a, 0) === 22 && gain(b, 1) === 22, results.samples.coop);
+    check("合作打倒 M008：伺服器結算，兩人各得經驗一次（+55，Stage 9.1）", gain(a, 0) === 55 && gain(b, 1) === 55, results.samples.coop);
   } else check("合作打倒 M008（伺服器權威）", false, coop);
 
   // ---------- 3. 技能冷卻（重新整理後由伺服器還原） ----------
