@@ -236,6 +236,25 @@ test("Stage 8.8 三地圖跨地圖（B 的傳送門、兩人同時傳送、分�
     assert.ok(sp(srv, A).cs.exp > expA0 && sp(srv, B).cs.exp > expB0);
     assert.equal(jcb.counters.duplicateKillsBlocked, 0);
     void sq;
+    // Stage 9.2b：正式垃圾場擊倒怪物掉金幣（只有金幣，不掉寵物道具；M008＝18～26，economy.json）；歸屬者撿起只入帳一次
+    await untilT(() => [...jcb.loot.values()].some((l) => l.defId === "gold"), 3000, "junkyard gold loot");
+    const jLoot = [...jcb.loot.values()];
+    assert.ok(jLoot.every((l) => l.defId === "gold"), `垃圾場只掉金幣（${jLoot.map((l) => l.defId).join(",")}）`);
+    assert.equal(jLoot.length, 1, "一隻怪物一份金幣");
+    const gl = jLoot[0]!;
+    assert.ok(Number.isInteger(gl.qty) && gl.qty >= 18 && gl.qty <= 26, `M008 金幣 ${gl.qty}（18～26）`);
+    const ownerBot = gl.ownerPid === A.c.pid ? A : B;
+    assert.ok(gl.ownerPid === A.c.pid || gl.ownerPid === B.c.pid, "歸屬＝有造成傷害的玩家");
+    const goldBeforePick = sp(srv, ownerBot).cs.gold;
+    place(srv, ownerBot, gl.x, gl.z);
+    const pk1 = await cmd(ownerBot, "pick", { u: gl.uid });
+    assert.equal(pk1.ok, true, `撿金幣 ${pk1.err}`);
+    assert.equal(sp(srv, ownerBot).cs.gold, goldBeforePick + gl.qty, "金幣入帳");
+    const pk2 = await cmd(ownerBot, "pick", { u: gl.uid });
+    assert.equal(pk2.ok, false, "同一份金幣不能撿第二次");
+    assert.equal(sp(srv, ownerBot).cs.gold, goldBeforePick + gl.qty, "沒有重複入帳");
+    assert.equal((await store.get(ownerBot.c.characterId))?.gold, goldBeforePick + gl.qty, "存檔的金幣＝伺服器記憶體");
+    results.junkyardGold = { qty: gl.qty, owner: ownerBot === A ? "A" : "B", secondPick: pk2.err };
     results.coop = { monster: "M008", expA: sp(srv, A).cs.exp - expA0, expB: sp(srv, B).cs.exp - expB0, killsSettled: jcb.counters.killsSettled };
 
     // ---- 5. 斷線重連（垃圾場）：同一位置、同一地圖；冷卻與狀態不變 ----

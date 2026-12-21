@@ -260,7 +260,7 @@ class StarsproutGame {
   private leaving = false;
   private goldDropped = 0;
   private goldPicked = 0;
-  private lootGold = new Map<number, { uid: string; gold: number }>();
+  private lootGold = new Map<number, { uid: string; gold: number; from: string }>();
   private readonly quality: QualitySettings;
   /** Stage 8.8-P2：正式遊戲畫質（唯一來源 worldQuality.ts；依地圖決定陰影剔除） */
   private readonly wq: WorldQuality;
@@ -965,7 +965,7 @@ class StarsproutGame {
     if (r.killed) this.kb.reset(i.instanceId);
     if (r.killed) {
       this.kills++;
-      // Stage 8.8 Final：垃圾場掉落與多人伺服器一致＝不掉落（伺服器 dropTableId none；正式掉落表未定）。原野照舊用測試掉落
+      // Stage 9.2b：垃圾場只掉金幣（economy.json 的金幣表；與多人伺服器一致），不掉寵物道具（垃圾場的道具掉落表還沒設計）。原野照舊用測試掉落
       const items = this.jy ? [] : this.pets.onMonsterKilled(false); // 地上掉落物：撿起時才放進背包
       if (items.length) {
         this.dropCount += items.length;
@@ -977,7 +977,7 @@ class StarsproutGame {
         gold = rollGold(this.ws.economy, i.definition.monsterId, this.rng.next());
         if (gold > 0) {
           const [d] = this.loot.spawn(["shopFeed"], i.currentPosition.x + 0.35, i.currentPosition.z - 0.35, this.now);
-          this.lootGold.set(d!.id, { uid: nextLootUid(this.ws.save), gold });
+          this.lootGold.set(d!.id, { uid: nextLootUid(this.ws.save), gold, from: i.definition.monsterId });
           this.goldDropped += gold;
           this.spawnLootMesh(d!, true);
         }
@@ -1154,7 +1154,7 @@ class StarsproutGame {
         const g = this.lootGold.get(d.id);
         if (g) {
           this.lootGold.delete(d.id);
-          if (this.ws && this.ws.pickGold(g.uid, g.gold, "star_dew_bobo")) {
+          if (this.ws && this.ws.pickGold(g.uid, g.gold, g.from)) {
             this.goldPicked += g.gold;
             names.push(`${g.gold} 金幣`);
           }

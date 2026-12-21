@@ -534,7 +534,11 @@ for (const name of browsers) {
       );
       run.results.fight = { kills: fight.kills, picked: fight.picked, goldDropped: fight.w.goldDropped, goldPicked: fight.w.goldPicked, gold: fight.w.gold, claimed: fight.w.claimed };
       const drops = fight.w.ledger.filter((l) => l.kind === "monsterDrop");
-      check("原野：擊倒怪物、掉落金幣（測試設定 3–8）並撿起入帳", fight.kills >= 2 && fight.w.goldPicked > 0 && fight.w.gold === goldBeforeField + fight.w.goldPicked && drops.every((d) => d.amount >= 3 && d.amount <= 8), run.results.fight);
+      // Stage 9.2b：金幣表擴充到 M001～M007（原本只有星露啵啵 3–8；前面技能測試打倒的其他怪物現在也會掉金幣）→ 每一筆依來源怪物的範圍檢查（economy.json）
+      const GOLD_RANGE = { star_dew_bobo: [3, 8], moss_horn_beast: [6, 11], cloud_fluff_bird: [9, 14], windfeather_fox: [12, 18], nebula_sheep: [14, 20], carrot_king: [70, 100], crown_hammer_rabbit: [300, 400] };
+      const dropOk = (d) => { const r = GOLD_RANGE[d.ref]; return !!r && d.amount >= r[0] && d.amount <= r[1]; };
+      run.results.fight.drops = drops.map((d) => [d.ref, d.amount]);
+      check("原野：擊倒怪物、掉落金幣（Stage 9.2b 金幣表，依怪物種類；星露啵啵 3–8）並撿起入帳", fight.kills >= 2 && fight.w.goldPicked > 0 && fight.w.gold === goldBeforeField + fight.w.goldPicked && drops.length > 0 && drops.every(dropOk), run.results.fight);
       const fw = fight.w;
       const cfx = (await V(() => window.__starwishPlay.info())).combatFx;
       check("Stage 7.3 戰鬥特效（Claude C VFX V2）：命中火花與傷害數字和命中同步出現", !!cfx && cfx.hitFx >= fight.kills && cfx.numbers >= cfx.hitFx && cfx.damageShown > 0, cfx);

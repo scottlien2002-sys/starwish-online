@@ -240,6 +240,7 @@ for (const name of browsers) {
             return w.bag + Object.values(w.items ?? {}).reduce((a, b) => a + (Number(b) || 0), 0);
           };
           const bag0 = owned();
+          const gold0 = api.world.info().gold;
           const picked0 = api.info().picked;
           let target = null;
           let killedAt = null;
@@ -265,7 +266,7 @@ for (const name of browsers) {
             const done = killedAt !== null && (w.loot.length === 0 || performance.now() - killedAt > 15000);
             if (done || performance.now() - t0 > 240000) {
               const w2 = api.world.info();
-              res({ kills: api.info().kills - kills0, expBefore: exp0, levelBefore: lv0, expAfter: w2.exp, levelAfter: w2.level, expGained: w2.expGained, bagBefore: bag0, bagAfter: owned(), picked: api.info().picked - picked0, lootLeft: w2.loot.length });
+              res({ kills: api.info().kills - kills0, expBefore: exp0, levelBefore: lv0, expAfter: w2.exp, levelAfter: w2.level, expGained: w2.expGained, bagBefore: bag0, bagAfter: owned(), picked: api.info().picked - picked0, lootLeft: w2.loot.length, gold0, goldAfter: w2.gold, goldDrops: (w2.ledger ?? []).filter((l) => l.kind === "monsterDrop" && l.ref === "junk_slime").map((l) => l.amount) });
             } else setTimeout(step, 120);
           };
           step();
@@ -273,7 +274,8 @@ for (const name of browsers) {
     );
     run.results.fight = fight;
     check("垃圾場：擊敗 M008 垃圾史萊姆，得到經驗 55（Stage 9.1 成長曲線，單機與伺服器相同）", fight.kills >= 1 && fight.expGained === 55 * fight.kills, fight);
-    check("垃圾場掉落與多人伺服器一致：不掉落（正式掉落表未定）", fight.picked === 0 && fight.lootLeft === 0 && fight.bagAfter === fight.bagBefore, fight);
+    // Stage 9.2b（規格變更）：垃圾場原本不掉落 → 現在只掉金幣（M008 垃圾史萊姆 18–26，economy.json；與多人伺服器一致），仍然不掉寵物道具
+    check("垃圾場掉落（Stage 9.2b）：只掉金幣（M008：18–26）並撿起入帳；不掉寵物道具（背包不變）", fight.picked === 0 && fight.lootLeft === 0 && fight.bagAfter === fight.bagBefore && fight.goldDrops.length >= 1 && fight.goldDrops.every((g) => g >= 18 && g <= 26) && fight.goldAfter - fight.gold0 === fight.goldDrops.reduce((a, b) => a + b, 0), fight);
     await shot("05_junkyard_fight");
 
     // ---------- 6. 技能冷卻（男性 n75 有技能）＋ 重新整理：垃圾場位置、等級、經驗、HP 保留 ----------

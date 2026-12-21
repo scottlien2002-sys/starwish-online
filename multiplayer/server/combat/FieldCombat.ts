@@ -107,6 +107,8 @@ export interface FieldCombatOptions {
   jyOverrides?: Readonly<Record<string, import("../junkyard/junkyardTest.ts").JyBehaviorOverride>>;
   /** Stage 8.7R3：與 jySpawns 一一對應的活動區域（地圖資料；null＝沒有限制） */
   jyAreas?: readonly ({ x: number; z: number; r: number; why: string } | null)[];
+  /** Stage 9.2b：正式垃圾場擊倒怪物掉金幣（economy.json 金幣表；不掉寵物道具，與單機一致）。jytest 測試場景不設定 → 維持不掉落 */
+  jyGoldDrops?: boolean;
 }
 
 export interface LootEntity {
@@ -250,12 +252,15 @@ export class FieldCombat {
   readonly seed: number;
   /** Stage 8.7 */
   readonly plan: "starsprout" | "junkyard_test";
+  /** Stage 9.2b：正式垃圾場掉金幣 */
+  readonly jyGoldDrops: boolean;
   readonly elements: ElementRules;
   readonly boss = new BossDirector();
 
   constructor(host: CombatHost, store: CharacterStore, seed: number = Date.now() >>> 0, opts: FieldCombatOptions = {}) {
     this.seed = seed;
     this.plan = opts.plan ?? "starsprout";
+    this.jyGoldDrops = opts.jyGoldDrops === true;
     this.elements = opts.elements ?? NEUTRAL_ELEMENT_RULES;
     this.host = host;
     this.store = store;
@@ -925,12 +930,13 @@ export class FieldCombat {
     for (const [pid, d] of m.dmgBy) if (d > best) [best, top] = [d, pid];
     const owner = this.host.get(top);
     // Stage 8.7：測試場景不掉落道具、金幣（測試資料不進正式背包）；擊殺、經驗結算照常（經驗不存檔）
-    if (this.plan === "junkyard_test") {
+    // Stage 9.2b：正式垃圾場（jyGoldDrops）只掉金幣，不掉寵物道具（與單機一致）；jytest 測試場景照舊不掉落
+    if (this.plan === "junkyard_test" && !this.jyGoldDrops) {
       m.threat.clear();
       m.dmgBy.clear();
       return;
     }
-    const items: { defId: string; qty: number }[] = rollDrops(this.rng, this.data.petTuning).map((k) => ({ defId: String(k), qty: 1 }));
+    const items: { defId: string; qty: number }[] = this.plan === "junkyard_test" ? [] : rollDrops(this.rng, this.data.petTuning).map((k) => ({ defId: String(k), qty: 1 }));
     const gold = rollGold(this.data.economy, def.monsterId, this.rng.next());
     if (gold > 0) items.push({ defId: "gold", qty: gold });
     const nowMs = Date.now();

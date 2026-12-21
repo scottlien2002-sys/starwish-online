@@ -349,7 +349,7 @@ export class GameServer {
     if (map === "starsprout" || isDevMapId(map)) {
       // jytest＝80 m 測試平地；junkyard＝B 的正式垃圾場（同一套測試怪物參數，出生點、活動區域由地圖決定）
       const jy = map === "junkyard" ? this.jyOfficial : null;
-      r.combat = new FieldCombat(r, this.store, this.opts.combatSeed, { plan: isDevMapId(map) ? "junkyard_test" : "starsprout", elements: elementRulesOf(this.opts.elementRules), ...(jy ? { jySpawns: jy.spawns, jyAreas: jy.areas } : {}), ...(this.opts.jyOverrides ? { jyOverrides: this.opts.jyOverrides } : {}) });
+      r.combat = new FieldCombat(r, this.store, this.opts.combatSeed, { plan: isDevMapId(map) ? "junkyard_test" : "starsprout", elements: elementRulesOf(this.opts.elementRules), ...(jy ? { jySpawns: jy.spawns, jyAreas: jy.areas } : {}), ...(map === "junkyard" ? { jyGoldDrops: true } : {}), ...(this.opts.jyOverrides ? { jyOverrides: this.opts.jyOverrides } : {}) });
       r.combat.onInventory = (p) => void this.sendInventory(p);
     }
     this.rooms.set(r.key, r);
