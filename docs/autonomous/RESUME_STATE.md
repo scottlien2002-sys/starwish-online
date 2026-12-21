@@ -1,11 +1,11 @@
 # 續跑狀態（每輪結束更新；新工作階段先讀這份）
 
-更新：2026-12-22 06:30（台北）｜第 2 輪結束
+更新：2026-12-22 07:35（台北）｜第 2 輪結束
 
 ## 基準
 - 實機驗收基準：`a634e5df`（`/preview-stage88-p2r2/`），不可覆蓋。
 - 多人穩定性候選：`77c008a2`（`/preview-stage88-p3/`）。
-- **Stage 9 預覽**：`/preview-stage9/`。`633e8f6`（9.1＋9.2a／b／c）已推 `feature/render-stage9`，CI & Deploy run 50913703097 進行中；在它之前是 `e17df99`。
+- **Stage 9 預覽**：`/preview-stage9/` ＝ `633e8f6`（9.1＋9.2a／b／c；gh-pages `5965c7c`，公開網址閘門通過）。CI & Deploy run 50913703097 最後的舊版 E2E 步驟在本輪結束時還在跑。
 - **目前開發線**：分支 `auto/stage9`（程式 `633e8f6`＋文件與診斷工具 commit）。
 - 備份：`backup/auto-stage9-base-77c008a2`、`backup/gh-pages-stage9-pre-2`、`backup/gh-pages-stage9-pre-3`（`09f2b51`，9.2 部署前）。
 - Render：最後已知是 `4895f1ad`（2026-12-05）。這個環境連不到 Render。**建議給使用者的 Render 更新版本：`633e8f6`**（伺服器測試、多人、相容矩陣都在這個 commit 通過）。
@@ -17,7 +17,7 @@
 - 第二次 CI（`integration/stage9-economy`，`633e8f6`）五個工作流程全部通過 → 備份 gh-pages → 推 `feature/render-stage9`。
 
 ## 下一步
-1. 確認 CI & Deploy run 50913703097（`gh api repos/scottlien2002-sys/starwish-online/actions/runs/50913703097`）：公開網址閘門、舊版 E2E。失敗就照規則處理；預覽若已被部署但後面的步驟失敗，要在 QA_REPORT 寫清楚。
+1. 確認 CI & Deploy run 50913703097 的最後結果（`gh api repos/scottlien2002-sys/starwish-online/actions/runs/50913703097`；只剩舊版 E2E）。失敗就照規則處理，並在 QA_REPORT 註明預覽已經是 `633e8f6`。
 2. TASK_QUEUE：9.2x-1～3，然後 9.3（藥水＋NPC 商店）。
 3. 等使用者：Render 更新（`633e8f6`）、iPhone 實機。
 

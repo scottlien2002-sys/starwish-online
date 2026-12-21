@@ -50,7 +50,9 @@
 
 ### D3. 部署
 - gh-pages 備份：`backup/gh-pages-stage9-pre-3`（`09f2b51`）。
-- `633e8f6` → `feature/render-stage9`（CI & Deploy run 50913703097）。公開網址閘門結果見本節最後一行或下一輪。
+- `633e8f6` → `feature/render-stage9`（CI & Deploy run 50913703097）。
+- 2026-12-22 07:30（台北）：型別檢查、單元測試、建置、Stage 5.6／6 的 E2E、**預覽部署、公開網址閘門、HUD 版面測試都通過**；gh-pages `5965c7c`（Pages 發布成功）。`/preview-stage9/` ＝ `633e8f6`。
+- 還在跑：同一個工作流程最後的舊版 E2E（約 1 小時）。結果由下一輪記錄；失敗的話預覽已經是新版，要在那一輪註明並處理。
 
 ### E. 沒有驗證的項目
 - iPhone 實機：本輪全部沒有驗收（包含上一輪的洛恩鑑定視窗修正）。
