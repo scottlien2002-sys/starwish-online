@@ -16,7 +16,8 @@ test("等級經驗（測試設定）：升級、連升、經驗不為負", () =>
   assert.equal(gainExp(p, expToNext(2) + expToNext(3) + 5), 2);
   assert.deepEqual(p, { level: 4, exp: 5 });
   assert.equal(gainExp(p, -50), 0);
-  assert.ok(expToNext(20) > expToNext(10));
+  assert.ok(expToNext(19) > expToNext(10));
+  assert.equal(expToNext(20), 0); // Stage 9.1：Lv.20 封頂
   assert.deepEqual(sanitizeProgress("x", -3), { level: 1, exp: 0 });
 });
 

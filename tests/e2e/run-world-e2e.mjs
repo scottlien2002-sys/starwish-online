@@ -539,6 +539,9 @@ for (const name of browsers) {
       const cfx = (await V(() => window.__starwishPlay.info())).combatFx;
       check("Stage 7.3 戰鬥特效（Claude C VFX V2）：命中火花與傷害數字和命中同步出現", !!cfx && cfx.hitFx >= fight.kills && cfx.numbers >= cfx.hitFx && cfx.damageShown > 0, cfx);
       check("Stage 7.2：擊敗怪物得到經驗（測試設定），存進角色存檔", fw.expGained > 0 && (fw.level > 1 || fw.exp > 0), { expGained: fw.expGained, level: fw.level, exp: fw.exp });
+      // Stage 9.1：等級成長。生命上限＝100＋20×(等級−1)（沒有寵物加成時）；升過級的話攻擊傷害也提高
+      const g91 = await V(() => { const i = window.__starwishPlay.info(); const w = window.__starwishPlay.world.info(); return { level: w.level, maxHp: i.maxHp, hp: i.hp, stats: window.__starwishPlay.statsInfo?.() ?? null }; });
+      check("Stage 9.1：生命上限隨等級成長（每級 +20；有寵物生命加成時不低於這個值的 80%）", g91.maxHp >= Math.round((100 + 20 * (g91.level - 1)) * 0.8) && (g91.level === 1 || g91.maxHp > 100 * 0.8), g91);
       check("掉落物唯一編號：每個撿起的掉落只入帳一次", new Set(drops.map((d) => d.requestId)).size === drops.length && fight.w.claimed >= drops.length, { drops: drops.length, claimed: fight.w.claimed });
       // ---------- Stage 7.4：持續普通攻擊 25 秒，怪物不會因受擊／擊退而永久無法反擊 ----------
       const sustain = await V(

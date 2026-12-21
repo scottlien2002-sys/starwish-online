@@ -10,6 +10,7 @@ import { ANIM_TIMING, attackPlaybackRate } from "../actors/animTiming.ts";
 import { clampAttackSpeed } from "../core/rules.ts";
 import type { CombatTuning } from "./previewCombat.ts";
 import type { CharacterStats } from "../pets/petSystem.ts";
+import { levelStats } from "../core/progression.ts";
 
 export const FIELD_TEST = Object.freeze({
   baseStats: Object.freeze({ attack: 100, attackSpeed: 100, defense: 50, maxHp: 100 }) as Readonly<CharacterStats>,
@@ -20,6 +21,12 @@ export const FIELD_TEST = Object.freeze({
   /** 星露草坪（ZONES 01，上限 6 隻） */
   boboCount: 6,
 });
+
+/** Stage 9.1：這個等級的角色基礎能力（寵物、裝備加成之前）。Lv.1 與原本的 baseStats 相同 */
+export function baseStatsForLevel(level: number): CharacterStats {
+  const s = levelStats(level);
+  return { attack: s.attack, attackSpeed: s.attackSpeed, defense: s.defense, maxHp: s.maxHp };
+}
 
 export function combatTuningFromStats(s: CharacterStats): CombatTuning {
   const rate = attackPlaybackRate(clampAttackSpeed(s.attackSpeed));

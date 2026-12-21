@@ -43,7 +43,7 @@ import { registerBabylonVisuals } from "../monsters/babylon/registerVisuals.ts";
 import { BOBO_MODEL_IDS, BOBO_PROFILE_IDS } from "./boboVariant.ts";
 import { PreviewCombat, PREVIEW_COMBAT, separate, type PlayerAttackResult } from "./previewCombat.ts";
 import { TargetLock, TARGET_ERROR_TEXT, DEMO_SKILL_TARGET_TYPE, BASIC_ATTACK_TARGET_TYPE, pickNearestOnScreen, isTap, eventTime, type TargetResolver, type TargetError, type SkillTargeting } from "./targetLock.ts";
-import { combatTuningFromStats, FIELD_TEST, zoneSpawnPoints } from "./fieldRules.ts";
+import { baseStatsForLevel, combatTuningFromStats, FIELD_TEST, zoneSpawnPoints } from "./fieldRules.ts";
 import { FieldLoot, type LootDrop } from "./fieldLoot.ts";
 import { modularAvailable, NoviceAvatar, type CharShadowMode, type NoviceGender, type NoviceLod } from "../characters/NoviceAvatar.ts";
 import { runRate } from "../actors/animTiming.ts";
@@ -59,7 +59,7 @@ import { isSoul } from "../pets/petSystem.ts";
 import type { WorldSession } from "./worldSession.ts";
 import { WorldPanel } from "../ui/WorldPanel.ts";
 import { MODEL_LOD_LABEL, pickModelLod } from "./modelLod.ts";
-import { expToNext, gainExp } from "../core/progression.ts";
+import { expToNext, gainExp, levelStats } from "../core/progression.ts";
 import { FieldCombatFx } from "./fieldCombatFx.ts";
 import { MpBossSync } from "./bossSyncBridge.ts";
 import { skillById, type SkillDef } from "../combat-vfx/core/skills.ts";
@@ -542,7 +542,7 @@ class StarsproutGame {
         perf: () => this.perf,
         stats: () => {
           const t = this.combat.tuning;
-          return { base: FIELD_TEST.baseStats, now: this.stats, combat: `戰鬥（測試設定）：每下 ${t.attackDamage} 傷害、${t.attackInterval.toFixed(3)} 秒一下、受到傷害 ×${t.damageTakenMul.toFixed(2)}｜擊倒 ${this.kills}、撿到金幣 ${this.goldPicked}` };
+          return { base: baseStatsForLevel(this.ws ? this.ws.progress.level : this.localProgress.level), now: this.stats, combat: `戰鬥（測試設定）：每下 ${t.attackDamage} 傷害、${t.attackInterval.toFixed(3)} 秒一下、受到傷害 ×${t.damageTakenMul.toFixed(2)}｜擊倒 ${this.kills}、撿到金幣 ${this.goldPicked}` };
         },
         extra: (_body, btn) => {
           const go = (k: string, v: string | null): void => {
@@ -989,7 +989,11 @@ class StarsproutGame {
         const ups = this.ws ? this.ws.addExp(exp) : gainExp(this.localProgress, exp);
         this.expGained += exp;
         expMsg = ` 經驗 +${exp}`;
-        if (ups > 0) window.setTimeout(() => this.hud.toast(`升級！Lv.${this.ws ? this.ws.progress.level : this.localProgress.level}`, 1600), 1500);
+        if (ups > 0) {
+          // Stage 9.1：升級提升生命、攻擊、防禦，並回滿生命（多人模式由伺服器結算，不走這裡）
+          if (!this.mpField) this.applyStats(true);
+          window.setTimeout(() => this.hud.toast(`升級！Lv.${this.ws ? this.ws.progress.level : this.localProgress.level}　生命、攻擊、防禦提升`, 1800), 1500);
+        }
       }
       this.hud.toast((items.length || gold ? `擊敗${i.definition.name}！掉落：${[...(gold ? [`${gold} 金幣`] : []), ...items.map((k) => ITEM_LABEL[k])].join("、")}` : `擊敗${i.definition.name}！`) + expMsg, 1400);
     } else if (!this.fx) {
@@ -1077,7 +1081,8 @@ class StarsproutGame {
     for (const p of alive) p.y = this.terrain.surface(p.x, p.z);
     this.updateLockRing(dt);
     const pg = this.ws ? this.ws.progress : { ...this.localProgress, expToNext: expToNext(this.localProgress.level) };
-    this.hud.setBars({ hp: this.combat.hp, maxHp: this.combat.tuning.maxHp, mp: 40, maxMp: 40, exp: pg.exp, expToNext: pg.expToNext });
+    const lvMp = levelStats(pg.level).maxMp;
+    this.hud.setBars({ hp: this.combat.hp, maxHp: this.combat.tuning.maxHp, mp: lvMp, maxMp: lvMp, exp: pg.exp, expToNext: pg.expToNext });
     this.hud.setLevel(pg.level);
   }
 
@@ -1201,7 +1206,7 @@ class StarsproutGame {
 
   /** 寵物加成 → 角色屬性 → 戰鬥參數（傷害、生命、受傷倍率、攻擊間隔）與攻擊動畫速度 */
   private applyStats(resetHp: boolean): void {
-    const st = this.pets.characterStats({ ...FIELD_TEST.baseStats });
+    const st = this.pets.characterStats(baseStatsForLevel(this.ws ? this.ws.progress.level : this.localProgress.level));
     const prevMax = this.combat.tuning.maxHp;
     this.stats = st;
     Object.assign(this.combat.tuning, combatTuningFromStats(st));
@@ -1976,7 +1981,7 @@ class StarsproutGame {
     const p = this.pets;
     if (this.panelMsg) line(`<b>${this.panelMsg}</b>`);
     const st = this.stats;
-    const b = FIELD_TEST.baseStats;
+    const b = baseStatsForLevel(this.ws ? this.ws.progress.level : this.localProgress.level);
     if (this.panelTab === "bag") {
       line(p.enabled ? (p.mode === "preview" ? "<small>寵物與掉落：<b>測試設定</b>（不是正式平衡數值）</small>" : "<small>寵物：正式設定</small>") : `<span style="color:#ffb0b0">${p.disabledReason}</span>`);
       line(ITEM_IDS.map((k) => `<span style="color:${ITEM_COLOR[k]}">●</span> ${ITEM_LABEL[k]} <b>${p.save.items[k]}</b>`).join("　"));

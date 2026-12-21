@@ -26,7 +26,8 @@ import { WorldPanel } from "../ui/WorldPanel.ts";
 import { MODEL_LOD_LABEL, pickModelLod } from "./modelLod.ts";
 import { PortalTrigger } from "./portalTrigger.ts";
 import { VILLAGE_SOUTH_PORTAL } from "./worldPortals.ts";
-import { FIELD_TEST } from "./fieldRules.ts";
+import { baseStatsForLevel } from "./fieldRules.ts";
+import { levelStats } from "../core/progression.ts";
 import { combatTuningFromStats } from "./fieldRules.ts";
 import { noviceVersionFor } from "./noviceVersion.ts";
 import { applyNoviceLook, tintNoviceHair } from "../net/mpAppearance.ts";
@@ -192,9 +193,9 @@ class VillageGame {
       changed: () => this.afterChange(),
       perf: () => this.perf,
       stats: () => {
-        const now = w.pets.characterStats({ ...FIELD_TEST.baseStats });
+        const now = w.pets.characterStats(baseStatsForLevel(w.progress.level));
         const t = combatTuningFromStats(now);
-        return { base: FIELD_TEST.baseStats, now, combat: `戰鬥（測試設定）：每下 ${t.attackDamage}、${t.attackInterval.toFixed(3)} 秒一下` };
+        return { base: baseStatsForLevel(w.progress.level), now, combat: `戰鬥（測試設定）：每下 ${t.attackDamage}、${t.attackInterval.toFixed(3)} 秒一下` };
       },
       extra: (_body, btn) => {
         const go = (k: string, v: string | null): void => {
@@ -241,7 +242,7 @@ class VillageGame {
     }
     this.avatar.root.position.copyFrom(this.pos);
     this.avatar.root.rotation.y = this.yaw;
-    this.avatar.setAttackSpeed(w.pets.characterStats({ ...FIELD_TEST.baseStats }).attackSpeed);
+    this.avatar.setAttackSpeed(w.pets.characterStats(baseStatsForLevel(w.progress.level)).attackSpeed);
     this.syncFollower();
     this.installApi();
     // Stage 8.1：多人連線（?mp=1）。伺服器決定換地圖；遠端玩家用同一套模組化初心者
@@ -331,7 +332,7 @@ class VillageGame {
 
   private afterChange(): void {
     this.syncFollower();
-    this.avatar.setAttackSpeed(this.w.pets.characterStats({ ...FIELD_TEST.baseStats }).attackSpeed);
+    this.avatar.setAttackSpeed(this.w.pets.characterStats(baseStatsForLevel(this.w.progress.level)).attackSpeed);
     this.w.persist();
     this.panel.refresh();
     this.updateGold();
@@ -407,7 +408,9 @@ class VillageGame {
     if (this.fpsTimer >= 0.5) {
       this.fpsTimer = 0;
       this.hud.setFps(this.perf.avgFps(2));
-      this.hud.setBars({ hp: this.hp() ?? 100, maxHp: combatTuningFromStats(this.w.pets.characterStats({ ...FIELD_TEST.baseStats })).maxHp, mp: 40, maxMp: 40, exp: this.w.progress.exp, expToNext: this.w.progress.expToNext });
+      const vMaxHp = combatTuningFromStats(this.w.pets.characterStats(baseStatsForLevel(this.w.progress.level))).maxHp;
+      const vMp = levelStats(this.w.progress.level).maxMp;
+      this.hud.setBars({ hp: this.hp() ?? vMaxHp, maxHp: vMaxHp, mp: vMp, maxMp: vMp, exp: this.w.progress.exp, expToNext: this.w.progress.expToNext });
       this.hud.setLevel(this.w.progress.level);
       this.panel.refresh();
     }

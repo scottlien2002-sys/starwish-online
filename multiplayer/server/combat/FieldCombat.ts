@@ -14,11 +14,11 @@ import { createMonsterRegistry, MonsterFactory, type MonsterController } from ".
 import { FIELD_RIGGED_SPAWNS } from "../../../src/monsters/rigged/riggedSpec.ts";
 import { BOBO_PROFILE_IDS } from "../../../src/game/boboVariant.ts";
 import { ZONES } from "../../../src/maps/starsprout/layout.ts";
-import { FIELD_TEST, combatTuningFromStats, zoneSpawnPoints } from "../../../src/game/fieldRules.ts";
+import { FIELD_TEST, baseStatsForLevel, combatTuningFromStats, zoneSpawnPoints } from "../../../src/game/fieldRules.ts";
 import { separate } from "../../../src/game/previewCombat.ts";
 import { clampAttackSpeed } from "../../../src/core/rules.ts";
 import { ANIM_TIMING, attackPlaybackRate } from "../../../src/actors/animTiming.ts";
-import { expToNext, gainExp } from "../../../src/core/progression.ts";
+import { expToNext, gainExp, levelStats } from "../../../src/core/progression.ts";
 import { rollDrops } from "../../../src/pets/petSystem.ts";
 import { rollGold } from "../../../src/economy/economyConfig.ts";
 import { createRng, type Rng } from "../../../src/core/rng.ts";
@@ -54,6 +54,21 @@ import { BASIC_ATTACK_TARGET_TYPE, MP_TEST, SUPPORT_SKILLS_TEST, needsEnemy, sup
 
 /** 玩家基礎能力值（Claude A 測試設定；寵物加成在 Stage 8.4 移到伺服器前一律不採用客戶端數值） */
 export const SERVER_BASE_STATS = FIELD_TEST.baseStats;
+
+/** Stage 9.1：依等級設定生命、魔力上限；refill＝回滿（升級、重新登入），否則只把目前值限制在新上限內 */
+export function applyLevelStats(cs: { level: number; hp: number; maxHp: number; mp: number; maxMp: number; statsDirty: boolean }, refill: boolean): void {
+  const s = levelStats(cs.level);
+  cs.maxHp = s.maxHp;
+  cs.maxMp = s.maxMp;
+  if (refill) {
+    cs.hp = s.maxHp;
+    cs.mp = s.maxMp;
+  } else {
+    cs.hp = Math.min(cs.hp, s.maxHp);
+    cs.mp = Math.min(cs.mp, s.maxMp);
+  }
+  cs.statsDirty = true;
+}
 
 export interface ServerMonster {
   nid: number;
@@ -293,7 +308,9 @@ export class FieldCombat {
 
   /** 玩家的戰鬥數值（伺服器端；攻速上限 160） */
   tuning(p: ServerPlayer): ReturnType<typeof combatTuningFromStats> & { attackSpeed: number } {
-    const s = { ...SERVER_BASE_STATS, attackSpeed: clampAttackSpeed(SERVER_BASE_STATS.attackSpeed) };
+    // Stage 9.1：等級成長（生命、攻擊、防禦）由伺服器依角色等級計算
+    const b = baseStatsForLevel(p.cs.level);
+    const s = { ...b, attackSpeed: clampAttackSpeed(b.attackSpeed) };
     return { ...combatTuningFromStats(s), attackSpeed: s.attackSpeed };
   }
 
@@ -893,9 +910,11 @@ export class FieldCombat {
       const pl = this.host.get(pid);
       if (!pl || Math.hypot(pl.x - q.x, pl.z - q.z) > R.expContributorRange || exp <= 0) continue;
       const prog = { level: pl.cs.level, exp: pl.cs.exp };
-      gainExp(prog, exp);
+      const ups = gainExp(prog, exp);
       pl.cs.level = prog.level;
       pl.cs.exp = prog.exp;
+      // Stage 9.1：升級 → 生命、魔力上限提升並回滿（倒地中只提升上限）
+      if (ups > 0) applyLevelStats(pl.cs, !pl.down);
       pl.cs.progressDirty = true;
       pl.cs.statsDirty = true;
       this.emit({ k: "exp", p: pid, n: exp, lv: pl.cs.level, sm: m.nid, sl: m.life });

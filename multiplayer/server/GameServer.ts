@@ -20,7 +20,8 @@ import { EQUIP_SLOTS } from "../../src/core/gameSave.ts";
 import { elementRulesOf } from "./combat/elements.ts";
 import { buildInfo } from "./build.ts";
 import { loadOfficialJunkyard, B_JUNKYARD_HASHES, type OfficialJunkyard } from "./junkyard/officialMap.ts";
-import { FieldCombat } from "./combat/FieldCombat.ts";
+import { FieldCombat, applyLevelStats } from "./combat/FieldCombat.ts";
+import { sanitizeProgress } from "../../src/core/progression.ts";
 import { AuthService } from "./auth/AuthService.ts";
 import { COMBAT_TEST_RULES, STARTER_KIT_TEST, TRADE_TEST, WEAPON_ITEMS_TEST } from "./combat/rules.ts";
 import { TradeBook, parseSide, type TradeOffer } from "./trade.ts";
@@ -592,6 +593,9 @@ export class GameServer {
       player.cs.level = rec.level;
       player.cs.exp = rec.exp;
       player.cs.gold = rec.gold;
+      // Stage 9.1：等級上限 20；生命、魔力上限依等級（重新登入回滿，之後 applyAfterGrace 可能還原離線當下的值）
+      { const sp9 = sanitizeProgress(rec.level, rec.exp); player.cs.level = sp9.level; player.cs.exp = sp9.exp; }
+      applyLevelStats(player.cs, true);
       const room = this.pickRoom(map);
       if (memo) this.applyAfterGrace(player, room, memo);
       room.add(player);

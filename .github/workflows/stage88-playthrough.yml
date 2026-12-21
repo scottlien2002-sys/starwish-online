@@ -2,7 +2,7 @@ name: Stage 8.8 three-map playthrough (single + multiplayer, CI not iPhone)
 # 只在 A 的 Stage 8.8 整合分支執行；不部署、不碰 main、不取消他人 CI（concurrency 依分支）
 on:
   push:
-    branches: ["integration/stage88-**"]
+    branches: ["integration/stage88-**", "integration/stage9**"]
   workflow_dispatch:
 permissions:
   contents: write
