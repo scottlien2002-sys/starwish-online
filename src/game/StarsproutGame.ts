@@ -998,7 +998,7 @@ class StarsproutGame {
       this.hud.toast((items.length || gold ? `擊敗${i.definition.name}！掉落：${[...(gold ? [`${gold} 金幣`] : []), ...items.map((k) => ITEM_LABEL[k])].join("、")}` : `擊敗${i.definition.name}！`) + expMsg, 1400);
     } else if (!this.fx) {
       // 有戰鬥特效時傷害數字已經顯示在怪物頭上；每下都更新提示文字會多一次版面重排（Stage 7.4）
-      this.hud.toast(`${i.definition.name} -${r.damage}（HP ${i.currentHp}/${i.definition.maxHp}）`, 800);
+      this.hud.toast(`${i.definition.name} -${r.damage}（HP ${i.currentHp}/${i.maxHp}）`, 800);
     }
   }
 
@@ -2321,7 +2321,7 @@ class StarsproutGame {
               state: m.instance.sm.state,
               mode: m.brain?.mode ?? null,
               hp: m.instance.currentHp,
-              maxHp: m.instance.definition.maxHp,
+              maxHp: m.instance.maxHp,
               x: m.instance.currentPosition.x,
               z: m.instance.currentPosition.z,
               speed: Math.round(m.groundSpeed * 100) / 100,

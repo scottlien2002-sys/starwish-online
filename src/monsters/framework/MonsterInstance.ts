@@ -67,6 +67,16 @@ export class MonsterInstance {
   /** 被玩家打過（被動怪物據此反擊）；回到出生點或重生後清除 */
   provoked = false;
 
+  /**
+   * Stage 9.2a：多人連線時由伺服器送來的生命上限（伺服器權威）。
+   * 前端與伺服器版本不同時（例如伺服器還沒更新到新的平衡值），血條與畫面資訊以伺服器的上限為準，不會出現「滿血卻顯示 1/4」。
+   * 單機不設定（null）→ 用怪物定義。
+   */
+  serverMaxHp: number | null = null;
+  get maxHp(): number {
+    return this.serverMaxHp ?? this.definition.maxHp;
+  }
+
   constructor(instanceId: string, definition: MonsterDefinition, timings: MonsterAnimTimings, spawn: Vec3) {
     this.instanceId = instanceId;
     this.definition = definition;

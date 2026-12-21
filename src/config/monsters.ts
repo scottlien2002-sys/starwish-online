@@ -3,6 +3,8 @@ import type { MonsterDefinition } from "../monsters/framework/types.ts";
 /**
  * 怪物靜態資料（獨立設定檔）。
  * ⚠ 星露啵啵的戰鬥數值為「暫定」（provisional），企劃尚未提供，請勿視為正式數值。
+ * Stage 9.2a（2026-12-22）：M001～M007 的生命與攻擊依成長模擬重新平衡（tools/sim/growth-sim.ts；設計見 docs/autonomous/GAME_DESIGN_DOCUMENT.md §怪物平衡）：
+ *   同級一般怪擊殺 5～8 秒、每隻損失生命 10～20%；精英約 30 秒；Boss 約 100 秒（站著硬打會倒，需要走位）。防禦、速度、距離、冷卻、經驗沒有改。
  * 新增怪物：在此加入一筆資料，並註冊對應的模型與動畫設定（見 docs/monsters/FRAMEWORK.md）。
  */
 export const MONSTER_DEFINITIONS: readonly MonsterDefinition[] = Object.freeze([
@@ -10,8 +12,8 @@ export const MONSTER_DEFINITIONS: readonly MonsterDefinition[] = Object.freeze([
     monsterId: "star_dew_bobo",
     name: "星露啵啵",
     level: 1,
-    maxHp: 60,
-    attack: 8,
+    maxHp: 240,
+    attack: 5,
     defense: 2,
     moveSpeed: 1.6,
     attackRange: 1.1,
@@ -37,8 +39,8 @@ export const MONSTER_DEFINITIONS: readonly MonsterDefinition[] = Object.freeze([
     monsterId: "windfeather_fox",
     name: "風羽狐",
     level: 7,
-    maxHp: 140,
-    attack: 14,
+    maxHp: 390,
+    attack: 15,
     defense: 6,
     moveSpeed: 2.4,
     patrolSpeed: 0.6,
@@ -65,8 +67,8 @@ export const MONSTER_DEFINITIONS: readonly MonsterDefinition[] = Object.freeze([
     monsterId: "moss_horn_beast",
     name: "苔角獸",
     level: 3,
-    maxHp: 90,
-    attack: 9,
+    maxHp: 300,
+    attack: 7,
     defense: 4,
     moveSpeed: 0.95,
     patrolSpeed: 0.3,
@@ -92,8 +94,8 @@ export const MONSTER_DEFINITIONS: readonly MonsterDefinition[] = Object.freeze([
     monsterId: "cloud_fluff_bird",
     name: "雲絨鳥",
     level: 5,
-    maxHp: 110,
-    attack: 11,
+    maxHp: 340,
+    attack: 10,
     defense: 4,
     moveSpeed: 2.0,
     patrolSpeed: 0.8,
@@ -121,8 +123,8 @@ export const MONSTER_DEFINITIONS: readonly MonsterDefinition[] = Object.freeze([
     monsterId: "nebula_sheep",
     name: "星雲咩咩",
     level: 8,
-    maxHp: 170,
-    attack: 16,
+    maxHp: 420,
+    attack: 17,
     defense: 7,
     moveSpeed: 1.5,
     patrolSpeed: 0.45,
@@ -148,7 +150,7 @@ export const MONSTER_DEFINITIONS: readonly MonsterDefinition[] = Object.freeze([
     monsterId: "carrot_king",
     name: "胡蘿蔔大王",
     level: 9,
-    maxHp: 320,
+    maxHp: 2000,
     attack: 20,
     defense: 9,
     moveSpeed: 1.0,
@@ -175,8 +177,8 @@ export const MONSTER_DEFINITIONS: readonly MonsterDefinition[] = Object.freeze([
     monsterId: "crown_hammer_rabbit",
     name: "王冠重錘兔",
     level: 10,
-    maxHp: 900,
-    attack: 28,
+    maxHp: 6500,
+    attack: 22,
     defense: 12,
     moveSpeed: 1.5,
     patrolSpeed: 0.55,
@@ -246,3 +248,19 @@ export const MONSTER_DEFINITIONS: readonly MonsterDefinition[] = Object.freeze([
     note: "僅用於驗證框架可重複使用（GLB 節點動畫路徑），不是苔角獸或任何正式怪物",
   },
 ]);
+
+/**
+ * Stage 9.2a 之前的暫定數值（生命、攻擊）。
+ * 只給舊的測試頁使用（Stage 5 草原預覽、怪物實驗頁、非世界模式的原野預覽；createMonsterRegistry({ legacyAggressive: true })）：
+ * 這些頁面的戰鬥是「預覽戰鬥」（每下固定 20、沒有等級成長），當時的驗收測試以這組數值為準（例如星露啵啵 3 下擊倒）。
+ * 正式遊戲（Stage 7 世界、多人伺服器）一律使用上面的平衡值，不讀這張表。
+ */
+export const LEGACY_PREVIEW_MONSTER_STATS: Readonly<Record<string, { maxHp: number; attack: number }>> = Object.freeze({
+  star_dew_bobo: { maxHp: 60, attack: 8 },
+  moss_horn_beast: { maxHp: 90, attack: 9 },
+  cloud_fluff_bird: { maxHp: 110, attack: 11 },
+  windfeather_fox: { maxHp: 140, attack: 14 },
+  nebula_sheep: { maxHp: 170, attack: 16 },
+  carrot_king: { maxHp: 320, attack: 20 },
+  crown_hammer_rabbit: { maxHp: 900, attack: 28 },
+});

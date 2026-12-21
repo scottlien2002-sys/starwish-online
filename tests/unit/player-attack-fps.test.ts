@@ -13,6 +13,9 @@ import type { MonsterView } from "../../src/monsters/anim/types.ts";
  * 目標是真正的星露啵啵 V3.8R 實例（V3.8R 動畫設定）。
  */
 
+// Stage 9.2a（2026-12-22）：星露啵啵生命 60 → 240（怪物平衡）；生命改由怪物定義讀取，判定內容（按下不扣血、揮中扣 20 一次）沒有改
+const BOBO_HP = createMonsterRegistry().definition("star_dew_bobo").maxHp;
+
 const nullView = (): MonsterView => ({ applyPose() {}, playEffect() {}, update() {}, dispose() {} });
 
 function world(dt: number) {
@@ -67,7 +70,7 @@ for (const { name, dt } of FPS) {
     const target = w.monsters[0]!.instance;
     const r = w.press();
     assert.equal(r.ok, true);
-    assert.equal(target.currentHp, 60, "按下瞬間不扣血");
+    assert.equal(target.currentHp, BOBO_HP, "按下瞬間不扣血");
     const phases: string[] = [];
     for (let i = 0; i < Math.ceil(0.6 / dt); i++) {
       w.frame();
@@ -80,7 +83,7 @@ for (const { name, dt } of FPS) {
     assert.equal(h.ok, true);
     assert.equal(h.phase, "strike", "命中發生在揮擊階段");
     assert.ok(h.elapsed >= 0.2 - 1e-6 && h.elapsed < 0.2 + dt, `命中時動畫時間 ${h.elapsed}`);
-    assert.equal(target.currentHp, 40);
+    assert.equal(target.currentHp, BOBO_HP - 20);
     assert.equal(w.anim.active, false, "播完回到待機");
   });
 
@@ -124,7 +127,7 @@ for (const { name, dt } of FPS) {
     t.currentPosition.z = 2.5 + 0.6 + 0.05; // 超過 3.1 公尺
     w.run(0.6);
     assert.equal(w.hits[0]!.ok, false);
-    assert.equal(t.currentHp, 60);
+    assert.equal(t.currentHp, BOBO_HP);
     w.run(1.0);
     t.currentPosition.z = 1.5;
     w.press();
@@ -132,7 +135,7 @@ for (const { name, dt } of FPS) {
     t.currentPosition.z = 3.0; // 離開 2.5 但在 3.1 內
     w.run(0.6);
     assert.equal(w.hits[1]!.ok, true);
-    assert.equal(t.currentHp, 40);
+    assert.equal(t.currentHp, BOBO_HP - 20);
   });
 
   test(`玩家倒地：取消未揮中的攻擊；倒地中不能攻擊（${name}）`, () => {
@@ -142,7 +145,7 @@ for (const { name, dt } of FPS) {
     w.combat.debugKnockDown(w.now);
     w.run(0.6);
     assert.equal(w.hits.length, 0);
-    assert.equal(w.monsters[0]!.instance.currentHp, 60);
+    assert.equal(w.monsters[0]!.instance.currentHp, BOBO_HP);
     const r = w.press();
     assert.equal(r.ok, false);
     assert.equal(!r.ok && r.reason, "down");
@@ -158,10 +161,10 @@ for (const { name, dt } of FPS) {
     w.press();
     // 玩家按下後、揮中前：還沒扣血
     for (let i = 0; i < Math.floor((0.2 - 1e-6) / dt) - 1; i++) w.frame();
-    assert.equal(m.instance.currentHp, 60);
+    assert.equal(m.instance.currentHp, BOBO_HP);
     // 揮中：扣 20，但怪物仍在攻擊（不進入受擊、不取消）
     w.run(dt * 2);
-    assert.equal(m.instance.currentHp, 40);
+    assert.equal(m.instance.currentHp, BOBO_HP - 20);
     assert.equal(m.instance.sm.state, "attack");
     assert.equal(m.instance.attackLog.cancelled, 0);
     // 這個模擬不處理撞擊事件：攻擊進行到命中時間（0.50 秒）時手動結算，確認該次攻擊仍有效

@@ -95,7 +95,7 @@ test("普通攻擊：受擊回饋照常（扣血、受擊表情），但不播�
   assert.equal(r.reaction?.kind, "normal");
   assert.equal(r.reaction?.stagger, 0);
   assert.equal(r.reaction?.recoil, 0);
-  assert.equal(inst.currentHp, 40);
+  assert.equal(inst.currentHp, inst.definition.maxHp - 20); // Stage 9.2a：生命由怪物定義讀取（60 → 240）
   assert.equal(inst.sm.state, state, "狀態不變");
   assert.deepEqual(inst.resistance.state(a.now), { combo: 0, immuneRemaining: 0 }, "普通攻擊不累計連續受擊");
   const faces: string[] = [];
@@ -207,7 +207,7 @@ for (const count of [3, 10]) {
 
 test("普通攻擊：怪物被打倒、重生後照常追擊與攻擊；重生後被打仍不硬直", () => {
   const a = new Arena();
-  const m = a.add(1.0, 0);
+  const m = a.add(1.0, 0, { maxHp: 60 }); // Stage 9.2a：測試替身固定 60 生命，保留「3 下擊倒」的原情境（正式生命已改為 240）
   const inst = m.c.instance;
   let died = false;
   for (let i = 0; i < 4 * 60 && !died; i++) {
@@ -220,7 +220,7 @@ test("普通攻擊：怪物被打倒、重生後照常追擊與攻擊；重生�
   let guard = 0;
   while (inst.sm.state !== "respawn" && guard++ < 16 * 60) a.tick(DT);
   assert.equal(inst.sm.state, "respawn");
-  assert.equal(inst.currentHp, 60);
+  assert.equal(inst.currentHp, inst.definition.maxHp);
   const before = m.landed;
   let chased = false;
   for (let i = 0; i < 6 * 60; i++) {

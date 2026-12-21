@@ -9,9 +9,10 @@ const boboDef = MONSTER_DEFINITIONS.find((d) => d.monsterId === "star_dew_bobo")
 const timings = createMonsterRegistry().profile(boboDef.animationProfileId).anim.timings;
 const bobo = (x: number, z: number, id = "b1"): MonsterInstance => new MonsterInstance(id, boboDef, timings, { x, y: 0, z });
 
-test("星露啵啵數值未被修改（暫定值）", () => {
-  assert.equal(boboDef.maxHp, 60);
-  assert.equal(boboDef.attack, 8);
+// Stage 9.2a（2026-12-22）：怪物平衡（使用者 2026-12-21 授權製作端設計未定案的數值）→ 生命 60 → 240、攻擊 8 → 5；經驗、重生時間不變
+test("星露啵啵數值（Stage 9.2a 平衡值）沒有被別處意外修改", () => {
+  assert.equal(boboDef.maxHp, 240);
+  assert.equal(boboDef.attack, 5);
   assert.equal(boboDef.experience, 12);
   assert.equal(boboDef.respawnTime, 10);
 });
@@ -19,6 +20,7 @@ test("星露啵啵數值未被修改（暫定值）", () => {
 test("玩家攻擊：範圍內最近目標、冷卻 1 秒、3 下擊敗、死亡中不再受傷", () => {
   const c = new PreviewCombat();
   const near = bobo(1, 0, "near");
+  near.currentHp = 3 * PREVIEW_COMBAT.playerAttackDamage; // Stage 9.2a：只為了保留「3 下擊敗」的原情境（正式生命已改為 240）
   const far = bobo(2, 0, "far");
   const out = bobo(5, 0, "out");
   const ms = [far, near, out];

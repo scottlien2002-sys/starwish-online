@@ -137,7 +137,7 @@ test("重設測試：怪物回出生點、HP 全滿、待機、攻擊紀錄歸�
   c.instance.resetForTest();
   c.brain!.resetForTest();
   assert.equal(c.instance.sm.state, "idle");
-  assert.equal(c.instance.currentHp, 60);
+  assert.equal(c.instance.currentHp, c.instance.definition.maxHp); // Stage 9.2a：生命由怪物定義讀取（60 → 240）
   assert.equal(c.instance.currentPosition.x, 2);
   assert.equal(c.instance.currentPosition.z, 3);
   assert.equal(c.instance.attackId, 0);

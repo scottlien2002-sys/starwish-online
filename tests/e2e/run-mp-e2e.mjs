@@ -564,8 +564,23 @@ try {
   await sleep(600);
   fb = await finfo(B);
   fa = await finfo(A);
-  const back = fa.mp.remotes.find((r) => r.id === fb.mp.pid);
+  let back = fa.mp.remotes.find((r) => r.id === fb.mp.pid);
   const atCheck = await bClient();
+  // Stage 9.1x（根因：run 50848931591）：A 畫面上的 link 是「每畫一格」才更新一次（MpWorld.update）。CI 軟體算繪偶爾掉到約 1 FPS，
+  // 600 ms 內 A 可能一格都還沒畫，畫面值停在舊的 0，但 A 已經收到伺服器的 link＝1。判定拆成兩層，600 ms 的門檻不變：
+  //  (1) 資料層：600 ms 當下，A 收到的 B 最新快照必須已經是 link＝1（低幀率時也一樣，不放寬）
+  //  (2) 畫面層：A 幀率 ≥ 10 時仍是 600 ms 當下就要看到；A 幀率 < 10 時，改為「A 再畫 3 格以內」要看到（上限 5 秒，超過算失敗）
+  const aAt600 = await A.page.evaluate((pid) => { const c = window.__mpWorld.client; return { dataLink: c.remoteBuf?.get(pid)?.latest?.link ?? null, fps: c.stats.fps }; }, fb.mp.pid).catch((e) => ({ dataLink: null, fps: null, err: String(e) }));
+  let lowFpsFrames = null;
+  if (back?.link !== 1 && typeof aAt600.fps === "number" && aAt600.fps < 10) {
+    const t0 = Date.now();
+    const frames = await A.page.evaluate(() => new Promise((res) => { let n = 0; const t = setTimeout(() => res(n), 5000); const f = () => { if (++n >= 3) { clearTimeout(t); res(n); } else requestAnimationFrame(f); }; requestAnimationFrame(f); })).catch(() => -1);
+    lowFpsFrames = { frames, waitedMs: Date.now() - t0 };
+    if (frames >= 3) {
+      fa = await finfo(A);
+      back = fa.mp.remotes.find((r) => r.id === fb.mp.pid);
+    }
+  }
   // 只做追蹤（不影響判定）：失敗時再觀察最多 5 秒，看 B 會不會自己恢復、伺服器怎麼看 B
   let seenBackMs = back?.link === 1 ? 600 : null;
   let resyncedMs = atCheck.awaitingResync === false ? 600 : null;
@@ -583,10 +598,10 @@ try {
       if (seenBackMs === null && r?.link === 1) seenBackMs = Date.now() - tOnline;
     }
   }
-  const reconnTrace = { rb0, dropToOnlineMs: tOnline - tDrop, resyncedMs, seenBackMs, bClientAtCheck: atCheck, bClientAfter: seenBackMs !== null && seenBackMs <= 600 ? null : await bClient(), aView, server };
+  const reconnTrace = { aAt600, lowFpsFrames, rb0, dropToOnlineMs: tOnline - tDrop, resyncedMs, seenBackMs, bClientAtCheck: atCheck, bClientAfter: seenBackMs !== null && seenBackMs <= 600 ? null : await bClient(), aView, server };
   results.samples.reconnectTrace = reconnTrace;
   // Stage 8.6R：失敗時記錄兩邊的地圖、B 是否倒地、A 看到的遠端清單（區分「同步問題」與「B 剛好被打倒回村」）
-  check("B 自動重連、同一角色、A 看到 B 恢復", back?.link === 1 && fb.mp.stats.reconnects >= 1, { reconnects: fb.mp.stats.reconnects, resyncMs: fb.mp.stats.lastResyncMs, mapA: fa?.mp?.stats?.map, mapB: fb?.mp?.stats?.map, roomA: fa?.mp?.stats?.room, roomB: fb?.mp?.stats?.room, bDown: fb?.mp?.down ?? null, back: back ?? null, remotesOfA: (fa?.mp?.remotes ?? []).map((r) => ({ id: r.id, link: r.link })), bPid: fb?.mp?.pid, trace: reconnTrace });
+  check("B 自動重連、同一角色、A 看到 B 恢復", aAt600.dataLink === 1 && back?.link === 1 && fb.mp.stats.reconnects >= 1, { reconnects: fb.mp.stats.reconnects, resyncMs: fb.mp.stats.lastResyncMs, mapA: fa?.mp?.stats?.map, mapB: fb?.mp?.stats?.map, roomA: fa?.mp?.stats?.room, roomB: fb?.mp?.stats?.room, bDown: fb?.mp?.down ?? null, back: back ?? null, remotesOfA: (fa?.mp?.remotes ?? []).map((r) => ({ id: r.id, link: r.link })), bPid: fb?.mp?.pid, trace: reconnTrace });
 
   // Stage 8.7 的檢查放在 D 的原野流程（掉落物、重生、斷線重連）之後：檢查中玩家被怪物打倒時不影響 D 的項目
   if (N75) {

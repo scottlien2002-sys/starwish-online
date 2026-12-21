@@ -531,7 +531,7 @@ test("多人同時施放同一目標、施放中斷線重連：每下命中只�
     const keys = hits.map((h) => `${h.c}|${h.h}|${h.t}`);
     let ledgerBad = 0;
     const last = new Map<number, number>();
-    const hp0 = new Map([[T!.nid, 60], [N!.nid, 60]]);
+    const hp0 = new Map([[T!.nid, T!.ctl.instance.definition.maxHp], [N!.nid, N!.ctl.instance.definition.maxHp]]); // Stage 9.2a：起始血量由怪物定義讀取（原本寫死 60）
     for (const h of hits) {
       const prev = last.get(h.t) ?? hp0.get(h.t)!;
       if (!h.ms && h.hp !== Math.max(0, prev - h.d)) ledgerBad++;

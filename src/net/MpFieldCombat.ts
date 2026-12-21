@@ -330,6 +330,7 @@ export class MpFieldCombat {
       if (!inst.respawn().accepted) inst.sm.resetToIdle();
       this.host.fx?.respawn(r.x, this.host.surface(r.x, r.z), r.z, Math.max(0.8, (inst.definition.bodyRadius ?? 0.5) * 1.6));
     }
+    if (r.maxHp > 0) inst.serverMaxHp = r.maxHp; // Stage 9.2a：生命上限以伺服器為準（前端與伺服器平衡值不同時血條仍然正確）
     inst.currentHp = r.hp;
     if (serverAlive) {
       if (r.attackId !== prev.attackId && r.state === "attack") inst.sm.request("attack");

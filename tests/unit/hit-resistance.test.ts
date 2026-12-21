@@ -71,7 +71,7 @@ test("A：單次攻擊有正常後退（受傷動畫完整後退）、硬直 0.2
   const r = inst.receiveDamage(20, a.now, "control");
   assert.equal(r.reaction?.tier, 1);
   assert.equal(inst.sm.state, "hit");
-  assert.equal(inst.currentHp, 40, "傷害照扣");
+  assert.equal(inst.currentHp, inst.definition.maxHp - 20, "傷害照扣"); // Stage 9.2a：生命由怪物定義讀取（60 → 240）
   // 量測受傷動畫的最大後退（fwd 最小值），並和原本規則的完整受傷動畫比較
   let minFwd = 0;
   let hitTime = 0;
@@ -220,7 +220,7 @@ test("D：硬直免疫期間照常扣血（每下 20），HP 歸零照常死亡"
   // 免疫中打死
   const killer = arena();
   killer.autoAttack = false;
-  const k2 = killer.add(1, 0);
+  const k2 = killer.add(1, 0, { maxHp: 60 }); // Stage 9.2a：測試替身固定 60 生命，保留「免疫中第 4 擊打死」的原情境（正式生命已改為 240）
   const ki = k2.c.instance;
   ki.receiveDamage(20, 0, "control");
   killer.run(0.3);
@@ -251,7 +251,7 @@ test("E：連續 2 秒未受擊後，抗性回到初始（下一擊又是正常�
 test("F：死亡與重生後抗性歸零；重生後能正常追擊、攻擊並命中", () => {
   const a = arena();
   a.autoAttack = false;
-  const m = a.add(1.0, 0);
+  const m = a.add(1.0, 0, { maxHp: 60 }); // Stage 9.2a：測試替身固定 60 生命，保留「3 下打倒」的原情境
   const inst = m.c.instance;
   inst.receiveDamage(20, a.now, "control");
   a.run(0.3);
@@ -268,7 +268,7 @@ test("F：死亡與重生後抗性歸零；重生後能正常追擊、攻擊並�
   }
   assert.ok(respawned);
   assert.ok(inst.isAlive);
-  assert.equal(inst.currentHp, 60);
+  assert.equal(inst.currentHp, inst.definition.maxHp);
   // 重生點離玩家 1 公尺內（出生點 = 原位置）→ 讓玩家站遠一點，確認追擊
   a.px = 4;
   const before = m.landed;

@@ -8,6 +8,12 @@ import { BOBO_V38R_TIMINGS, RESPAWN_FADE } from "../../src/monsters/star-dew-bob
 import { ATTACK_DURATION, ATTACK_HIT_TIME, DEATH_DURATION, HOP_PERIOD, hopAir, HURT_DURATION } from "../../src/monsters/star-dew-bobo-v38r/animation.ts";
 import { PreviewCombat, PREVIEW_COMBAT } from "../../src/game/previewCombat.ts";
 
+// Stage 9.2a（2026-12-22）：星露啵啵的生命 60 → 240、攻擊 8 → 5（怪物平衡）。這份測試驗證的是動畫與事件順序，
+// 生命與攻擊改由怪物定義讀取，不再寫死舊數值（判定內容與順序沒有改）
+const BOBO_DEF = createMonsterRegistry().definition("star_dew_bobo");
+const BOBO_HP = BOBO_DEF.maxHp;
+const BOBO_ATK = BOBO_DEF.attack;
+
 /**
  * Stage 5.2：星露啵啵 V3.8R 動畫與戰鬥事件整合。
  * 使用真的 MonsterInstance／狀態機／動畫器／MonsterController／V3.8R 動畫設定，
@@ -109,7 +115,8 @@ test("V3.8R 動畫設定：時長與規則取自已驗收動畫；其他怪物�
   const r = createMonsterRegistry();
   assert.equal(r.profile("star_dew_bobo_v38r").anim.cues.find((c) => c.effect === "attackImpact")?.at, ATTACK_HIT_TIME);
   assert.equal(r.definition("star_dew_bobo").attackCooldown, 2, "怪物攻擊冷卻維持 2 秒");
-  assert.equal(r.definition("star_dew_bobo").attack, 8);
+  assert.equal(r.definition("star_dew_bobo").attack, 5, "Stage 9.2a：攻擊 8 → 5");
+  assert.equal(r.definition("star_dew_bobo").maxHp, 240, "Stage 9.2a：生命 60 → 240");
   assert.equal(PREVIEW_COMBAT.playerAttackDamage, 20);
   assert.equal(PREVIEW_COMBAT.playerAttackInterval, 1);
 });
@@ -133,7 +140,7 @@ for (const { name, dt } of FPS) {
     assert.equal(s.v.frame!.anim, "idle");
   });
 
-  test(`2. Move → Attack → Idle：攻擊動畫立刻開始，0.50 秒命中一次扣 8，播完回待機（${name}）`, () => {
+  test(`2. Move → Attack → Idle：攻擊動畫立刻開始，0.50 秒命中一次扣怪物攻擊力，播完回待機（${name}）`, () => {
     const s = new Sim(setup().v38r(), dt);
     s.c.instance.setLocomotion(true);
     s.run(0.3);
@@ -149,7 +156,7 @@ for (const { name, dt } of FPS) {
     assert.ok(Math.abs(s.v.driver.player.time - s.c.instance.sm.stateTime) < 1e-9, "動畫時間與狀態時間一致");
     s.until(() => s.impacts.length > 0, 2);
     assert.deepEqual(s.impacts, [id]);
-    assert.equal(s.playerHp, 92);
+    assert.equal(s.playerHp, 100 - BOBO_ATK);
     // 命中發生在狀態時間跨過 0.50 秒的那一幀
     assert.ok(s.c.instance.sm.stateTime >= ATTACK_HIT_TIME - 1e-9 && s.c.instance.sm.stateTime < ATTACK_HIT_TIME + dt + 1e-9);
     s.run(ATTACK_DURATION);
@@ -181,7 +188,7 @@ for (const { name, dt } of FPS) {
 
   test(`4. Attack → Death：致命傷直接死亡、取消命中、播完整 1.8 秒（${name}）`, () => {
     const s = new Sim(setup().v38r(), dt);
-    s.c.instance.receiveDamage(40); // 60 → 20
+    s.c.instance.receiveDamage(BOBO_HP - 20); // 剩 20
     s.run(1.0);
     s.c.instance.tryAttack(s.now);
     s.until(() => s.c.instance.sm.stateTime >= 0.2);
@@ -210,7 +217,7 @@ for (const { name, dt } of FPS) {
 
   test(`5. Hurt → Death：受傷中被致命一擊 → 立刻死亡（${name}）`, () => {
     const s = new Sim(setup().v38r(), dt);
-    s.c.instance.receiveDamage(40);
+    s.c.instance.receiveDamage(BOBO_HP - 20);
     s.tick();
     assert.equal(s.v.frame!.anim, "hurt");
     s.run(0.05);
@@ -243,14 +250,14 @@ for (const { name, dt } of FPS) {
     const start = s.now;
     s.c.instance.tryAttack(start);
     s.until(() => s.impacts.length > 0, 2);
-    assert.equal(s.playerHp, 92);
+    assert.equal(s.playerHp, 100 - BOBO_ATK);
     // 同一幀內「命中先發生、受傷後到」
     const r = s.c.instance.receiveDamage(20);
     assert.equal(r.cancelledAttackId, undefined, "已結算的攻擊不算取消");
     s.tick();
     assert.equal(s.c.instance.sm.state, "hit");
     s.run(1);
-    assert.equal(s.playerHp, 92, "已成立的傷害保留、不重複扣");
+    assert.equal(s.playerHp, 100 - BOBO_ATK, "已成立的傷害保留、不重複扣");
     // 冷卻 2 秒從攻擊開始算
     assert.equal(s.c.instance.tryAttack(start + 1.99).accepted, false);
     assert.equal(s.c.instance.tryAttack(start + 2.0).accepted, true);
@@ -265,7 +272,7 @@ for (const { name, dt } of FPS) {
     assert.equal(s.c.instance.claimAttackImpact(), null);
     s.run(ATTACK_DURATION);
     assert.equal(s.impacts.length, 1);
-    assert.equal(s.playerHp, 92);
+    assert.equal(s.playerHp, 100 - BOBO_ATK);
     assert.equal(s.c.instance.attackLog.duplicatesBlocked, 2);
     // 多次攻擊：每個 attackId 剛好一次
     for (let k = 0; k < 4; k++) {
@@ -274,19 +281,19 @@ for (const { name, dt } of FPS) {
       s.run(ATTACK_DURATION + 0.1);
     }
     assert.deepEqual(s.impacts, [1, 2, 3, 4, 5]);
-    assert.equal(s.playerHp, 100 - 8 * 5);
+    assert.equal(s.playerHp, 100 - BOBO_ATK * 5);
   });
 
   test(`9. 受傷 0.15 秒規則：鎖定內不重播但扣血；鎖定後重播（${name}）`, () => {
     const s = new Sim(setup().v38r(), dt);
-    s.c.instance.receiveDamage(10); // 60 → 50
+    s.c.instance.receiveDamage(10); // 剩 BOBO_HP − 10
     s.tick();
     assert.equal(s.v.driver.starts.hurt, 1);
     const tLock = s.c.instance.sm.stateTime;
     if (tLock < 0.15) {
       const r = s.c.instance.receiveDamage(10);
       assert.equal(r.rehitLocked, true);
-      assert.equal(s.c.instance.currentHp, 40, "鎖定內仍扣血");
+      assert.equal(s.c.instance.currentHp, BOBO_HP - 20, "鎖定內仍扣血");
       s.tick();
       assert.equal(s.v.driver.starts.hurt, 1, "鎖定內不重播");
       assert.ok(s.c.instance.sm.stateTime > tLock, "受傷沒有重新計時");
@@ -308,7 +315,7 @@ test("10. 三隻同場：各自獨立播放不同動畫", () => {
   const sims = [new Sim(v38r(0), 1 / 60), new Sim(v38r(2), 1 / 60), new Sim(v38r(4), 1 / 60)];
   sims[0]!.c.instance.setLocomotion(true);
   sims[1]!.c.instance.tryAttack(0);
-  sims[2]!.c.instance.receiveDamage(60);
+  sims[2]!.c.instance.receiveDamage(BOBO_HP);
   for (let i = 0; i < 20; i++) for (const s of sims) s.tick();
   assert.deepEqual(
     sims.map((s) => s.v.frame!.anim),
@@ -319,22 +326,22 @@ test("10. 三隻同場：各自獨立播放不同動畫", () => {
     ["move", "attack", "death"],
   );
   assert.equal(new Set(sims.map((s) => s.v.driver)).size, 3, "每隻有自己的動畫控制器");
-  assert.equal(sims[0]!.c.instance.currentHp, 60);
-  assert.equal(sims[1]!.c.instance.currentHp, 60);
+  assert.equal(sims[0]!.c.instance.currentHp, BOBO_HP);
+  assert.equal(sims[1]!.c.instance.currentHp, BOBO_HP);
 });
 
 test("死亡完成後移除，10 秒後在原出生點重生，0.40 秒淡入（AI 開啟、計時從死亡動畫結束起算）", () => {
   const c = setup(true).v38r(3);
   const s = new Sim(c, 1 / 30);
   c.instance.currentPosition.x = 5; // 被打到別處
-  c.instance.receiveDamage(60);
+  c.instance.receiveDamage(BOBO_HP);
   s.until(() => c.instance.sm.state === "dead", 3);
   const deadAt = s.now;
   assert.equal(s.v.frame!.hidden, true);
   s.until(() => c.instance.sm.state === "respawn", 12);
   assert.ok(Math.abs(s.now - deadAt - 10) <= 2 * s.dt + 1e-9, `重生等待 ${s.now - deadAt}`); // AI 在進入 dead 後的下一幀開始計時（既有語意）
   assert.equal(c.instance.currentPosition.x, 3, "回到原出生點");
-  assert.equal(c.instance.currentHp, 60);
+  assert.equal(c.instance.currentHp, BOBO_HP);
   s.tick();
   const v0 = s.v.frame!.visibility;
   assert.equal(s.v.frame!.hidden, false);
@@ -352,7 +359,7 @@ test("20 次死亡重生：狀態與計數正確，不會卡在死亡或重複�
   const c = setup(true).v38r(0);
   const s = new Sim(c, 1 / 20);
   for (let k = 0; k < 20; k++) {
-    c.instance.receiveDamage(60);
+    c.instance.receiveDamage(BOBO_HP);
     s.until(() => c.instance.sm.state === "idle", 15);
     assert.equal(c.instance.sm.state, "idle");
   }
@@ -396,7 +403,7 @@ test("PreviewCombat：命中只在 claimAttackImpact 成功後結算（遊戲迴
     }
   }
   assert.equal(hits, 1);
-  assert.equal(combat.hp, 92);
+  assert.equal(combat.hp, 100 - BOBO_ATK);
 });
 
 test("移動同步量測：AI 1.6 m/s × 彈跳 0.62 秒 ≈ 每跳 0.99 公尺；著地滑行量（預設 vs hopSync）", () => {

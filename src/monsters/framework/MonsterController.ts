@@ -70,7 +70,7 @@ export class MonsterController {
         if (r) v.onHitReaction?.(r);
       }
       v.setGroundSpeed?.(this.groundSpeed);
-      v.setHealth?.(this.instance.currentHp, this.instance.definition.maxHp);
+      v.setHealth?.(this.instance.currentHp, this.instance.maxHp);
       for (const s of frame.entered) v.onStateEnter(s);
       for (const e of frame.effects) v.playEffect(e);
       this.visAccum += dt;

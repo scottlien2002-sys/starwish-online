@@ -76,16 +76,17 @@ export interface JyTestParams {
   respawnTime: number;
   experience: number;
 }
+// Stage 9.2a（2026-12-22）：生命與攻擊依成長模擬重新平衡（同級一般怪擊殺 5～8 秒、每隻損失生命 10～20%；精英約 30 秒；Boss 約 100 秒）；M012 經驗 140 → 180（Lv.17～19 每級 4～6 分鐘）。
 // Stage 9.1：經驗依成長模擬調整（tools/sim/growth-sim.ts）：同級怪約 27～37 隻升一級（原值要 69～130 隻）
 export const JY_TEST_PARAMS: Readonly<Record<string, JyTestParams>> = Object.freeze({
-  M008: { level: 11, rank: "normal", maxHp: 160, attack: 9, defense: 3, moveSpeed: 1.2, attackRange: 1.3, aggroRange: 7, attackCooldown: 2.2, respawnTime: 6, experience: 55 },
-  M009: { level: 13, rank: "normal", maxHp: 190, attack: 11, defense: 4, moveSpeed: 1.1, attackRange: 1.3, aggroRange: 7, attackCooldown: 2.0, respawnTime: 6, experience: 75 },
-  M010: { level: 15, rank: "normal", maxHp: 220, attack: 13, defense: 4, moveSpeed: 1.8, attackRange: 1.6, aggroRange: 9, attackCooldown: 1.8, respawnTime: 6, experience: 100 },
-  M011: { level: 16, rank: "normal", maxHp: 200, attack: 14, defense: 3, moveSpeed: 2.0, attackRange: 1.4, aggroRange: 9, attackCooldown: 1.8, respawnTime: 6, experience: 115 },
-  M012: { level: 17, rank: "normal", maxHp: 380, attack: 18, defense: 7, moveSpeed: 1.0, attackRange: 2.6, aggroRange: 8, attackCooldown: 2.6, respawnTime: 8, experience: 140 },
-  // 精英（使用者指定：M013 Lv19 暗屬性精英）：測試值＝一般怪的 3 倍血量、1.5 倍攻擊（JY_ELITE_TEST）
-  M013: { level: 19, rank: "elite", maxHp: 1200, attack: 30, defense: 9, moveSpeed: 1.8, attackRange: 2.3, aggroRange: 10, attackCooldown: 2.0, respawnTime: 20, experience: 500 },
-  M014: { level: 20, rank: "boss", maxHp: 4000, attack: 40, defense: 12, moveSpeed: 1.4, attackRange: 4.6, aggroRange: 14, attackCooldown: 2.4, respawnTime: 30, experience: 2000 },
+  M008: { level: 11, rank: "normal", maxHp: 470, attack: 24, defense: 3, moveSpeed: 1.2, attackRange: 1.3, aggroRange: 7, attackCooldown: 2.2, respawnTime: 6, experience: 55 },
+  M009: { level: 13, rank: "normal", maxHp: 510, attack: 27, defense: 4, moveSpeed: 1.1, attackRange: 1.3, aggroRange: 7, attackCooldown: 2.0, respawnTime: 6, experience: 75 },
+  M010: { level: 15, rank: "normal", maxHp: 550, attack: 29, defense: 4, moveSpeed: 1.8, attackRange: 1.6, aggroRange: 9, attackCooldown: 1.8, respawnTime: 6, experience: 100 },
+  M011: { level: 16, rank: "normal", maxHp: 540, attack: 33, defense: 3, moveSpeed: 2.0, attackRange: 1.4, aggroRange: 9, attackCooldown: 1.8, respawnTime: 6, experience: 115 },
+  M012: { level: 17, rank: "normal", maxHp: 700, attack: 50, defense: 7, moveSpeed: 1.0, attackRange: 2.6, aggroRange: 8, attackCooldown: 2.6, respawnTime: 8, experience: 180 },
+  // 精英（使用者指定：M013 Lv19 暗屬性精英）。Stage 9.2a 起數值由成長模擬決定（約 30 秒擊殺），不再用 JY_ELITE_TEST 的倍率
+  M013: { level: 19, rank: "elite", maxHp: 2900, attack: 40, defense: 9, moveSpeed: 1.8, attackRange: 2.3, aggroRange: 10, attackCooldown: 2.0, respawnTime: 20, experience: 500 },
+  M014: { level: 20, rank: "boss", maxHp: 10000, attack: 40, defense: 12, moveSpeed: 1.4, attackRange: 4.6, aggroRange: 14, attackCooldown: 2.4, respawnTime: 30, experience: 2000 },
 });
 /** 精英測試倍率（只用來產生上表的測試值，記錄在報告裡；正式精英規則由 A 決定） */
 export const JY_ELITE_TEST = Object.freeze({ hpMul: 3, attackMul: 1.5, note: "測試倍率，不是正式精英規則" });
