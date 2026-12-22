@@ -235,8 +235,11 @@ try {
 
   // ---------- 6a. 重新登入 ----------
   const bPos = await st(B);
+  const tReloadB = Date.now();
   await B.page.reload({ waitUntil: "load" });
   await waitWild(B, "junkyard");
+  // 這台機器重新載入垃圾場要多久（下面「施放後立刻重新整理」的冷卻還原用來判斷做不做）
+  results.samples.reloadMsB = Date.now() - tReloadB;
   await sleep(1500);
   b = await st(B);
   check("重新整理（重新登入同一個角色）：回到垃圾場原位置，資料不變", b.map === "junkyard" && near(b, bPos, 1.5) && b.self.level === bPos.self.level && b.self.exp === bPos.self.exp && b.self.gold === bPos.self.gold, { before: [bPos.x, bPos.z], after: [b.x, b.z] });
@@ -453,7 +456,10 @@ try {
 
   // ---------- 3 前置：打倒目標、經驗結算檢查完之後，A 再施放一次蓄力爆發並立刻重新整理頁面 ----------
   // （Stage 9.2x-3：原本在戰鬥中途做，A 離線期間被打倒。現在放在合作判定之後，不影響合作經驗的檢查。）
-  if (coop.ok && (await st(A))?.map === "junkyard") {
+  // 2026-12-23 run 51139570344 chromium：這一步讓 A 對重生的目標施放後重新載入（CI 很慢），A 離線時被打倒、等了 424 秒才繼續，冷卻也早就結束。
+  // 蓄力爆發冷卻 4 秒：前面量到的重新載入時間（reloadMsB）超過 3 秒就一定驗證不到 → 不施放、不重新載入，直接記為「沒有驗證」。
+  if ((results.samples.reloadMsB ?? Infinity) > 3000) results.samples.cdReloadWhy = `這台機器重新載入垃圾場要 ${results.samples.reloadMsB} ms，比冷卻 4 秒的可驗證範圍（3 秒內）久`;
+  else if (coop.ok && (await st(A))?.map === "junkyard") {
     const cast2 = await E(A, async () => {
       const api = window.__starwishPlay;
       const c = window.__mpWorld.client;
