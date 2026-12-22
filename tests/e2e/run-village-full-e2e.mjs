@@ -98,24 +98,44 @@ for (const name of browsers) {
         run.results.npc67 = n67;
         // Stage 6.7：洛恩步行：Walk 播放速度＝實際速度÷0.6（加減速時也不滑步）；2026-11-29 確認洛恩維持巡走
         {
+          // 根因（run 50998754046 chromium 第 5 組；同一個偶發項目之前出現過 3 次）：取樣剛好從一段步行的「尾端」開始——
+          //   開始時播放速度 0.865（已經在減速）、走了 0.52 m 後最後一個 Walk 取樣是 0.2（下限），位置 (-9.98, -4.13) 正是其他組「從 0.2 起步加速」的站點。
+          //   也就是洛恩正在減速進站（播放速度跟著實際速度下降是正確行為），這一段根本沒有「穩定步行」可以量。
+          // 修正（判定條件 0.25～1.25 不變）：一段步行還沒量到穩定步行就結束（進站）→ 等下一段步行重新量，最多 3 段。
+          //   仍在步行卻 12 秒都沒有到穩定速度 → 不重量，直接用最後的取樣判定（那才是真的問題）。
           let wp = null;
-          for (let i = 0; i < 30 && !(wp && wp.anim === "Walk"); i++) {
-            await page.waitForTimeout(700);
-            wp = await V(() => window.__starwishVillage.merchantPose());
-          }
-          const start = wp;
-          // 剛起步時由 0 緩加速（播放速度接近下限是正確的）→ 繼續取樣到真的走出 0.5 m 再量穩定步行速度
-          //   （CI 軟體繪圖幀率低，7 位 NPC 也播動作後，2 秒可能只走了幾幀，不代表 iPhone）
-          if (wp && wp.anim === "Walk") {
-            for (let i = 0; i < 12; i++) {
-              await page.waitForTimeout(1000);
-              const w2 = await V(() => window.__starwishVillage.merchantPose());
-              if (!w2 || w2.anim !== "Walk") break;
-              wp = w2;
-              if (Math.hypot(w2.x - start.x, w2.z - start.z) > 0.5 && w2.walkRate >= 0.25) break;
+          let start = null;
+          const segments = [];
+          for (let seg = 0; seg < 3; seg++) {
+            wp = null;
+            for (let i = 0; i < 30 && !(wp && wp.anim === "Walk"); i++) {
+              await page.waitForTimeout(700);
+              wp = await V(() => window.__starwishVillage.merchantPose());
             }
+            start = wp;
+            let steady = false;
+            let endedBySegment = false;
+            // 剛起步時由 0 緩加速（播放速度接近下限是正確的）→ 繼續取樣到真的走出 0.5 m 再量穩定步行速度
+            //   （CI 軟體繪圖幀率低，7 位 NPC 也播動作後，2 秒可能只走了幾幀，不代表 iPhone）
+            if (wp && wp.anim === "Walk") {
+              for (let i = 0; i < 12; i++) {
+                await page.waitForTimeout(1000);
+                const w2 = await V(() => window.__starwishVillage.merchantPose());
+                if (!w2 || w2.anim !== "Walk") {
+                  endedBySegment = true;
+                  break;
+                }
+                wp = w2;
+                if (Math.hypot(w2.x - start.x, w2.z - start.z) > 0.5 && w2.walkRate >= 0.25) {
+                  steady = true;
+                  break;
+                }
+              }
+            }
+            segments.push({ start: start ? { x: start.x, z: start.z, anim: start.anim, walkRate: start.walkRate } : null, last: wp ? { x: wp.x, z: wp.z, anim: wp.anim, walkRate: wp.walkRate } : null, steady, endedBySegment });
+            if (steady || !endedBySegment) break;
           }
-          run.results.merchantWalk = { start, steady: wp };
+          run.results.merchantWalk = { start, steady: wp, segments };
           check("Stage 6.7 洛恩巡走：繞噴泉播放 Walk，播放速度跟隨實際移動速度（穩定步行 0.25～1.25 倍）", wp && wp.anim === "Walk" && wp.walkRate >= 0.25 && wp.walkRate <= 1.25, { start, steady: wp });
         }
         check("Stage 6.7 洛恩：N009 Tripo 模型（背光補光 0.3）（Idle／Walk／Talk／Turn）＋原本的小寵物；委託佈告欄 N008 模型可點擊", n67.set === "v67" && n67.fill === 0.3 && n67.merchant?.model === `pet_merchant67_${lod}` && ["Idle", "Walk", "Talk", "Turn"].every((a) => n67.merchant.animations.includes(a)) && n67.board.length >= 1 && n67.board.every((b) => b.pickable) && n67.board.reduce((a, b) => a + b.tris, 0) <= (q === "high" ? 6000 : 3000), n67);

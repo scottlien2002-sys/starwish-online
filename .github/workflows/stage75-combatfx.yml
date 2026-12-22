@@ -25,7 +25,9 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    # 2026-12-22：180 → 240。這個工作累積到 159～180 分鐘（run 50882806887：159 分鐘；run 50992760783 在最後一步被 180 分鐘上限取消）。
+    # 只放寬工作的時間上限，測試內容與判定都沒有改；之後應該把它拆成兩個工作（見 docs/autonomous/TASK_QUEUE.md）。
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
