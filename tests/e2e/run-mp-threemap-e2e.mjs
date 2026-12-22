@@ -363,10 +363,30 @@ try {
             casted = !!r?.r?.ok || Date.now() - t0 > 200000;
             continue;
           }
+          // Stage 9.2x-3 第二個根因（run 50998753998 的 coopTrace，Chromium）：兩人同時到、都在射程內，但 54 秒只打掉 324 生命（每秒約 6）——
+          // 攻擊是「測試驅動迴圈每一圈按一下」，CI 上一圈要 2.5～5 秒；怪物則照伺服器的實際時間攻擊 → 兩人先被打倒。
+          // 改成頁面內每 150 ms 按一次攻擊（等於玩家按住攻擊鍵；攻擊間隔仍由遊戲與伺服器決定，判定不變）。
           await E(P, (id) => {
             const api = window.__starwishPlay;
             api.lockTarget(id);
             api.press("attack");
+            if (window.__e2eAtk?.id !== id) {
+              clearInterval(window.__e2eAtk?.timer);
+              const pump = { id, n: 0, timer: 0 };
+              pump.timer = setInterval(() => {
+                try {
+                  // 目標倒下就停（不會接著去打旁邊的怪物 → 經驗只會來自這一隻）
+                  const t = window.__mpWorld?.client.monsters().find((x) => x.instanceId === id);
+                  if (!t || t.hp <= 0 || t.state === "death" || t.state === "dead") return clearInterval(pump.timer);
+                  api.lockTarget(id);
+                  api.press("attack");
+                  pump.n++;
+                } catch {
+                  // 頁面正在換地圖
+                }
+              }, 150);
+              window.__e2eAtk = pump;
+            }
           }, m.id).catch(() => {});
         }
       }
@@ -380,6 +400,18 @@ try {
   await sleep(2500);
   a = await stR(A);
   b = await stR(B);
+  // 停掉頁面內的連續攻擊（記錄按了幾次，診斷用）
+  results.samples.coopPresses = [];
+  for (const P of [A, B]) {
+    results.samples.coopPresses.push(
+      await E(P, () => {
+        const n = window.__e2eAtk?.n ?? null;
+        clearInterval(window.__e2eAtk?.timer);
+        window.__e2eAtk = null;
+        return n;
+      }).catch(() => null),
+    );
+  }
   results.samples.coop = { coop, exp: [a.self?.exp, b.self?.exp], exp0, lv: [a.self?.level, b.self?.level], lv0 };
   if (coop.why === "knocked_out") skip(`合作戰鬥中有玩家被 M008 打倒（Lv11 對 Lv11，伺服器判定；地圖 ${JSON.stringify(coop.maps)}）→ 這次合作經驗沒有驗證`);
   else if (coop.ok) {
