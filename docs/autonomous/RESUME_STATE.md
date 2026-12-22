@@ -22,7 +22,7 @@
 - `2006e72`（三地圖多人 E2E 的略過條件）、`d123e15`（Stage 7.5 工作流程拆成三個工作）、9.4a：本輪結束前推到 `integration/stage9-equip`（`8bdd3ad`）開始跑 CI，**結果還沒出來**。
 
 ## 下一步
-1. 看 `integration/stage9-equip`（`8bdd3ad`；本輪結束前推的，2026-12-23 06:50 台北左右開始）的五個工作流程：Chunk gate 51189645274、three-map 51189645290、Stage 7.5 51189645338、Multiplayer 51189645377、P3 compat 51189645431。這一次驗證的是還沒跑過 CI 的 `2006e72`（三地圖多人 E2E 的略過條件）、`d123e15`（Stage 7.5 拆成 test／village／maps 三個工作——工作流程檔已被 GitHub 接受、三個工作都有啟動）、9.4a 的單元測試。**遊戲程式和預覽相同，這一次不需要部署。**
+1. 看 `integration/stage9-equip`（`8bdd3ad`；本輪結束前推的，2026-12-23 06:44 台北開始）的五個工作流程：Chunk gate 51189645274、three-map 51189645290、Stage 7.5 51189645338、Multiplayer 51189645377、P3 compat 51189645431。這一次驗證的是還沒跑過 CI 的 `2006e72`（三地圖多人 E2E 的略過條件）、`d123e15`（Stage 7.5 拆成 test／village／maps 三個工作——工作流程檔已被 GitHub 接受、三個工作都有啟動）、9.4a 的單元測試。**遊戲程式和預覽相同，這一次不需要部署。**
    - Stage 7.5 的結果分支：`results/stage75-combatfx-51189645338`（test）、`…-village`（洛恩巡走的 `village-full/report.json` 改在這裡）、`…-maps`；`outcomes.json` 各自只有自己那幾步。記下三個工作各花多久，更新「環境注意」的預估。
    - 有失敗 → 保留第一次結果、找根因、修正後推新的 integration 分支。
 2. 9.4b 裝備接單機（TASK_QUEUE 有清單）。**先用 `node tools/sim/equipment-sim.ts` 決定平衡**（GDD §裝備「發現」）。
