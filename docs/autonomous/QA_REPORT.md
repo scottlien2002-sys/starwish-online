@@ -45,7 +45,8 @@
 - 備份：`backup/gh-pages-stage9-pre-4` → `5965c7c`（部署前的 gh-pages）。
 - `git push origin 65b0271:refs/heads/feature/render-stage9`：`633e8f6..65b0271` fast-forward，沒有 force。
 - CI & Deploy run 51168857794：型別檢查、單元測試、建置、Stage 5.6 E2E、村莊 E2E、地圖 E2E 通過 → 「Deploy preview」完成。gh-pages `5965c7c` → `0de3214`：只有 `preview-stage9/` 改變，`shared-assets/` 只有 `index.json` 的 `updatedAt` 時間不同（169 個檔案內容相同）；其他預覽資料夾（含 `preview-stage88-p2r2`、`preview-stage88-p3`）的內容雜湊完全相同。`preview-stage9/preview.json` 的 commit 是 `65b0271`。
-- 公開網址閘門與後面的舊版 E2E：寫這一段時工作還在跑（公開網址閘門那一步設了 continue-on-error，步驟顯示成功不代表合格，要等工作結束看記錄）。結果補在下面「E2」。
+- 公開網址閘門（真實公開網址；WebKit 的 iPhone 模擬與 Chromium，**不是 iPhone 實機**）：記錄檔 `PASS 5/5 組`（單機高畫質橫式、多人高畫質橫式／直式、多人中畫質橫式、多人 Chromium）。
+- 整個工作（含 HUD 版面與舊版 E2E）結束：**success**（2026-12-23 06:43 台北）；「Fail job if browser tests failed」被略過＝沒有不合格。全部是第一次結果，沒有重跑。→ 9.3 部署結案（實機未驗收）。
 
 ### F. 沒有驗證的項目
 - iPhone 實機：本輪全部沒有驗收（9.1、9.2、9.3 的項目都在等）。

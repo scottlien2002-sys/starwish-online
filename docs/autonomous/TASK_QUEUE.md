@@ -1,7 +1,7 @@
 # 工作佇列（由上往下做；完成的移到 CHANGELOG）
 
 ## 進行中
-- [ ] **9.3 部署**：`/preview-stage9/` 已更新到 `65b0271`（2026-12-23；`backup/gh-pages-stage9-pre-4`）。CI & Deploy run 51168857794 的公開網址閘門與舊版 E2E 結果待確認（見 RESUME_STATE）
+- （無）9.3 已部署到 `/preview-stage9/`（`65b0271`，2026-12-23；CI & Deploy run 51168857794 通過、公開網址閘門 5/5）→ 移到 CHANGELOG
 
 ## 下一批
 - [ ] 下一次推 integration 時一起驗證（都還沒有在 CI 跑過）：`2006e72`（三地圖多人 E2E：重新載入超過 3 秒就不做「施放後重新整理」）、`d123e15`（Stage 7.5 工作流程拆成 test／village／maps 三個工作；結果分支多了 `-village`、`-maps`）、9.4a 的單元測試

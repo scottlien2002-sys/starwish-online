@@ -11,11 +11,8 @@
 - Render：最後已知是 `4895f1ad`（2026-12-05）。這個環境連不到 Render。建議更新到 `65b0271`。
 
 ## 部署狀態（9.3）
-- **已部署**：`/preview-stage9/`＝`65b0271`（gh-pages 上 `preview-stage9/preview.json` 的 commit 已確認；其他預覽資料夾沒有變）。
-- **待確認**：CI & Deploy run 51168857794 的「公開網址閘門」實際結果與後面的舊版 E2E（寫這份文件時還在跑）。下一輪先看：
-  `gh api repos/scottlien2002-sys/starwish-online/actions/runs/51168857794 --jq '[.status,.conclusion]'`；閘門的結果要看工作記錄（`gh api repos/scottlien2002-sys/starwish-online/actions/jobs/<job id>/logs | grep -n "FAIL\|PASS "`）。
-  - 通過 → 9.3 部署結案，更新 Project 總進度。
-  - 不合格 → 保留第一次結果、找根因。預覽已經是 `65b0271`；需要退回時不要 force，改推修正後的 commit（gh-pages 的上一版在 `backup/gh-pages-stage9-pre-4`）。
+- **已部署、已結案**：`/preview-stage9/`＝`65b0271`。CI & Deploy run 51168857794 整個工作 success（公開網址閘門記錄 `PASS 5/5 組`；HUD 與舊版 E2E 沒有不合格）。其他預覽資料夾沒有變（已比對 gh-pages 的目錄雜湊）。
+- 沒有待確認的部署項目。實機未驗收。
 
 ## 本輪做了什麼
 - 上一輪的 `integration/stage9-shop3`（`505924d`）：4 個通過、P3 compat 1 組不合格（星芽村高台 → 南門的測試走法卡住，第 2 次出現、同一個座標）＋結果分支因 293 MB 的 trace 推不上去 → 沒有部署 `505924d`。
@@ -25,10 +22,9 @@
 - 還沒有在 CI 跑過的 commit：`2006e72`（三地圖多人 E2E 的略過條件）、`d123e15`（Stage 7.5 工作流程拆成三個工作）、9.4a。
 
 ## 下一步
-1. 先看「部署狀態」裡待確認的項目。
-2. 把 `auto/stage9` 目前的 HEAD 推到新的 integration 分支（例如 `integration/stage9-equip`）驗證 `2006e72`、`d123e15`、9.4a 的單元測試。Stage 7.5 拆開後有三個工作，結果在 `results/stage75-combatfx-<run>`、`…-village`（洛恩巡走的 `village-full/report.json` 改在這裡）、`…-maps`；`outcomes.json` 各自只有自己那幾步。工作流程檔有錯的話這個工作流程會直接失敗（看 run 頁面的錯誤），修正後再推新的分支。
-3. 9.4b 裝備接單機（TASK_QUEUE 有清單）。**先用 `node tools/sim/equipment-sim.ts` 決定平衡**（GDD §裝備「發現」）。
-4. 等使用者：Render 更新（建議 `65b0271`）、iPhone 實機。
+1. 把 `auto/stage9` 目前的 HEAD 推到新的 integration 分支（例如 `integration/stage9-equip`）驗證 `2006e72`、`d123e15`、9.4a 的單元測試。Stage 7.5 拆開後有三個工作，結果在 `results/stage75-combatfx-<run>`、`…-village`（洛恩巡走的 `village-full/report.json` 改在這裡）、`…-maps`；`outcomes.json` 各自只有自己那幾步。工作流程檔有錯的話這個工作流程會直接失敗（看 run 頁面的錯誤），修正後再推新的分支。
+2. 9.4b 裝備接單機（TASK_QUEUE 有清單）。**先用 `node tools/sim/equipment-sim.ts` 決定平衡**（GDD §裝備「發現」）。
+3. 等使用者：Render 更新（建議 `65b0271`）、iPhone 實機。
 
 ## 環境注意
 - 本機沒有 node_modules、不能安裝：只跑 `node --test tests/unit/*.test.ts`（starwish-toon-class 一項本機必失敗，需要 Babylon）與 `tsc --noEmit`（本機固定 446 個缺套件的錯誤；比對數量有沒有增加）。`multiplayer/tests` 需要 `ws`，本機不能跑。
