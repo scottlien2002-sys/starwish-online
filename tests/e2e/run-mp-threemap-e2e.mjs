@@ -299,6 +299,16 @@ try {
           await drive(P, 0, 0);
           continue;
         }
+        // Stage 9.2x-3 根因修正（測試走法；判定不變）：run 50992760839 的 coopTrace 顯示先到的人在目標旁邊「站著等」另一位約 20 秒，
+        // 期間被 3 隻 M008 圍攻（Lv.11 生命 300 → 0），另一位因為 CI 上頁面較慢還在路上 → 合作一直驗證不到。
+        // 改成「會合後一起靠近」：離目標 9～14 m（M008 仇恨範圍 7 m 之外）、而且另一位還落後 3 m 以上時，先停下來等。
+        const dOther = both[P === A ? 1 : 0];
+        if (d > 9 && d <= 14 && Number.isFinite(dOther) && dOther > d + 3) {
+          await drive(P, 0, 0);
+          P.stuck = undefined;
+          ((results.samples.coopHold ??= { A: 0, B: 0 }))[P === A ? "A" : "B"]++;
+          continue;
+        }
         if (d > 1.5) {
           const k = (P.stuck ??= { best: Infinity, at: Date.now(), side: 1 });
           if (d < k.best - 0.3) {
