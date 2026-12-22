@@ -1,0 +1,879 @@
+{
+  "startedAt": "2026-12-22T23:17:55.814Z",
+  "browser": "chromium",
+  "benchSeconds": 20,
+  "repeats": 2,
+  "note": "CI 軟體繪製，不是 iPhone；只比較相對變化",
+  "runs": [
+    {
+      "label": "lite_prewarm_on",
+      "rep": 0,
+      "url": "&lod=lite&quality=medium",
+      "ok": true,
+      "loadMs": 4321,
+      "prewarmMs": 1180,
+      "prewarm": {
+        "ms": 1180,
+        "spawned": 66,
+        "leftoverActive": 0,
+        "leftoverProjectiles": 0,
+        "audioPlayed": 0,
+        "damageShown": 0,
+        "tier": "medium",
+        "materials": 27,
+        "pooledMeshes": 44,
+        "particleSystems": 40
+      },
+      "firstCasts": [
+        {
+          "skill": "triple_slash",
+          "ok": true,
+          "frames": 12,
+          "maxMs": 221,
+          "over50": 12,
+          "baseMedianMs": 134,
+          "medianMs": 141
+        },
+        {
+          "skill": "staff_cast",
+          "ok": true,
+          "frames": 13,
+          "maxMs": 143,
+          "over50": 13,
+          "baseMedianMs": 120,
+          "medianMs": 127
+        },
+        {
+          "skill": "star_meteor",
+          "ok": true,
+          "frames": 13,
+          "maxMs": 156,
+          "over50": 13,
+          "baseMedianMs": 131,
+          "medianMs": 140
+        }
+      ],
+      "bench": {
+        "avgFps": 7.778414898656228,
+        "low1Fps": 6.2774639045807135,
+        "minFps": 6.2617407639250695,
+        "avgDraw": 82.74358974358974,
+        "kills": 2
+      },
+      "combatFx": {
+        "tier": "medium",
+        "actors": 1,
+        "playing": 0,
+        "vfx": {
+          "meshFx": 2,
+          "particles": 14,
+          "projectiles": 0,
+          "spawned": 117,
+          "materials": 49,
+          "pooledMeshes": 44,
+          "pooledSystems": 42
+        },
+        "budget": {
+          "active": 3,
+          "activeRemote": 0,
+          "activeCritical": 2,
+          "particles": 14,
+          "granted": 170,
+          "denied": 0,
+          "scaled": 0,
+          "deniedBy": {}
+        },
+        "culled": {
+          "distance": 0,
+          "offscreen": 0
+        },
+        "essential": 0,
+        "damageShown": 41,
+        "audioPlayed": 64,
+        "field": {
+          "hitFx": 31,
+          "numbers": 41,
+          "hurt": 10,
+          "respawnFx": 1,
+          "deathFx": 2,
+          "skillCasts": 3,
+          "swings": 25,
+          "texts": {}
+        },
+        "hud": {
+          "flash": true,
+          "shake": 1,
+          "numbers": true
+        },
+        "prewarm": {
+          "ms": 1180,
+          "spawned": 66,
+          "leftoverActive": 0,
+          "leftoverProjectiles": 0,
+          "audioPlayed": 0,
+          "damageShown": 0,
+          "tier": "medium",
+          "materials": 27,
+          "pooledMeshes": 44,
+          "particleSystems": 40
+        }
+      },
+      "errors": []
+    },
+    {
+      "label": "lite_prewarm_off",
+      "rep": 0,
+      "url": "&lod=lite&quality=medium&prewarm=0",
+      "ok": true,
+      "loadMs": 3549,
+      "prewarmMs": null,
+      "prewarm": null,
+      "firstCasts": [
+        {
+          "skill": "triple_slash",
+          "ok": true,
+          "frames": 11,
+          "maxMs": 266,
+          "over50": 11,
+          "baseMedianMs": 149,
+          "medianMs": 143
+        },
+        {
+          "skill": "staff_cast",
+          "ok": true,
+          "frames": 13,
+          "maxMs": 152,
+          "over50": 13,
+          "baseMedianMs": 123,
+          "medianMs": 126
+        },
+        {
+          "skill": "star_meteor",
+          "ok": true,
+          "frames": 13,
+          "maxMs": 145,
+          "over50": 13,
+          "baseMedianMs": 131,
+          "medianMs": 138
+        }
+      ],
+      "bench": {
+        "avgFps": 7.754134295641263,
+        "low1Fps": 6.24609618987769,
+        "minFps": 5.830903790087463,
+        "avgDraw": 83.23076923076923,
+        "kills": 2
+      },
+      "combatFx": {
+        "tier": "medium",
+        "actors": 1,
+        "playing": 0,
+        "vfx": {
+          "meshFx": 0,
+          "particles": 14,
+          "projectiles": 0,
+          "spawned": 64,
+          "materials": 37,
+          "pooledMeshes": 15,
+          "pooledSystems": 21
+        },
+        "budget": {
+          "active": 1,
+          "activeRemote": 0,
+          "activeCritical": 1,
+          "particles": 14,
+          "granted": 170,
+          "denied": 0,
+          "scaled": 0,
+          "deniedBy": {}
+        },
+        "culled": {
+          "distance": 0,
+          "offscreen": 0
+        },
+        "essential": 0,
+        "damageShown": 41,
+        "audioPlayed": 64,
+        "field": {
+          "hitFx": 31,
+          "numbers": 41,
+          "hurt": 10,
+          "respawnFx": 1,
+          "deathFx": 2,
+          "skillCasts": 3,
+          "swings": 25,
+          "texts": {}
+        },
+        "hud": {
+          "flash": true,
+          "shake": 1,
+          "numbers": true
+        },
+        "prewarm": null
+      },
+      "errors": []
+    },
+    {
+      "label": "hq_prewarm_on",
+      "rep": 0,
+      "url": "&lod=hq&quality=high",
+      "ok": true,
+      "loadMs": 4985,
+      "prewarmMs": 1440,
+      "prewarm": {
+        "ms": 1440,
+        "spawned": 66,
+        "leftoverActive": 0,
+        "leftoverProjectiles": 0,
+        "audioPlayed": 0,
+        "damageShown": 0,
+        "tier": "high",
+        "materials": 27,
+        "pooledMeshes": 46,
+        "particleSystems": 48
+      },
+      "firstCasts": [
+        {
+          "skill": "triple_slash",
+          "ok": true,
+          "frames": 9,
+          "maxMs": 296,
+          "over50": 9,
+          "baseMedianMs": 217,
+          "medianMs": 228
+        },
+        {
+          "skill": "staff_cast",
+          "ok": true,
+          "frames": 10,
+          "maxMs": 230,
+          "over50": 10,
+          "baseMedianMs": 200,
+          "medianMs": 209
+        },
+        {
+          "skill": "star_meteor",
+          "ok": true,
+          "frames": 9,
+          "maxMs": 229,
+          "over50": 9,
+          "baseMedianMs": 205,
+          "medianMs": 209
+        }
+      ],
+      "bench": {
+        "avgFps": 4.759213539962543,
+        "low1Fps": 2.8034763106237115,
+        "minFps": 2.8034763106237115,
+        "avgDraw": 96.41666666666667,
+        "kills": 1
+      },
+      "combatFx": {
+        "tier": "high",
+        "actors": 1,
+        "playing": 0,
+        "vfx": {
+          "meshFx": 0,
+          "particles": 0,
+          "projectiles": 0,
+          "spawned": 112,
+          "materials": 47,
+          "pooledMeshes": 46,
+          "pooledSystems": 49
+        },
+        "budget": {
+          "active": 0,
+          "activeRemote": 0,
+          "activeCritical": 0,
+          "particles": 0,
+          "granted": 132,
+          "denied": 0,
+          "scaled": 0,
+          "deniedBy": {}
+        },
+        "culled": {
+          "distance": 0,
+          "offscreen": 0
+        },
+        "essential": 0,
+        "damageShown": 30,
+        "audioPlayed": 47,
+        "field": {
+          "hitFx": 22,
+          "numbers": 30,
+          "hurt": 8,
+          "respawnFx": 0,
+          "deathFx": 1,
+          "skillCasts": 3,
+          "swings": 17,
+          "texts": {}
+        },
+        "hud": {
+          "flash": true,
+          "shake": 1,
+          "numbers": true
+        },
+        "prewarm": {
+          "ms": 1440,
+          "spawned": 66,
+          "leftoverActive": 0,
+          "leftoverProjectiles": 0,
+          "audioPlayed": 0,
+          "damageShown": 0,
+          "tier": "high",
+          "materials": 27,
+          "pooledMeshes": 46,
+          "particleSystems": 48
+        }
+      },
+      "errors": []
+    },
+    {
+      "label": "hq_prewarm_off",
+      "rep": 0,
+      "url": "&lod=hq&quality=high&prewarm=0",
+      "ok": true,
+      "loadMs": 4214,
+      "prewarmMs": null,
+      "prewarm": null,
+      "firstCasts": [
+        {
+          "skill": "triple_slash",
+          "ok": true,
+          "frames": 8,
+          "maxMs": 368,
+          "over50": 8,
+          "baseMedianMs": 247,
+          "medianMs": 294
+        },
+        {
+          "skill": "staff_cast",
+          "ok": true,
+          "frames": 10,
+          "maxMs": 240,
+          "over50": 10,
+          "baseMedianMs": 209,
+          "medianMs": 211
+        },
+        {
+          "skill": "star_meteor",
+          "ok": true,
+          "frames": 9,
+          "maxMs": 222,
+          "over50": 9,
+          "baseMedianMs": 203,
+          "medianMs": 213
+        }
+      ],
+      "bench": {
+        "avgFps": 4.811889832526411,
+        "low1Fps": 3.9603960396039604,
+        "minFps": 3.9603960396039604,
+        "avgDraw": 96.3298969072165,
+        "kills": 1
+      },
+      "combatFx": {
+        "tier": "high",
+        "actors": 1,
+        "playing": 0,
+        "vfx": {
+          "meshFx": 0,
+          "particles": 0,
+          "projectiles": 0,
+          "spawned": 50,
+          "materials": 35,
+          "pooledMeshes": 15,
+          "pooledSystems": 21
+        },
+        "budget": {
+          "active": 0,
+          "activeRemote": 0,
+          "activeCritical": 0,
+          "particles": 0,
+          "granted": 132,
+          "denied": 0,
+          "scaled": 0,
+          "deniedBy": {}
+        },
+        "culled": {
+          "distance": 0,
+          "offscreen": 0
+        },
+        "essential": 0,
+        "damageShown": 30,
+        "audioPlayed": 47,
+        "field": {
+          "hitFx": 22,
+          "numbers": 30,
+          "hurt": 8,
+          "respawnFx": 0,
+          "deathFx": 1,
+          "skillCasts": 3,
+          "swings": 17,
+          "texts": {}
+        },
+        "hud": {
+          "flash": true,
+          "shake": 1,
+          "numbers": true
+        },
+        "prewarm": null
+      },
+      "errors": []
+    },
+    {
+      "label": "lite_prewarm_on",
+      "rep": 1,
+      "url": "&lod=lite&quality=medium",
+      "ok": true,
+      "loadMs": 4191,
+      "prewarmMs": 1239,
+      "prewarm": {
+        "ms": 1239,
+        "spawned": 66,
+        "leftoverActive": 0,
+        "leftoverProjectiles": 0,
+        "audioPlayed": 0,
+        "damageShown": 0,
+        "tier": "medium",
+        "materials": 27,
+        "pooledMeshes": 44,
+        "particleSystems": 40
+      },
+      "firstCasts": [
+        {
+          "skill": "triple_slash",
+          "ok": true,
+          "frames": 12,
+          "maxMs": 211,
+          "over50": 12,
+          "baseMedianMs": 135,
+          "medianMs": 141
+        },
+        {
+          "skill": "staff_cast",
+          "ok": true,
+          "frames": 13,
+          "maxMs": 136,
+          "over50": 13,
+          "baseMedianMs": 119,
+          "medianMs": 127
+        },
+        {
+          "skill": "star_meteor",
+          "ok": true,
+          "frames": 13,
+          "maxMs": 146,
+          "over50": 13,
+          "baseMedianMs": 131,
+          "medianMs": 137
+        }
+      ],
+      "bench": {
+        "avgFps": 7.7334919690660335,
+        "low1Fps": 6.2227753578023695,
+        "minFps": 6.188118811877621,
+        "avgDraw": 82.78205128205128,
+        "kills": 2
+      },
+      "combatFx": {
+        "tier": "medium",
+        "actors": 1,
+        "playing": 0,
+        "vfx": {
+          "meshFx": 0,
+          "particles": 0,
+          "projectiles": 0,
+          "spawned": 117,
+          "materials": 49,
+          "pooledMeshes": 44,
+          "pooledSystems": 42
+        },
+        "budget": {
+          "active": 3,
+          "activeRemote": 0,
+          "activeCritical": 2,
+          "particles": 14,
+          "granted": 170,
+          "denied": 0,
+          "scaled": 0,
+          "deniedBy": {}
+        },
+        "culled": {
+          "distance": 0,
+          "offscreen": 0
+        },
+        "essential": 0,
+        "damageShown": 41,
+        "audioPlayed": 64,
+        "field": {
+          "hitFx": 31,
+          "numbers": 41,
+          "hurt": 10,
+          "respawnFx": 1,
+          "deathFx": 2,
+          "skillCasts": 3,
+          "swings": 25,
+          "texts": {}
+        },
+        "hud": {
+          "flash": true,
+          "shake": 1,
+          "numbers": true
+        },
+        "prewarm": {
+          "ms": 1239,
+          "spawned": 66,
+          "leftoverActive": 0,
+          "leftoverProjectiles": 0,
+          "audioPlayed": 0,
+          "damageShown": 0,
+          "tier": "medium",
+          "materials": 27,
+          "pooledMeshes": 44,
+          "particleSystems": 40
+        }
+      },
+      "errors": []
+    },
+    {
+      "label": "lite_prewarm_off",
+      "rep": 1,
+      "url": "&lod=lite&quality=medium&prewarm=0",
+      "ok": true,
+      "loadMs": 3503,
+      "prewarmMs": null,
+      "prewarm": null,
+      "firstCasts": [
+        {
+          "skill": "triple_slash",
+          "ok": true,
+          "frames": 11,
+          "maxMs": 262,
+          "over50": 11,
+          "baseMedianMs": 148,
+          "medianMs": 148
+        },
+        {
+          "skill": "staff_cast",
+          "ok": true,
+          "frames": 13,
+          "maxMs": 148,
+          "over50": 13,
+          "baseMedianMs": 122,
+          "medianMs": 127
+        },
+        {
+          "skill": "star_meteor",
+          "ok": true,
+          "frames": 13,
+          "maxMs": 153,
+          "over50": 13,
+          "baseMedianMs": 130,
+          "medianMs": 137
+        }
+      ],
+      "bench": {
+        "avgFps": 7.82718375934159,
+        "low1Fps": 6.301197227484314,
+        "minFps": 6.157635467983827,
+        "avgDraw": 83.2547770700637,
+        "kills": 2
+      },
+      "combatFx": {
+        "tier": "medium",
+        "actors": 1,
+        "playing": 0,
+        "vfx": {
+          "meshFx": 0,
+          "particles": 0,
+          "projectiles": 0,
+          "spawned": 64,
+          "materials": 37,
+          "pooledMeshes": 15,
+          "pooledSystems": 21
+        },
+        "budget": {
+          "active": 3,
+          "activeRemote": 0,
+          "activeCritical": 2,
+          "particles": 14,
+          "granted": 170,
+          "denied": 0,
+          "scaled": 0,
+          "deniedBy": {}
+        },
+        "culled": {
+          "distance": 0,
+          "offscreen": 0
+        },
+        "essential": 0,
+        "damageShown": 41,
+        "audioPlayed": 64,
+        "field": {
+          "hitFx": 31,
+          "numbers": 41,
+          "hurt": 10,
+          "respawnFx": 1,
+          "deathFx": 2,
+          "skillCasts": 3,
+          "swings": 25,
+          "texts": {}
+        },
+        "hud": {
+          "flash": true,
+          "shake": 1,
+          "numbers": true
+        },
+        "prewarm": null
+      },
+      "errors": []
+    },
+    {
+      "label": "hq_prewarm_on",
+      "rep": 1,
+      "url": "&lod=hq&quality=high",
+      "ok": true,
+      "loadMs": 4871,
+      "prewarmMs": 1424,
+      "prewarm": {
+        "ms": 1423,
+        "spawned": 66,
+        "leftoverActive": 0,
+        "leftoverProjectiles": 0,
+        "audioPlayed": 0,
+        "damageShown": 0,
+        "tier": "high",
+        "materials": 27,
+        "pooledMeshes": 46,
+        "particleSystems": 48
+      },
+      "firstCasts": [
+        {
+          "skill": "triple_slash",
+          "ok": true,
+          "frames": 9,
+          "maxMs": 295,
+          "over50": 9,
+          "baseMedianMs": 221,
+          "medianMs": 229
+        },
+        {
+          "skill": "staff_cast",
+          "ok": true,
+          "frames": 10,
+          "maxMs": 218,
+          "over50": 10,
+          "baseMedianMs": 203,
+          "medianMs": 210
+        },
+        {
+          "skill": "star_meteor",
+          "ok": true,
+          "frames": 10,
+          "maxMs": 217,
+          "over50": 10,
+          "baseMedianMs": 205,
+          "medianMs": 213
+        }
+      ],
+      "bench": {
+        "avgFps": 4.774124246583426,
+        "low1Fps": 3.9277297721902364,
+        "minFps": 3.9277297721902364,
+        "avgDraw": 96.53125,
+        "kills": 2
+      },
+      "combatFx": {
+        "tier": "high",
+        "actors": 1,
+        "playing": 0,
+        "vfx": {
+          "meshFx": 2,
+          "particles": 106,
+          "projectiles": 0,
+          "spawned": 116,
+          "materials": 47,
+          "pooledMeshes": 46,
+          "pooledSystems": 49
+        },
+        "budget": {
+          "active": 6,
+          "activeRemote": 0,
+          "activeCritical": 2,
+          "particles": 106,
+          "granted": 138,
+          "denied": 0,
+          "scaled": 0,
+          "deniedBy": {}
+        },
+        "culled": {
+          "distance": 0,
+          "offscreen": 0
+        },
+        "essential": 0,
+        "damageShown": 31,
+        "audioPlayed": 48,
+        "field": {
+          "hitFx": 23,
+          "numbers": 31,
+          "hurt": 8,
+          "respawnFx": 0,
+          "deathFx": 2,
+          "skillCasts": 3,
+          "swings": 17,
+          "texts": {}
+        },
+        "hud": {
+          "flash": true,
+          "shake": 1,
+          "numbers": true
+        },
+        "prewarm": {
+          "ms": 1423,
+          "spawned": 66,
+          "leftoverActive": 0,
+          "leftoverProjectiles": 0,
+          "audioPlayed": 0,
+          "damageShown": 0,
+          "tier": "high",
+          "materials": 27,
+          "pooledMeshes": 46,
+          "particleSystems": 48
+        }
+      },
+      "errors": []
+    },
+    {
+      "label": "hq_prewarm_off",
+      "rep": 1,
+      "url": "&lod=hq&quality=high&prewarm=0",
+      "ok": true,
+      "loadMs": 4168,
+      "prewarmMs": null,
+      "prewarm": null,
+      "firstCasts": [
+        {
+          "skill": "triple_slash",
+          "ok": true,
+          "frames": 8,
+          "maxMs": 362,
+          "over50": 8,
+          "baseMedianMs": 253,
+          "medianMs": 297
+        },
+        {
+          "skill": "staff_cast",
+          "ok": true,
+          "frames": 9,
+          "maxMs": 235,
+          "over50": 9,
+          "baseMedianMs": 202,
+          "medianMs": 214
+        },
+        {
+          "skill": "star_meteor",
+          "ok": true,
+          "frames": 10,
+          "maxMs": 228,
+          "over50": 10,
+          "baseMedianMs": 203,
+          "medianMs": 211
+        }
+      ],
+      "bench": {
+        "avgFps": 4.816764326149569,
+        "low1Fps": 4.1614648356173,
+        "minFps": 4.1614648356173,
+        "avgDraw": 96.3298969072165,
+        "kills": 1
+      },
+      "combatFx": {
+        "tier": "high",
+        "actors": 1,
+        "playing": 0,
+        "vfx": {
+          "meshFx": 0,
+          "particles": 0,
+          "projectiles": 0,
+          "spawned": 50,
+          "materials": 35,
+          "pooledMeshes": 15,
+          "pooledSystems": 21
+        },
+        "budget": {
+          "active": 0,
+          "activeRemote": 0,
+          "activeCritical": 0,
+          "particles": 0,
+          "granted": 132,
+          "denied": 0,
+          "scaled": 0,
+          "deniedBy": {}
+        },
+        "culled": {
+          "distance": 0,
+          "offscreen": 0
+        },
+        "essential": 0,
+        "damageShown": 30,
+        "audioPlayed": 47,
+        "field": {
+          "hitFx": 22,
+          "numbers": 30,
+          "hurt": 8,
+          "respawnFx": 0,
+          "deathFx": 1,
+          "skillCasts": 3,
+          "swings": 17,
+          "texts": {}
+        },
+        "hud": {
+          "flash": true,
+          "shake": 1,
+          "numbers": true
+        },
+        "prewarm": null
+      },
+      "errors": []
+    }
+  ],
+  "summary": {
+    "lite_prewarm_on": {
+      "n": 2,
+      "loadMs": 4256,
+      "prewarmMs": 1209.5,
+      "firstCastMaxMs": 216,
+      "firstCastOver50": 38,
+      "avgFps": 7.76,
+      "low1Fps": 6.25
+    },
+    "lite_prewarm_off": {
+      "n": 2,
+      "loadMs": 3526,
+      "prewarmMs": 0,
+      "firstCastMaxMs": 264,
+      "firstCastOver50": 37,
+      "avgFps": 7.79,
+      "low1Fps": 6.27
+    },
+    "hq_prewarm_on": {
+      "n": 2,
+      "loadMs": 4928,
+      "prewarmMs": 1432,
+      "firstCastMaxMs": 295.5,
+      "firstCastOver50": 28.5,
+      "avgFps": 4.77,
+      "low1Fps": 3.37
+    },
+    "hq_prewarm_off": {
+      "n": 2,
+      "loadMs": 4191,
+      "prewarmMs": 0,
+      "firstCastMaxMs": 365,
+      "firstCastOver50": 27,
+      "avgFps": 4.81,
+      "low1Fps": 4.06
+    }
+  }
+}
