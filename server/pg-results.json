@@ -1,0 +1,127 @@
+{
+  "restart": {
+    "characterId": "fbbd368d-5072-4b0e-95f2-344116a44f5b",
+    "before": {
+      "x": 12.15,
+      "z": 10.8
+    },
+    "after": {
+      "x": 12.15,
+      "z": 10.8
+    },
+    "appearance": {
+      "hair": "hair01",
+      "hairColor": "#c0408a",
+      "weapon": "staff"
+    },
+    "gender": "female",
+    "version": 4,
+    "welcomeAp": {
+      "hair": "hair01",
+      "hairColor": "#c0408a",
+      "weapon": "staff"
+    },
+    "welcomeGender": "female"
+  },
+  "realm": {
+    "testCharacters": 2,
+    "prodCharacters": 0,
+    "prodSeesTestToken": false,
+    "prodGetTestCharacter": false
+  },
+  "inventory": {
+    "uid": "096be1cc-211c-4f0d-91ff-de43f7afd534",
+    "g1": {
+      "ok": true,
+      "item": {
+        "uid": "096be1cc-211c-4f0d-91ff-de43f7afd534",
+        "defId": "seed",
+        "qty": 1,
+        "state": "owned",
+        "location": "bag",
+        "version": 1
+      }
+    },
+    "g2dup": true,
+    "wrongVersion": {
+      "ok": false,
+      "err": "version_conflict"
+    },
+    "consume": {
+      "ok": true
+    },
+    "consumeAgain": {
+      "ok": false,
+      "err": "not_owner"
+    },
+    "after": []
+  },
+  "shop": {
+    "a": {
+      "ok": true,
+      "balance": 70,
+      "have": 3
+    },
+    "b": {
+      "ok": true,
+      "balance": 50,
+      "have": 5
+    },
+    "dup": {
+      "ok": true,
+      "have": 5,
+      "balance": 50,
+      "dup": true
+    },
+    "poor": {
+      "ok": false,
+      "err": "insufficient_gold"
+    },
+    "fullStack": {
+      "ok": false,
+      "err": "stack_full"
+    },
+    "race": [
+      {
+        "ok": true,
+        "balance": 10,
+        "have": 9
+      },
+      {
+        "ok": false,
+        "err": "insufficient_gold"
+      }
+    ],
+    "sameOk": 1,
+    "u1": {
+      "ok": true,
+      "left": 9
+    },
+    "last": [
+      {
+        "ok": true,
+        "left": 0
+      },
+      {
+        "ok": false,
+        "err": "none_left"
+      }
+    ]
+  },
+  "lock": {
+    "w1": {
+      "ok": true,
+      "version": 2
+    },
+    "stale": {
+      "ok": false,
+      "reason": "stale_lock",
+      "current": 2
+    },
+    "conflict": {
+      "ok": false,
+      "reason": "conflict",
+      "current": 2
+    }
+  }
+}
