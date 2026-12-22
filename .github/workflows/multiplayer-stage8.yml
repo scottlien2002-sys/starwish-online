@@ -91,6 +91,10 @@ jobs:
           set -o pipefail
           node --test --test-reporter=tap --test-concurrency=1 tests/trade.test.ts | tee reports/trade-tap.txt
           cp test-results/trade.json reports/trade-results.json
+      - name: Stage 9.3 NPC shop / potions (server-authoritative buy + use; real WebSocket server + bots)
+        run: |
+          set -o pipefail
+          node --test --test-reporter=tap --test-concurrency=1 tests/shop.test.ts | tee reports/shop-tap.txt
       - name: Stage 8.5 skill displacement vs boundary / river / colliders, landing hit, disconnect / down mid-skill (A's N75 handoff)
         run: |
           set -o pipefail

@@ -25,6 +25,8 @@ import { MAX_LEVEL, sanitizeProgress } from "../../src/core/progression.ts";
 import { AuthService } from "./auth/AuthService.ts";
 import { COMBAT_TEST_RULES, STARTER_KIT_TEST, TRADE_TEST, WEAPON_ITEMS_TEST } from "./combat/rules.ts";
 import { TradeBook, parseSide, type TradeOffer } from "./trade.ts";
+import { ShopService } from "./shop.ts";
+import { loadCombatData } from "./combat/data.ts";
 import type { CharacterRecord } from "./persistence/Store.ts";
 import { parseAppearance } from "../../src/core/gameSave.ts";
 import { RESPAWN_SLOTS } from "../../src/maps/village/layout.ts";
@@ -119,6 +121,8 @@ export class GameServer {
   readonly store: CharacterStore;
   readonly auth: AuthService;
   readonly trades: TradeBook;
+  /** Stage 9.3：NPC 商店與藥水 */
+  readonly shop: ShopService;
   private cpuPrev: { user: number; system: number; wall: number } | null = null;
   readonly ledger = new RequestLedger();
   private http!: Server;
@@ -182,6 +186,7 @@ export class GameServer {
     this.opts = opts;
     this.store = opts.store ?? new MemoryStore();
     this.trades = new TradeBook(this.store);
+    this.shop = new ShopService(this.store, loadCombatData().economy.consumables);
     this.auth = new AuthService(this.store, { allowedOrigins: opts.allowedOrigins, allowGuest: opts.allowGuest !== false, log: opts.log });
   }
 
@@ -468,7 +473,7 @@ export class GameServer {
         }
         const live = this.live.get(p.characterId);
         if (!live) return;
-        if (m.k === "pick" || m.k === "move" || m.k === "equip" || m.k === "inv" || m.k === "trade") return this.asyncCmd(c, p, live, m.id, m.k, m.p);
+        if (m.k === "pick" || m.k === "move" || m.k === "equip" || m.k === "inv" || m.k === "trade" || m.k === "shop" || m.k === "buy" || m.k === "use") return this.asyncCmd(c, p, live, m.id, m.k, m.p);
         const sys = live.room.systems.find((s) => s.commands.includes(m.k));
         const now = Date.now();
         const r = this.ledger.run(p.characterId, m.id, now, () => {
@@ -1053,6 +1058,18 @@ export class GameServer {
       return { ok: true, data: { slot, uid, weapon: p.appearance.weapon } };
     }
     if (k === "trade") return this.tradeCmd(p, live, o);
+    // Stage 9.3：NPC 商店與藥水（見 shop.ts）
+    if (k === "shop") return this.shop.catalog();
+    if (k === "buy") {
+      const r = await this.shop.buy(p, live.room.map, id, o);
+      if (r.ok) await this.sendInventory(p);
+      return r;
+    }
+    if (k === "use") {
+      const r = await this.shop.use(p, id, o, Date.now());
+      if (r.ok) await this.sendInventory(p);
+      return r;
+    }
     return { ok: false, err: "unknown_cmd" };
   }
 

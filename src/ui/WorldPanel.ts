@@ -21,6 +21,10 @@ export interface WorldPanelHooks {
   /** 寵物或物品改變後（重新套用屬性、跟隨外觀、存檔） */
   changed(msg: string): void;
   stats(): { base: CharacterStats; now: CharacterStats; combat?: string };
+  /** Stage 9.3：藥水清單（背包分頁顯示；沒有這個掛鉤或回傳空陣列 → 不顯示） */
+  potions?(): { id: string; name: string; heal: number; minLevel: number; qty: number }[];
+  /** 使用一瓶藥水（結果由遊戲畫面提示） */
+  usePotion?(id: string): void;
   /** 效能量測（設定分頁顯示平均 FPS、1% Low、卡頓；可重新量測、複製報告） */
   perf?(): PerfOverlay;
   /** 額外的設定區（地圖自己的：換 HQ／Lite、效能測試…） */
@@ -326,6 +330,17 @@ export class WorldPanel {
     } else if (this.tab === "bag") {
       if (!p.enabled) line(`<span class="wp-warn">${p.disabledReason}</span>`);
       line(ITEM_IDS.map((k) => `<span style="color:${ITEM_COLOR[k]};text-shadow:0 0 1px #556">●</span> ${ITEM_LABEL[k]} <b>${p.save.items[k]}</b>`).join("　"));
+      // Stage 9.3：藥水（星願商會販售；戰鬥中用右下角的藥水鍵比較快）
+      const potions = this.hooks.potions?.() ?? [];
+      if (potions.length) {
+        const d = line(`<b>治療藥水</b>　<small>到星芽村的星願商會購買</small>`);
+        d.className = "wp-card";
+        const r = row(d);
+        for (const x of potions) btn(r, `${x.name} ×${x.qty}（+${x.heal}${x.minLevel > 1 ? `・Lv.${x.minLevel}` : ""}）`, () => {
+          this.hooks.usePotion?.(x.id);
+          this.render(true);
+        }, x.qty > 0 && !!this.hooks.usePotion);
+      }
       const bag = p.bag();
       if (!bag.length) line("<small>沒有種子或蛋：打倒怪物會掉落；星願商會也有販售（測試價格）。</small>");
       for (const it of bag) {

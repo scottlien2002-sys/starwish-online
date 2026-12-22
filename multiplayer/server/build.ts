@@ -15,9 +15,10 @@ import type { BuildInfo } from "../shared/protocol.ts";
  * - reach：高度／視線判斷，hit.bl、data.why＝height_blocked／los_blocked（8.7R3）
  * - lifeDedupe：die.l、exp.sm／sl（8.7R）
  * - bossSync：Boss 範圍技能事件（8.7）
+ * - shop：NPC 商店與藥水指令 shop／buy／use（9.3）；沒有這一項的伺服器，前端不顯示藥水商品與藥水鍵
  * - junkyard：伺服器開放正式垃圾場（只有設定 MP_JUNKYARD_OPEN 的整合環境才會列出）
  */
-export const BASE_FEATURES = ["cds", "cdUntil", "reach", "lifeDedupe", "bossSync"] as const;
+export const BASE_FEATURES = ["cds", "cdUntil", "reach", "lifeDedupe", "bossSync", "shop"] as const;
 
 const COMMIT_RE = /^[0-9a-f]{7,40}$/i;
 const BRANCH_RE = /^[\w./-]{1,100}$/;

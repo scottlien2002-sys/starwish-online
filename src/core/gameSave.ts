@@ -53,6 +53,14 @@ function parseCooldowns(v: unknown): Record<string, number> {
   return out;
 }
 
+/** 數量表（id → 0～999 的整數）；格式不對的項目丟掉 */
+function parseCounts(v: unknown): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (!v || typeof v !== "object") return out;
+  for (const [k, n] of Object.entries(v as Record<string, unknown>)) if (typeof n === "number" && Number.isFinite(n) && n > 0 && /^[a-z0-9_]{1,32}$/.test(k)) out[k] = Math.min(999, Math.floor(n));
+  return out;
+}
+
 export interface LocalListing {
   listingId: string;
   uid: string;
@@ -89,11 +97,15 @@ export interface GameSave {
     job: "novice";
     /** Stage 8.8：技能冷卻結束的實際時間（epoch ms）；換地圖、重新整理後還原（單機） */
     cooldowns: Record<string, number>;
+    /** Stage 9.3：藥水共用冷卻結束的實際時間（epoch ms；0＝可以用）。不放在 cooldowns 裡（那份每次存技能冷卻時會整份重寫） */
+    potionReadyAt: number;
   };
   equipment: Record<EquipSlot, string | null>;
   wallet: WalletState;
   pets: PetSave;
   market: { seq: number; listings: LocalListing[]; done: Record<string, unknown> };
+  /** Stage 9.3：消耗品（藥水）持有數量 id → 數量；舊存檔沒有這個欄位 → {} */
+  consumables: Record<string, number>;
   /** 已撿取的地上掉落物 uid（最近 300 個；防止重複領取） */
   lootClaimed: string[];
   lootSeq: number;
@@ -104,11 +116,12 @@ export function newGameSave(gender: Gender, startingGold: number, now = Date.now
     version: 1,
     createdAt: now,
     updatedAt: now,
-    character: { gender, hp: null, map: "village", x: null, z: null, yaw: null, deaths: 0, level: 1, exp: 0, appearance: defaultAppearance(), name: null, job: "novice", cooldowns: {} },
+    character: { gender, hp: null, map: "village", x: null, z: null, yaw: null, deaths: 0, level: 1, exp: 0, appearance: defaultAppearance(), name: null, job: "novice", cooldowns: {}, potionReadyAt: 0 },
     equipment: Object.fromEntries(EQUIP_SLOTS.map((s) => [s, null])) as Record<EquipSlot, string | null>,
     wallet: newWallet(startingGold),
     pets: newPetSave(),
     market: { seq: 0, listings: [], done: {} },
+    consumables: {},
     lootClaimed: [],
     lootSeq: 0,
   };
@@ -138,11 +151,13 @@ export function parseGameSave(json: string | null): GameSave | null {
         name: parseCharName(c.name),
         job: "novice",
         cooldowns: parseCooldowns(c.cooldowns),
+        potionReadyAt: typeof c.potionReadyAt === "number" && Number.isFinite(c.potionReadyAt) && c.potionReadyAt > 0 ? c.potionReadyAt : 0,
       },
       equipment: { ...base.equipment, ...(v.equipment ?? {}) },
       wallet: parseWallet(v.wallet),
       pets: parsePetSave(JSON.stringify(v.pets)),
       market: v.market && Array.isArray(v.market.listings) ? { seq: Number(v.market.seq) || 0, listings: v.market.listings, done: v.market.done ?? {} } : base.market,
+      consumables: parseCounts(v.consumables),
       lootClaimed: Array.isArray(v.lootClaimed) ? v.lootClaimed.slice(-300) : [],
       lootSeq: Math.max(0, Math.floor(Number(v.lootSeq) || 0)),
     };

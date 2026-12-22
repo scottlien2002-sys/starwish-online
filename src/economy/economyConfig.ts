@@ -3,6 +3,7 @@
  * 缺少的正式值會列在 missing，遊戲據此停用對應功能並顯示提示，不自行假設數值。
  */
 import type { ItemId } from "../pets/petSystem.ts";
+import { EMPTY_CONSUMABLES, type ConsumableCfg } from "./consumables.ts";
 
 export type EconomyMode = "official" | "test";
 export interface ShopEntry {
@@ -26,6 +27,8 @@ export interface Economy {
   itemBasePrice: Record<ItemId, number | null>;
   shop: ShopEntry[];
   market: MarketCfg;
+  /** Stage 9.3：消耗品（藥水）定義與規則；舊設定檔沒有這個區塊 → 沒有藥水 */
+  consumables: ConsumableCfg;
   missing: string[];
 }
 
@@ -35,7 +38,8 @@ export interface RawEconomy {
   itemBasePrice: Record<ItemId, number | null>;
   shop: ShopEntry[];
   market: MarketCfg;
-  test: { startingGold: number; goldDrops: Record<string, [number, number]>; itemBasePrice: Record<ItemId, number>; shop: ShopEntry[]; market: MarketCfg };
+  consumables?: ConsumableCfg;
+  test: { startingGold: number; goldDrops: Record<string, [number, number]>; itemBasePrice: Record<ItemId, number>; shop: ShopEntry[]; market: MarketCfg; consumables?: ConsumableCfg };
 }
 
 export function resolveEconomy(mode: EconomyMode, src: RawEconomy): Economy {
@@ -47,11 +51,13 @@ export function resolveEconomy(mode: EconomyMode, src: RawEconomy): Economy {
     itemBasePrice: { ...base.itemBasePrice },
     shop: base.shop.map((s) => ({ ...s })),
     market: { ...base.market },
+    consumables: base.consumables ? { rules: { ...base.consumables.rules }, items: base.consumables.items.map((d) => ({ ...d })) } : { rules: { ...EMPTY_CONSUMABLES.rules }, items: [] },
     missing: [],
   };
   if (e.startingGold === null) e.missing.push("初始金幣");
   if (Object.values(e.goldDrops).some((v) => v === null)) e.missing.push("怪物金幣掉落量");
   if (e.shop.some((s) => s.price === null)) e.missing.push("商品價格");
+  if (e.consumables.items.some((d) => d.price === null)) e.missing.push("藥水價格");
   if (Object.values(e.itemBasePrice).some((v) => v === null) || e.market.npcBuyRate === null) e.missing.push("NPC 收購價");
   if (e.market.feeRate === null || e.market.listingHours === null || e.market.maxListings === null) e.missing.push("交易所手續費／期限／上限");
   return e;

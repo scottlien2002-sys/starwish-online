@@ -265,6 +265,24 @@ try {
       }
       miss = 0;
       const m = ms.find((x) => x.id === target.id);
+      // Stage 9.2x-3 診斷（不影響判定）：合作期間兩人的生命、離目標的距離、8 m 內活著的怪物數、正在追人或攻擊的怪物數。
+      // 用來分辨「CI 前端太慢，兩人在怪物群裡站太久」還是「目標附近怪物聚集太多」（上一輪 Lv.11 仍被打倒，原因未定）
+      {
+        const trace = (results.samples.coopTrace ??= []);
+        if (trace.length < 200) {
+          const ss = [await st(A), await st(B)];
+          const alive = ms.filter((x) => x.hp > 0 && x.s !== "death" && x.s !== "dead");
+          trace.push({
+            t: +((Date.now() - t0) / 1000).toFixed(1),
+            hp: ss.map((q) => q?.self?.hp ?? null),
+            d: ss.map((q) => (q && m ? +Math.hypot(m.x - q.x, m.z - q.z).toFixed(1) : null)),
+            near8: ss.map((q) => (q ? alive.filter((x) => Math.hypot(x.x - q.x, x.z - q.z) <= 8).length : null)),
+            nearKinds: ss.map((q) => (q ? [...new Set(alive.filter((x) => Math.hypot(x.x - q.x, x.z - q.z) <= 8).map((x) => x.k))] : null)),
+            active: alive.filter((x) => x.s === "attack" || x.s === "move").length,
+            target: m ? [m.hp, m.s] : null,
+          });
+        }
+      }
       if (!m || m.hp <= 0 || m.s === "death" || m.s === "dead") return { ok: true, id: target.id, ms: Date.now() - t0 };
       // 合作：兩人都在射程內才開始打（伺服器只給有造成傷害的玩家經驗）
       const both = [];

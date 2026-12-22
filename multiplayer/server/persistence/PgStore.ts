@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { hostname } from "node:os";
 import { parseAppearance } from "../../../src/core/gameSave.ts";
 import type { AppearanceWire, Gender, MapId } from "../../shared/protocol.ts";
-import { hashToken, MAX_CHARACTERS_PER_ACCOUNT_TEST, newToken, type AccountRecord, type CharacterRecord, type CharacterStore, type GoldResult, type InventoryItem, type ItemResult, type SaveResult, type SessionRecord, type TradeResult, type TradeSide } from "./Store.ts";
+import { hashToken, MAX_CHARACTERS_PER_ACCOUNT_TEST, newToken, type AccountRecord, type CharacterRecord, type CharacterStore, type GoldResult, type InventoryItem, type ItemResult, type SaveResult, type SessionRecord, type TradeResult, type TradeSide, type BuyResult, type UseItemResult } from "./Store.ts";
 
 type Sql = ReturnType<typeof postgres>;
 type Row = Record<string, unknown>;
@@ -198,6 +198,61 @@ export class PgStore implements CharacterStore {
     const r = await this.sql`SELECT change_gold(${requestId}, ${characterId}::uuid, ${delta}, ${reason}) AS r`;
     const x = r[0]!.r as { ok: boolean; balance?: number; err?: string; dup?: boolean };
     return x.ok ? { ok: true, balance: num(x.balance), ...(x.dup ? { dup: true } : {}) } : { ok: false, err: String(x.err), ...(x.dup ? { dup: true } : {}) };
+  }
+
+  /**
+   * Stage 9.3 商店購買（冪等＋原子）：request_ledger、角色金幣、金幣流水帳、道具在同一個交易內；
+   * 角色列與這種道具的每一格都先鎖定（FOR UPDATE），同一角色同時送兩筆購買會排隊，不會超買或扣成負數。
+   */
+  async buyItem(characterId: string, requestId: string, defId: string, qty: number, cost: number, maxStack: number): Promise<BuyResult> {
+    return this.sql.begin(async (tx) => {
+      const ins = await tx`INSERT INTO request_ledger (character_id, request_id, kind, result) VALUES (${characterId}::uuid, ${requestId}, 'shop_buy', '{"pending":true}') ON CONFLICT DO NOTHING RETURNING request_id`;
+      if (ins.length === 0) {
+        const prev = await tx`SELECT result FROM request_ledger WHERE character_id = ${characterId}::uuid AND request_id = ${requestId}`;
+        return { ...(prev[0]!.result as BuyResult), dup: true };
+      }
+      let res: BuyResult;
+      const ch = await tx`SELECT gold FROM characters WHERE id = ${characterId}::uuid AND realm = ${this.realm} FOR UPDATE`;
+      if (!ch[0] || !Number.isInteger(qty) || qty <= 0 || !Number.isInteger(cost) || cost < 0) res = { ok: false, err: "bad_request" };
+      else {
+        const rows = await tx`SELECT uid, qty FROM items WHERE owner_id = ${characterId}::uuid AND def_id = ${defId} AND state = 'owned' AND location = 'bag' ORDER BY created_at, uid FOR UPDATE`;
+        const have = rows.reduce((a, r) => a + num(r.qty), 0);
+        if (have + qty > maxStack) res = { ok: false, err: "stack_full" };
+        else if (num(ch[0].gold) < cost) res = { ok: false, err: "insufficient_gold" };
+        else {
+          const g = await tx`UPDATE characters SET gold = gold - ${cost}, version = version + 1, updated_at = now() WHERE id = ${characterId}::uuid RETURNING gold`;
+          const balance = num(g[0]!.gold);
+          await tx`INSERT INTO gold_ledger (character_id, delta, balance_after, reason, request_id) VALUES (${characterId}::uuid, ${-cost}, ${balance}, ${`shop_buy:${defId}x${qty}`}, ${requestId})`;
+          if (rows[0]) await tx`UPDATE items SET qty = qty + ${qty}, version = version + 1, updated_at = now() WHERE uid = ${String(rows[0].uid)}::uuid`;
+          else await tx`INSERT INTO items (owner_id, def_id, qty) VALUES (${characterId}::uuid, ${defId}, ${qty})`;
+          res = { ok: true, balance, have: have + qty };
+        }
+      }
+      await tx`UPDATE request_ledger SET result = ${tx.json(res as never)} WHERE character_id = ${characterId}::uuid AND request_id = ${requestId}`;
+      return res;
+    }) as Promise<BuyResult>;
+  }
+
+  /** Stage 9.3 使用可堆疊道具 1 個（冪等＋列鎖定）：最後 1 個用掉時那一格標成 consumed（qty 必須 > 0） */
+  async useItem(characterId: string, requestId: string, defId: string): Promise<UseItemResult> {
+    return this.sql.begin(async (tx) => {
+      const ins = await tx`INSERT INTO request_ledger (character_id, request_id, kind, result) VALUES (${characterId}::uuid, ${requestId}, 'use_item', '{"pending":true}') ON CONFLICT DO NOTHING RETURNING request_id`;
+      if (ins.length === 0) {
+        const prev = await tx`SELECT result FROM request_ledger WHERE character_id = ${characterId}::uuid AND request_id = ${requestId}`;
+        return { ...(prev[0]!.result as UseItemResult), dup: true };
+      }
+      const rows = await tx`SELECT i.uid, i.qty FROM items i JOIN characters c ON c.id = i.owner_id WHERE i.owner_id = ${characterId}::uuid AND c.realm = ${this.realm} AND i.def_id = ${defId} AND i.state = 'owned' AND i.location = 'bag' ORDER BY i.created_at, i.uid FOR UPDATE OF i`;
+      let res: UseItemResult;
+      if (!rows[0]) res = { ok: false, err: "none_left" };
+      else {
+        const uid = String(rows[0].uid);
+        if (num(rows[0].qty) > 1) await tx`UPDATE items SET qty = qty - 1, version = version + 1, updated_at = now() WHERE uid = ${uid}::uuid`;
+        else await tx`UPDATE items SET state = 'consumed', version = version + 1, updated_at = now() WHERE uid = ${uid}::uuid`;
+        res = { ok: true, left: rows.reduce((a, r) => a + num(r.qty), 0) - 1 };
+      }
+      await tx`UPDATE request_ledger SET result = ${tx.json(res as never)} WHERE character_id = ${characterId}::uuid AND request_id = ${requestId}`;
+      return res;
+    }) as Promise<UseItemResult>;
   }
 
   async saveProgress(characterId: string, lockEpoch: number, level: number, exp: number): Promise<boolean> {

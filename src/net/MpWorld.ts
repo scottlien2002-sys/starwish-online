@@ -197,6 +197,41 @@ export class MpWorld {
     // 開發用地圖 jytest 不會交給遊戲畫面；Stage 8.8 正式垃圾場（伺服器開放時）交給野外遊戲
     return isPlayableMap(id) ? id : "starsprout";
   }
+  // ---------------- Stage 9.3：藥水與商店（數量、金幣、冷卻都在伺服器） ----------------
+  /** 伺服器有沒有商店與藥水指令（舊伺服器沒有 → 前端不顯示藥水商品與藥水鍵） */
+  get shopSupported(): boolean {
+    return this.client.serverBuild?.features?.includes("shop") ?? false;
+  }
+  /** 伺服器背包裡各種道具的數量（defId → 數量；只算背包裡的） */
+  itemCounts(): Record<string, number> {
+    const out: Record<string, number> = {};
+    for (const it of this.client.inventory?.items ?? []) if (it.location === "bag") out[it.defId] = (out[it.defId] ?? 0) + it.qty;
+    return out;
+  }
+  /** 藥水共用冷卻結束的伺服器時間（ms）；來自伺服器的回覆 */
+  private potionUntil = 0;
+  potionCooldownLeft(): number {
+    return (this.potionUntil - this.client.serverNow()) / 1000;
+  }
+  /** 逾時就用同一個 requestId 再送一次（伺服器只會處理一次） */
+  private async ask(kind: string, payload: unknown, requestId?: string): Promise<{ ok: boolean; data?: unknown; err?: string }> {
+    const r = await this.client.request(kind, payload, requestId);
+    return r.err === "timeout" ? this.client.request(kind, payload, r.id) : r;
+  }
+  async usePotion(id: string): Promise<{ ok: true; healed: number; left: number } | { ok: false; err: string }> {
+    const r = await this.ask("use", { i: id });
+    const d = (r.data ?? {}) as { healed?: number; left?: number; until?: number };
+    if (typeof d.until === "number") this.potionUntil = d.until;
+    return r.ok ? { ok: true, healed: d.healed ?? 0, left: d.left ?? 0 } : { ok: false, err: r.err ?? "error" };
+  }
+  async buyFromShop(offerId: string, qty: number, requestId: string): Promise<{ ok: true; gold: number; have: number; qty: number } | { ok: false; err: string }> {
+    // 商店的 requestId 來自畫面（可能含伺服器不接受的字元或太長）→ 換成合法格式；同一個畫面請求仍對應同一個伺服器請求
+    const rid = `g${requestId.replace(/[^A-Za-z0-9_-]/g, "").slice(-40)}`.padEnd(8, "0");
+    const r = await this.ask("buy", { o: offerId, n: qty }, rid);
+    const d = (r.data ?? {}) as { gold?: number; have?: number; n?: number };
+    return r.ok ? { ok: true, gold: d.gold ?? 0, have: d.have ?? 0, qty: d.n ?? qty } : { ok: false, err: r.err ?? "error" };
+  }
+
   /** Stage 8.8：伺服器是否開放星廢垃圾場（welcome.build.features） */
   get junkyardOpen(): boolean {
     return this.client.serverBuild?.features?.includes("junkyard") ?? false;

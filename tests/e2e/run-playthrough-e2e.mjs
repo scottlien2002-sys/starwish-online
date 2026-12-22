@@ -95,6 +95,24 @@ for (const name of browsers) {
     const noForm = (await page.$(".char-create")) === null;
     vi = await V(() => window.__starwishWorld.info());
     check("重新整理：不會再創角，名稱、外觀、地圖保留", noForm && vi.name === "小星" && vi.appearance?.hairColor === "#e08bb5" && vi.map === "village", { noForm, name: vi.name });
+    // ---------- 2b. Stage 9.3：星願商會買藥水（和商會視窗用同一個服務；扣款與給物同時成功） ----------
+    const shop = await V(async () => {
+      const g = window.__starwishWorld.guildService();
+      const gold0 = (await g.gold()).data;
+      const cat = await g.shopCatalog();
+      const buy = await g.buyFromShop("shop:hp_potion_s", 3, "e2e-potion-1");
+      const again = await g.buyFromShop("shop:hp_potion_s", 3, "e2e-potion-1");
+      const tooMany = await g.buyFromShop("shop:hp_potion_s", 99, "e2e-potion-2");
+      const mid = await g.buyFromShop("shop:hp_potion_m", 1, "e2e-potion-3");
+      return { gold0, offers: cat.ok ? cat.data.map((o) => [o.offerId, o.price]) : null, buy: buy.ok, again: again.ok, tooMany: tooMany.ok ? "ok" : tooMany.reason, mid: mid.ok ? "ok" : mid.message, gold1: (await g.gold()).data };
+    });
+    run.results.shop = shop;
+    check(
+      "星願商會（Stage 9.3）：商品有小／中治療藥水（10／25 金幣）；買 3 瓶小治療藥水扣 30 金幣；重送同一個請求不重複扣款；金幣不足、等級不足（中瓶 Lv.11）被拒絕",
+      !!shop.offers?.some((o) => o[0] === "shop:hp_potion_s" && o[1] === 10) && !!shop.offers?.some((o) => o[0] === "shop:hp_potion_m" && o[1] === 25) && shop.buy && shop.again && shop.gold1 === shop.gold0 - 30 && shop.tooMany === "notEnoughGold" && shop.mid !== "ok",
+      shop,
+    );
+    vi = await V(() => window.__starwishWorld.info());
     const goldStart = vi.gold;
     const bagStart = vi.bag.length;
 
@@ -200,6 +218,29 @@ for (const name of browsers) {
     );
     run.results.fieldPickup = pick;
     check("原野：打倒星露啵啵 3 隻，掉落（道具＋金幣）全部撿起、地上沒有剩下", pick.kills >= 3 && pick.lootLeft === 0 && pick.picked >= 1, pick);
+    // ---------- 3d. Stage 9.3：在原野使用藥水（村莊買的 3 瓶換地圖後還在；藥水鍵、冷卻、版面） ----------
+    const pot = await V(() => {
+      const w = window.__starwishPlay.world;
+      const p0 = w.potions();
+      w.setHp(p0.maxHp);
+      const full = w.usePotion();
+      w.setHp(30);
+      const use = w.usePotion();
+      const p1 = w.potions();
+      w.setHp(30);
+      const again = w.usePotion();
+      const p2 = w.potions();
+      w.setHp(p0.maxHp);
+      const items = [...document.querySelectorAll("[data-layout]")].map((el) => ({ id: el.dataset.layout, r: el.getBoundingClientRect() })).filter((i) => i.r.width > 0 && i.r.height > 0);
+      const b = items.find((i) => i.id === "btn-potion");
+      const overlaps = b ? items.filter((i) => i !== b && !(i.r.right + 4 <= b.r.left || b.r.right + 4 <= i.r.left || i.r.bottom + 4 <= b.r.top || b.r.bottom + 4 <= i.r.top)).map((i) => i.id) : ["(沒有藥水鍵)"];
+      const inside = !!b && b.r.left >= 0 && b.r.top >= 0 && b.r.right <= window.innerWidth && b.r.bottom <= window.innerHeight;
+      return { p0: { bag: p0.bag, button: p0.button, buttonCount: p0.buttonCount }, full, use, hpAfter: p1.hp, bag1: p1.bag, cd1: p1.cooldownLeft, btn1: p1.buttonCount, again, hpAgain: p2.hp, bag2: p2.bag, size: b ? [Math.round(b.r.width), Math.round(b.r.height)] : null, overlaps, inside };
+    });
+    run.results.potion = pot;
+    check("藥水（Stage 9.3）：村莊買的 3 瓶帶到原野；藥水鍵顯示數量", pot.p0.bag?.hp_potion_s === 3 && pot.p0.button === true && pot.p0.buttonCount === "3", pot.p0);
+    check("藥水：生命已滿不能用（不扣瓶）；生命 30 時使用 → +60、剩 2 瓶、進入 20 秒冷卻；冷卻中再按不能用（不扣瓶、不補血）", pot.full.ok === false && pot.full.reason === "hp_full" && pot.use.ok === true && pot.use.healed === 60 && pot.hpAfter === 90 && pot.bag1?.hp_potion_s === 2 && pot.btn1 === "2" && pot.cd1 > 18 && pot.cd1 <= 20 && pot.again.ok === false && pot.again.reason === "cooldown" && pot.hpAgain === 30 && pot.bag2?.hp_potion_s === 2, pot);
+    check("藥水鍵版面：在畫面內、觸控範圍 ≥ 44px、和其他 HUD 元件不重疊（間距 ≥ 4px）", pot.inside && pot.overlaps.length === 0 && !!pot.size && pot.size[0] >= 44 && pot.size[1] >= 44, { size: pot.size, overlaps: pot.overlaps, inside: pot.inside });
     const goldNow = (await fieldInfo()).gold;
     const bagNow = (await fieldInfo()).bag;
     await V(() => window.__starwishPlay.teleport(-56, -64));

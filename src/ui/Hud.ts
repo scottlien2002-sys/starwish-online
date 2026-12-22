@@ -5,7 +5,15 @@ export type HudEvents = {
   skillPressed: { slot: SkillSlot };
 };
 
-export type SkillSlot = "attack" | "skill1" | "skill2" | "skill3";
+export type SkillSlot = "attack" | "skill1" | "skill2" | "skill3" | "potion";
+
+/** Stage 9.3 藥水快捷鍵的顯示狀態 */
+export interface PotionButtonState {
+  /** 全部藥水的數量 */
+  count: number;
+  /** 冷卻還剩幾秒（≤ 0＝可以用） */
+  cooldownLeft: number;
+}
 
 export interface BarValues {
   hp: number;
@@ -60,19 +68,58 @@ export class Hud {
       exp: barRefs(root, "exp"),
     };
 
-    for (const btn of root.querySelectorAll<HTMLButtonElement>(".skill-btn")) {
-      btn.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        btn.classList.add("pressed");
-        this.events.emit("skillPressed", { slot: btn.dataset.slot as SkillSlot });
-      });
-      const release = (): void => btn.classList.remove("pressed");
-      btn.addEventListener("pointerup", release);
-      btn.addEventListener("pointercancel", release);
-      btn.addEventListener("pointerleave", release);
-      btn.addEventListener("contextmenu", (e) => e.preventDefault());
-    }
+    for (const btn of root.querySelectorAll<HTMLButtonElement>(".skill-btn")) this.bind(btn);
+  }
+
+  private bind(btn: HTMLButtonElement): void {
+    btn.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      btn.classList.add("pressed");
+      this.events.emit("skillPressed", { slot: btn.dataset.slot as SkillSlot });
+    });
+    const release = (): void => btn.classList.remove("pressed");
+    btn.addEventListener("pointerup", release);
+    btn.addEventListener("pointercancel", release);
+    btn.addEventListener("pointerleave", release);
+    btn.addEventListener("contextmenu", (e) => e.preventDefault());
+  }
+
+  private potionBtn: HTMLButtonElement | null = null;
+  private potionKey = "";
+
+  /**
+   * Stage 9.3：藥水快捷鍵（只有世界模式的戰鬥地圖會加；舊測試頁沒有這顆按鈕，版面不變）。
+   * 位置在「技1」左邊；按下送 skillPressed { slot: "potion" }。
+   */
+  addPotionButton(): void {
+    if (this.potionBtn) return;
+    const host = this.root.querySelector<HTMLDivElement>(".hud-skills");
+    if (!host) return;
+    const b = document.createElement("button");
+    b.className = "skill-btn skill-potion";
+    b.dataset.slot = "potion";
+    b.dataset.layout = "btn-potion";
+    b.setAttribute("aria-label", "使用治療藥水");
+    b.innerHTML = `<span class="potion-icon">藥水</span><span class="potion-count">0</span>`;
+    host.appendChild(b);
+    this.bind(b);
+    this.potionBtn = b;
+    this.setPotion({ count: 0, cooldownLeft: 0 });
+  }
+
+  /** 數量與冷卻沒變就不寫 DOM */
+  setPotion(v: PotionButtonState): void {
+    const b = this.potionBtn;
+    if (!b) return;
+    const cd = v.cooldownLeft > 0 ? Math.ceil(v.cooldownLeft) : 0;
+    const key = `${v.count}|${cd}`;
+    if (key === this.potionKey) return;
+    this.potionKey = key;
+    b.classList.toggle("empty", v.count <= 0);
+    b.classList.toggle("cooling", cd > 0);
+    b.querySelector<HTMLSpanElement>(".potion-icon")!.textContent = cd > 0 ? `${cd}` : "藥水";
+    b.querySelector<HTMLSpanElement>(".potion-count")!.textContent = `${v.count}`;
   }
 
   setLevel(level: number): void {

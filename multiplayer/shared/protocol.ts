@@ -87,7 +87,14 @@ export interface PingMsg {
   t: "ping";
   c: number;
 }
-/** 需要防重送的指令（Stage 8.1+ 的攻擊、撿取、使用道具都走這裡） */
+/**
+ * 需要防重送的指令（Stage 8.1+ 的攻擊、撿取、使用道具都走這裡）
+ * Stage 9.3（伺服器 build.features 有 "shop" 才支援；細節見 server/shop.ts）：
+ * - shop：商店目錄 → data { rules, offers:[{ o 商品代碼, i 道具 id, n 名稱, ic 圖示, p 價格, h 回復量, lv 最低等級 }] }
+ * - buy { o 商品代碼, n 數量 }：只在星芽村商會掌櫃附近；成功 → data { i, n, cost, gold, have }，之後送 inv
+ * - use { i 道具 id }：成功 → data { i, healed, hp, left, until 冷卻結束的伺服器時間 ms }；冷卻中 → err "cooldown"＋data.until
+ * 客戶端不送價格、回復量、冷卻；送了也會被忽略。
+ */
 export interface CmdMsg {
   t: "cmd";
   id: string;

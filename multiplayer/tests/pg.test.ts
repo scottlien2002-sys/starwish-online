@@ -86,6 +86,46 @@ test("PostgreSQL：背包道具 UUID、冪等給予／消耗、版本衝突", { 
   await s.close();
 });
 
+test("PostgreSQL：Stage 9.3 商店購買與使用（扣款＋給物同一個交易、堆疊、冪等、同時送兩筆只成交一筆、最後 1 個用掉後消失）", { skip }, async () => {
+  const s = await PgStore.open({ url: url!, realm: "test", ssl: "disable" });
+  const { character } = await s.createGuest("商店測試", "male", { hair: "hair01", hairColor: null, weapon: "sword" }, 0);
+  const cid = character.id;
+  const count = async (): Promise<number> => (await s.listItems(cid)).filter((i) => i.defId === "hp_potion_s").reduce((a, i) => a + i.qty, 0);
+  const gold = async (): Promise<number> => (await s.get(cid))!.gold;
+  await s.changeGold(cid, "shop-seed-0001", 100, "test_seed");
+  const a = await s.buyItem(cid, "shop-buy-0001", "hp_potion_s", 3, 30, 99);
+  const b = await s.buyItem(cid, "shop-buy-0002", "hp_potion_s", 2, 20, 99);
+  const dup = await s.buyItem(cid, "shop-buy-0002", "hp_potion_s", 2, 20, 99);
+  assert.deepEqual([a, b, dup], [{ ok: true, balance: 70, have: 3 }, { ok: true, balance: 50, have: 5 }, { ok: true, balance: 50, have: 5, dup: true }]);
+  assert.deepEqual([(await s.listItems(cid)).length, await count(), await gold()], [1, 5, 50], "同一種疊同一格；重送沒有再扣款");
+  const poor = await s.buyItem(cid, "shop-buy-0003", "hp_potion_s", 1, 51, 99);
+  const fullStack = await s.buyItem(cid, "shop-buy-0004", "hp_potion_s", 95, 0, 99);
+  const bad = await s.buyItem(cid, "shop-buy-0005", "hp_potion_s", 0, 0, 99);
+  assert.deepEqual([poor, fullStack, bad].map((r) => (r.ok ? "ok" : r.err)), ["insufficient_gold", "stack_full", "bad_request"]);
+  assert.deepEqual([await count(), await gold()], [5, 50], "失敗的購買不改資料");
+  // 同時送兩筆（金幣 50 只夠一筆 40）
+  const race = await Promise.all([s.buyItem(cid, "shop-race-0001", "hp_potion_s", 4, 40, 99), s.buyItem(cid, "shop-race-0002", "hp_potion_s", 4, 40, 99)]);
+  assert.equal(race.filter((r) => r.ok).length, 1, "只成交一筆");
+  assert.deepEqual([await count(), await gold()], [9, 10]);
+  // 同一個 requestId 同時送三次
+  const same = await Promise.all([1, 2, 3].map(() => s.buyItem(cid, "shop-race-0003", "hp_potion_s", 1, 10, 99)));
+  assert.equal(same.filter((r) => r.ok && !r.dup).length, 1);
+  assert.deepEqual([await count(), await gold()], [10, 0]);
+  // 使用：一次 1 個、冪等、同時用兩次只剩 1 個時只成功一次
+  const u1 = await s.useItem(cid, "shop-use-0001", "hp_potion_s");
+  const u1dup = await s.useItem(cid, "shop-use-0001", "hp_potion_s");
+  assert.deepEqual([u1, u1dup], [{ ok: true, left: 9 }, { ok: true, left: 9, dup: true }]);
+  for (let i = 0; i < 8; i++) assert.equal((await s.useItem(cid, `shop-use-1${String(i).padStart(3, "0")}`, "hp_potion_s")).ok, true);
+  assert.equal(await count(), 1);
+  const last = await Promise.all([s.useItem(cid, "shop-use-2001", "hp_potion_s"), s.useItem(cid, "shop-use-2002", "hp_potion_s")]);
+  assert.equal(last.filter((r) => r.ok).length, 1, "最後 1 個同時用兩次 → 只成功一次");
+  assert.deepEqual([await count(), (await s.listItems(cid)).length], [0, 0]);
+  assert.deepEqual(await s.useItem(cid, "shop-use-3001", "hp_potion_s"), { ok: false, err: "none_left" });
+  assert.equal(await gold(), 0, "使用不影響金幣；金幣沒有變成負數");
+  results.shop = { a, b, dup, poor, fullStack, race, sameOk: same.filter((r) => r.ok && !r.dup).length, u1, last };
+  await s.close();
+});
+
 test("PostgreSQL：被新連線取得工作階段鎖後，舊連線的寫入被拒", { skip }, async () => {
   const s = await PgStore.open({ url: url!, realm: "test", ssl: "disable" });
   const { character } = await s.createGuest("鎖測試", "male", { hair: "hair01", hairColor: null, weapon: "sword" }, 0);

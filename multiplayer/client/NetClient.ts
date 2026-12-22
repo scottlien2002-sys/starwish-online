@@ -195,6 +195,14 @@ function pageState(): { visibility: string | null; online: boolean | null } {
   return { visibility: d?.visibilityState ?? null, online: typeof n?.onLine === "boolean" ? n.onLine : null };
 }
 
+/** 指令結果（request() 的回傳） */
+export interface CmdReply {
+  ok: boolean;
+  data?: unknown;
+  err?: string;
+  dup: boolean;
+}
+
 export class NetClient {
   readonly opts: NetClientOptions;
   private ws: WebSocket | null = null;
@@ -572,6 +580,24 @@ export class NetClient {
     return id;
   }
 
+  private readonly waiting = new Map<string, { done: (r: CmdReply) => void; timer: ReturnType<typeof setTimeout> }>();
+  /**
+   * Stage 9.3：送指令並等結果（商店購買、使用藥水）。逾時回 { ok:false, err:"timeout" }——
+   * 這時伺服器可能已經處理，呼叫端要用同一個 requestId 再送一次（伺服器同一個 requestId 只處理一次，會回第一次的結果）。
+   */
+  request(kind: string, payload?: unknown, requestId?: string, timeoutMs = 8000): Promise<CmdReply & { id: string }> {
+    const id = this.command(kind, payload, requestId);
+    return new Promise((resolve) => {
+      const old = this.waiting.get(id);
+      if (old) clearTimeout(old.timer);
+      const timer = setTimeout(() => {
+        this.waiting.delete(id);
+        resolve({ id, ok: false, err: "timeout", dup: false });
+      }, timeoutMs);
+      this.waiting.set(id, { done: (r) => resolve({ id, ...r }), timer });
+    });
+  }
+
   /** 動作事件（攻擊／受擊／倒地）：只用於讓其他玩家看到動畫 */
   act(k: ActKind, yaw?: number): void {
     if (this.state !== "online") return;
@@ -681,6 +707,12 @@ export class NetClient {
           }
         }
         this.opts.onEvent?.({ type: "cmd", id: m.id, ok: m.ok, dup: m.dup === 1, data: m.data, err: m.err });
+        const w = this.waiting.get(m.id);
+        if (w) {
+          clearTimeout(w.timer);
+          this.waiting.delete(m.id);
+          w.done({ ok: m.ok, dup: m.dup === 1, ...(m.data !== undefined ? { data: m.data } : {}), ...(m.err ? { err: m.err } : {}) });
+        }
         return;
       }
       case "trade":

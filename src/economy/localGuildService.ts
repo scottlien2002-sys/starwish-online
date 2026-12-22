@@ -14,6 +14,7 @@ import type { PetManager } from "../pets/PetManager.ts";
 import type { GameSave, LocalListing } from "../core/gameSave.ts";
 import { credit, transact } from "./wallet.ts";
 import { npcBuyPrice, type Economy } from "./economyConfig.ts";
+import { buyLocal, consumableByOffer, shopOfferId } from "./consumables.ts";
 
 const STACKS: readonly FeedId[] = ["monsterMaterial", "shopFeed"];
 const NAME: Record<ItemId, string> = { seed: "星芽種子", egg: "孵化蛋", birdEgg: "鳥蛋", monsterMaterial: "怪物材料", shopFeed: "寵物飼料" };
@@ -142,9 +143,16 @@ export function createLocalGuildService(d: LocalGuildDeps): GuildMarketService {
     serverBacked: false,
     config: () => ok({ ...cfg }),
     gold: () => ok(s.wallet.balance),
-    shopCatalog: () => ok(e.shop.map((o): ShopOffer => ({ offerId: o.offerId, name: o.name, icon: ICON[o.item], price: o.price, description: o.price === null ? "價格未定案（不能購買）" : e.mode === "test" ? "測試價格" : undefined }))),
+    shopCatalog: () => ok([...e.consumables.items.map((c): ShopOffer => ({ offerId: shopOfferId(c.id), name: c.name, icon: c.icon, price: c.price, description: c.price === null ? "價格未定案（不能購買）" : `回復 ${c.heal} 生命${c.minLevel > 1 ? `・Lv.${c.minLevel} 以上` : ""}・持有 ${s.consumables[c.id] ?? 0}${e.mode === "test" ? "（測試價格）" : ""}` })), ...e.shop.map((o): ShopOffer => ({ offerId: o.offerId, name: o.name, icon: ICON[o.item], price: o.price, description: o.price === null ? "價格未定案（不能購買）" : e.mode === "test" ? "測試價格" : undefined }))]),
     buyFromShop(offerId, qty, rid) {
       return once(rid, () => {
+        // Stage 9.3：藥水（扣款與給物同時成功或同時不變；數量不合法、超過持有上限、等級不足都整筆拒絕）
+        const c = consumableByOffer(e.consumables, offerId);
+        if (c) {
+          const b = buyLocal(e.consumables, s.wallet, s.consumables, c.id, qty, s.character.level, rid, now());
+          if (!b.ok) return { ok: false, reason: b.fail === "not_enough_gold" ? "notEnoughGold" : b.fail === "price_unset" ? "priceUnset" : b.fail === "unknown_item" ? "notFound" : "error", message: b.message };
+          return { ok: true, data: { gold: b.gold, received: { uid: `consumable:${c.id}`, category: "item" as const, name: c.name, icon: c.icon, qty: b.qty, locked: false } } };
+        }
         const o = e.shop.find((x) => x.offerId === offerId);
         if (!o) return { ok: false, reason: "notFound", message: "沒有這項商品。" };
         if (o.price === null) return { ok: false, reason: "priceUnset", message: "這項商品的價格尚未定案。" };

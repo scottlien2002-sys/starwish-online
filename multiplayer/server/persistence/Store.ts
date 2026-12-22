@@ -50,6 +50,11 @@ export type GoldResult = { ok: true; balance: number; dup?: boolean } | { ok: fa
 
 export type ItemResult = { ok: true; item?: InventoryItem; dup?: boolean } | { ok: false; err: string; dup?: boolean };
 
+/** Stage 9.3 商店購買（扣款＋給可堆疊道具，同一個交易）：balance＝購買後金幣、have＝購買後這種道具的持有數量 */
+export type BuyResult = { ok: true; balance: number; have: number; dup?: boolean } | { ok: false; err: string; dup?: boolean };
+/** Stage 9.3 使用可堆疊道具 1 個：left＝使用後剩下的數量 */
+export type UseItemResult = { ok: true; left: number; dup?: boolean } | { ok: false; err: string; dup?: boolean };
+
 /** Stage 8.5：帳號（與角色資料分開；一個帳號可以有多個角色） */
 export interface AccountRecord {
   id: string;
@@ -92,6 +97,14 @@ export interface CharacterStore {
   moveItem(characterId: string, requestId: string, uid: string, to: "bag" | "storage", expectedVersion: number): Promise<ItemResult>;
   /** 金幣異動（冪等；餘額不能為負） */
   changeGold(characterId: string, requestId: string, delta: number, reason: string): Promise<GoldResult>;
+  /**
+   * Stage 9.3 商店購買（原子＋冪等）：扣 cost 金幣並把 qty 個 defId 放進背包（同一種道具疊在同一格），兩件事同時成功或同時不變。
+   * 金幣不足 → insufficient_gold；買了會超過 maxStack → stack_full；同一個 requestId 重送 → 回第一次的結果（dup），不會再扣款或再給物。
+   * 價格與數量由伺服器的商店設定決定後傳入，不採用客戶端送來的金額。
+   */
+  buyItem(characterId: string, requestId: string, defId: string, qty: number, cost: number, maxStack: number): Promise<BuyResult>;
+  /** Stage 9.3 使用背包裡的可堆疊道具 1 個（原子＋冪等）；沒有 → none_left。只扣數量，效果由呼叫端套用 */
+  useItem(characterId: string, requestId: string, defId: string): Promise<UseItemResult>;
   /** 等級與經驗（工作階段鎖檢查） */
   saveProgress(characterId: string, lockEpoch: number, level: number, exp: number): Promise<boolean>;
   /** 裝備（只能裝自己背包裡的道具） */
@@ -133,7 +146,7 @@ export class MemoryStore implements CharacterStore {
   private readonly chars = new Map<string, CharacterRecord>();
   private readonly tokens = new Map<string, string>();
   private readonly items = new Map<string, InventoryItem & { owner: string }>();
-  private readonly ledger = new Map<string, ItemResult | GoldResult | TradeResult>();
+  private readonly ledger = new Map<string, ItemResult | GoldResult | TradeResult | BuyResult | UseItemResult>();
   private readonly accounts = new Map<string, AccountRecord>();
   private readonly sessions = new Map<string, SessionRecord & { revoked: boolean }>();
 
@@ -254,6 +267,59 @@ export class MemoryStore implements CharacterStore {
       c.gold += delta;
       c.version++;
       r = { ok: true, balance: c.gold };
+    }
+    this.ledger.set(k, r);
+    return r;
+  }
+
+  /** 這個角色背包裡某種道具的每一格（建立順序） */
+  private stacks(characterId: string, defId: string): (InventoryItem & { owner: string })[] {
+    return [...this.items.values()].filter((i) => i.owner === characterId && i.defId === defId && i.state === "owned" && i.location === "bag");
+  }
+
+  async buyItem(characterId: string, requestId: string, defId: string, qty: number, cost: number, maxStack: number): Promise<BuyResult> {
+    const k = `${characterId}\u0000${requestId}`;
+    const prev = this.ledger.get(k) as BuyResult | undefined;
+    if (prev) return { ...prev, dup: true };
+    const c = this.chars.get(characterId);
+    let r: BuyResult;
+    if (!c || !Number.isInteger(qty) || qty <= 0 || !Number.isInteger(cost) || cost < 0) r = { ok: false, err: "bad_request" };
+    else {
+      const rows = this.stacks(characterId, defId);
+      const have = rows.reduce((a, i) => a + i.qty, 0);
+      if (have + qty > maxStack) r = { ok: false, err: "stack_full" };
+      else if (c.gold < cost) r = { ok: false, err: "insufficient_gold" };
+      else {
+        // 檢查全部通過後才一次寫入（單執行緒：中間不會被其他請求插入）
+        c.gold -= cost;
+        c.version++;
+        if (rows[0]) {
+          rows[0].qty += qty;
+          rows[0].version++;
+        } else {
+          const item = { uid: randomUUID(), defId, qty, state: "owned" as const, location: "bag" as const, version: 1, owner: characterId };
+          this.items.set(item.uid, item);
+        }
+        r = { ok: true, balance: c.gold, have: have + qty };
+      }
+    }
+    this.ledger.set(k, r);
+    return r;
+  }
+
+  async useItem(characterId: string, requestId: string, defId: string): Promise<UseItemResult> {
+    const k = `${characterId}\u0000${requestId}`;
+    const prev = this.ledger.get(k) as UseItemResult | undefined;
+    if (prev) return { ...prev, dup: true };
+    const rows = this.stacks(characterId, defId);
+    let r: UseItemResult;
+    if (!this.chars.has(characterId) || !rows[0]) r = { ok: false, err: "none_left" };
+    else {
+      const it = rows[0];
+      if (it.qty > 1) it.qty -= 1;
+      else it.state = "consumed";
+      it.version++;
+      r = { ok: true, left: rows.reduce((a, i) => a + (i.state === "owned" ? i.qty : 0), 0) };
     }
     this.ledger.set(k, r);
     return r;

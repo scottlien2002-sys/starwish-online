@@ -17,6 +17,8 @@ import type { GuildMarketService } from "../maps/village/guildMarket.ts";
 import { credit } from "../economy/wallet.ts";
 import { claimLoot } from "../core/gameSave.ts";
 import { applyDeathPenalty, expToNext, gainExp } from "../core/progression.ts";
+import { parseConsumableBag, pickQuickPotion, totalPotions, useLocal, type ConsumableDef, type LocalUseResult } from "../economy/consumables.ts";
+
 
 export type ConfigMode = "test" | "official";
 
@@ -72,6 +74,8 @@ export class WorldSession {
     this.isNew = !loaded;
     const gender: Gender = params.get("g") === "female" ? "female" : "male";
     this.save = loaded ?? newGameSave(gender, this.economy.startingGold ?? 0);
+    // Stage 9.3：藥水數量依目前設定整理（不認得的 id 丟掉、超過上限截到上限）
+    this.save.consumables = parseConsumableBag(this.save.consumables, this.economy.consumables);
     this.rng = createRng(Number(params.get("seed") ?? Date.now()) >>> 0);
     this.pets = new PetManager(petCfgJson as unknown as PetConfig, this.rng, this.mode === "official" ? "official" : "preview", JSON.stringify(this.save.pets));
     // 寵物資料與角色存檔共用同一份物件（寵物系統的異動直接寫進角色存檔）
@@ -146,6 +150,33 @@ export class WorldSession {
     const lost = applyDeathPenalty(this.save.character);
     if (lost > 0) this.persistSoon();
     return lost;
+  }
+
+  // ---------------- Stage 9.3：藥水（單機；多人模式由伺服器保管，見 MpWorld） ----------------
+  /** 藥水清單與持有數量 */
+  potionList(): (ConsumableDef & { qty: number })[] {
+    return this.economy.consumables.items.map((d) => ({ ...d, qty: this.save.consumables[d.id] ?? 0 }));
+  }
+  get potionTotal(): number {
+    return totalPotions(this.economy.consumables, this.save.consumables);
+  }
+  /** 共用冷卻還剩幾秒（實際時間，重新整理、換地圖後還在；≤ 0＝可以用） */
+  potionCooldownLeft(nowMs = Date.now()): number {
+    return (this.save.character.potionReadyAt - nowMs) / 1000;
+  }
+  /** 快捷鍵會用哪一瓶（沒有可用的 → null） */
+  quickPotion(hp: number, maxHp: number): ConsumableDef | null {
+    return pickQuickPotion(this.economy.consumables, this.save.consumables, this.save.character.level, hp, maxHp);
+  }
+  /** 使用藥水：成功才扣 1 個、進入冷卻並存檔；回傳新的生命（由呼叫端套用） */
+  usePotion(id: string, c: { hp: number; maxHp: number; down: boolean }, nowMs = Date.now()): LocalUseResult {
+    const until = this.save.character.potionReadyAt;
+    const r = useLocal(this.economy.consumables, this.save.consumables, id, { ...c, level: this.save.character.level }, nowMs / 1000, until / 1000);
+    if (r.ok) {
+      this.save.character.potionReadyAt = Math.round(r.cooldownUntil * 1000);
+      this.persist();
+    }
+    return r;
   }
 
   /** 撿起金幣：同一個掉落物 uid 只會入帳一次（重複領取 → false） */
