@@ -19,10 +19,12 @@
 - 修正（`65b0271`）：E2E 村莊走法改成沿繞行點走（9.2x-2(a)）；三地圖多人 E2E 的冷卻還原改用斷線重連（9.2x-3）；P3 compat 的大檔案改存 artifact。
 - `integration/stage9-route`（`65b0271`）五個工作流程全部第一次就通過 → 備份 gh-pages → 部署 `/preview-stage9/`。
 - 9.4a 裝備規則與資料層（`e859625`）＋模擬（`9c0b1a7`）；GDD §裝備。
-- 還沒有在 CI 跑過的 commit：`2006e72`（三地圖多人 E2E 的略過條件）、`d123e15`（Stage 7.5 工作流程拆成三個工作）、9.4a。
+- `2006e72`（三地圖多人 E2E 的略過條件）、`d123e15`（Stage 7.5 工作流程拆成三個工作）、9.4a：本輪結束前推到 `integration/stage9-equip`（`8bdd3ad`）開始跑 CI，**結果還沒出來**。
 
 ## 下一步
-1. 把 `auto/stage9` 目前的 HEAD 推到新的 integration 分支（例如 `integration/stage9-equip`）驗證 `2006e72`、`d123e15`、9.4a 的單元測試。Stage 7.5 拆開後有三個工作，結果在 `results/stage75-combatfx-<run>`、`…-village`（洛恩巡走的 `village-full/report.json` 改在這裡）、`…-maps`；`outcomes.json` 各自只有自己那幾步。工作流程檔有錯的話這個工作流程會直接失敗（看 run 頁面的錯誤），修正後再推新的分支。
+1. 看 `integration/stage9-equip`（`8bdd3ad`；本輪結束前推的，2026-12-23 06:50 台北左右開始）的五個工作流程：Chunk gate 51189645274、three-map 51189645290、Stage 7.5 51189645338、Multiplayer 51189645377、P3 compat 51189645431。這一次驗證的是還沒跑過 CI 的 `2006e72`（三地圖多人 E2E 的略過條件）、`d123e15`（Stage 7.5 拆成 test／village／maps 三個工作——工作流程檔已被 GitHub 接受、三個工作都有啟動）、9.4a 的單元測試。**遊戲程式和預覽相同，這一次不需要部署。**
+   - Stage 7.5 的結果分支：`results/stage75-combatfx-51189645338`（test）、`…-village`（洛恩巡走的 `village-full/report.json` 改在這裡）、`…-maps`；`outcomes.json` 各自只有自己那幾步。記下三個工作各花多久，更新「環境注意」的預估。
+   - 有失敗 → 保留第一次結果、找根因、修正後推新的 integration 分支。
 2. 9.4b 裝備接單機（TASK_QUEUE 有清單）。**先用 `node tools/sim/equipment-sim.ts` 決定平衡**（GDD §裝備「發現」）。
 3. 等使用者：Render 更新（建議 `65b0271`）、iPhone 實機。
 
