@@ -201,11 +201,24 @@ try {
 
   // ---------- 移動同步：A 往東跑 2 秒（B 每 100 ms 取樣） ----------
   const samples = [];
+  // 診斷（不影響判定）：B 頁面的畫格計數與頁面時間。第一次失敗 run 50992760908（n75 WebKit：兩次取樣相隔 0.152 秒、位移 1.873 m）
+  // 沒有畫格資料，無法分辨「真的瞬移」還是「B 畫面一格跨了 0.3 秒以上、取樣時間卻是測試端的時間」→ 下次出現時用這些資料判定。
+  await B.page.evaluate(() => {
+    if (window.__e2eFrames) return;
+    const f = (window.__e2eFrames = { n: 0, last: performance.now(), maxGap: 0 });
+    const tick = (t) => {
+      f.n++;
+      f.maxGap = Math.max(f.maxGap, t - f.last);
+      f.last = t;
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }).catch(() => {});
   await drive(A, 1, 0);
   const ts = Date.now();
   while (Date.now() - ts < 2200) {
-    const r = await B.page.evaluate((pid) => window.__mpWorld.remoteInfo().find((x) => x.id === pid), a.mp.pid);
-    samples.push({ t: Date.now(), state: r?.state, pos: r?.pos, yaw: r?.yaw });
+    const r = await B.page.evaluate((pid) => ({ ...window.__mpWorld.remoteInfo().find((x) => x.id === pid), __pt: performance.now(), __fr: window.__e2eFrames?.n ?? null }), a.mp.pid);
+    samples.push({ t: Date.now(), state: r?.state, pos: r?.pos, yaw: r?.yaw, pt: r?.__pt ?? null, fr: r?.__fr ?? null });
     await sleep(100);
   }
   const mid = samples[Math.floor(samples.length / 2)];
@@ -216,15 +229,18 @@ try {
   b = await vinfo(B);
   const rA = b.mp.remotes.find((r) => r.id === a.mp.pid);
   let maxJump = 0;
+  let worstStep = null;
   let maxSpeed = 0;
   for (let i = 1; i < samples.length; i++) {
     if (!samples[i].pos || !samples[i - 1].pos) continue;
     const d = Math.hypot(samples[i].pos[0] - samples[i - 1].pos[0], samples[i].pos[1] - samples[i - 1].pos[1]);
     const dt = (samples[i].t - samples[i - 1].t) / 1000;
+    if (d / dt > maxSpeed) worstStep = { i, stepM: +d.toFixed(3), dtDriverMs: Math.round(dt * 1000), dtPageMs: samples[i].pt !== null && samples[i - 1].pt !== null ? Math.round(samples[i].pt - samples[i - 1].pt) : null, framesBetween: samples[i].fr !== null && samples[i - 1].fr !== null ? samples[i].fr - samples[i - 1].fr : null };
     maxJump = Math.max(maxJump, d);
     maxSpeed = Math.max(maxSpeed, d / dt);
   }
-  results.samples.moveSync = { samples: samples.length, maxStepM: +maxJump.toFixed(3), maxApparentSpeed: +maxSpeed.toFixed(2), midState: mid.state, midYaw: mid.yaw };
+  const frB = await B.page.evaluate(() => (window.__e2eFrames ? { frames: window.__e2eFrames.n, maxFrameGapMs: Math.round(window.__e2eFrames.maxGap) } : null)).catch(() => null);
+  results.samples.moveSync = { samples: samples.length, maxStepM: +maxJump.toFixed(3), maxApparentSpeed: +maxSpeed.toFixed(2), midState: mid.state, midYaw: mid.yaw, worstStep, framesB: frB, steps: samples.map((x) => [x.t - ts, x.pos ? +x.pos[0].toFixed(2) : null, x.fr]) };
   check("B 看到 A 跑步（Run 動畫）", samples.some((s) => s.state === "Run"), { states: [...new Set(samples.map((s) => s.state))] });
   const runYaws = samples.filter((x) => x.state === "Run" && x.yaw !== null).map((x) => x.yaw);
   const lastRunYaw = runYaws[runYaws.length - 1] ?? null;
