@@ -102,14 +102,17 @@ for (const name of browsers) {
       const cat = await g.shopCatalog();
       const buy = await g.buyFromShop("shop:hp_potion_s", 3, "e2e-potion-1");
       const again = await g.buyFromShop("shop:hp_potion_s", 3, "e2e-potion-1");
-      const tooMany = await g.buyFromShop("shop:hp_potion_s", 99, "e2e-potion-2");
+      // 第一次 CI（run 50992760839）這裡用 99 瓶當「金幣不足」的案例，但已經有 3 瓶 → 3＋99 超過持有上限 99，規格是先回「持有上限」
+      // （單元測試 stage93 定義的檢查順序）；遊戲行為正確、是這個檢查寫錯案例。改成兩個案例分開驗：8 瓶＝80 金幣 > 70 → 金幣不足；99 瓶 → 持有上限。
+      const tooMany = await g.buyFromShop("shop:hp_potion_s", 8, "e2e-potion-2");
+      const over = await g.buyFromShop("shop:hp_potion_s", 99, "e2e-potion-4");
       const mid = await g.buyFromShop("shop:hp_potion_m", 1, "e2e-potion-3");
-      return { gold0, offers: cat.ok ? cat.data.map((o) => [o.offerId, o.price]) : null, buy: buy.ok, again: again.ok, tooMany: tooMany.ok ? "ok" : tooMany.reason, mid: mid.ok ? "ok" : mid.message, gold1: (await g.gold()).data };
+      return { gold0, offers: cat.ok ? cat.data.map((o) => [o.offerId, o.price]) : null, buy: buy.ok, again: again.ok, tooMany: tooMany.ok ? "ok" : tooMany.reason, over: over.ok ? "ok" : over.message, mid: mid.ok ? "ok" : mid.message, gold1: (await g.gold()).data };
     });
     run.results.shop = shop;
     check(
-      "星願商會（Stage 9.3）：商品有小／中治療藥水（10／25 金幣）；買 3 瓶小治療藥水扣 30 金幣；重送同一個請求不重複扣款；金幣不足、等級不足（中瓶 Lv.11）被拒絕",
-      !!shop.offers?.some((o) => o[0] === "shop:hp_potion_s" && o[1] === 10) && !!shop.offers?.some((o) => o[0] === "shop:hp_potion_m" && o[1] === 25) && shop.buy && shop.again && shop.gold1 === shop.gold0 - 30 && shop.tooMany === "notEnoughGold" && shop.mid !== "ok",
+      "星願商會（Stage 9.3）：商品有小／中治療藥水（10／25 金幣）；買 3 瓶小治療藥水扣 30 金幣；重送同一個請求不重複扣款；金幣不足、超過持有上限、等級不足（中瓶 Lv.11）被拒絕且金幣不變",
+      !!shop.offers?.some((o) => o[0] === "shop:hp_potion_s" && o[1] === 10) && !!shop.offers?.some((o) => o[0] === "shop:hp_potion_m" && o[1] === 25) && shop.buy && shop.again && shop.gold1 === shop.gold0 - 30 && shop.tooMany === "notEnoughGold" && shop.over === "已經到持有上限。" && shop.mid === "等級不足，還不能購買。",
       shop,
     );
     vi = await V(() => window.__starwishWorld.info());
