@@ -4,7 +4,7 @@ name: Stage 7.5 CombatFx integration candidate (CI, not iPhone)
 # - 型別檢查、單元測試（含 C 的 combat-vfx 測試）
 # - Stage 7 世界 E2E（WebKit／Chromium、男女）：CombatFx 單一實例、預熱、技能、HUD、切換畫質不刪共用貼圖
 # - 預熱開／關對照（載入時間、第一次施放卡頓、平均 FPS、1% Low；CI 軟體繪製只看相對變化）
-# 結果推到 results/stage75-combatfx-<run id>（一般 push，不 force）。
+# 結果推到 results/stage75-combatfx-<run id>（test 工作）、…-village、…-maps（一般 push，不 force）。
 on:
   push:
     branches: [integration/stage75-combatfx, integration/stage76-target-lock, integration/stage87-mp-combat, integration/stage87-rc2, "integration/stage88-**", "integration/stage9**"]
@@ -23,11 +23,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # 2026-12-23：原本單一工作 159～180 分鐘（run 50992760783 被時間上限取消）→ 拆成三個平行的工作。測試內容、指令、判定都沒有改；
+  # 只有結果分支多了兩個：results/stage75-combatfx-<run id>（test）、…-village、…-maps。
   test:
     runs-on: ubuntu-latest
-    # 2026-12-22：180 → 240。這個工作累積到 159～180 分鐘（run 50882806887：159 分鐘；run 50992760783 在最後一步被 180 分鐘上限取消）。
-    # 只放寬工作的時間上限，測試內容與判定都沒有改；之後應該把它拆成兩個工作（見 docs/autonomous/TASK_QUEUE.md）。
-    timeout-minutes: 240
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -61,6 +61,34 @@ jobs:
         if: ${{ inputs.only_prewarm || steps.quick.outcome == 'success' }}
         continue-on-error: true
         run: node tests/e2e/run-prewarm-compare.mjs dist chromium 20 2
+      - name: Push results to results branch
+        if: always()
+        run: |
+          mkdir -p /tmp/res
+          cp -r test-results/. /tmp/res/ 2>/dev/null || true
+          echo "{\"typecheck\":\"${{ steps.typecheck.outcome }}\",\"unit\":\"${{ steps.unit.outcome }}\",\"quick\":\"${{ steps.quick.outcome }}\",\"world\":\"${{ steps.world.outcome }}\",\"prewarm\":\"${{ steps.prewarm.outcome }}\",\"sha\":\"${GITHUB_SHA}\"}" > /tmp/res/outcomes.json
+          cd /tmp/res
+          git init -q && git checkout -q -b "results/stage75-combatfx-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Stage 7.5 CombatFx ${GITHUB_SHA::7}" || exit 0
+          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "results/stage75-combatfx-${GITHUB_RUN_ID}"
+      - name: Fail if tests failed
+        if: steps.typecheck.outcome != 'success' || steps.unit.outcome != 'success' || steps.prewarm.outcome != 'success' || (!inputs.only_prewarm && (steps.quick.outcome != 'success' || steps.world.outcome != 'success'))
+        run: exit 1
+
+  village:
+    if: ${{ !inputs.only_prewarm }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium webkit
       - name: Village full E2E (B's NPC010 static guild master + NPC idle + Rowan patrol; Chromium + WebKit)
         id: village
         if: ${{ !inputs.only_prewarm && (startsWith(github.ref_name, 'integration/stage87-') || (startsWith(github.ref_name, 'integration/stage88-') || startsWith(github.ref_name, 'integration/stage9'))) }}
@@ -83,6 +111,34 @@ jobs:
         if: ${{ !inputs.only_prewarm && (startsWith(github.ref_name, 'integration/stage87-') || (startsWith(github.ref_name, 'integration/stage88-') || startsWith(github.ref_name, 'integration/stage9'))) }}
         continue-on-error: true
         run: node tests/e2e/run-monster-showcase-e2e.mjs dist chromium,webkit
+      - name: Push results to results branch
+        if: always()
+        run: |
+          mkdir -p /tmp/res
+          cp -r test-results/. /tmp/res/ 2>/dev/null || true
+          echo "{\"village\":\"${{ steps.village.outcome }}\",\"bosscompat\":\"${{ steps.bosscompat.outcome }}\",\"bosssync\":\"${{ steps.bosssync.outcome }}\",\"showcase\":\"${{ steps.showcase.outcome }}\",\"sha\":\"${GITHUB_SHA}\"}" > /tmp/res/outcomes.json
+          cd /tmp/res
+          git init -q && git checkout -q -b "results/stage75-combatfx-${GITHUB_RUN_ID}-village"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Stage 7.5 CombatFx ${GITHUB_SHA::7}" || exit 0
+          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "results/stage75-combatfx-${GITHUB_RUN_ID}-village"
+      - name: Fail if tests failed
+        if: steps.village.outcome == 'failure' || steps.bosscompat.outcome == 'failure' || steps.bosssync.outcome == 'failure' || steps.showcase.outcome == 'failure'
+        run: exit 1
+
+  maps:
+    if: ${{ !inputs.only_prewarm }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium webkit
       - name: Junkyard V3 map E2E + landmarks (B's tests in A's build; Stage 8.8)
         id: junkyard
         if: ${{ !inputs.only_prewarm && (startsWith(github.ref_name, 'integration/stage88-') || startsWith(github.ref_name, 'integration/stage9')) }}
@@ -101,13 +157,13 @@ jobs:
         run: |
           mkdir -p /tmp/res
           cp -r test-results/. /tmp/res/ 2>/dev/null || true
-          echo "{\"typecheck\":\"${{ steps.typecheck.outcome }}\",\"unit\":\"${{ steps.unit.outcome }}\",\"quick\":\"${{ steps.quick.outcome }}\",\"world\":\"${{ steps.world.outcome }}\",\"prewarm\":\"${{ steps.prewarm.outcome }}\",\"village\":\"${{ steps.village.outcome }}\",\"bosscompat\":\"${{ steps.bosscompat.outcome }}\",\"bosssync\":\"${{ steps.bosssync.outcome }}\",\"showcase\":\"${{ steps.showcase.outcome }}\",\"junkyard\":\"${{ steps.junkyard.outcome }}\",\"playthrough\":\"${{ steps.playthrough.outcome }}\",\"sha\":\"${GITHUB_SHA}\"}" > /tmp/res/outcomes.json
+          echo "{\"junkyard\":\"${{ steps.junkyard.outcome }}\",\"playthrough\":\"${{ steps.playthrough.outcome }}\",\"sha\":\"${GITHUB_SHA}\"}" > /tmp/res/outcomes.json
           cd /tmp/res
-          git init -q && git checkout -q -b "results/stage75-combatfx-${GITHUB_RUN_ID}"
+          git init -q && git checkout -q -b "results/stage75-combatfx-${GITHUB_RUN_ID}-maps"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "Stage 7.5 CombatFx ${GITHUB_SHA::7}" || exit 0
-          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "results/stage75-combatfx-${GITHUB_RUN_ID}"
+          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "results/stage75-combatfx-${GITHUB_RUN_ID}-maps"
       - name: Fail if tests failed
-        if: steps.typecheck.outcome != 'success' || steps.unit.outcome != 'success' || steps.prewarm.outcome != 'success' || (!inputs.only_prewarm && (steps.quick.outcome != 'success' || steps.world.outcome != 'success')) || steps.village.outcome == 'failure' || steps.bosscompat.outcome == 'failure' || steps.bosssync.outcome == 'failure' || steps.showcase.outcome == 'failure' || steps.junkyard.outcome == 'failure' || steps.playthrough.outcome == 'failure'
+        if: steps.junkyard.outcome == 'failure' || steps.playthrough.outcome == 'failure'
         run: exit 1
