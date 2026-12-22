@@ -5,6 +5,7 @@
 // 環境變數：BASE（預設 https://scottlien2002-sys.github.io/starwish-online）、MP_SERVER（預設 wss://starwish-mp-test.onrender.com/ws）
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { loadPlaywright } from "./static-server.mjs";
+import { VillageRouteFollower } from "./village-route.ts";
 
 const outDir = (process.argv[2] ?? "test-results/public-entry").replace(/\/?$/, "/");
 mkdirSync(outDir, { recursive: true });
@@ -96,17 +97,28 @@ async function waitPlayable(page, c, ms) {
 const mst = (page) =>
   page.evaluate(() => { const c = window.__mpWorld?.client; return c ? { state: c.state, map: c.map?.id ?? null, x: c.local.x, z: c.local.z } : null; }).catch(() => null);
 const drive = (page, x, z) => page.evaluate(([x, z]) => { if (window.__mpWorld) window.__mpWorld.driveOverride = x === 0 && z === 0 ? null : { x, z }; }, [x, z]).catch(() => {});
+// Stage 9.2x-2(a)：在星芽村裡沿繞行點走（village-route.ts；例如高台 → 石階 → 南門）。原本的直線走法從北側高台出發時會在斜向高台邊緣來回卡住
+//（run 50870968319、51028380396 fe-new_srv-new_webkit 停在 (14.63, 17.76) 300 秒；純邏輯重現：tests/unit/village-route.test.ts）。其他地圖維持原本的走法。
+const routeLogs = [];
 async function walkInto(page, tx, tz, to, ms, r = 0.3) {
   const t0 = Date.now();
   let best = Infinity;
   let bestAt = Date.now();
   let side = 1;
+  let follower = null;
   while (Date.now() - t0 < ms) {
     const s = await mst(page);
     if (s?.map === to) break;
     if (!s) { await page.waitForTimeout(300).catch(() => {}); continue; }
     const dx = tx - s.x, dz = tz - s.z, l = Math.hypot(dx, dz) || 1;
     if (to === null && l < r) break;
+    if (s.map === "village") {
+      if (!follower) { follower = new VillageRouteFollower(tx, tz); routeLogs.push({ from: [+s.x.toFixed(2), +s.z.toFixed(2)], to: [tx, tz], log: follower.log }); }
+      const a = follower.aim(s.x, s.z, Date.now());
+      await drive(page, a.x, a.z);
+      await page.waitForTimeout(a.holdMs);
+      continue;
+    }
     if (l < best - 0.3) { best = l; bestAt = Date.now(); }
     else if (Date.now() - bestAt > 3000) { await drive(page, (-dz / l) * side, (dx / l) * side); await page.waitForTimeout(900); side = -side; best = Infinity; bestAt = Date.now(); continue; }
     await drive(page, dx / l, dz / l);
@@ -171,7 +183,7 @@ async function mpTravel(page, c, step, url) {
   const w1 = await walkInto(page, 0, -44.5, "starsprout", 300000);
   await nav1;
   const f = await waitWild(page, "starsprout", 300000);
-  step("多人：村莊 → 原野（走進南門）", f, { walkMs: w1, s: await mst(page) });
+  step("多人：村莊 → 原野（走進南門）", f, { walkMs: w1, s: await mst(page), route: routeLogs.at(-1) ?? null });
   if (!f) { await page.screenshot({ path: `${outDir}${c.id}_stuck_field.png` }).catch(() => {}); return; }
   const fh = await reloadAs(url, "starsprout");
   step(`多人：在原野以本組畫質（${c.quality}${c.extra ?? ""}）重新整理 → 直接進原野`, fh, await mst(page));

@@ -13,6 +13,7 @@ import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { loadPlaywright, serve } from "./static-server.mjs";
+import { VillageRouteFollower } from "./village-route.ts";
 
 const dist = resolve(process.argv[2] ?? "dist");
 const browserName = process.argv[3] ?? "chromium";
@@ -99,6 +100,7 @@ async function walkTo(p, tx, tz, { r = 0.8, ms = 90000, until } = {}) {
   let best = Infinity;
   let bestAt = Date.now();
   let side = 1;
+  let follower = null;
   while (Date.now() - t0 < ms) {
     const s = await st(p);
     if (until && (await until(s))) break;
@@ -114,6 +116,19 @@ async function walkTo(p, tx, tz, { r = 0.8, ms = 90000, until } = {}) {
       p.lastLog = Date.now();
       const d = await E(p, () => ({ fps: window.__starwishPlay?.info?.().render?.fps ?? null, frames: window.__starwishPlay?.skillState?.().loop?.frames ?? null, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, rtt: window.__mpWorld?.client?.stats?.rttMs ?? null, drive: window.__mpWorld?.driveOverride ?? null, st: window.__mpWorld?.client?.state, down: window.__mpWorld?.client?.down ?? null, pend: window.__mpWorld?.client?.stats?.pending ?? null })).catch(() => null);
       ((results.samples.walkTrace ??= [])).push({ who: p.name, t: Math.round((Date.now() - t0) / 1000), at: [+s.x.toFixed(2), +s.z.toFixed(2), s.map], to: [tx, tz], d });
+    }
+    // Stage 9.2x-2(a)：星芽村裡沿繞行點走（高台 → 石階 → 目標），不會卡在斜向高台邊緣；其他地圖維持直線＋側移
+    if (s.map === "village") {
+      if (!follower) {
+        follower = new VillageRouteFollower(tx, tz);
+        const rl = ((results.samples.villageRoutes ??= []));
+        rl.push({ who: p.name, from: [+s.x.toFixed(2), +s.z.toFixed(2)], to: [tx, tz], log: follower.log });
+        if (rl.length > 20) rl.splice(0, rl.length - 20);
+      }
+      const a = follower.aim(s.x, s.z, Date.now());
+      await drive(p, a.x, a.z);
+      await sleep(a.holdMs);
+      continue;
     }
     if (l < best - 0.3) {
       best = l;
@@ -335,31 +350,48 @@ try {
               const r = api.skill("charge_burst");
               // 時間軸（不是加長等待）：每 50 ms 看一次，記下伺服器 cast 事件到達的時間、冷卻結束時間、技能列遮罩
               let first = null;
+              let rc = null;
               const t0 = performance.now();
-              while (performance.now() - t0 < 15000) {
+              while (performance.now() - t0 < 40000) {
                 if (!first && c.cooldownStats.fromCast > cast0) {
                   const bar = (api.info().mp?.skillBar ?? []).find((b) => b.id === "charge_burst") ?? null;
                   first = { at: c.serverNow(), until: c.cooldownUntil.get("charge_burst") ?? null, bar };
+                  // Stage 9.2x-3（2026-12-23）：冷卻還原改在這裡用「斷線重連」驗證（資料層：伺服器 welcome.cds → NetClient），不重新載入頁面。
+                  // 原本是施放後立刻 page.reload()：CI 重新載入要 8.5～30 秒，(1) 冷卻 4 秒早就結束 → 每次都「未驗證」；
+                  // (2) A 在怪物旁離線約 30 秒被打倒 → 合作打倒 M008 也驗證不到（run 51003460904 chromium）。
+                  // 斷線重連約 0.5～2 秒（第一次重連等待 0.5 秒），冷卻還在；A 幾乎不離開戰鬥。
+                  const w0 = c.cooldownStats.fromWelcome;
+                  const rec0 = c.stats.reconnects;
+                  const dropAt = c.serverNow();
+                  c.dropConnection();
+                  const tD = performance.now();
+                  let backAt = null;
+                  while (performance.now() - tD < 20000) {
+                    if (c.cooldownStats.fromWelcome > w0 && c.state === "online") {
+                      backAt = c.serverNow();
+                      break;
+                    }
+                    await new Promise((ok) => setTimeout(ok, 20));
+                  }
+                  // 技能列遮罩每畫一格才更新：等 3 格再讀（CI 幀率低）
+                  if (backAt !== null) for (let k = 0; k < 3; k++) await new Promise((ok) => requestAnimationFrame(ok));
+                  rc = {
+                    dropAt, backAt, downMs: Math.round(performance.now() - tD), state: c.state,
+                    until: c.cooldownUntil.get("charge_burst") ?? null,
+                    fromWelcome: c.cooldownStats.fromWelcome - w0, reconnects: c.stats.reconnects - rec0,
+                    bar: (api.info().mp?.skillBar ?? []).find((b) => b.id === "charge_burst") ?? null,
+                    barAt: c.serverNow(),
+                    conn: (c.connLog ?? []).slice(-4),
+                  };
                 }
                 if (first && !api.skillState().busy) break;
                 await new Promise((ok) => setTimeout(ok, 50));
               }
               const endAt = c.serverNow();
-              return { r, sent, first, endAt, untilAtEnd: c.cooldownUntil.get("charge_burst") ?? null, until: first?.until ?? null, serverNow: first?.at ?? endAt, fromCast: c.cooldownStats.fromCast - cast0, skillLog: (c.skillLog ?? []).slice(-4) };
+              return { r, sent, first, rc, endAt, untilAtEnd: c.cooldownUntil.get("charge_burst") ?? null, until: first?.until ?? null, serverNow: first?.at ?? endAt, fromCast: c.cooldownStats.fromCast - cast0, skillLog: (c.skillLog ?? []).slice(-4) };
             }, m.id).catch((e) => ({ err: String(e) }));
             results.samples.cdBefore = r;
-            // 施放後「立刻」重新整理（D Final R1 §9-4）：冷卻還原要在冷卻結束前檢查
-            if (r?.first) {
-              const tR = Date.now();
-              await A.page.reload({ waitUntil: "load" });
-              await waitWild(A, "junkyard").catch(() => null);
-              const after = await E(A, () => {
-                const c = window.__mpWorld.client;
-                const bar = (window.__starwishPlay.info().mp?.skillBar ?? []).find((b) => b.id === "charge_burst") ?? null;
-                return { until: c.cooldownUntil?.get?.("charge_burst") ?? null, serverNow: c.serverNow(), map: c.map?.id ?? null, bar, fromWelcome: c.cooldownStats?.fromWelcome ?? null };
-              }).catch(() => ({ until: null, serverNow: 0 }));
-              results.samples.cdAfter = { ...after, reloadMs: Date.now() - tR };
-            }
+            // 冷卻還原（斷線重連）已經在上面的頁面內流程做完（r.rc）。「施放後立刻重新整理頁面」移到打倒目標之後（見下方 3.）
             casted = !!r?.r?.ok || Date.now() - t0 > 200000;
             continue;
           }
@@ -419,6 +451,36 @@ try {
     check("合作打倒 M008：伺服器結算，兩人各得經驗一次（+55，Stage 9.1）", gain(a, 0) === 55 && gain(b, 1) === 55, results.samples.coop);
   } else check("合作打倒 M008（伺服器權威）", false, coop);
 
+  // ---------- 3 前置：打倒目標、經驗結算檢查完之後，A 再施放一次蓄力爆發並立刻重新整理頁面 ----------
+  // （Stage 9.2x-3：原本在戰鬥中途做，A 離線期間被打倒。現在放在合作判定之後，不影響合作經驗的檢查。）
+  if (coop.ok && (await st(A))?.map === "junkyard") {
+    const cast2 = await E(A, async () => {
+      const api = window.__starwishPlay;
+      const c = window.__mpWorld.client;
+      const me = c.local;
+      const cand = c.monsters().filter((m) => m.hp > 0 && m.state !== "death" && m.state !== "dead").map((m) => ({ id: m.instanceId, d: Math.hypot(m.x - me.x, m.z - me.z) })).sort((p, q) => p.d - q.d)[0] ?? null;
+      if (!cand || cand.d > 12) return { ok: false, why: "12 m 內沒有活著的怪物", cand };
+      api.lockTarget(cand.id);
+      const cast0 = c.cooldownStats.fromCast;
+      const r = api.skill("charge_burst");
+      const t0 = performance.now();
+      while (performance.now() - t0 < 6000 && c.cooldownStats.fromCast === cast0) await new Promise((ok) => setTimeout(ok, 30));
+      const until = c.cooldownUntil.get("charge_burst") ?? null;
+      return { ok: c.cooldownStats.fromCast > cast0 && until !== null, r, cand, until, at: c.serverNow() };
+    }).catch((e) => ({ ok: false, why: String(e).slice(0, 200) }));
+    if (cast2?.ok) {
+      const tR = Date.now();
+      await A.page.reload({ waitUntil: "load" });
+      await waitWild(A, "junkyard").catch(() => null);
+      const after = await E(A, () => {
+        const c = window.__mpWorld.client;
+        const bar = (window.__starwishPlay.info().mp?.skillBar ?? []).find((b) => b.id === "charge_burst") ?? null;
+        return { until: c.cooldownUntil?.get?.("charge_burst") ?? null, serverNow: c.serverNow(), map: c.map?.id ?? null, bar, fromWelcome: c.cooldownStats?.fromWelcome ?? null };
+      }).catch(() => ({ until: null, serverNow: 0 }));
+      results.samples.cdAfter = { ...after, cast: cast2, reloadMs: Date.now() - tR };
+    } else results.samples.cdReloadWhy = JSON.stringify(cast2).slice(0, 300);
+  } else results.samples.cdReloadWhy = coop.ok ? "A 不在垃圾場" : "合作目標沒有打倒";
+
   // ---------- 3. 技能冷卻（重新整理後由伺服器還原） ----------
   const cd = results.samples.cdBefore ?? null;
   if (!cd?.r?.ok) skip(`蓄力爆發沒有施放成功（${JSON.stringify(cd?.r ?? cd)}）→ 多人冷卻還原沒有驗證`);
@@ -426,11 +488,24 @@ try {
     check("多人冷卻：伺服器 cast 事件帶冷卻（cast.cd），前端記下結束時間＝伺服器值", cd.fromCast >= 1 && typeof cd.until === "number" && cd.until > cd.serverNow, cd);
     check("多人冷卻：技能列遮罩在 cast 事件到達時出現（剩餘 > 0、總長＝伺服器冷卻 4 秒）", cd.first?.bar && cd.first.bar.left > 0 && Math.abs(cd.first.bar.total - 4) < 0.05, cd.first?.bar ?? null);
     results.samples.cdTimeline = { castToEventMs: cd.first ? Math.round(cd.first.at - cd.sent) : null, eventToEndMs: cd.first ? Math.round(cd.endAt - cd.first.at) : null, expiredBeforeEnd: cd.until !== null && cd.endAt > cd.until, untilAtEnd: cd.untilAtEnd };
-    const after = results.samples.cdAfter ?? { until: null, serverNow: 0 };
-    if (after.serverNow && cd.until - after.serverNow > 300) {
-      check("多人冷卻：施放後立刻重新整理，從伺服器還原（同一個結束時間）", after.until !== null && Math.abs(after.until - cd.until) < 50, after);
+    // 3a. 斷線重連（資料層）：伺服器的 welcome.cds 把同一個結束時間還原到 NetClient（容許 80 ms，與伺服器測試 cooldown-down.test.ts 的 TOL 相同）
+    const rc = cd.rc ?? null;
+    results.samples.cdReconnect = rc;
+    if (!cd.first) skip("伺服器的 cast 事件沒有到達（見上一項）→ 斷線重連的冷卻還原沒有做");
+    else if (!rc || rc.backAt === null) check("多人冷卻：施放後斷線 → 20 秒內重連回來（welcome）", false, rc);
+    else if (cd.until - rc.backAt > 300) {
+      check("多人冷卻：施放後斷線重連，伺服器 welcome 還原同一個結束時間（資料層）", rc.fromWelcome >= 1 && rc.reconnects >= 1 && rc.until !== null && Math.abs(rc.until - cd.until) <= 80, rc);
+      // 遮罩是等畫完 3 格才讀的（CI 幀率低時會晚 1 秒以上）：讀的當下冷卻還剩 300 ms 以上才判定
+      if (cd.until - rc.barAt > 300) check("多人冷卻：斷線重連後技能列遮罩仍在（剩餘 > 0）", rc.bar && rc.bar.left > 0, rc.bar ?? null);
+      else skip(`斷線重連後讀技能列遮罩時冷卻已結束（剩 ${Math.round(cd.until - rc.barAt)} ms；CI 幀率低）→ 遮罩沒有驗證（不算通過）`);
+    } else skip(`施放後斷線重連花了 ${rc.downMs} ms，回來時冷卻已結束（剩 ${Math.round(cd.until - rc.backAt)} ms）→ 冷卻還原沒有驗證（不算通過）`);
+    // 3b. 重新整理頁面（新的 NetClient）：打倒目標之後才做（A 不會在戰鬥中離線）。冷卻 4 秒，重新載入比 4 秒久就驗證不到（CI 通常如此；伺服器測試 cooldown-sync.test.ts 有驗證這條路徑）
+    const after = results.samples.cdAfter ?? null;
+    if (!after) skip(`重新整理頁面的冷卻還原：沒有做（${results.samples.cdReloadWhy ?? "沒有可施放的目標"}）→ 沒有驗證`);
+    else if (after.serverNow && after.cast?.until && after.cast.until - after.serverNow > 300) {
+      check("多人冷卻：施放後立刻重新整理，從伺服器還原（同一個結束時間）", after.until !== null && Math.abs(after.until - after.cast.until) < 50, after);
       check("多人冷卻：重新整理後技能列遮罩仍在（剩餘 > 0）", after.bar && after.bar.left > 0, after.bar ?? null);
-    } else skip(`施放後立刻重新整理，但重新載入花了 ${after.reloadMs ?? "?"} ms，冷卻已結束（剩 ${after.serverNow ? Math.round(cd.until - after.serverNow) : "?"} ms）→ 冷卻還原沒有驗證（CI 載入慢；不算通過）`);
+    } else skip(`施放後立刻重新整理，但重新載入花了 ${after.reloadMs ?? "?"} ms，冷卻已結束（剩 ${after.serverNow && after.cast?.until ? Math.round(after.cast.until - after.serverNow) : "?"} ms）→ 重新整理的冷卻還原沒有驗證（CI 載入慢；不算通過）`);
   }
 
   // ---------- 6. 死亡回村 ----------

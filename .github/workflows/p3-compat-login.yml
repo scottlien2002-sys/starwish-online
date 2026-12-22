@@ -58,10 +58,29 @@ jobs:
           mkdir -p test-results/p3-compat
           tail -n 200 /tmp/srv-new.log > test-results/p3-compat/srv-new.log || true
           tail -n 200 /tmp/srv-old.log > test-results/p3-compat/srv-old.log || true
+      # 失敗那一組的 Playwright trace 可能超過 GitHub 單檔 100 MB 上限（run 51028380396：293 MB → 整個結果分支推不上去，報告也沒存到）。
+      # 超過 90 MB 的檔案改存成 Actions artifact，結果分支留一個說明檔；其餘結果照常推。
+      - name: Move oversized files out of the results branch
+        if: always()
+        run: |
+          mkdir -p /tmp/res /tmp/big && cp -r test-results/. /tmp/res/ 2>/dev/null || true
+          cd /tmp/res
+          find . -type f -size +90M -print0 | while IFS= read -r -d '' f; do
+            echo "$(du -m "$f" | cut -f1) MB; stored as Actions artifact p3-compat-large-${GITHUB_RUN_ID} (run ${GITHUB_RUN_ID})" > "$f.too-large.txt"
+            mkdir -p "/tmp/big/$(dirname "$f")" && mv "$f" "/tmp/big/$f"
+          done
+          find /tmp/big -type f | sed 's|^/tmp/big/||'
+      - name: Upload oversized files (trace) as artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p3-compat-large-${{ github.run_id }}
+          path: /tmp/big
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Push results
         if: always()
         run: |
-          mkdir -p /tmp/res && cp -r test-results/. /tmp/res/ 2>/dev/null || true
           cd /tmp/res && git init -q -b r && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "p3 compat ${GITHUB_SHA::7}" || exit 0
           git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/results/p3-compat-${GITHUB_RUN_ID}$([ "${GITHUB_RUN_ATTEMPT:-1}" = 1 ] || echo "-a${GITHUB_RUN_ATTEMPT}")"
