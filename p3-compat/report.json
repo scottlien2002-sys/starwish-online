@@ -1,0 +1,3057 @@
+{
+  "startedAt": "2026-12-23T14:49:08.313Z",
+  "base": "http://127.0.0.1:18900",
+  "server": "wss://starwish-mp-test.onrender.com/ws",
+  "note": "CI 的 Chromium／WebKit；iPhone 是 Playwright 裝置模擬（WebKit），不是 iPhone 實機",
+  "cases": [
+    {
+      "id": "fe-new_srv-new_webkit",
+      "path": "p3",
+      "quality": "high",
+      "mp": true,
+      "browser": "webkit",
+      "device": "iphone-land",
+      "save": "new+existing",
+      "travel": true,
+      "server": "ws://127.0.0.1:18911/ws",
+      "url": "http://127.0.0.1:18900/p3/?play=world&quality=high&lod=hq&mp=1&server=ws://127.0.0.1:18911/ws",
+      "steps": [
+        {
+          "name": "[new] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 1155,
+            "loadTotalMs": 2081,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 1,
+                "room": "village-1",
+                "pos": [
+                  6.2,
+                  0,
+                  10.8
+                ],
+                "art": "loading"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多人 線",
+              "bootTimeline": [
+                {
+                  "ms": 74,
+                  "text": "載入中…"
+                },
+                {
+                  "ms": 1155,
+                  "text": "連線多人伺服器…"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[new] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 74,
+                "text": "載入中…"
+              },
+              {
+                "ms": 1155,
+                "text": "連線多人伺服器…"
+              }
+            ]
+          }
+        },
+        {
+          "name": "[new] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  6.2,
+                  0,
+                  10.8
+                ],
+                "to": [
+                  5.5,
+                  0,
+                  9.5
+                ],
+                "moved": 1.48
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 899,
+            "loadTotalMs": 1870,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 1,
+                "room": "village-1",
+                "pos": [
+                  5.5,
+                  0,
+                  9.5
+                ],
+                "art": "loading"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物回到星芽村（100 金幣）（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多人 線上｜同場 0 人｜延遲 0 ms｜FPS 0",
+              "bootTimeline": [
+                {
+                  "ms": 52,
+                  "text": "確認多人伺服器登入設定…"
+                },
+                {
+                  "ms": 899,
+                  "text": "連線多人伺服器…"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[existing] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 52,
+                "text": "確認多人伺服器登入設定…"
+              },
+              {
+                "ms": 899,
+                "text": "連線多人伺服器…"
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  5.5,
+                  0,
+                  9.5
+                ],
+                "to": [
+                  3.6,
+                  0,
+                  6.3
+                ],
+                "moved": 3.72
+              }
+            ]
+          }
+        },
+        {
+          "name": "多人：村莊 → 原野（走進南門）",
+          "ok": true,
+          "detail": {
+            "walkMs": 18048,
+            "s": {
+              "state": "online",
+              "map": "starsprout",
+              "x": -56,
+              "z": -64
+            },
+            "route": {
+              "from": [
+                3.61,
+                6.35
+              ],
+              "to": [
+                0,
+                -44.5
+              ],
+              "log": {
+                "plans": 2,
+                "sidesteps": 0,
+                "noRoute": 0,
+                "last": {
+                  "from": [
+                    8.3,
+                    4.1
+                  ],
+                  "waypoints": [
+                    [
+                      9,
+                      2.5
+                    ],
+                    [
+                      9,
+                      -3.5
+                    ],
+                    [
+                      0,
+                      -34.5
+                    ],
+                    [
+                      0,
+                      -44.5
+                    ]
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "多人：在原野以本組畫質（high）重新整理 → 直接進原野",
+          "ok": true,
+          "detail": {
+            "state": "online",
+            "map": "starsprout",
+            "x": -56,
+            "z": -64
+          }
+        },
+        {
+          "name": "原野：移動（仍在原野）",
+          "ok": true,
+          "detail": {
+            "from": [
+              -56,
+              -64
+            ],
+            "to": [
+              -56,
+              -61
+            ],
+            "map": "starsprout",
+            "nearestPortal": {
+              "id": "field-camp",
+              "d": 4
+            }
+          }
+        },
+        {
+          "name": "原野：攻擊（送出、沒有例外）",
+          "ok": true,
+          "detail": {
+            "locked": "\"star_dew_bobo#4\"",
+            "target": {
+              "kind": "enemy",
+              "id": "star_dew_bobo#4"
+            },
+            "rejects": [
+              {
+                "what": "attack",
+                "error": "out_of_range",
+                "t": 7.899999999999988
+              }
+            ],
+            "field": "{\"attacksSent\":0,\"attacksOk\":0,\"attacksRejected\":0,\"skillsSent\":0,\"skillsOk\":0,\"hitsShown\":0,\"castsShown\":0,\"remoteCastsShown\":0,\"picksSent\":0,\"picksOk\":0,\"picksRejected\":0,\"monsterHitsTaken\":0,\"damag"
+          }
+        },
+        {
+          "name": "沒有未捕捉例外、未處理 Promise、WebGL context lost",
+          "ok": true,
+          "detail": {
+            "pageErrors": [],
+            "rejections": [],
+            "contextLost": 0
+          }
+        },
+        {
+          "name": "資源沒有 4xx／5xx、沒有失敗的請求",
+          "ok": true,
+          "detail": {
+            "bad": [],
+            "failed": []
+          }
+        }
+      ],
+      "ok": true,
+      "final": {
+        "v": {
+          "api": "play",
+          "map": "starsprout",
+          "mp": "online",
+          "pid": 1,
+          "room": "starsprout-1",
+          "pos": [
+            -56,
+            2,
+            -61
+          ],
+          "gameTime": 9.699999999999982,
+          "hp": 100
+        },
+        "create": false,
+        "overlays": [],
+        "diag": {
+          "rejections": [],
+          "contextLost": 0,
+          "contextRestored": 0,
+          "errors": []
+        },
+        "title": "星願物語 Starwish Online",
+        "text": "Lv.1 初心者 HP100/100 MP40/40 EXP0.0% 7 FPS Stage 8.8 星芽原野 男・HQ・測試設定 攻擊背包寵物技能藥水0目標距離過遠 FPS 7｜平均 7 Draw 108｜368k 1x｜模型 HQ 畫質：高 選單 三連斬1 魔法彈2 跳斬3 旋風4 星隕5 蓄力6 ✕ 取消鎖定🟢"
+      },
+      "log": {
+        "console": [],
+        "pageErrors": [],
+        "requestFailed": [],
+        "badResponses": [],
+        "ws": [
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":1,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":false,\"rg\":1,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1001\",\"re",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":1,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"rg\":2,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1001\",\"rea",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":1,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"rg\":3,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1001\",\"rea",
+          "← {\"t\":\"map\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"e\":1,\"ack\":823,\"me\":[-5600,-6400,727,1],\"cds\":{}}",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":1,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"rg\":4,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1001",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":1,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"rg\":5,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1001"
+        ],
+        "wsClosed": [
+          1798037358757,
+          1798037370287,
+          1798037389650,
+          1798037400236
+        ]
+      }
+    },
+    {
+      "id": "fe-new_srv-new_chromium",
+      "path": "p3",
+      "quality": "high",
+      "mp": true,
+      "browser": "chromium",
+      "device": "mobile-land",
+      "save": "new+existing",
+      "travel": true,
+      "server": "ws://127.0.0.1:18911/ws",
+      "url": "http://127.0.0.1:18900/p3/?play=world&quality=high&lod=hq&mp=1&server=ws://127.0.0.1:18911/ws",
+      "steps": [
+        {
+          "name": "[new] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 1805,
+            "loadTotalMs": 2791,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 2,
+                "room": "village-1",
+                "pos": [
+                  10.8,
+                  0,
+                  6.3
+                ],
+                "art": "loading"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊 背包 寵物 歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多",
+              "bootTimeline": [
+                {
+                  "ms": 92,
+                  "text": "載入中…"
+                },
+                {
+                  "ms": 1805,
+                  "text": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[new] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 92,
+                "text": "載入中…"
+              },
+              {
+                "ms": 1805,
+                "text": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "[new] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  10.8,
+                  0,
+                  6.3
+                ],
+                "to": [
+                  6.3,
+                  0,
+                  3.7
+                ],
+                "moved": 5.2
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 1573,
+            "loadTotalMs": 3575,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 2,
+                "room": "village-1",
+                "pos": [
+                  6.3,
+                  0,
+                  3.7
+                ],
+                "art": "loading"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊 背包 寵物 回到星芽村（100 金幣）（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多人 線上｜同場 0 人｜延遲 0 ms｜FPS 0",
+              "bootTimeline": [
+                {
+                  "ms": 51,
+                  "text": "確認多人伺服器登入設定…"
+                },
+                {
+                  "ms": 1572,
+                  "text": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[existing] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 51,
+                "text": "確認多人伺服器登入設定…"
+              },
+              {
+                "ms": 1572,
+                "text": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  6.3,
+                  0,
+                  3.7
+                ],
+                "to": [
+                  6.3,
+                  0,
+                  3.7
+                ],
+                "moved": 0
+              },
+              {
+                "dir": [
+                  0,
+                  -1
+                ],
+                "from": [
+                  6.3,
+                  0,
+                  3.7
+                ],
+                "to": [
+                  12.3,
+                  0,
+                  7.2
+                ],
+                "moved": 6.95
+              }
+            ]
+          }
+        },
+        {
+          "name": "多人：村莊 → 原野（走進南門）",
+          "ok": true,
+          "detail": {
+            "walkMs": 28022,
+            "s": {
+              "state": "online",
+              "map": "starsprout",
+              "x": -56,
+              "z": -64
+            },
+            "route": {
+              "from": [
+                12.32,
+                7.19
+              ],
+              "to": [
+                0,
+                -44.5
+              ],
+              "log": {
+                "plans": 1,
+                "sidesteps": 0,
+                "noRoute": 0,
+                "last": {
+                  "from": [
+                    12.32,
+                    7.19
+                  ],
+                  "waypoints": [
+                    [
+                      0,
+                      -34
+                    ],
+                    [
+                      0,
+                      -44.5
+                    ]
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "多人：在原野以本組畫質（high）重新整理 → 直接進原野",
+          "ok": true,
+          "detail": {
+            "state": "online",
+            "map": "starsprout",
+            "x": -56,
+            "z": -64
+          }
+        },
+        {
+          "name": "原野：移動（仍在原野）",
+          "ok": true,
+          "detail": {
+            "from": [
+              -56,
+              -64
+            ],
+            "to": [
+              -56,
+              -60
+            ],
+            "map": "starsprout",
+            "nearestPortal": {
+              "id": "field-camp",
+              "d": 4
+            }
+          }
+        },
+        {
+          "name": "原野：攻擊（送出、沒有例外）",
+          "ok": true,
+          "detail": {
+            "locked": "\"star_dew_bobo#4\"",
+            "target": {
+              "kind": "enemy",
+              "id": "star_dew_bobo#4"
+            },
+            "rejects": [
+              {
+                "what": "attack",
+                "error": "out_of_range",
+                "t": 4.699999999999999
+              }
+            ],
+            "field": "{\"attacksSent\":0,\"attacksOk\":0,\"attacksRejected\":0,\"skillsSent\":0,\"skillsOk\":0,\"hitsShown\":0,\"castsShown\":0,\"remoteCastsShown\":0,\"picksSent\":0,\"picksOk\":0,\"picksRejected\":0,\"monsterHitsTaken\":0,\"damag"
+          }
+        },
+        {
+          "name": "沒有未捕捉例外、未處理 Promise、WebGL context lost",
+          "ok": true,
+          "detail": {
+            "pageErrors": [],
+            "rejections": [],
+            "contextLost": 0
+          }
+        },
+        {
+          "name": "資源沒有 4xx／5xx、沒有失敗的請求",
+          "ok": true,
+          "detail": {
+            "bad": [],
+            "failed": []
+          }
+        }
+      ],
+      "ok": true,
+      "final": {
+        "v": {
+          "api": "play",
+          "map": "starsprout",
+          "mp": "online",
+          "pid": 2,
+          "room": "starsprout-1",
+          "pos": [
+            -56,
+            2,
+            -60
+          ],
+          "gameTime": 6.5999999999999925,
+          "hp": 100
+        },
+        "create": false,
+        "overlays": [],
+        "diag": {
+          "rejections": [],
+          "contextLost": 0,
+          "contextRestored": 0,
+          "errors": []
+        },
+        "title": "星願物語 Starwish Online",
+        "text": "Lv.1 初心者 HP 100/100 MP 40/40 EXP 0.0% 3 FPS Stage 8.8 星芽原野 男・HQ・測試設定 攻擊 背包 寵物 技能 藥水 0 目標距離過遠 FPS 3｜平均 3 Draw 111｜395k 1x｜模型 HQ 畫質：高 選單 三連斬 1 魔法彈 2 跳斬 3 旋風 4 星隕 "
+      },
+      "log": {
+        "console": [
+          "warning: [.WebGL-0x2f0401d2f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "warning: [.WebGL-0x2f0401d2f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "warning: [.WebGL-0x2f0401d2f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "warning: [.WebGL-0x2f0401d2f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+          "warning: A preload for 'http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js' is found, but is not used because it is a cross-world service worker resource mismatch.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally."
+        ],
+        "pageErrors": [],
+        "requestFailed": [],
+        "badResponses": [],
+        "ws": [
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":2,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":false,\"rg\":1,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1002\",\"re",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":2,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"rg\":2,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1002\",\"rea",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":2,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"rg\":3,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1002\",\"rea",
+          "← {\"t\":\"map\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"e\":1,\"ack\":857,\"me\":[-5600,-6400,727,1],\"cds\":{}}",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":2,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"rg\":4,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1002",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":2,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"rg\":5,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1002"
+        ],
+        "wsClosed": []
+      }
+    },
+    {
+      "id": "fe-new_srv-old_webkit",
+      "path": "p3",
+      "quality": "high",
+      "mp": true,
+      "browser": "webkit",
+      "device": "iphone-land",
+      "save": "new+existing",
+      "travel": true,
+      "server": "ws://127.0.0.1:18912/ws",
+      "url": "http://127.0.0.1:18900/p3/?play=world&quality=high&lod=hq&mp=1&server=ws://127.0.0.1:18912/ws",
+      "steps": [
+        {
+          "name": "[new] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 1979,
+            "loadTotalMs": 2843,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 1,
+                "room": "village-1",
+                "pos": [
+                  6.2,
+                  0,
+                  10.8
+                ],
+                "art": "載入 fountain_hq.glb"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多人 線",
+              "bootTimeline": [
+                {
+                  "ms": 84,
+                  "text": "確認多人伺服器登入設定…"
+                },
+                {
+                  "ms": 1979,
+                  "text": "連線多人伺服器…"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[new] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 84,
+                "text": "確認多人伺服器登入設定…"
+              },
+              {
+                "ms": 1979,
+                "text": "連線多人伺服器…"
+              }
+            ]
+          }
+        },
+        {
+          "name": "[new] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  6.2,
+                  0,
+                  10.8
+                ],
+                "to": [
+                  3.6,
+                  0,
+                  6.3
+                ],
+                "moved": 5.2
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 1107,
+            "loadTotalMs": 1889,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 1,
+                "room": "village-1",
+                "pos": [
+                  3.6,
+                  0,
+                  6.4
+                ],
+                "art": "載入 plaza_hq.glb"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物回到星芽村（100 金幣）（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多人 線上｜同場 1 人｜延遲 0 ms｜FPS 0",
+              "bootTimeline": [
+                {
+                  "ms": 54,
+                  "text": "載入中…"
+                },
+                {
+                  "ms": 1107,
+                  "text": "連線多人伺服器…"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[existing] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 54,
+                "text": "載入中…"
+              },
+              {
+                "ms": 1107,
+                "text": "連線多人伺服器…"
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  3.6,
+                  0,
+                  6.4
+                ],
+                "to": [
+                  3.6,
+                  0,
+                  6.4
+                ],
+                "moved": 0
+              },
+              {
+                "dir": [
+                  0,
+                  -1
+                ],
+                "from": [
+                  3.6,
+                  0,
+                  6.4
+                ],
+                "to": [
+                  9.6,
+                  0.5,
+                  16.7
+                ],
+                "moved": 11.92
+              }
+            ]
+          }
+        },
+        {
+          "name": "多人：村莊 → 原野（走進南門）",
+          "ok": true,
+          "detail": {
+            "walkMs": 17642,
+            "s": {
+              "state": "online",
+              "map": "starsprout",
+              "x": -56,
+              "z": -64
+            },
+            "route": {
+              "from": [
+                9.62,
+                16.68
+              ],
+              "to": [
+                0,
+                -44.5
+              ],
+              "log": {
+                "plans": 1,
+                "sidesteps": 0,
+                "noRoute": 0,
+                "last": {
+                  "from": [
+                    9.62,
+                    16.68
+                  ],
+                  "waypoints": [
+                    [
+                      9,
+                      -3.5
+                    ],
+                    [
+                      0,
+                      -34.5
+                    ],
+                    [
+                      0,
+                      -44.5
+                    ]
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "多人：在原野以本組畫質（high）重新整理 → 直接進原野",
+          "ok": true,
+          "detail": {
+            "state": "online",
+            "map": "starsprout",
+            "x": -56,
+            "z": -64
+          }
+        },
+        {
+          "name": "原野：移動（仍在原野）",
+          "ok": true,
+          "detail": {
+            "from": [
+              -56,
+              -64
+            ],
+            "to": [
+              -56,
+              -60.5
+            ],
+            "map": "starsprout",
+            "nearestPortal": {
+              "id": "field-camp",
+              "d": 4
+            }
+          }
+        },
+        {
+          "name": "原野：攻擊（送出、沒有例外）",
+          "ok": true,
+          "detail": {
+            "locked": "\"moss_horn_beast#5\"",
+            "target": {
+              "kind": "enemy",
+              "id": "moss_horn_beast#5"
+            },
+            "rejects": [
+              {
+                "what": "attack",
+                "error": "out_of_range",
+                "t": 2.9000000000000012
+              }
+            ],
+            "field": "{\"attacksSent\":0,\"attacksOk\":0,\"attacksRejected\":0,\"skillsSent\":0,\"skillsOk\":0,\"hitsShown\":0,\"castsShown\":0,\"remoteCastsShown\":0,\"picksSent\":0,\"picksOk\":0,\"picksRejected\":0,\"monsterHitsTaken\":0,\"damag"
+          }
+        },
+        {
+          "name": "沒有未捕捉例外、未處理 Promise、WebGL context lost",
+          "ok": true,
+          "detail": {
+            "pageErrors": [],
+            "rejections": [],
+            "contextLost": 0
+          }
+        },
+        {
+          "name": "資源沒有 4xx／5xx、沒有失敗的請求",
+          "ok": true,
+          "detail": {
+            "bad": [],
+            "failed": []
+          }
+        }
+      ],
+      "ok": true,
+      "final": {
+        "v": {
+          "api": "play",
+          "map": "starsprout",
+          "mp": "online",
+          "pid": 1,
+          "room": "starsprout-1",
+          "pos": [
+            -56,
+            2,
+            -60.5
+          ],
+          "gameTime": 5.099999999999998,
+          "hp": 100
+        },
+        "create": false,
+        "overlays": [],
+        "diag": {
+          "rejections": [],
+          "contextLost": 0,
+          "contextRestored": 0,
+          "errors": []
+        },
+        "title": "星願物語 Starwish Online",
+        "text": "Lv.1 初心者 HP100/100 MP40/40 EXP0.0% 7 FPS Stage 8.8 星芽原野 男・HQ・測試設定 攻擊背包寵物技能目標距離過遠 FPS 7｜平均 7 Draw 107｜374k 1x｜模型 HQ 畫質：高 選單 三連斬1 魔法彈2 跳斬3 旋風4 星隕5 蓄力6 ✕ 取消鎖定🟢 多人"
+      },
+      "log": {
+        "console": [],
+        "pageErrors": [],
+        "requestFailed": [],
+        "badResponses": [],
+        "ws": [
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":1,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":false,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1001\",\"realm\":\"t",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":1,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1001\",\"realm\":\"te",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":1,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1001\",\"realm\":\"te",
+          "← {\"t\":\"map\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"e\":1,\"ack\":1103,\"me\":[-5600,-6400,727,1],\"cds\":{}}",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":1,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1001\",\"real",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":1,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1001\",\"real"
+        ],
+        "wsClosed": [
+          1798037690424,
+          1798037706644,
+          1798037725371,
+          1798037731778
+        ]
+      }
+    },
+    {
+      "id": "fe-new_srv-old_chromium",
+      "path": "p3",
+      "quality": "high",
+      "mp": true,
+      "browser": "chromium",
+      "device": "mobile-land",
+      "save": "new+existing",
+      "travel": true,
+      "server": "ws://127.0.0.1:18912/ws",
+      "url": "http://127.0.0.1:18900/p3/?play=world&quality=high&lod=hq&mp=1&server=ws://127.0.0.1:18912/ws",
+      "steps": [
+        {
+          "name": "[new] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 1800,
+            "loadTotalMs": 2770,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 2,
+                "room": "village-1",
+                "pos": [
+                  10.8,
+                  0,
+                  6.3
+                ],
+                "art": "loading"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊 背包 寵物 歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多",
+              "bootTimeline": [
+                {
+                  "ms": 52,
+                  "text": "載入中…"
+                },
+                {
+                  "ms": 1800,
+                  "text": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[new] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 52,
+                "text": "載入中…"
+              },
+              {
+                "ms": 1800,
+                "text": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "[new] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  10.8,
+                  0,
+                  6.3
+                ],
+                "to": [
+                  6.3,
+                  0,
+                  3.7
+                ],
+                "moved": 5.2
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 1607,
+            "loadTotalMs": 3538,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 2,
+                "room": "village-1",
+                "pos": [
+                  6.3,
+                  0,
+                  3.7
+                ],
+                "art": "loading"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊 背包 寵物 回到星芽村（100 金幣）（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多人 線上｜同場 0 人｜延遲 0 ms｜FPS 0",
+              "bootTimeline": [
+                {
+                  "ms": 62,
+                  "text": "確認多人伺服器登入設定…"
+                },
+                {
+                  "ms": 1607,
+                  "text": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[existing] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 62,
+                "text": "確認多人伺服器登入設定…"
+              },
+              {
+                "ms": 1607,
+                "text": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  6.3,
+                  0,
+                  3.7
+                ],
+                "to": [
+                  6.3,
+                  0,
+                  3.7
+                ],
+                "moved": 0
+              },
+              {
+                "dir": [
+                  0,
+                  -1
+                ],
+                "from": [
+                  6.3,
+                  0,
+                  3.7
+                ],
+                "to": [
+                  12.3,
+                  0,
+                  7.2
+                ],
+                "moved": 6.95
+              }
+            ]
+          }
+        },
+        {
+          "name": "多人：村莊 → 原野（走進南門）",
+          "ok": true,
+          "detail": {
+            "walkMs": 27797,
+            "s": {
+              "state": "online",
+              "map": "starsprout",
+              "x": -56,
+              "z": -64
+            },
+            "route": {
+              "from": [
+                12.32,
+                7.19
+              ],
+              "to": [
+                0,
+                -44.5
+              ],
+              "log": {
+                "plans": 1,
+                "sidesteps": 0,
+                "noRoute": 0,
+                "last": {
+                  "from": [
+                    12.32,
+                    7.19
+                  ],
+                  "waypoints": [
+                    [
+                      0,
+                      -34
+                    ],
+                    [
+                      0,
+                      -44.5
+                    ]
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "多人：在原野以本組畫質（high）重新整理 → 直接進原野",
+          "ok": true,
+          "detail": {
+            "state": "online",
+            "map": "starsprout",
+            "x": -56,
+            "z": -64
+          }
+        },
+        {
+          "name": "原野：移動（仍在原野）",
+          "ok": true,
+          "detail": {
+            "from": [
+              -56,
+              -64
+            ],
+            "to": [
+              -56,
+              -60
+            ],
+            "map": "starsprout",
+            "nearestPortal": {
+              "id": "field-camp",
+              "d": 4
+            }
+          }
+        },
+        {
+          "name": "原野：攻擊（送出、沒有例外）",
+          "ok": true,
+          "detail": {
+            "locked": "\"star_dew_bobo#4\"",
+            "target": {
+              "kind": "enemy",
+              "id": "star_dew_bobo#4"
+            },
+            "rejects": [
+              {
+                "what": "attack",
+                "error": "out_of_range",
+                "t": 4.699999999999999
+              }
+            ],
+            "field": "{\"attacksSent\":0,\"attacksOk\":0,\"attacksRejected\":0,\"skillsSent\":0,\"skillsOk\":0,\"hitsShown\":0,\"castsShown\":0,\"remoteCastsShown\":0,\"picksSent\":0,\"picksOk\":0,\"picksRejected\":0,\"monsterHitsTaken\":0,\"damag"
+          }
+        },
+        {
+          "name": "沒有未捕捉例外、未處理 Promise、WebGL context lost",
+          "ok": true,
+          "detail": {
+            "pageErrors": [],
+            "rejections": [],
+            "contextLost": 0
+          }
+        },
+        {
+          "name": "資源沒有 4xx／5xx、沒有失敗的請求",
+          "ok": true,
+          "detail": {
+            "bad": [],
+            "failed": []
+          }
+        }
+      ],
+      "ok": true,
+      "final": {
+        "v": {
+          "api": "play",
+          "map": "starsprout",
+          "mp": "online",
+          "pid": 2,
+          "room": "starsprout-1",
+          "pos": [
+            -56,
+            2,
+            -60
+          ],
+          "gameTime": 6.5999999999999925,
+          "hp": 100
+        },
+        "create": false,
+        "overlays": [],
+        "diag": {
+          "rejections": [],
+          "contextLost": 0,
+          "contextRestored": 0,
+          "errors": []
+        },
+        "title": "星願物語 Starwish Online",
+        "text": "Lv.1 初心者 HP 100/100 MP 40/40 EXP 0.0% 3 FPS Stage 8.8 星芽原野 男・HQ・測試設定 攻擊 背包 寵物 技能 目標距離過遠 FPS 3｜平均 3 Draw 111｜395k 1x｜模型 HQ 畫質：高 選單 三連斬 1 魔法彈 2 跳斬 3 旋風 4 星隕 5 蓄力 "
+      },
+      "log": {
+        "console": [
+          "warning: [.WebGL-0x564021d2800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "warning: [.WebGL-0x564021d2800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "warning: [.WebGL-0x564021d2800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "warning: [.WebGL-0x564021d2800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+        ],
+        "pageErrors": [],
+        "requestFailed": [],
+        "badResponses": [],
+        "ws": [
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":2,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":false,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1002\",\"realm\":\"t",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":2,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1002\",\"realm\":\"te",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":2,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1002\",\"realm\":\"te",
+          "← {\"t\":\"map\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"e\":1,\"ack\":857,\"me\":[-5600,-6400,727,1],\"cds\":{}}",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":2,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1002\",\"real",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":2,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1002\",\"real"
+        ],
+        "wsClosed": []
+      }
+    },
+    {
+      "id": "fe-old_srv-new_webkit",
+      "path": "accepted",
+      "quality": "high",
+      "mp": true,
+      "browser": "webkit",
+      "device": "iphone-land",
+      "save": "new+existing",
+      "travel": true,
+      "server": "ws://127.0.0.1:18911/ws",
+      "url": "http://127.0.0.1:18900/accepted/?play=world&quality=high&lod=hq&mp=1&server=ws://127.0.0.1:18911/ws",
+      "steps": [
+        {
+          "name": "[new] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 1178,
+            "loadTotalMs": 2026,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 3,
+                "room": "village-1",
+                "pos": [
+                  12.5,
+                  0,
+                  0
+                ],
+                "art": "loading"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多人 線",
+              "bootTimeline": [
+                {
+                  "ms": 74,
+                  "text": "載入中…"
+                },
+                {
+                  "ms": 1178,
+                  "text": "連線多人伺服器…"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[new] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 74,
+                "text": "載入中…"
+              },
+              {
+                "ms": 1178,
+                "text": "連線多人伺服器…"
+              }
+            ]
+          }
+        },
+        {
+          "name": "[new] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  12.5,
+                  0,
+                  0
+                ],
+                "to": [
+                  7.3,
+                  0,
+                  0
+                ],
+                "moved": 5.2
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 1775,
+            "loadTotalMs": 2537,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 3,
+                "room": "village-1",
+                "pos": [
+                  7.3,
+                  0,
+                  0
+                ],
+                "art": "載入 fountain_hq.glb"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物回到星芽村（100 金幣）（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多人 線上｜同場 0 人｜延遲 0 ms｜FPS 0",
+              "bootTimeline": [
+                {
+                  "ms": 56,
+                  "text": "載入中…"
+                },
+                {
+                  "ms": 1775,
+                  "text": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[existing] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 56,
+                "text": "載入中…"
+              },
+              {
+                "ms": 1775,
+                "text": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  7.3,
+                  0,
+                  0
+                ],
+                "to": [
+                  7.3,
+                  0,
+                  0
+                ],
+                "moved": 0
+              },
+              {
+                "dir": [
+                  0,
+                  -1
+                ],
+                "from": [
+                  7.3,
+                  0,
+                  0
+                ],
+                "to": [
+                  18.8,
+                  0,
+                  0
+                ],
+                "moved": 11.5
+              }
+            ]
+          }
+        },
+        {
+          "name": "多人：村莊 → 原野（走進南門）",
+          "ok": true,
+          "detail": {
+            "walkMs": 12147,
+            "s": {
+              "state": "online",
+              "map": "starsprout",
+              "x": -56,
+              "z": -64
+            },
+            "route": {
+              "from": [
+                18.8,
+                0
+              ],
+              "to": [
+                0,
+                -44.5
+              ],
+              "log": {
+                "plans": 1,
+                "sidesteps": 0,
+                "noRoute": 0,
+                "last": {
+                  "from": [
+                    18.8,
+                    0
+                  ],
+                  "waypoints": [
+                    [
+                      0,
+                      -24
+                    ],
+                    [
+                      0,
+                      -44.5
+                    ]
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "多人：在原野以本組畫質（high）重新整理 → 直接進原野",
+          "ok": true,
+          "detail": {
+            "state": "online",
+            "map": "starsprout",
+            "x": -56,
+            "z": -64
+          }
+        },
+        {
+          "name": "原野：移動（仍在原野）",
+          "ok": true,
+          "detail": {
+            "from": [
+              -56,
+              -64
+            ],
+            "to": [
+              -56,
+              -61
+            ],
+            "map": "starsprout",
+            "nearestPortal": {
+              "id": "field-camp",
+              "d": 4
+            }
+          }
+        },
+        {
+          "name": "原野：攻擊（送出、沒有例外）",
+          "ok": true,
+          "detail": {
+            "locked": "\"star_dew_bobo#4\"",
+            "target": {
+              "kind": "enemy",
+              "id": "star_dew_bobo#4"
+            },
+            "rejects": [
+              {
+                "what": "attack",
+                "error": "out_of_range",
+                "t": 7.899999999999988
+              }
+            ],
+            "field": "{\"attacksSent\":0,\"attacksOk\":0,\"attacksRejected\":0,\"skillsSent\":0,\"skillsOk\":0,\"hitsShown\":0,\"castsShown\":0,\"remoteCastsShown\":0,\"picksSent\":0,\"picksOk\":0,\"picksRejected\":0,\"monsterHitsTaken\":0,\"damag"
+          }
+        },
+        {
+          "name": "沒有未捕捉例外、未處理 Promise、WebGL context lost",
+          "ok": true,
+          "detail": {
+            "pageErrors": [],
+            "rejections": [],
+            "contextLost": 0
+          }
+        },
+        {
+          "name": "資源沒有 4xx／5xx、沒有失敗的請求",
+          "ok": true,
+          "detail": {
+            "bad": [],
+            "failed": []
+          }
+        }
+      ],
+      "ok": true,
+      "final": {
+        "v": {
+          "api": "play",
+          "map": "starsprout",
+          "mp": "online",
+          "pid": 3,
+          "room": "starsprout-1",
+          "pos": [
+            -56,
+            2,
+            -61
+          ],
+          "gameTime": 9.99999999999998,
+          "hp": 100
+        },
+        "create": false,
+        "overlays": [],
+        "diag": {
+          "rejections": [],
+          "contextLost": 0,
+          "contextRestored": 0,
+          "errors": []
+        },
+        "title": "星願物語 Starwish Online",
+        "text": "Lv.1 初心者 HP100/100 MP40/40 EXP0.0% 5 FPS Stage 8.8 星芽原野 男・HQ・測試設定 攻擊背包寵物技能目標距離過遠 FPS 6｜平均 7 Draw 108｜377k 1x｜模型 HQ 畫質：高 選單 三連斬1 魔法彈2 跳斬3 旋風4 星隕5 蓄力6 ✕ 取消鎖定🟢 多人"
+      },
+      "log": {
+        "console": [
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/pets-BvMbOzTr.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/gameSave-MmxB1TsT.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/petSystem-DSYT0gbJ.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rules-DMj0IRR4.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/wallet-Cff8l-Zp.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/economyConfig-2ImnLTMM.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/guildMarket-CLNgFA6C.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/petMerchant-BNH6WWiH.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/layout-DaJUzCQh.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing."
+        ],
+        "pageErrors": [],
+        "requestFailed": [],
+        "badResponses": [],
+        "ws": [
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":3,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":false,\"rg\":1,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1003\",\"re",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":3,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"rg\":2,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1003\",\"rea",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":3,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"rg\":3,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1003\",\"rea",
+          "← {\"t\":\"map\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"e\":1,\"ack\":951,\"me\":[-5600,-6400,727,1],\"cds\":{}}",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":3,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"rg\":4,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1003",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":3,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"rg\":5,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1003"
+        ],
+        "wsClosed": [
+          1798038008195,
+          1798038024483,
+          1798038037669,
+          1798038043676
+        ]
+      }
+    },
+    {
+      "id": "fe-old_srv-new_chromium",
+      "path": "accepted",
+      "quality": "high",
+      "mp": true,
+      "browser": "chromium",
+      "device": "mobile-land",
+      "save": "new+existing",
+      "travel": true,
+      "server": "ws://127.0.0.1:18911/ws",
+      "url": "http://127.0.0.1:18900/accepted/?play=world&quality=high&lod=hq&mp=1&server=ws://127.0.0.1:18911/ws",
+      "steps": [
+        {
+          "name": "[new] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 1716,
+            "loadTotalMs": 2693,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 4,
+                "room": "village-1",
+                "pos": [
+                  10.8,
+                  0,
+                  -6.2
+                ],
+                "art": "loading"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊 背包 寵物 歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多",
+              "bootTimeline": [
+                {
+                  "ms": 63,
+                  "text": "載入中…"
+                },
+                {
+                  "ms": 1716,
+                  "text": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[new] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 63,
+                "text": "載入中…"
+              },
+              {
+                "ms": 1716,
+                "text": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "[new] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  10.8,
+                  0,
+                  -6.2
+                ],
+                "to": [
+                  6.3,
+                  0,
+                  -3.6
+                ],
+                "moved": 5.2
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 1716,
+            "loadTotalMs": 3690,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 4,
+                "room": "village-1",
+                "pos": [
+                  6.4,
+                  0,
+                  -3.6
+                ],
+                "art": "loading"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊 背包 寵物 回到星芽村（100 金幣）（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多人 線上｜同場 1 人｜延遲 0 ms｜FPS 0",
+              "bootTimeline": [
+                {
+                  "ms": 57,
+                  "text": "確認多人伺服器登入設定…"
+                },
+                {
+                  "ms": 1716,
+                  "text": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[existing] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 57,
+                "text": "確認多人伺服器登入設定…"
+              },
+              {
+                "ms": 1716,
+                "text": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  6.4,
+                  0,
+                  -3.6
+                ],
+                "to": [
+                  6.3,
+                  0,
+                  -3.6
+                ],
+                "moved": 0.1
+              },
+              {
+                "dir": [
+                  0,
+                  -1
+                ],
+                "from": [
+                  6.3,
+                  0,
+                  -3.6
+                ],
+                "to": [
+                  12.4,
+                  0,
+                  -7.1
+                ],
+                "moved": 7.03
+              }
+            ]
+          }
+        },
+        {
+          "name": "多人：村莊 → 原野（走進南門）",
+          "ok": true,
+          "detail": {
+            "walkMs": 18428,
+            "s": {
+              "state": "online",
+              "map": "starsprout",
+              "x": -56,
+              "z": -64
+            },
+            "route": {
+              "from": [
+                12.37,
+                -7.11
+              ],
+              "to": [
+                0,
+                -44.5
+              ],
+              "log": {
+                "plans": 1,
+                "sidesteps": 0,
+                "noRoute": 0,
+                "last": {
+                  "from": [
+                    12.37,
+                    -7.11
+                  ],
+                  "waypoints": [
+                    [
+                      0,
+                      -24.5
+                    ],
+                    [
+                      0,
+                      -44.5
+                    ]
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "多人：在原野以本組畫質（high）重新整理 → 直接進原野",
+          "ok": true,
+          "detail": {
+            "state": "online",
+            "map": "starsprout",
+            "x": -56,
+            "z": -64
+          }
+        },
+        {
+          "name": "原野：移動（仍在原野）",
+          "ok": true,
+          "detail": {
+            "from": [
+              -56,
+              -64
+            ],
+            "to": [
+              -56,
+              -60
+            ],
+            "map": "starsprout",
+            "nearestPortal": {
+              "id": "field-camp",
+              "d": 4
+            }
+          }
+        },
+        {
+          "name": "原野：攻擊（送出、沒有例外）",
+          "ok": true,
+          "detail": {
+            "locked": "\"star_dew_bobo#4\"",
+            "target": {
+              "kind": "enemy",
+              "id": "star_dew_bobo#4"
+            },
+            "rejects": [
+              {
+                "what": "attack",
+                "error": "out_of_range",
+                "t": 4.699999999999999
+              }
+            ],
+            "field": "{\"attacksSent\":0,\"attacksOk\":0,\"attacksRejected\":0,\"skillsSent\":0,\"skillsOk\":0,\"hitsShown\":0,\"castsShown\":0,\"remoteCastsShown\":0,\"picksSent\":0,\"picksOk\":0,\"picksRejected\":0,\"monsterHitsTaken\":0,\"damag"
+          }
+        },
+        {
+          "name": "沒有未捕捉例外、未處理 Promise、WebGL context lost",
+          "ok": true,
+          "detail": {
+            "pageErrors": [],
+            "rejections": [],
+            "contextLost": 0
+          }
+        },
+        {
+          "name": "資源沒有 4xx／5xx、沒有失敗的請求",
+          "ok": true,
+          "detail": {
+            "bad": [],
+            "failed": []
+          }
+        }
+      ],
+      "ok": true,
+      "final": {
+        "v": {
+          "api": "play",
+          "map": "starsprout",
+          "mp": "online",
+          "pid": 4,
+          "room": "starsprout-1",
+          "pos": [
+            -56,
+            2,
+            -60
+          ],
+          "gameTime": 6.8999999999999915,
+          "hp": 100
+        },
+        "create": false,
+        "overlays": [],
+        "diag": {
+          "rejections": [],
+          "contextLost": 0,
+          "contextRestored": 0,
+          "errors": []
+        },
+        "title": "星願物語 Starwish Online",
+        "text": "Lv.1 初心者 HP 100/100 MP 40/40 EXP 0.0% 3 FPS Stage 8.8 星芽原野 男・HQ・測試設定 攻擊 背包 寵物 技能 目標距離過遠 FPS 3｜平均 3 Draw 110｜386k 1x｜模型 HQ 畫質：高 選單 三連斬 1 魔法彈 2 跳斬 3 旋風 4 星隕 5 蓄力 "
+      },
+      "log": {
+        "console": [
+          "warning: [.WebGL-0xccc01ef1c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "warning: [.WebGL-0xccc01ef1c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "warning: [.WebGL-0xccc01ef1c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "warning: [.WebGL-0xccc01ef1c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+          "warning: A preload for 'http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js' is found, but is not used because it is a cross-world service worker resource mismatch.",
+          "warning: A preload for 'http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js' is found, but is not used because it is a cross-world service worker resource mismatch.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally."
+        ],
+        "pageErrors": [],
+        "requestFailed": [],
+        "badResponses": [],
+        "ws": [
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":4,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":false,\"rg\":1,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1004\",\"re",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":4,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"rg\":2,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1004\",\"rea",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":4,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"rg\":3,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1004\",\"rea",
+          "← {\"t\":\"map\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"e\":1,\"ack\":799,\"me\":[-5600,-6400,727,1],\"cds\":{}}",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":4,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"rg\":4,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1004",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":4,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"rg\":5,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1004"
+        ],
+        "wsClosed": []
+      }
+    },
+    {
+      "id": "fe-old_srv-old_webkit",
+      "path": "accepted",
+      "quality": "high",
+      "mp": true,
+      "browser": "webkit",
+      "device": "iphone-land",
+      "save": "new+existing",
+      "travel": true,
+      "server": "ws://127.0.0.1:18912/ws",
+      "url": "http://127.0.0.1:18900/accepted/?play=world&quality=high&lod=hq&mp=1&server=ws://127.0.0.1:18912/ws",
+      "steps": [
+        {
+          "name": "[new] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 1121,
+            "loadTotalMs": 1972,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 3,
+                "room": "village-1",
+                "pos": [
+                  12.5,
+                  0,
+                  0
+                ],
+                "art": "loading"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多人 線",
+              "bootTimeline": [
+                {
+                  "ms": 82,
+                  "text": "載入中…"
+                },
+                {
+                  "ms": 1121,
+                  "text": "連線多人伺服器…"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[new] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 82,
+                "text": "載入中…"
+              },
+              {
+                "ms": 1121,
+                "text": "連線多人伺服器…"
+              }
+            ]
+          }
+        },
+        {
+          "name": "[new] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  12.5,
+                  0,
+                  0
+                ],
+                "to": [
+                  7.3,
+                  0,
+                  0
+                ],
+                "moved": 5.2
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 1157,
+            "loadTotalMs": 1934,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 3,
+                "room": "village-1",
+                "pos": [
+                  7.3,
+                  0,
+                  0
+                ],
+                "art": "載入 env_hq.glb"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物回到星芽村（100 金幣）（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多人 線上｜同場 0 人｜延遲 0 ms｜FPS 0",
+              "bootTimeline": [
+                {
+                  "ms": 58,
+                  "text": "載入中…"
+                },
+                {
+                  "ms": 1157,
+                  "text": "連線多人伺服器…"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[existing] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 58,
+                "text": "載入中…"
+              },
+              {
+                "ms": 1157,
+                "text": "連線多人伺服器…"
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  7.3,
+                  0,
+                  0
+                ],
+                "to": [
+                  7.3,
+                  0,
+                  0
+                ],
+                "moved": 0
+              },
+              {
+                "dir": [
+                  0,
+                  -1
+                ],
+                "from": [
+                  7.3,
+                  0,
+                  0
+                ],
+                "to": [
+                  19.3,
+                  0,
+                  0
+                ],
+                "moved": 12
+              }
+            ]
+          }
+        },
+        {
+          "name": "多人：村莊 → 原野（走進南門）",
+          "ok": true,
+          "detail": {
+            "walkMs": 12410,
+            "s": {
+              "state": "online",
+              "map": "starsprout",
+              "x": -56,
+              "z": -64
+            },
+            "route": {
+              "from": [
+                19.3,
+                0
+              ],
+              "to": [
+                0,
+                -44.5
+              ],
+              "log": {
+                "plans": 1,
+                "sidesteps": 0,
+                "noRoute": 0,
+                "last": {
+                  "from": [
+                    19.3,
+                    0
+                  ],
+                  "waypoints": [
+                    [
+                      0,
+                      -23.5
+                    ],
+                    [
+                      0,
+                      -44.5
+                    ]
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "多人：在原野以本組畫質（high）重新整理 → 直接進原野",
+          "ok": true,
+          "detail": {
+            "state": "online",
+            "map": "starsprout",
+            "x": -56,
+            "z": -64
+          }
+        },
+        {
+          "name": "原野：移動（仍在原野）",
+          "ok": true,
+          "detail": {
+            "from": [
+              -56,
+              -64
+            ],
+            "to": [
+              -56,
+              -61
+            ],
+            "map": "starsprout",
+            "nearestPortal": {
+              "id": "field-camp",
+              "d": 4
+            }
+          }
+        },
+        {
+          "name": "原野：攻擊（送出、沒有例外）",
+          "ok": true,
+          "detail": {
+            "locked": "\"star_dew_bobo#4\"",
+            "target": {
+              "kind": "enemy",
+              "id": "star_dew_bobo#4"
+            },
+            "rejects": [
+              {
+                "what": "attack",
+                "error": "out_of_range",
+                "t": 8.499999999999986
+              }
+            ],
+            "field": "{\"attacksSent\":0,\"attacksOk\":0,\"attacksRejected\":0,\"skillsSent\":0,\"skillsOk\":0,\"hitsShown\":0,\"castsShown\":0,\"remoteCastsShown\":0,\"picksSent\":0,\"picksOk\":0,\"picksRejected\":0,\"monsterHitsTaken\":0,\"damag"
+          }
+        },
+        {
+          "name": "沒有未捕捉例外、未處理 Promise、WebGL context lost",
+          "ok": true,
+          "detail": {
+            "pageErrors": [],
+            "rejections": [],
+            "contextLost": 0
+          }
+        },
+        {
+          "name": "資源沒有 4xx／5xx、沒有失敗的請求",
+          "ok": true,
+          "detail": {
+            "bad": [],
+            "failed": []
+          }
+        }
+      ],
+      "ok": true,
+      "final": {
+        "v": {
+          "api": "play",
+          "map": "starsprout",
+          "mp": "online",
+          "pid": 3,
+          "room": "starsprout-1",
+          "pos": [
+            -56,
+            2,
+            -61
+          ],
+          "gameTime": 10.499999999999979,
+          "hp": 100
+        },
+        "create": false,
+        "overlays": [],
+        "diag": {
+          "rejections": [],
+          "contextLost": 0,
+          "contextRestored": 0,
+          "errors": []
+        },
+        "title": "星願物語 Starwish Online",
+        "text": "Lv.1 初心者 HP100/100 MP40/40 EXP0.0% 5 FPS Stage 8.8 星芽原野 男・HQ・測試設定 攻擊背包寵物技能目標距離過遠 FPS 6｜平均 6 Draw 106｜385k 1x｜模型 HQ 畫質：高 選單 三連斬1 魔法彈2 跳斬3 旋風4 星隕5 蓄力6 ✕ 取消鎖定🟢 多人"
+      },
+      "log": {
+        "console": [],
+        "pageErrors": [],
+        "requestFailed": [],
+        "badResponses": [],
+        "ws": [
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":3,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":false,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1003\",\"realm\":\"t",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":3,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1003\",\"realm\":\"te",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":3,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1003\",\"realm\":\"te",
+          "← {\"t\":\"map\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"e\":1,\"ack\":967,\"me\":[-5600,-6400,727,1],\"cds\":{}}",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":3,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1003\",\"real",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":3,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1003\",\"real"
+        ],
+        "wsClosed": [
+          1798038318200,
+          1798038333786,
+          1798038347291,
+          1798038353595
+        ]
+      }
+    },
+    {
+      "id": "fe-old_srv-old_chromium",
+      "path": "accepted",
+      "quality": "high",
+      "mp": true,
+      "browser": "chromium",
+      "device": "mobile-land",
+      "save": "new+existing",
+      "travel": true,
+      "server": "ws://127.0.0.1:18912/ws",
+      "url": "http://127.0.0.1:18900/accepted/?play=world&quality=high&lod=hq&mp=1&server=ws://127.0.0.1:18912/ws",
+      "steps": [
+        {
+          "name": "[new] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 1750,
+            "loadTotalMs": 2755,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 4,
+                "room": "village-1",
+                "pos": [
+                  10.8,
+                  0,
+                  -6.2
+                ],
+                "art": "loading"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊 背包 寵物 歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多",
+              "bootTimeline": [
+                {
+                  "ms": 49,
+                  "text": "載入中…"
+                },
+                {
+                  "ms": 1750,
+                  "text": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[new] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 49,
+                "text": "載入中…"
+              },
+              {
+                "ms": 1750,
+                "text": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "[new] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  10.8,
+                  0,
+                  -6.2
+                ],
+                "to": [
+                  6.3,
+                  0,
+                  -3.6
+                ],
+                "moved": 5.2
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 1579,
+            "loadTotalMs": 3547,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 4,
+                "room": "village-1",
+                "pos": [
+                  6.4,
+                  0,
+                  -3.6
+                ],
+                "art": "loading"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊 背包 寵物 回到星芽村（100 金幣）（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多人 線上｜同場 0 人｜延遲 0 ms｜FPS 0",
+              "bootTimeline": [
+                {
+                  "ms": 61,
+                  "text": "確認多人伺服器登入設定…"
+                },
+                {
+                  "ms": 1579,
+                  "text": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[existing] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 61,
+                "text": "確認多人伺服器登入設定…"
+              },
+              {
+                "ms": 1579,
+                "text": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  6.4,
+                  0,
+                  -3.6
+                ],
+                "to": [
+                  6.3,
+                  0,
+                  -3.6
+                ],
+                "moved": 0.1
+              },
+              {
+                "dir": [
+                  0,
+                  -1
+                ],
+                "from": [
+                  6.3,
+                  0,
+                  -3.6
+                ],
+                "to": [
+                  12.4,
+                  0,
+                  -7.1
+                ],
+                "moved": 7.03
+              }
+            ]
+          }
+        },
+        {
+          "name": "多人：村莊 → 原野（走進南門）",
+          "ok": true,
+          "detail": {
+            "walkMs": 18963,
+            "s": {
+              "state": "online",
+              "map": "starsprout",
+              "x": -56,
+              "z": -64
+            },
+            "route": {
+              "from": [
+                12.37,
+                -7.11
+              ],
+              "to": [
+                0,
+                -44.5
+              ],
+              "log": {
+                "plans": 1,
+                "sidesteps": 0,
+                "noRoute": 0,
+                "last": {
+                  "from": [
+                    12.37,
+                    -7.11
+                  ],
+                  "waypoints": [
+                    [
+                      0,
+                      -24.5
+                    ],
+                    [
+                      0,
+                      -44.5
+                    ]
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "多人：在原野以本組畫質（high）重新整理 → 直接進原野",
+          "ok": true,
+          "detail": {
+            "state": "online",
+            "map": "starsprout",
+            "x": -56,
+            "z": -64
+          }
+        },
+        {
+          "name": "原野：移動（仍在原野）",
+          "ok": true,
+          "detail": {
+            "from": [
+              -56,
+              -64
+            ],
+            "to": [
+              -56,
+              -60
+            ],
+            "map": "starsprout",
+            "nearestPortal": {
+              "id": "field-camp",
+              "d": 4
+            }
+          }
+        },
+        {
+          "name": "原野：攻擊（送出、沒有例外）",
+          "ok": true,
+          "detail": {
+            "locked": "\"moss_horn_beast#5\"",
+            "target": {
+              "kind": "enemy",
+              "id": "moss_horn_beast#5"
+            },
+            "rejects": [
+              {
+                "what": "attack",
+                "error": "out_of_range",
+                "t": 4.699999999999999
+              }
+            ],
+            "field": "{\"attacksSent\":0,\"attacksOk\":0,\"attacksRejected\":0,\"skillsSent\":0,\"skillsOk\":0,\"hitsShown\":0,\"castsShown\":0,\"remoteCastsShown\":0,\"picksSent\":0,\"picksOk\":0,\"picksRejected\":0,\"monsterHitsTaken\":0,\"damag"
+          }
+        },
+        {
+          "name": "沒有未捕捉例外、未處理 Promise、WebGL context lost",
+          "ok": true,
+          "detail": {
+            "pageErrors": [],
+            "rejections": [],
+            "contextLost": 0
+          }
+        },
+        {
+          "name": "資源沒有 4xx／5xx、沒有失敗的請求",
+          "ok": true,
+          "detail": {
+            "bad": [],
+            "failed": []
+          }
+        }
+      ],
+      "ok": true,
+      "final": {
+        "v": {
+          "api": "play",
+          "map": "starsprout",
+          "mp": "online",
+          "pid": 4,
+          "room": "starsprout-1",
+          "pos": [
+            -56,
+            2,
+            -60
+          ],
+          "gameTime": 6.5999999999999925,
+          "hp": 100
+        },
+        "create": false,
+        "overlays": [],
+        "diag": {
+          "rejections": [],
+          "contextLost": 0,
+          "contextRestored": 0,
+          "errors": []
+        },
+        "title": "星願物語 Starwish Online",
+        "text": "Lv.1 初心者 HP 100/100 MP 40/40 EXP 0.0% 3 FPS Stage 8.8 星芽原野 男・HQ・測試設定 攻擊 背包 寵物 技能 目標距離過遠 FPS 3｜平均 3 Draw 111｜395k 1x｜模型 HQ 畫質：高 選單 三連斬 1 魔法彈 2 跳斬 3 旋風 4 星隕 5 蓄力 "
+      },
+      "log": {
+        "console": [
+          "warning: [.WebGL-0x7bc001a8a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "warning: [.WebGL-0x7bc001a8a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "warning: [.WebGL-0x7bc001a8a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "warning: [.WebGL-0x7bc001a8a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+        ],
+        "pageErrors": [],
+        "requestFailed": [],
+        "badResponses": [],
+        "ws": [
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":4,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":false,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1004\",\"realm\":\"t",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":4,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1004\",\"realm\":\"te",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":4,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1004\",\"realm\":\"te",
+          "← {\"t\":\"map\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"e\":1,\"ack\":793,\"me\":[-5600,-6400,727,1],\"cds\":{}}",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":4,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1004\",\"real",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":4,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1004\",\"real"
+        ],
+        "wsClosed": []
+      }
+    }
+  ],
+  "finishedAt": "2026-12-23T15:10:15.453Z"
+}
