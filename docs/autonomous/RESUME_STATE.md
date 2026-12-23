@@ -1,14 +1,18 @@
 # 續跑狀態（每輪結束更新；新工作階段先讀這份）
 
-更新：2026-12-23 17:40（台北）｜第 5 輪結束（9.4b 裝備接單機：CI 通過、**預覽已更新並確認**）
+更新：2026-12-24 02:40（台北）｜使用者要求的「生命詞條調整＋坐下休息」已部署並確認
 
 ## 基準
 - 實機驗收基準：`a634e5df`（`/preview-stage88-p2r2/`），不可覆蓋。
 - 多人穩定性候選：`77c008a2`（`/preview-stage88-p3/`）。
-- **Stage 9 預覽**：`/preview-stage9/`＝**`e446d7e`**（9.1＋9.2＋9.3＋**9.4b 裝備（單機）**）；`feature/render-stage9`＝`e446d7e`；gh-pages `f2d844e`。
-- **目前開發線**：分支 `auto/stage9`。遊戲程式＝`e446d7e`；之後的 commit 只有文件。
-- 備份：`backup/auto-stage9-base-77c008a2`、`backup/gh-pages-stage9-pre-2`、`-pre-3`、`-pre-4`、**`-pre-5`（`0de3214`，9.4b 部署前）**。下一次部署前建 `backup/gh-pages-stage9-pre-6`（指向當時的 gh-pages，現在是 `f2d844e`）。
+- **Stage 9 預覽**：`/preview-stage9/`＝**`051f142`**（9.1＋9.2＋9.3＋9.4b 裝備（單機）＋**生命詞條調整、坐下休息（單機）**）；`feature/render-stage9`＝`051f142`；gh-pages `b03e81a`。
+- **目前開發線**：分支 `auto/stage9`。遊戲程式＝`051f142`；之後的 commit 只有文件。
+- 備份：`backup/auto-stage9-base-77c008a2`、`backup/gh-pages-stage9-pre-2`、`-pre-3`、`-pre-4`、**`-pre-5`（`0de3214`，9.4b 部署前）**。`-pre-6`（`f2d844e`，坐下休息部署前）。下一次部署前建 `backup/gh-pages-stage9-pre-7`（現在的 gh-pages 是 `b03e81a`）。
 - Render：最後已知是 `4895f1ad`（2026-12-05）。這個環境連不到 Render。建議更新到 `e446d7e`（伺服器程式和 `65b0271` 完全相同，9.4b 沒有改伺服器）。
+
+## 部署狀態（生命詞條＋坐下休息）
+- **已部署、已結案**：`051f142`。CI & Deploy run 51386932913 success；公開網址閘門 `PASS 5/5 組`；和 `backup/gh-pages-stage9-pre-6` 比對只有 `preview-stage9` 與共用資產索引檔的更新時間不同。實機未驗收。
+- CI：`integration/stage9-rest`（`7f0bdbf`）4 個通過、Multiplayer 的 pages-c-migration 1 項不合格；`integration/stage9-rest2`（`051f142`，只加測試判定的修正）五個都第一次通過。細節在 QA_REPORT。
 
 ## 部署狀態（9.4b）
 - **已部署、已結案**：`/preview-stage9/`＝`e446d7e`（2026-12-23 16:29 台北更新）。CI & Deploy run 51279501045 整個工作 success；公開網址閘門記錄 `PASS 5/5 組`；HUD 與舊版 E2E 沒有不合格。
@@ -24,7 +28,8 @@
 1. 沒有待看的 CI（這一輪 integration 與部署都看完了）。
 2. 9.4b-2 命中／暴擊／格擋接戰鬥：先在 GDD 寫規則（基礎命中、閃避、暴擊倍率、格擋、上限），用模擬器重算，再做單機；伺服器那一半和 9.4c 一起。（9.4c 做完也要等 Render 才看得到，9.4b-2 單機馬上看得到 → 先 9.4b-2。）
 3. TASK_QUEUE「9.4b 補測」：背包滿了留在地上、垃圾場掉裝備的瀏覽器檢查；背包裝備區的版面。
-4. 等使用者：Render 更新（建議 `e446d7e`）、iPhone 實機、生命詞條的極端組合要不要處理。
+4. 9.4c 時一起做坐下休息的多人版（TASK_QUEUE），使用者只要更新一次 Render。
+5. 等使用者：Render 更新（建議 `051f142`；伺服器程式和 `65b0271` 完全相同）、iPhone 實機。
 
 ## 環境注意
 - 本機沒有 node_modules、不能安裝：只跑 `node --test tests/unit/*.test.ts`（整包約 110 秒，指令逾時上限 120 秒——分批跑或只跑相關檔案比較保險；starwish-toon-class 一項本機必失敗，需要 Babylon）與 `tsc --noEmit`（本機固定 446 個缺套件的錯誤；比對數量有沒有增加）。`multiplayer/tests` 需要 `ws`，本機不能跑。
