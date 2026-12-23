@@ -18,6 +18,13 @@ import { credit } from "../economy/wallet.ts";
 import { claimLoot } from "../core/gameSave.ts";
 import { applyDeathPenalty, expToNext, gainExp } from "../core/progression.ts";
 import { parseConsumableBag, pickQuickPotion, totalPotions, useLocal, type ConsumableDef, type LocalUseResult } from "../economy/consumables.ts";
+import equipmentJson from "../config/equipment.json";
+import affixJson from "../config/affixes.json";
+import type { AffixConfig } from "../config/validate.ts";
+import { parseEquipState, resolveEquipment, type RawEquipmentConfig } from "../economy/equipment.ts";
+import { LocalEquipment } from "../economy/localEquipment.ts";
+import { baseStatsForLevel } from "./fieldRules.ts";
+import type { CharacterStats } from "../pets/petSystem.ts";
 
 
 export type ConfigMode = "test" | "official";
@@ -50,6 +57,8 @@ export class WorldSession {
   /** 商會服務：有正式伺服器網址（&guildApi=）時用正式 API；否則用接在角色存檔上的本機服務（標示「不是真正的多人交易」） */
   readonly guild: GuildMarketService;
   readonly rng: Rng;
+  /** Stage 9.4b：裝備（單機；多人模式不套用，見 statsBeforePets／equipActive） */
+  readonly equip: LocalEquipment;
   readonly isNew: boolean;
   private readonly storage: Storage | null;
   private saveTimer: number | null = null;
@@ -77,6 +86,20 @@ export class WorldSession {
     // Stage 9.3：藥水數量依目前設定整理（不認得的 id 丟掉、超過上限截到上限）
     this.save.consumables = parseConsumableBag(this.save.consumables, this.economy.consumables);
     this.rng = createRng(Number(params.get("seed") ?? Date.now()) >>> 0);
+    // Stage 9.4b：裝備依目前設定整理（不認得的裝備、不合法的詞條丟掉）；舊存檔沒有這個欄位 → 空的
+    const equipCfg = resolveEquipment(this.mode, equipmentJson as unknown as RawEquipmentConfig, affixJson as unknown as AffixConfig);
+    this.save.equip = parseEquipState(this.save.equip, equipCfg);
+    this.equip = new LocalEquipment(equipCfg, this.save.equip, this.save.wallet, {
+      level: () => this.save.character.level,
+      weapon: () => this.save.character.appearance.weapon,
+      // 鑑定用獨立的亂數（不用 this.rng：那一個有固定種子時每次重新整理都從頭開始，會讓「重新整理再鑑定」得到一樣的結果）
+      rand: () => Math.random(),
+      changed: () => {
+        this.save.equipment = this.equip.wornDefs();
+        this.persist();
+      },
+    });
+    this.save.equipment = this.equip.wornDefs();
     this.pets = new PetManager(petCfgJson as unknown as PetConfig, this.rng, this.mode === "official" ? "official" : "preview", JSON.stringify(this.save.pets));
     // 寵物資料與角色存檔共用同一份物件（寵物系統的異動直接寫進角色存檔）
     this.save.pets = this.pets.save;
@@ -130,6 +153,17 @@ export class WorldSession {
   persistSoon(): void {
     if (this.saveTimer !== null) return;
     this.saveTimer = window.setTimeout(() => this.persist(), 400);
+  }
+
+  /** Stage 9.4b：裝備有沒有作用（單機才有；多人模式的裝備要等伺服器權威 9.4c） */
+  get equipActive(): boolean {
+    return !this.mp;
+  }
+
+  /** 寵物加成之前的角色能力：等級基礎＋身上的裝備（多人模式只有等級基礎，和伺服器一致） */
+  statsBeforePets(): CharacterStats {
+    const base = baseStatsForLevel(this.save.character.level);
+    return this.equipActive ? this.equip.apply(base) : base;
   }
 
   /** 等級與經驗（升級表為測試設定） */

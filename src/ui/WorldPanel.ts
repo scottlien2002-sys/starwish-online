@@ -11,7 +11,7 @@ import { QUALITY_LABEL, type QualityLevel } from "../render/quality.ts";
 
 export const ITEM_LABEL: Record<ItemId, string> = { seed: "星芽種子", egg: "孵化蛋", birdEgg: "鳥蛋", monsterMaterial: "怪物材料", shopFeed: "寵物飼料" };
 export const ITEM_COLOR: Record<ItemId, string> = { seed: "#7bd96a", egg: "#fff3d6", birdEgg: "#9fd3ff", monsterMaterial: "#c79bff", shopFeed: "#ffcf6b" };
-const LEDGER_LABEL: Record<string, string> = { monsterDrop: "怪物掉落", shopBuy: "商店購買", shopSell: "賣給商店", appraisal: "寵物鑑定", petService: "寵物服務", marketBuy: "交易所購買", marketClaim: "領取收益", test: "測試" };
+const LEDGER_LABEL: Record<string, string> = { monsterDrop: "怪物掉落", shopBuy: "商店購買", shopSell: "賣給商店", appraisal: "鑑定", petService: "寵物服務", marketBuy: "交易所購買", marketClaim: "領取收益", test: "測試" };
 
 export type PanelTab = "bag" | "pet" | "gold" | "more";
 
@@ -246,6 +246,8 @@ export class WorldPanel {
       // 只放「會改變按鈕或版面」的資料；倒數、飽食度、經驗這些一直在變的數字只更新文字（不重建按鈕，點擊不會落空）
       p.save.pets.map((x) => [x.id, x.stage, x.feedCount, x.life ?? "", !!x.frozen, x.affixes?.length ?? -1, x.stage > 0 && canEvolve(p.cfg, x, p.tuning)]),
       this.w.save.wallet.seq,
+      // Stage 9.4b：裝備（背包、穿著、詞條、等級——等級到了「穿上」按鈕要亮起來）
+      this.w.equipActive ? [this.w.save.character.level, this.w.save.equip.bag.map((x) => [x.uid, x.affix?.stat ?? "", x.affix?.value ?? 0]), Object.values(this.w.save.equip.worn).map((x) => (x ? [x.uid, x.affix?.stat ?? "", x.affix?.value ?? 0] : 0))] : 0,
       this.tab === "more" ? this.hooks.stats().combat ?? "" : "",
       this.copied,
     ]);
@@ -349,10 +351,38 @@ export class WorldPanel {
         btn(row(d), "孵化", () => this.done(p.hatch(it.kind, this.hooks.clock(), it.id) ? `開始孵化${ITEM_LABEL[it.kind]}${it.affixes ? "（詞條跟著寵物）" : ""}` : "不能孵化（可能在掛賣中）"), p.enabled && !it.locked);
       }
       const st = this.hooks.stats();
+      // Stage 9.4b：裝備（單機）。穿、脫在這裡；購買、鑑定、出售到星芽村找鐵匠巴爾克
+      if (w.equipActive) {
+        const eq = w.equip;
+        const head = line(`<b>裝備</b>　<small>身上 7 格｜到星芽村找鐵匠巴爾克購買、鑑定、出售｜外觀不會改變</small>`);
+        head.className = "wp-card";
+        head.dataset.sec = "equip-worn";
+        for (const s of eq.worn()) {
+          const d = line(`<small>${s.label}</small>　${s.item ? `${s.item.text}${s.item.affixPending ? "<small>（這個詞條戰鬥尚未生效）</small>" : ""}` : "<small>—</small>"}`, head);
+          d.dataset.slot = s.slot;
+          if (s.item) {
+            const b = btn(row(d), "脫下", () => {
+              const r = eq.takeOff(s.slot);
+              this.done(r.ok ? `脫下了${s.item!.name}` : r.message);
+            });
+            b.dataset.a = `equip-off:${s.slot}`;
+          }
+        }
+        const bagBox = line(`<b>裝備背包</b>　${eq.bagCount}／${eq.cfg.bagSize}${eq.bagCount ? "" : "　<small>還沒有裝備：打倒怪物有機會掉落，鐵匠鋪也有賣</small>"}`);
+        bagBox.className = "wp-card";
+        bagBox.dataset.sec = "equip-bag";
+        for (const it of eq.bag()) {
+          const d = line(`${it.text}${it.affixPending ? "<small>（這個詞條戰鬥尚未生效）</small>" : ""}${it.wearFail === "level_low" ? `　<small class="wp-warn">Lv.${it.level} 才能穿</small>` : it.wearFail === "wrong_weapon" ? `　<small class="wp-warn">武器種類不同</small>` : ""}`, bagBox);
+          const b = btn(row(d), "穿上", () => {
+            const r = eq.wear(it.uid);
+            this.done(r.ok ? `穿上了${it.name}` : r.message);
+          }, it.wearFail === null);
+          b.dataset.a = `equip-wear:${it.uid}`;
+        }
+      } else line(`<small>裝備：多人模式尚未開放（裝備要由伺服器保管，開發中）。</small>`);
       line(
-        `<small>角色屬性（基礎 → 含寵物）：攻擊 ${st.base.attack} → <b>${st.now.attack}</b>｜攻速 ${st.base.attackSpeed} → <b>${st.now.attackSpeed}</b>（上限 ${CORE_RULES.maxAttackSpeed}）｜防禦 ${st.base.defense} → <b>${st.now.defense}</b>｜生命 ${st.base.maxHp} → <b>${st.now.maxHp}</b></small>`,
+        `<small>角色屬性（基礎 → 含裝備與寵物）：攻擊 ${st.base.attack} → <b>${st.now.attack}</b>｜攻速 ${st.base.attackSpeed} → <b>${st.now.attackSpeed}</b>（上限 ${CORE_RULES.maxAttackSpeed}）｜防禦 ${st.base.defense} → <b>${st.now.defense}</b>｜生命 ${st.base.maxHp} → <b>${st.now.maxHp}</b></small>`,
       );
-      line(`<small>裝備欄（裝備系統尚未接入）：${Object.entries(w.save.equipment).map(([k, v]) => `${k} ${v ?? "—"}`).join("、")}</small>`);
     } else if (this.tab === "pet") {
       if (!p.enabled) line(`<span class="wp-warn">${p.disabledReason}</span>`);
       else {

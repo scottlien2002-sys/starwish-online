@@ -475,7 +475,10 @@ for (const name of browsers) {
         await V(() => window.__starwishPlay.weaponTest("sword", "R"));
         const qc = await V(() => window.__starwishPlay.combatFxQualityCycle());
         run.results.combatFxQualityCycle = qc;
-        check("CombatFx：切換畫質後沒有材質引用到已刪除的貼圖、貼圖／材質數沒有累積", !!qc && qc.brokenAfter <= qc.brokenBefore && qc.after.textures <= qc.before.textures + 2 && qc.after.materials <= qc.before.materials + 2, qc);
+        // 材質數：怪物自己的暫時材質（星露啵啵受擊／死亡／重生時星星變暗，每隻最多 1 個、恢復就釋放）不是切換畫質造成的，
+        // 前後各自扣掉再比（第一次不合格：run 51189645338 webkit male，143 → 146；當時沒有記名稱）。門檻 +2 不變；多出來的名稱記在 qc.materialDiff
+        const qcMat = qc ? { before: qc.before.materials - (qc.monsterTemp?.before ?? 0), after: qc.after.materials - (qc.monsterTemp?.after ?? 0) } : null;
+        check("CombatFx：切換畫質後沒有材質引用到已刪除的貼圖、貼圖／材質數沒有累積", !!qc && qc.brokenAfter <= qc.brokenBefore && qc.after.textures <= qc.before.textures + 2 && qcMat.after <= qcMat.before + 2, { ...qc, materialsWithoutMonsterTemp: qcMat });
         check("HUD 暫定：畫面閃光、鏡頭震動可以關閉／減弱／恢復", !hudOff.screenEnabled && !hudOff.shakeEnabled && hudHalf.shakeEnabled && hudHalf.shakeScale < hudOn.shakeScale && hudOn.screenEnabled, { hudOff, hudHalf, hudOn });
         const shr = await V(() => window.__starwishPlay.sharedAvatarTest(3));
         run.results.stage75Shared = shr;

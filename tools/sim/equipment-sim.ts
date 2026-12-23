@@ -31,7 +31,8 @@ function setOf(tier: number, affix: (slot: string) => EquipAffix | null): EquipS
   return st;
 }
 const HIT = 0.95, CRIT = 0.1, CRIT_MUL = 1.5;
-function fight(lv: number, st: EquipState | null, expected = false) {
+/** effectiveOnly＝只算 9.4b 已經生效的能力（命中、暴擊、格擋詞條還沒接戰鬥；戰鬥本身目前也沒有未命中與暴擊） */
+function fight(lv: number, st: EquipState | null, expected = false, effectiveOnly = false) {
   const base = baseStatsForLevel(lv);
   let s = st ? applyEquipment(base, equipBonus(cfg, st)) : { ...base, hitRate: 0, critRate: 0, blockRate: 0 };
   if (expected) {
@@ -46,15 +47,16 @@ function fight(lv: number, st: EquipState | null, expected = false) {
     const b = equipBonus(cfg, st!);
     b.attackPct += ev("weapon", "attack");
     b.attackSpeed += ev("weapon", "attackSpeed") + 6 * ev("armor", "attackSpeed");
-    b.hitRate += ev("weapon", "hitRate");
-    b.critRate += ev("weapon", "critRate");
+    if (!effectiveOnly) b.hitRate += ev("weapon", "hitRate");
+    if (!effectiveOnly) b.critRate += ev("weapon", "critRate");
     b.defensePct += 6 * ev("armor", "defense");
     b.maxHp += 6 * ev("armor", "maxHp");
-    b.blockRate += 6 * ev("armor", "blockRate");
+    if (!effectiveOnly) b.blockRate += 6 * ev("armor", "blockRate");
     s = applyEquipment(base, b);
   }
   const t = combatTuningFromStats(s);
-  const hit = Math.min(1, HIT + s.hitRate / 100), crit = Math.min(1, CRIT + s.critRate / 100);
+  // 目前的遊戲（9.4b）：普通攻擊必中、沒有暴擊 → effectiveOnly 時用 100%／0%
+  const hit = effectiveOnly ? 1 : Math.min(1, HIT + s.hitRate / 100), crit = effectiveOnly ? 0 : Math.min(1, CRIT + s.critRate / 100);
   const dps = (t.attackDamage * hit * (1 + crit * (CRIT_MUL - 1))) / t.attackInterval;
   const pool = mons.filter((m) => m.rank === "normal" && m.level <= lv);
   const m = pool[pool.length - 1]!;
@@ -71,3 +73,14 @@ for (const [tier, lv] of [[1, 5], [2, 10], [3, 15], [4, 20]] as const) {
   rows.push({ lv, "沒穿 秒/損失%": `${none.ttk} / ${none.hpLossPct}`, "一整套未鑑定": `${plain.ttk} / ${plain.hpLossPct}`, "一整套＋詞條期望值": `${avg.ttk} / ${avg.hpLossPct}`, "極端（攻擊15%＋6×防禦20%）": `${extreme.ttk} / ${extreme.hpLossPct}`, "極端防禦": extreme.def });
 }
 console.table(rows);
+// 9.4b 實際的遊戲（必中、沒有暴擊、命中／暴擊／格擋詞條沒有效果）
+const now = [];
+for (const [tier, lv] of [[1, 5], [2, 10], [3, 15], [4, 20]] as const) {
+  const none = fight(lv, null, false, true);
+  const plain = fight(lv, setOf(tier, () => null), false, true);
+  const avg = fight(lv, setOf(tier, () => null), true, true);
+  const hp200 = fight(lv, setOf(tier, (s) => (s === "weapon" ? { stat: "attack", value: 15 } : { stat: "maxHp", value: 200 })), false, true);
+  now.push({ lv, "沒穿 秒/損失%": `${none.ttk} / ${none.hpLossPct}`, "一整套未鑑定": `${plain.ttk} / ${plain.hpLossPct}`, "一整套＋詞條期望值": `${avg.ttk} / ${avg.hpLossPct}`, "極端（攻擊15%＋6×生命200）": `${hp200.ttk} / ${hp200.hpLossPct}`, "極端生命": hp200.hp });
+}
+console.log("9.4b 已生效的能力（普通攻擊必中、沒有暴擊；命中／暴擊／格擋詞條不計）");
+console.table(now);

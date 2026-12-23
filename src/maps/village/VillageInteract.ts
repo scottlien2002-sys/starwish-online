@@ -28,6 +28,8 @@ export interface InteractOptions {
   guild?: GuildMarketService;
   /** 視窗關閉、金幣或背包可能改變時通知（更新畫面） */
   onChange?: () => void;
+  /** Stage 9.4b：鐵匠鋪視窗（裝備購買、鑑定、出售）；沒有傳入 → 鐵匠只顯示「整合中」的對話（預覽頁、多人模式） */
+  smith?: { open(): void; close(): void; readonly isOpen: boolean };
   /** Stage 7.1：已開放的傳送陣由遊戲端「踩入自動傳送」處理，這裡不顯示互動按鈕與確認視窗 */
   autoPortals?: boolean;
 }
@@ -156,7 +158,7 @@ export class VillageInteract {
   }
 
   get busy(): boolean {
-    return this.talking || !this.dlg.hidden || this.panel.isOpen || this.appraisal.isOpen || this.guild.isOpen;
+    return this.talking || !this.dlg.hidden || this.panel.isOpen || this.appraisal.isOpen || this.guild.isOpen || !!this.opts.smith?.isOpen;
   }
 
   /** 每幀：玩家位置、洛恩時間（秒） */
@@ -166,7 +168,7 @@ export class VillageInteract {
     this.now = now;
     this.px = px;
     this.pz = pz;
-    if (this.npcTalk && this.dlg.hidden && !this.guild.isOpen) this.npcTalk = null;
+    if (this.npcTalk && this.dlg.hidden && !this.guild.isOpen && !this.opts.smith?.isOpen) this.npcTalk = null;
     this.npcs?.update(now, dt, this.npcTalk, px, pz, this.scene.activeCamera);
     if (this.merchant) {
       // 對話中：每幀送出心跳（玩家位置），讓洛恩停下並面向玩家；關閉後釋放
@@ -221,6 +223,12 @@ export class VillageInteract {
       void this.guild.open();
       this.log.push({ t: this.now, what: "npc:guild" });
       return "npc:guild";
+    }
+    if (t.kind === "npc" && t.npc.id === "smith" && this.opts.smith) {
+      this.npcTalk = "smith";
+      this.opts.smith.open();
+      this.log.push({ t: this.now, what: "npc:smith" });
+      return "npc:smith";
     }
     if (t.kind === "npc") {
       const n = t.npc;
@@ -279,6 +287,7 @@ export class VillageInteract {
   closeAll(): void {
     this.dlg.hidden = true;
     this.guild.close();
+    this.opts.smith?.close();
     this.panel.close();
     this.appraisal.close();
     this.endTalk();

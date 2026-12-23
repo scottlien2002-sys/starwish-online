@@ -57,6 +57,7 @@ import { createPetMerchantService, type PetMerchantService } from "../pets/petMe
 import { createPetAppraisalService, type PetAppraisalService } from "../pets/petAppraisalService.ts";
 import { isSoul } from "../pets/petSystem.ts";
 import type { WorldSession } from "./worldSession.ts";
+import { diffNames, isMonsterTempMaterial } from "./sceneDiff.ts";
 import { WorldPanel } from "../ui/WorldPanel.ts";
 import { MODEL_LOD_LABEL, pickModelLod } from "./modelLod.ts";
 import { expToNext, gainExp, levelStats } from "../core/progression.ts";
@@ -202,7 +203,7 @@ export interface PlayApi {
   bench(seconds: number): Promise<BenchReport>;
   perf: { session(): ReturnType<PerfOverlay["session"]>; reset(): void };
   /** Stage 7（?play=world）才有 */
-  world?: { info(): Record<string, unknown>; toVillage(): void; setHp(hp: number): void; skyPeek(on: boolean): void; potions(): Record<string, unknown>; usePotion(id?: string): Record<string, unknown> };
+  world?: { info(): Record<string, unknown>; toVillage(): void; setHp(hp: number): void; skyPeek(on: boolean): void; potions(): Record<string, unknown>; usePotion(id?: string): Record<string, unknown>; dropEquip(def: string, dx?: number, dz?: number): boolean; equipCmd(cmd: string, arg: string): { ok: boolean; fail: string | null } | null };
 }
 
 interface BenchReport {
@@ -264,6 +265,12 @@ class StarsproutGame {
   private goldDropped = 0;
   private goldPicked = 0;
   private lootGold = new Map<number, { uid: string; gold: number; from: string }>();
+  /** Stage 9.4b：地上的裝備掉落物（單機）：掉落物編號 → 裝備 id、來源怪物 */
+  private lootEquip = new Map<number, { def: string; from: string }>();
+  private lootEquipMat: StandardMaterial | null = null;
+  private equipDropped = 0;
+  private equipPicked = 0;
+  private bagFullToastAt = -Infinity;
   private readonly quality: QualitySettings;
   /** Stage 8.8-P2：正式遊戲畫質（唯一來源 worldQuality.ts；依地圖決定陰影剔除） */
   private readonly wq: WorldQuality;
@@ -330,6 +337,8 @@ class StarsproutGame {
   private readonly combat = new PreviewCombat();
   private stats: CharacterStats = { ...FIELD_TEST.baseStats };
   private readonly rng = createRng(Number(this.params.get("seed") ?? Date.now()) >>> 0);
+  /** Stage 9.4b：裝備掉落用自己的亂數（不動到原本掉落、金幣的亂數順序） */
+  private readonly equipRng = createRng((Number(this.params.get("seed") ?? Date.now()) ^ 0x9e3779b9) >>> 0);
   private readonly pets: PetManager;
   private readonly merchant: PetMerchantService;
   /** 星靈鑑定服務（Claude B 鑑定視窗規格 V2.1）；整合頁暫時在背包直接呼叫 */
@@ -687,6 +696,11 @@ class StarsproutGame {
     this.lockRing.isPickable = false;
     this.lockRing.setEnabled(false);
     this.buildLockCancelButton();
+    // Stage 9.4b：裝備掉落物的材質（一開始就建立，之後不會再增加材質數）
+    this.lootEquipMat = new StandardMaterial("lootEquipMat", scene);
+    this.lootEquipMat.diffuseColor = new Color3(0.72, 0.82, 1);
+    this.lootEquipMat.emissiveColor = new Color3(0.3, 0.36, 0.6);
+    this.lootEquipMat.specularColor = new Color3(0.9, 0.9, 1);
     for (const k of ITEM_IDS) {
       const m = new StandardMaterial(`lootMat_${k}`, scene);
       m.diffuseColor = Color3.FromHexString(ITEM_COLOR[k]);
@@ -991,6 +1005,11 @@ class StarsproutGame {
           this.spawnLootMesh(d!, true);
         }
       }
+      // Stage 9.4b：裝備掉落（單機；未鑑定。一般 3%／精英 25%／Boss 必掉，依怪物等級決定階級；多人模式等伺服器權威 9.4c）
+      if (this.ws && this.ws.equipActive) {
+        const def = this.ws.equip.rollDrop(i.definition.level, i.definition.rank ?? "normal", this.equipRng.next(), this.equipRng.next());
+        if (def) this.spawnEquipDrop(def, i.currentPosition.x - 0.4, i.currentPosition.z - 0.3, i.definition.monsterId);
+      }
       // Stage 7.2：經驗（怪物經驗與升級表都是測試設定）
       let expMsg = "";
       const exp = i.definition.experience;
@@ -1190,6 +1209,19 @@ class StarsproutGame {
   }
 
   // ---------------- 掉落物 ----------------
+  /** Stage 9.4b：在地上放一件裝備（走近自動撿起；裝備背包滿了就留在地上，放太久會消失） */
+  private spawnEquipDrop(def: string, x: number, z: number, from: string): void {
+    const [d] = this.loot.spawn(["monsterMaterial"], x, z, this.now);
+    this.lootEquip.set(d!.id, { def, from });
+    this.equipDropped++;
+    const box = MeshBuilder.CreateBox(`loot_${d!.id}`, { size: 0.2 }, this.scene);
+    box.rotation.x = Math.PI / 5;
+    box.material = this.lootEquipMat;
+    box.isPickable = false;
+    box.position.set(d!.x, this.terrain.surface(d!.x, d!.z) + 0.25, d!.z);
+    this.lootMeshes.set(d!.id, box);
+  }
+
   private spawnLootMesh(d: LootDrop, gold = false): void {
     const egg = d.item === "egg" || d.item === "birdEgg";
     if (gold) {
@@ -1228,7 +1260,13 @@ class StarsproutGame {
       m.position.y = this.terrain.surface(d.x, d.z) + 0.25 + Math.sin((t - d.born) * 3 + d.id) * 0.05;
     }
     if (this.isDownNow) return;
-    const { picked, expired } = this.loot.update(t, this.pos.x, this.pos.z);
+    // Stage 9.4b：裝備背包滿了 → 裝備留在地上（不撿）
+    const equipFull = !!this.ws && this.ws.equip.bagFull;
+    const { picked, expired } = this.loot.update(t, this.pos.x, this.pos.z, equipFull ? (d) => !this.lootEquip.has(d.id) : undefined);
+    if (equipFull && t - this.bagFullToastAt > 4 && this.loot.drops.some((d) => this.lootEquip.has(d.id) && Math.hypot(d.x - this.pos.x, d.z - this.pos.z) <= FIELD_TEST.pickupRadius)) {
+      this.bagFullToastAt = t;
+      this.hud.toast("裝備背包已滿，撿不起來", 1400);
+    }
     for (const d of [...picked, ...expired]) {
       this.lootMeshes.get(d.id)?.dispose();
       this.lootMeshes.delete(d.id);
@@ -1245,6 +1283,16 @@ class StarsproutGame {
           }
           continue;
         }
+        const e = this.lootEquip.get(d.id);
+        if (e) {
+          this.lootEquip.delete(d.id);
+          const got = this.ws?.equip.pickUp(e.def, e.from);
+          if (got) {
+            this.equipPicked++;
+            names.push(`${got.name}（未鑑定）`);
+          }
+          continue;
+        }
         this.picked += 1;
         if (this.ws) {
           const uid = nextLootUid(this.ws.save);
@@ -1255,7 +1303,10 @@ class StarsproutGame {
       if (names.length) this.hud.toast(`撿到 ${names.join("、")}`, 1100);
       this.wpanel?.refresh();
     }
-    for (const d of expired) this.lootGold.delete(d.id);
+    for (const d of expired) {
+      this.lootGold.delete(d.id);
+      this.lootEquip.delete(d.id);
+    }
   }
 
   // ---------------- 寵物 ----------------
@@ -1291,13 +1342,21 @@ class StarsproutGame {
 
   /** 寵物加成 → 角色屬性 → 戰鬥參數（傷害、生命、受傷倍率、攻擊間隔）與攻擊動畫速度 */
   private applyStats(resetHp: boolean): void {
-    const st = this.pets.characterStats(baseStatsForLevel(this.ws ? this.ws.progress.level : this.localProgress.level));
+    const st = this.pets.characterStats(this.ws ? this.ws.statsBeforePets() : baseStatsForLevel(this.localProgress.level));
     const prevMax = this.combat.tuning.maxHp;
     this.stats = st;
     Object.assign(this.combat.tuning, combatTuningFromStats(st));
     this.avatar.setAttackSpeed(st.attackSpeed);
     if (resetHp) this.combat.hp = this.combat.tuning.maxHp;
     else if (this.combat.tuning.maxHp !== prevMax && !this.combat.isDown) this.combat.hp = Math.min(this.combat.tuning.maxHp, Math.round((this.combat.hp * this.combat.tuning.maxHp) / prevMax));
+  }
+
+  /** Stage 9.4b（測試與選單）：裝備狀態摘要 */
+  private equipInfo(): Record<string, unknown> | null {
+    const ws = this.ws;
+    if (!ws) return null;
+    const t = this.combat.tuning;
+    return { active: ws.equipActive, bag: ws.equip.bag(), worn: ws.equip.worn().map((x) => ({ slot: x.slot, item: x.item })), dropped: this.equipDropped, picked: this.equipPicked, onGround: this.lootEquip.size, stats: { ...this.stats }, tuning: { maxHp: t.maxHp, attackDamage: t.attackDamage, attackInterval: t.attackInterval, damageTakenMul: t.damageTakenMul } };
   }
 
   private afterPetChange(msg: string): void {
@@ -2541,15 +2600,23 @@ class StarsproutGame {
         fx.basicSwing(false, 0.3);
         await wait(400);
         const before = count();
+        // 診斷用：材質與貼圖的名稱（判斷多出來的是誰的；怪物自己的暫時材質不是切換畫質造成的）
+        const names = () => ({ materials: sc.materials.map((m: { name: string }) => m.name), textures: sc.textures.map((t: { name: string }) => t.name) });
+        const n0 = names();
         const rounds: unknown[] = [];
+        let prev = n0;
         for (const t of ["high", "low", "medium", tier0] as const) {
           fx.setQuality(t);
           fx.basicSwing(false, 0.3);
           await wait(400);
-          rounds.push({ tier: t, ...count(), broken: broken() });
+          const cur = names();
+          rounds.push({ tier: t, ...count(), broken: broken(), materialDiff: diffNames(prev.materials, cur.materials), textureDiff: diffNames(prev.textures, cur.textures) });
+          prev = cur;
         }
         const after = count();
-        return { tier0, before, after, rounds, brokenBefore: brokenBefore.length, brokenBeforeList: brokenBefore.slice(0, 8), brokenAfter: broken(), brokenAfterList: brokenList().slice(0, 8), trail: !!self.testWeapon };
+        const n1 = names();
+        const monsterTemp = { before: n0.materials.filter(isMonsterTempMaterial).length, after: n1.materials.filter(isMonsterTempMaterial).length };
+        return { tier0, before, after, rounds, materialDiff: diffNames(n0.materials, n1.materials), textureDiff: diffNames(n0.textures, n1.textures), monsterTemp, brokenBefore: brokenBefore.length, brokenBeforeList: brokenBefore.slice(0, 8), brokenAfter: broken(), brokenAfterList: brokenList().slice(0, 8), trail: !!self.testWeapon };
       },
       combatText: (kind, value) => {
         if (!self.fx) return false;
@@ -2659,7 +2726,8 @@ class StarsproutGame {
                 items: { ...p.save.items },
                 pets: p.save.pets.map((x) => ({ id: x.id, stage: x.stage, life: x.life ?? "alive", satiety: x.satiety ?? null })),
                 followerSize: self.follower.size,
-                loot: self.loot.drops.map((d) => ({ x: d.x, z: d.z, gold: self.lootGold.get(d.id)?.gold ?? 0 })),
+                loot: self.loot.drops.map((d) => ({ x: d.x, z: d.z, gold: self.lootGold.get(d.id)?.gold ?? 0, equip: self.lootEquip.get(d.id)?.def ?? null })),
+                equip: self.equipInfo(),
               };
             },
             toVillage: () => self.toVillage(),
@@ -2672,6 +2740,18 @@ class StarsproutGame {
             // Stage 9.3（自動測試）：藥水狀態與使用（和按藥水鍵走同一條路）
             potions: () => ({ bag: { ...self.potionBag() }, cooldownLeft: self.ws!.mp ? self.ws!.mp.potionCooldownLeft() : self.ws!.potionCooldownLeft(), hp: self.combat.hp, maxHp: self.combat.tuning.maxHp, button: !!self.hudRoot.querySelector(".skill-potion"), buttonCount: self.hudRoot.querySelector(".skill-potion .potion-count")?.textContent ?? null }),
             usePotion: (id?: string) => self.usePotionQuick(id),
+            // Stage 9.4b（自動測試）：在腳邊前方放一件裝備掉落物（和怪物掉落走同一條路）；穿、脫（和選單按鈕走同一條路）
+            dropEquip: (def: string, dx = 2.2, dz = 0) => {
+              if (!self.ws!.equipActive || !self.ws!.equip.cfg.defs.some((x) => x.id === def)) return false;
+              self.spawnEquipDrop(def, self.pos.x + dx, self.pos.z + dz, "test");
+              return true;
+            },
+            equipCmd: (cmd: string, arg: string) => {
+              const eq = self.ws!.equip;
+              const r = cmd === "wear" ? eq.wear(arg) : cmd === "takeOff" ? eq.takeOff(arg as never) : null;
+              if (r?.ok) self.afterPetChange("");
+              return r ? { ok: r.ok, fail: r.ok ? null : r.fail } : null;
+            },
           }
         : undefined,
     };

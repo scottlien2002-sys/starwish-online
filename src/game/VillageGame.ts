@@ -18,6 +18,8 @@ import { artCameraDistance } from "../maps/village/artCamera.ts";
 import { villageInitialCamera } from "../maps/village/spawnCamera.ts";
 import { FIELD_CAMP_ARRIVAL } from "../maps/village/mapLinks.ts";
 import type { VillageInteract } from "../maps/village/VillageInteract.ts";
+import { credit } from "../economy/wallet.ts";
+import { sanitizeProgress } from "../core/progression.ts";
 import { modularAvailable, NoviceAvatar, type CharShadowMode, type NoviceLod } from "../characters/NoviceAvatar.ts";
 import { PetFollower } from "../pets/PetFollower.ts";
 import { isSoul } from "../pets/petSystem.ts";
@@ -85,6 +87,7 @@ class VillageGame {
   private readonly w: WorldSession;
   private readonly panel: WorldPanel;
   private interact: VillageInteract | null = null;
+  private smith: import("../maps/village/SmithWindow.ts").SmithWindow | null = null;
   private artStatus = "loading";
   private contextLost = 0;
   private fpsTimer = 0;
@@ -195,7 +198,7 @@ class VillageGame {
       // Stage 9.3：背包顯示藥水數量（村莊是安全區，不提供使用；戰鬥地圖才有藥水鍵）
       potions: () => (w.mp && !w.mp.shopSupported ? [] : w.economy.consumables.items.map((d) => ({ id: d.id, name: d.name, heal: d.heal, minLevel: d.minLevel, qty: (w.mp ? w.mp.itemCounts() : w.save.consumables)[d.id] ?? 0 }))),
       stats: () => {
-        const now = w.pets.characterStats(baseStatsForLevel(w.progress.level));
+        const now = w.pets.characterStats(w.statsBeforePets());
         const t = combatTuningFromStats(now);
         return { base: baseStatsForLevel(w.progress.level), now, combat: `戰鬥（測試設定）：每下 ${t.attackDamage}、${t.attackInterval.toFixed(3)} 秒一下` };
       },
@@ -244,7 +247,7 @@ class VillageGame {
     }
     this.avatar.root.position.copyFrom(this.pos);
     this.avatar.root.rotation.y = this.yaw;
-    this.avatar.setAttackSpeed(w.pets.characterStats(baseStatsForLevel(w.progress.level)).attackSpeed);
+    this.avatar.setAttackSpeed(w.pets.characterStats(w.statsBeforePets()).attackSpeed);
     this.syncFollower();
     this.installApi();
     // Stage 8.1：多人連線（?mp=1）。伺服器決定換地圖；遠端玩家用同一套模組化初心者
@@ -269,6 +272,11 @@ class VillageGame {
       })
       .then(async (full) => {
         const { VillageInteract } = await import("../maps/village/VillageInteract.ts");
+        // Stage 9.4b：鐵匠鋪（單機才營業；多人模式的裝備要等伺服器權威）
+        if (w.equipActive) {
+          const { SmithWindow } = await import("../maps/village/SmithWindow.ts");
+          this.smith = new SmithWindow(w.equip, () => w.gold, () => this.afterChange());
+        }
         this.interact = new VillageInteract(scene, full.merchant, {
           avatarUrl: `${import.meta.env.BASE_URL}models/village-p3/pm2_avatar.png`,
           goToMap: () => this.toField(),
@@ -276,6 +284,7 @@ class VillageGame {
           // Stage 9.3：多人模式的藥水由伺服器販售（金幣與數量在伺服器）；其餘商會功能不變
           guild: w.mp ? (await import("../economy/mpGuildService.ts")).createMpGuildService(w.guild, w.economy.consumables, { get shopSupported() { return w.mp!.shopSupported; }, serverGold: () => w.mp!.client.inventory?.gold ?? w.mp!.client.self?.gold ?? null, itemCounts: () => w.mp!.itemCounts(), buyFromShop: (o, n, rid) => w.mp!.buyFromShop(o, n, rid) }) : w.guild,
           onChange: () => this.afterChange(),
+          smith: this.smith ?? undefined,
           autoPortals: true,
         });
         this.interact.npcs = full.npcs;
@@ -335,7 +344,7 @@ class VillageGame {
 
   private afterChange(): void {
     this.syncFollower();
-    this.avatar.setAttackSpeed(this.w.pets.characterStats(baseStatsForLevel(this.w.progress.level)).attackSpeed);
+    this.avatar.setAttackSpeed(this.w.pets.characterStats(this.w.statsBeforePets()).attackSpeed);
     this.w.persist();
     this.panel.refresh();
     this.updateGold();
@@ -411,7 +420,7 @@ class VillageGame {
     if (this.fpsTimer >= 0.5) {
       this.fpsTimer = 0;
       this.hud.setFps(this.perf.avgFps(2));
-      const vMaxHp = combatTuningFromStats(this.w.pets.characterStats(baseStatsForLevel(this.w.progress.level))).maxHp;
+      const vMaxHp = combatTuningFromStats(this.w.pets.characterStats(this.w.statsBeforePets())).maxHp;
       const vMp = levelStats(this.w.progress.level).maxMp;
       this.hud.setBars({ hp: this.hp() ?? vMaxHp, maxHp: vMaxHp, mp: vMp, maxMp: vMp, exp: this.w.progress.exp, expToNext: this.w.progress.expToNext });
       this.hud.setLevel(this.w.progress.level);
@@ -477,6 +486,32 @@ class VillageGame {
       guild: (cmd: string) => self.interact?.guildCmd(cmd) ?? Promise.resolve(null),
       appraisal: () => self.w.appraisal,
       guildService: () => self.w.guild,
+      // Stage 9.4b（自動測試）：裝備狀態；鐵匠鋪操作（和視窗按鈕走同一條路）；穿、脫
+      equip: () => ({ active: self.w.equipActive, bag: self.w.equip.bag(), worn: self.w.equip.worn().map((x) => ({ slot: x.slot, item: x.item })), offers: self.w.equip.offers(), legacy: { ...self.w.save.equipment }, logs: { drop: self.w.save.equip.dropLog.length, appraisal: self.w.save.equip.appraisalLog.length, enhance: self.w.save.equip.enhanceLog.length }, stats: self.w.pets.characterStats(self.w.statsBeforePets()), smith: self.smith?.state() ?? null }),
+      smith: (cmd: string, arg = "", rid?: string) => {
+        const sm = self.smith;
+        if (!sm) return null;
+        if (cmd === "open") sm.open((arg || "buy") as never);
+        else if (cmd === "tab") sm.show(arg as never);
+        else if (cmd === "buy") sm.buy(arg, rid);
+        else if (cmd === "appraise") sm.appraise(arg, rid);
+        else if (cmd === "sell") sm.sell(arg, rid);
+        else if (cmd === "close") sm.close();
+        return sm.state();
+      },
+      // 自動測試用（單機存檔；和 give 一樣只改本機測試存檔）：給金幣（記在金幣紀錄「測試」）、設定等級
+      grant: (gold: number, level?: number) => {
+        if (self.w.mp) return null;
+        if (gold > 0) credit(self.w.save.wallet, `test:grant:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`, "test", Math.floor(gold), "e2e");
+        if (level !== undefined) Object.assign(self.w.save.character, sanitizeProgress(level, 0));
+        self.afterChange();
+        return { gold: self.w.gold, level: self.w.progress.level };
+      },
+      equipCmd: (cmd: string, arg: string) => {
+        const r = cmd === "wear" ? self.w.equip.wear(arg) : cmd === "takeOff" ? self.w.equip.takeOff(arg as never) : null;
+        if (r?.ok) self.afterChange();
+        return r ? { ok: r.ok, fail: r.ok ? null : r.fail } : null;
+      },
       give: (item: string, n = 1) => {
         self.w.pets.giveItem(item as never, n);
         self.afterChange();

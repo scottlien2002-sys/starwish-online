@@ -7,6 +7,7 @@ import { newSave as newPetSave, parseSave as parsePetSave, type PetSave } from "
 import { newWallet, parseWallet, type WalletState } from "../economy/wallet.ts";
 
 import { sanitizeProgress } from "./progression.ts";
+import type { EquipState } from "../economy/equipment.ts";
 export const GAME_SAVE_KEY = "starwish.stage7.save.v1";
 /** Stage 8.8：三地圖連續世界（星芽村 ↔ 星芽原野 ↔ 星廢垃圾場） */
 export type MapId = "village" | "starsprout" | "junkyard";
@@ -100,7 +101,10 @@ export interface GameSave {
     /** Stage 9.3：藥水共用冷卻結束的實際時間（epoch ms；0＝可以用）。不放在 cooldowns 裡（那份每次存技能冷卻時會整份重寫） */
     potionReadyAt: number;
   };
+  /** 欄位 → 穿著的裝備 id（Stage 9.4b 起由 equip.worn 同步過來，給舊程式與檢查用；真正的資料在 equip） */
   equipment: Record<EquipSlot, string | null>;
+  /** Stage 9.4b：裝備（背包、穿著、掉落／鑑定／強化紀錄）。舊存檔沒有這個欄位 → 空的。內容由 WorldSession 依目前設定整理（parseEquipState） */
+  equip: EquipState;
   wallet: WalletState;
   pets: PetSave;
   market: { seq: number; listings: LocalListing[]; done: Record<string, unknown> };
@@ -118,6 +122,7 @@ export function newGameSave(gender: Gender, startingGold: number, now = Date.now
     updatedAt: now,
     character: { gender, hp: null, map: "village", x: null, z: null, yaw: null, deaths: 0, level: 1, exp: 0, appearance: defaultAppearance(), name: null, job: "novice", cooldowns: {}, potionReadyAt: 0 },
     equipment: Object.fromEntries(EQUIP_SLOTS.map((s) => [s, null])) as Record<EquipSlot, string | null>,
+    equip: { bag: [], worn: Object.fromEntries(EQUIP_SLOTS.map((s) => [s, null])) as EquipState["worn"], nextUid: 1, dropLog: [], appraisalLog: [], enhanceLog: [] },
     wallet: newWallet(startingGold),
     pets: newPetSave(),
     market: { seq: 0, listings: [], done: {} },
@@ -154,6 +159,8 @@ export function parseGameSave(json: string | null): GameSave | null {
         potionReadyAt: typeof c.potionReadyAt === "number" && Number.isFinite(c.potionReadyAt) && c.potionReadyAt > 0 ? c.potionReadyAt : 0,
       },
       equipment: { ...base.equipment, ...(v.equipment ?? {}) },
+      // 內容在這裡不驗證（需要裝備設定）；WorldSession 建立時用 parseEquipState 整理，不認得的丟掉
+      equip: v.equip && typeof v.equip === "object" ? (v.equip as EquipState) : base.equip,
       wallet: parseWallet(v.wallet),
       pets: parsePetSave(JSON.stringify(v.pets)),
       market: v.market && Array.isArray(v.market.listings) ? { seq: Number(v.market.seq) || 0, listings: v.market.listings, done: v.market.done ?? {} } : base.market,

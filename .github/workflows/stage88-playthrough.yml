@@ -19,13 +19,17 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
-      - run: node --test tests/unit/stage88-three-maps.test.ts
+      - run: node --test tests/unit/stage88-three-maps.test.ts tests/unit/stage94-equipment.test.ts tests/unit/stage94b-local-equipment.test.ts
       - run: npm run build
       - run: npx playwright install --with-deps chromium webkit
       - name: Three-map playthrough (Chromium male n75 + WebKit female C1.0-B5b)
         id: pt
         continue-on-error: true
         run: node tests/e2e/run-playthrough-e2e.mjs dist chromium,webkit "$PWD/test-results/playthrough"
+      - name: Stage 9.4b equipment E2E (single player; smith buy / appraise / sell, wear, drops; Chromium + WebKit portrait)
+        id: eq
+        continue-on-error: true
+        run: node tests/e2e/run-equip-e2e.mjs dist chromium,webkit "$PWD/test-results/equip-e2e"
       - name: Push results
         if: always()
         run: |
@@ -36,7 +40,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "Stage 8.8 playthrough ${GITHUB_SHA::7}" || exit 0
           git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "results/stage88-playthrough-${GITHUB_RUN_ID}"
-      - if: steps.pt.outcome != 'success'
+      - if: steps.pt.outcome != 'success' || steps.eq.outcome != 'success'
         run: exit 1
 
   mp-threemap:

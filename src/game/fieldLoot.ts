@@ -34,12 +34,13 @@ export class FieldLoot {
   }
 
   /** 每幀：回傳本幀撿到的與消失的掉落物 */
-  update(now: number, px: number, pz: number): { picked: LootDrop[]; expired: LootDrop[] } {
+  update(now: number, px: number, pz: number, canPick?: (d: LootDrop) => boolean): { picked: LootDrop[]; expired: LootDrop[] } {
     const picked: LootDrop[] = [];
     const expired: LootDrop[] = [];
     for (let i = this.drops.length - 1; i >= 0; i--) {
       const d = this.drops[i]!;
-      if (Math.hypot(d.x - px, d.z - pz) <= this.radius) picked.push(d);
+      // canPick 回傳 false＝現在不能撿（例如裝備背包滿了）：留在地上，時間到照樣消失
+      if (Math.hypot(d.x - px, d.z - pz) <= this.radius && (!canPick || canPick(d))) picked.push(d);
       else if (now - d.born >= this.lifetime) expired.push(d);
       else continue;
       this.drops.splice(i, 1);
