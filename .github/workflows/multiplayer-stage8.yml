@@ -298,6 +298,7 @@ jobs:
         run: |
           git worktree add -q /tmp/w81 172ab048154b715abc11542717b712ae2cf5b535
           git worktree add -q /tmp/w82 235e93cc562b917cf55dc4b95b954597152a5d87
+          node tools/mp-old-e2e-reconnect-check.mjs /tmp/w81 /tmp/w82
           for w in /tmp/w81 /tmp/w82; do (cd $w && npm install --no-audit --no-fund >/dev/null && cd multiplayer && npm install --omit=dev --no-audit --no-fund >/dev/null); done
           (cd /tmp/w82 && npx playwright install --with-deps chromium webkit)
       - name: Regression E2E on simulated Pages

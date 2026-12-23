@@ -1,5 +1,11 @@
 # QA 報告（每輪附加在最上面）
 
+## 2026-12-23 22:20～（台北）｜使用者要求：生命詞條調整＋坐下休息
+- 本機：單元測試 702 項中 701 通過（`starwish-toon-class` 本機缺 Babylon）；`tsc` 只多 1 個缺套件錯誤（新檔引用 Babylon）。坐姿先用本機 CPU 蒙皮在男女模型上畫出來調整。
+- 第一次 CI `integration/stage9-rest`（`7f0bdbf`）：裝備 E2E 23/23（Chromium 男、WebKit 女）。坐下後頭頂降低 0.41／0.16 m、生命增加量＝累計回復量、站起後還原；村莊同樣可用。
+- **不合格 1 項（保留，沒有靠重跑）**：Multiplayer Stage 8 的 pages-c-migration（run 51357416132），舊前端 mp82 migrated chromium 36/37「B 自動重連、A 看到 B 恢復」。測的是 Stage 8.2 的舊前端與當時的舊測試；伺服器程式從 `e446d7e` 起沒有改。這一項的判定在 9.1x 已找到根因並改成兩層，但這個工作用的是舊 commit 的測試檔，沒有套到。舊測試沒有記幀率，所以這一次是不是低幀率**沒有直接證據**。
+- 修正：`tools/mp-old-e2e-reconnect-check.mjs` 把同一套兩層判定套到舊測試（資料層 600 ms 不放寬），並記下幀率；推新分支 `integration/stage9-rest2`。
+
 ## 2026-12-23 14:21～（台北）｜第 5 輪：上一輪 CI 的 1 個不合格、9.4b 裝備接單機
 
 ### A. 上一輪的 CI：`integration/stage9-equip`（`8bdd3ad`）——第一次結果，沒有重跑
