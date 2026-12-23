@@ -35,7 +35,8 @@
 
 ### D. 部署
 - 備份：`backup/gh-pages-stage9-pre-5`＝`0de3214`（部署前的 gh-pages）。
-- `feature/render-stage9`：`65b0271` → `e446d7e`（快轉，沒有 force push）。CI & Deploy 的結果見 RESUME_STATE（這一段寫的時候還在跑）。
+- `feature/render-stage9`：`65b0271` → `e446d7e`（快轉，沒有 force push）。CI & Deploy run 51279501045：整個工作 success（約 1 小時 48 分）；預覽在 16:29（台北）更新；公開網址閘門記錄 `PASS 5/5 組`（WebKit 的 iPhone 模擬與 Chromium 開真正的公開網址，不是實機）。
+- gh-pages `0de3214` → `f2d844e`（往前 1 個 commit）。目錄雜湊和備份比對：只有 `preview-stage9` 不同；`shared-assets` 只差 `index.json` 的更新時間一行；其他預覽資料夾相同。`preview-stage9/preview.json` 的 commit＝`e446d7e`。
 
 ### E. 沒有驗證的項目
 - iPhone 實機：本輪全部沒有驗收（鐵匠鋪視窗、背包的裝備區、撿裝備都只有 CI 的 Chromium 與 WebKit 模擬）。
