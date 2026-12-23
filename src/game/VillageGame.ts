@@ -28,6 +28,7 @@ import { WorldPanel } from "../ui/WorldPanel.ts";
 import { MODEL_LOD_LABEL, pickModelLod } from "./modelLod.ts";
 import { PortalTrigger } from "./portalTrigger.ts";
 import { VILLAGE_SOUTH_PORTAL } from "./worldPortals.ts";
+import { REST_FAIL_TEXT, RestState } from "./rest.ts";
 import { baseStatsForLevel } from "./fieldRules.ts";
 import { levelStats } from "../core/progression.ts";
 import { combatTuningFromStats } from "./fieldRules.ts";
@@ -169,11 +170,13 @@ class VillageGame {
     // 一般移動沒有跳躍按鈕（企劃規則）；技能專用跳躍動畫保留在角色模型裡
     relabel(".skill-1", "背包");
     relabel(".skill-2", "寵物");
-    relabel(".skill-3", "", true);
+    if (w.mp) relabel(".skill-3", "", true);
+    else this.hud.useRestButton();
     this.hud.events.on("skillPressed", ({ slot }) => {
       if (slot === "attack") this.hud.toast("星芽村是安全區，沒有戰鬥。從南門前往星芽原野打怪。", 1600);
       else if (slot === "skill1") this.panel.open("bag");
       else if (slot === "skill2") this.panel.open("pet");
+      else if (slot === "skill3" && !w.mp) this.toggleRest();
     });
     const joystick = new VirtualJoystick(this.hud.joystickZone, this.input, TUNING.joystick.radius, TUNING.joystick.deadZone);
     new CameraTouchControl(canvas, this.input, TUNING.camera.rotateSensitivity, TUNING.camera.pitchSensitivity, TUNING.camera.pinchSensitivity);
@@ -327,6 +330,29 @@ class VillageGame {
   /** Stage 7.2：村莊 NPC（B Stage 6.7）載入結果 */
   private npcInfo: { ids: string[]; board: boolean; merchant: boolean } | null = null;
 
+  private readonly rest = new RestState();
+  private toggleRest(): void {
+    if (this.rest.sitting) return this.standUp();
+    const fail = this.rest.sit(0, { down: false, busy: false });
+    if (fail) return this.hud.toast(REST_FAIL_TEXT[fail], 1400);
+    this.avatar.sitting = true;
+    this.hud.setRest(true);
+    this.hud.toast("坐下休息：慢慢回復生命，移動會站起來", 1800);
+  }
+  private standUp(): void {
+    if (!this.rest.stand()) return;
+    this.avatar.sitting = false;
+    this.hud.setRest(false);
+  }
+  /** 村莊的生命在存檔裡（null＝滿血） */
+  private updateRest(dt: number): void {
+    const hp = this.hp();
+    if (!this.rest.sitting || hp === null) return;
+    const max = combatTuningFromStats(this.w.pets.characterStats(this.w.statsBeforePets())).maxHp;
+    const n = this.rest.update(dt, hp, max);
+    if (n > 0) this.w.save.character.hp = hp + n >= max ? null : hp + n;
+  }
+
   private hp(): number | null {
     return this.w.save.character.hp;
   }
@@ -370,6 +396,8 @@ class VillageGame {
     const l = Math.hypot(v.x, v.z);
     const s = l > 1 ? 1 / l : 1;
     const speed01 = Math.min(1, l);
+    if (speed01 > 0.05) this.standUp();
+    this.updateRest(dt);
     this.curSpeed = 0;
     const mp = this.w.mp;
     if (mp) {
@@ -444,6 +472,7 @@ class VillageGame {
         pos: [self.pos.x, self.pos.y, self.pos.z],
         gold: self.w.gold,
         hp: self.hp(),
+        rest: { sitting: self.rest.sitting, healed: self.rest.healed, weight: self.avatar.sitWeight, headY: self.avatar.headAnchor().y - self.pos.y },
         items: { ...self.w.pets.save.items },
         bag: self.w.pets.bag().map((b) => ({ id: b.id, kind: b.kind, affixes: b.affixes, locked: !!b.locked })),
         pets: self.w.pets.save.pets.map((p) => ({ id: p.id, stage: p.stage, affixes: p.affixes, life: p.life ?? "alive", satiety: p.satiety ?? null, frozen: !!p.frozen })),

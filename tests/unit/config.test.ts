@@ -25,7 +25,7 @@ test("affixes.json 數值與企劃確認值一致", () => {
   assert.deepEqual(pick(cfg.weapon, "hitRate"), [6, 8, 10]);
   assert.deepEqual(pick(cfg.weapon, "critRate"), [10, 20]);
   assert.deepEqual(pick(cfg.armor, "defense"), [5, 10, 15, 20]);
-  assert.deepEqual(pick(cfg.armor, "maxHp"), [50, 100, 150, 200]);
+  assert.deepEqual(pick(cfg.armor, "maxHp"), [25, 50, 75, 100]);
   assert.deepEqual(pick(cfg.armor, "blockRate"), [2, 4, 6, 8]);
   assert.deepEqual(pick(cfg.armor, "attackSpeed"), [4, 6, 8, 10]);
 });

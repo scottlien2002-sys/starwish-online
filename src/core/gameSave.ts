@@ -122,7 +122,7 @@ export function newGameSave(gender: Gender, startingGold: number, now = Date.now
     updatedAt: now,
     character: { gender, hp: null, map: "village", x: null, z: null, yaw: null, deaths: 0, level: 1, exp: 0, appearance: defaultAppearance(), name: null, job: "novice", cooldowns: {}, potionReadyAt: 0 },
     equipment: Object.fromEntries(EQUIP_SLOTS.map((s) => [s, null])) as Record<EquipSlot, string | null>,
-    equip: { bag: [], worn: Object.fromEntries(EQUIP_SLOTS.map((s) => [s, null])) as EquipState["worn"], nextUid: 1, dropLog: [], appraisalLog: [], enhanceLog: [] },
+    equip: { affixRev: 2, bag: [], worn: Object.fromEntries(EQUIP_SLOTS.map((s) => [s, null])) as EquipState["worn"], nextUid: 1, dropLog: [], appraisalLog: [], enhanceLog: [] },
     wallet: newWallet(startingGold),
     pets: newPetSave(),
     market: { seq: 0, listings: [], done: {} },

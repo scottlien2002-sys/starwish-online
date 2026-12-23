@@ -79,8 +79,8 @@ for (const [tier, lv] of [[1, 5], [2, 10], [3, 15], [4, 20]] as const) {
   const none = fight(lv, null, false, true);
   const plain = fight(lv, setOf(tier, () => null), false, true);
   const avg = fight(lv, setOf(tier, () => null), true, true);
-  const hp200 = fight(lv, setOf(tier, (s) => (s === "weapon" ? { stat: "attack", value: 15 } : { stat: "maxHp", value: 200 })), false, true);
-  now.push({ lv, "沒穿 秒/損失%": `${none.ttk} / ${none.hpLossPct}`, "一整套未鑑定": `${plain.ttk} / ${plain.hpLossPct}`, "一整套＋詞條期望值": `${avg.ttk} / ${avg.hpLossPct}`, "極端（攻擊15%＋6×生命200）": `${hp200.ttk} / ${hp200.hpLossPct}`, "極端生命": hp200.hp });
+  const hp200 = fight(lv, setOf(tier, (s) => (s === "weapon" ? { stat: "attack", value: 15 } : { stat: "maxHp", value: 100 })), false, true);
+  now.push({ lv, "沒穿 秒/損失%": `${none.ttk} / ${none.hpLossPct}`, "一整套未鑑定": `${plain.ttk} / ${plain.hpLossPct}`, "一整套＋詞條期望值": `${avg.ttk} / ${avg.hpLossPct}`, "極端（攻擊15%＋6×生命100）": `${hp200.ttk} / ${hp200.hpLossPct}`, "極端生命": hp200.hp });
 }
 console.log("9.4b 已生效的能力（普通攻擊必中、沒有暴擊；命中／暴擊／格擋詞條不計）");
 console.table(now);

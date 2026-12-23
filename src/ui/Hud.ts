@@ -85,6 +85,24 @@ export class Hud {
     btn.addEventListener("contextmenu", (e) => e.preventDefault());
   }
 
+  private restBtn: HTMLButtonElement | null = null;
+
+  /** 坐下／站起（單機世界模式）：用原本隱藏的技3 位置，按下仍送 skill3 */
+  useRestButton(): void {
+    this.restBtn = this.root.querySelector<HTMLButtonElement>(".skill-3");
+    if (!this.restBtn) return;
+    this.restBtn.style.display = "";
+    this.setRest(false);
+  }
+
+  setRest(sitting: boolean): void {
+    const b = this.restBtn;
+    const t = sitting ? "站起" : "坐下";
+    if (!b || b.textContent === t) return;
+    b.textContent = t;
+    b.setAttribute("aria-label", sitting ? "站起來" : "坐下休息（回復生命）");
+  }
+
   private potionBtn: HTMLButtonElement | null = null;
   private potionKey = "";
 

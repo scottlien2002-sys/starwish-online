@@ -21,6 +21,7 @@ import {
   Vector3,
   Quaternion,
 } from "@babylonjs/core";
+import { SitPose } from "./sitPose.ts";
 import { MotionProbe, Spring2, SPRINGS } from "./secondaryMotion.ts";
 import { MODULAR_DIR, MODULAR_HAIR_FILES, MODULAR_VERSION, modularFile, type ModularPartInfo } from "./novice72.ts";
 export { MODULAR_DIR, MODULAR_HAIR_FILES, MODULAR_VERSION, modularFile, type ModularPartInfo } from "./novice72.ts";
@@ -115,6 +116,13 @@ export class NoviceAvatar {
   /** 走路／跑步切換與播放倍率範圍（依模型版本） */
   locoTuning: { toWalk: number; toRun: number; walkMaxRate: number; runMinRate: number } = { toWalk: RUN_TO_WALK, toRun: WALK_TO_RUN, walkMaxRate: 1.8, runMinRate: ANIM_TIMING.run.minRate };
   private walkW = 0;
+  private readonly sit: SitPose | null;
+  private sitObserver: { remove(): void } | null = null;
+  /** 坐下（慢慢坐下、站起來較快）。骨架不支援時只是沒有坐姿 */
+  sitting = false;
+  get sitWeight(): number {
+    return this.sit?.weight ?? 0;
+  }
   private waitW = 0;
   private idleTime = 0;
   private waiting = false;
@@ -173,6 +181,9 @@ export class NoviceAvatar {
     this.sockets.R = tns.find((t) => t.name === "Weapon_R") ?? null;
     this.sockets.L = tns.find((t) => t.name === "Weapon_L") ?? null;
     this.setupSecondary(tns);
+    this.sit = SitPose.create(this.root, res.meshes[0] as AbstractMesh, tns);
+    // 坐姿要在動畫算完之後、骨架送進畫面之前套用
+    if (this.sit) this.sitObserver = scene.onBeforeRenderObservable.add(() => this.sit!.apply());
     this.skinnedRef = res.meshes.find((m) => !!m.skeleton) ?? null;
     // 頭部側邊半寬（頭、頭髮、馬尾、蝴蝶結的綁定姿勢包圍盒，左右取大者）
     let hw = 0;
@@ -217,6 +228,7 @@ export class NoviceAvatar {
 
   /** 共用模型的玩家離開：只刪除自己的節點、骨架、動畫（共用的幾何、材質、貼圖保留給其他玩家） */
   disposeShared(): void {
+    this.sitObserver?.remove();
     for (const g of this.clips.values()) g.dispose();
     for (const m of this.meshes) m.skeleton?.dispose();
     this.root.dispose(false, false);
@@ -565,6 +577,7 @@ export class NoviceAvatar {
    * 回傳本格的離地高度，讓遊戲端設定 root.position.y = groundY + 回傳值。
    */
   update(dt: number, input: AvatarFrameInput, groundY: number): number {
+    if (this.sit) this.sit.weight = Math.max(0, Math.min(1, this.sit.weight + (this.sitting ? dt / 0.45 : -dt / 0.22)));
     const moving = input.speed > 0.05;
     const before = this.sm.state;
     const t0 = this.sm.time;
@@ -606,7 +619,7 @@ export class NoviceAvatar {
       if (this.sm.state === "Run" && g) g.speedRatio = Math.max(lt.runMinRate, Math.min(ANIM_TIMING.run.maxRate, input.speed / this.groundSpeed));
     }
     const waitG = this.clips.get("Wait");
-    if (this.sm.state === "Idle") this.idleTime += dt;
+    if (this.sm.state === "Idle" && !this.sitting) this.idleTime += dt;
     else {
       this.idleTime = 0;
       this.waiting = false;
@@ -639,6 +652,7 @@ export class NoviceAvatar {
   }
 
   dispose(): void {
+    this.sitObserver?.remove();
     for (const g of new Set([...this.groups.values(), ...this.attackClips.values()])) g.dispose();
     for (const m of this.meshes) m.dispose();
     this.blob?.dispose(false, true);

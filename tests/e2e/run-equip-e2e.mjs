@@ -16,7 +16,7 @@ const server = /^https?:\/\//.test(distDir) ? { url: distDir.replace(/\/$/, ""),
 const report = { startedAt: new Date().toISOString(), note: "CI 軟體繪製（不是 iPhone 實機）", runs: [] };
 let failures = 0;
 const smithSpot = NPC_SPOTS.find((n) => n.id === "smith");
-const ARMOR_AFFIX = { defense: [5, 10, 15, 20], maxHp: [50, 100, 150, 200], blockRate: [2, 4, 6, 8], attackSpeed: [4, 6, 8, 10] };
+const ARMOR_AFFIX = { defense: [5, 10, 15, 20], maxHp: [25, 50, 75, 100], blockRate: [2, 4, 6, 8], attackSpeed: [4, 6, 8, 10] };
 
 for (const name of browsers) {
   const g = name === "webkit" ? "female" : "male";
@@ -197,6 +197,46 @@ for (const name of browsers) {
     run.results.takeOff = { ...off, bareDamage: Math.max(1, Math.round((20 * bare.attack) / 100)) };
     check("原野：脫下武器 → 每下傷害回到等級基礎；再穿上 → 恢復", off.r?.ok && off.t1.attackDamage === Math.max(1, Math.round((20 * bare.attack) / 100)) && off.r2?.ok && off.t2.attackDamage === dmgExpect, run.results.takeOff);
     await shot("04_field");
+
+    // ---------- 9. 坐下休息：按鈕、坐姿、回血、站起來；回到村莊也可以坐 ----------
+    const stand = await V(() => (window.__starwishPlay.world.setHp(50), window.__starwishPlay.world.rest()));
+    const layout = await V(() => {
+      const b = document.querySelector(".skill-3").getBoundingClientRect();
+      const others = [...document.querySelectorAll(".skill-btn, .sw-skillbar button")].filter((e) => !e.classList.contains("skill-3")).map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0);
+      return { size: [b.width, b.height], inside: b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight, overlaps: others.filter((r) => !(r.right <= b.left || b.right <= r.left || r.bottom <= b.top || b.bottom <= r.top)).length };
+    });
+    await page.click(".skill-3");
+    await page.waitForFunction(() => window.__starwishPlay.world.rest().weight >= 1, null, { timeout: 60000 }).catch(() => {});
+    await wait(500);
+    const seated = await V(() => window.__starwishPlay.world.rest());
+    await shot("05_field_sit");
+    await page.waitForFunction(() => window.__starwishPlay.world.rest().healed >= 10, null, { timeout: 120000 }).catch(() => {});
+    const healed = await V(() => window.__starwishPlay.world.rest());
+    await page.click(".skill-3");
+    await page.waitForFunction(() => window.__starwishPlay.world.rest().weight <= 0, null, { timeout: 60000 }).catch(() => {});
+    await wait(500);
+    const up2 = await V(() => window.__starwishPlay.world.rest());
+    run.results.rest = { stand, layout, seated, healed, up2 };
+    check("坐下鍵：直向在畫面內、至少 44 px、不和其他技能鍵重疊；平常顯示「坐下」", layout.inside && layout.overlaps === 0 && layout.size[0] >= 44 && layout.size[1] >= 44 && stand.button === "坐下", layout);
+    check("原野坐下：角色真的坐低（頭頂降低超過 0.1 m）、按鈕變成「站起」", seated.sitting && seated.weight >= 1 && stand.headY - seated.headY > 0.1 && seated.button === "站起", { stand, seated });
+    check("原野坐下：生命自然回復（實際增加量＝累計回復量）", healed.healed >= 10 && healed.hp === stand.hp + healed.healed, healed);
+    check("再按一次站起來：姿勢還原、按鈕還原", up2.sitting === false && up2.weight === 0 && Math.abs(up2.headY - stand.headY) < 0.08 && up2.button === "坐下", up2);
+    await V(() => window.__starwishPlay.world.setHp(60));
+    const nav2 = page.waitForNavigation({ timeout: 120000 }).catch(() => null);
+    await V(() => window.__starwishPlay.world.toVillage());
+    await nav2;
+    await waitVillage();
+    const v0 = await V(() => window.__starwishWorld.info().hp);
+    await page.click(".skill-3");
+    await page.waitForFunction(() => window.__starwishWorld.info().rest.healed >= 10, null, { timeout: 180000 }).catch(() => {});
+    const v1 = await V(() => ({ hp: window.__starwishWorld.info().hp, rest: window.__starwishWorld.info().rest }));
+    await shot("06_village_sit");
+    await V(() => window.__starwishWorld.setMove(0, 1));
+    await page.waitForFunction(() => window.__starwishWorld.info().rest.sitting === false, null, { timeout: 30000 }).catch(() => {});
+    await V(() => window.__starwishWorld.setMove(0, 0));
+    const v2 = await V(() => window.__starwishWorld.info().rest);
+    run.results.restVillage = { v0, v1, v2 };
+    check("星芽村坐下：生命回復；移動就站起來", v1.rest.sitting && v1.rest.healed >= 10 && v1.hp > v0 && v2.sitting === false, run.results.restVillage);
     check("過程中沒有頁面錯誤", run.errors.length === 0, run.errors.slice(0, 5));
   } catch (err) {
     run.errors.push(`例外：${err.stack ?? err.message}`);

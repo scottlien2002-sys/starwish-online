@@ -167,7 +167,12 @@ export interface EquipDropRecord { uid: string; def: string; source: string; at:
 export interface EquipAppraisalRecord { uid: string; def: string; stat: AffixStat; value: number; cost: number; at: number }
 export interface EquipEnhanceRecord { uid: string; def: string; from: number; to: number; ok: boolean; at: number }
 
+/** 詞條數值的版本：2＝生命值詞條 +25～100（使用者 2026-12-23 調整，原本 +50～200） */
+export const AFFIX_REV = 2;
+
 export interface EquipState {
+  /** 存檔裡的詞條是哪一版數值（沒有＝第 1 版，讀檔時換算） */
+  affixRev: number;
   bag: EquipItem[];
   /** 欄位 → 穿著的那一件（穿上時從 bag 移到 worn，不佔背包容量） */
   worn: Record<EquipSlot, EquipItem | null>;
@@ -183,7 +188,7 @@ const pushLog = <T>(log: T[], e: T): void => {
 };
 
 export function newEquipState(): EquipState {
-  return { bag: [], worn: Object.fromEntries(EQUIP_SLOTS.map((s) => [s, null])) as Record<EquipSlot, EquipItem | null>, nextUid: 1, dropLog: [], appraisalLog: [], enhanceLog: [] };
+  return { affixRev: AFFIX_REV, bag: [], worn: Object.fromEntries(EQUIP_SLOTS.map((s) => [s, null])) as Record<EquipSlot, EquipItem | null>, nextUid: 1, dropLog: [], appraisalLog: [], enhanceLog: [] };
 }
 
 function affixAllowed(cfg: EquipCfg, kind: EquipKind, a: unknown): EquipAffix | null {
@@ -192,14 +197,20 @@ function affixAllowed(cfg: EquipCfg, kind: EquipKind, a: unknown): EquipAffix | 
   const entry = cfg.affixes[kind].find((e) => e.stat === stat);
   return entry && typeof value === "number" && entry.values.includes(value) ? { stat: entry.stat, value } : null;
 }
-function parseItem(cfg: EquipCfg, v: unknown, seen: Set<string>): EquipItem | null {
+function parseItem(cfg: EquipCfg, v: unknown, seen: Set<string>, oldAffix: boolean): EquipItem | null {
   if (!v || typeof v !== "object") return null;
   const o = v as Record<string, unknown>;
   const def = typeof o.def === "string" ? findEquipDef(cfg, o.def) : undefined;
   if (!def || typeof o.uid !== "string" || !/^e\d{1,12}$/.test(o.uid) || seen.has(o.uid)) return null;
   seen.add(o.uid);
   // 詞條必須是這種裝備（武器／防具）允許的種類與數值；不合法 → 當成未鑑定（不會憑空多出能力）
-  return { uid: o.uid, def: def.id, affix: affixAllowed(cfg, def.kind, o.affix), plus: 0 };
+  return { uid: o.uid, def: def.id, affix: affixAllowed(cfg, def.kind, oldAffix ? upgradeAffix(o.affix) : o.affix), plus: 0 };
+}
+
+/** 第 1 版的生命值詞條（50／100／150／200）→ 減半，保留原本抽到的等級（最高還是最高） */
+function upgradeAffix(a: unknown): unknown {
+  const x = a as { stat?: unknown; value?: unknown } | null;
+  return x && typeof x === "object" && x.stat === "maxHp" && typeof x.value === "number" ? { ...x, value: x.value / 2 } : a;
 }
 
 /** 讀存檔：不認得的裝備、重複的 uid、不合法的詞條都丟掉；穿在錯的欄位 → 放回背包（背包滿了就丟掉多的） */
@@ -208,16 +219,17 @@ export function parseEquipState(v: unknown, cfg: EquipCfg): EquipState {
   if (!v || typeof v !== "object") return st;
   const o = v as Record<string, unknown>;
   const seen = new Set<string>();
+  const old = o.affixRev !== AFFIX_REV;
   const worn = (o.worn && typeof o.worn === "object" ? o.worn : {}) as Record<string, unknown>;
   const extra: EquipItem[] = [];
   for (const s of EQUIP_SLOTS) {
-    const it = parseItem(cfg, worn[s], seen);
+    const it = parseItem(cfg, worn[s], seen, old);
     if (!it) continue;
     if (findEquipDef(cfg, it.def)!.slot === s) st.worn[s] = it;
     else extra.push(it);
   }
   for (const x of Array.isArray(o.bag) ? o.bag : []) {
-    const it = parseItem(cfg, x, seen);
+    const it = parseItem(cfg, x, seen, old);
     if (it) st.bag.push(it);
   }
   st.bag.push(...extra);

@@ -57,6 +57,7 @@ import { createPetMerchantService, type PetMerchantService } from "../pets/petMe
 import { createPetAppraisalService, type PetAppraisalService } from "../pets/petAppraisalService.ts";
 import { isSoul } from "../pets/petSystem.ts";
 import type { WorldSession } from "./worldSession.ts";
+import { REST_FAIL_TEXT, RestState } from "./rest.ts";
 import { diffNames, isMonsterTempMaterial } from "./sceneDiff.ts";
 import { WorldPanel } from "../ui/WorldPanel.ts";
 import { MODEL_LOD_LABEL, pickModelLod } from "./modelLod.ts";
@@ -203,7 +204,7 @@ export interface PlayApi {
   bench(seconds: number): Promise<BenchReport>;
   perf: { session(): ReturnType<PerfOverlay["session"]>; reset(): void };
   /** Stage 7（?play=world）才有 */
-  world?: { info(): Record<string, unknown>; toVillage(): void; setHp(hp: number): void; skyPeek(on: boolean): void; potions(): Record<string, unknown>; usePotion(id?: string): Record<string, unknown>; dropEquip(def: string, dx?: number, dz?: number): boolean; equipCmd(cmd: string, arg: string): { ok: boolean; fail: string | null } | null };
+  world?: { info(): Record<string, unknown>; toVillage(): void; setHp(hp: number): void; skyPeek(on: boolean): void; potions(): Record<string, unknown>; usePotion(id?: string): Record<string, unknown>; dropEquip(def: string, dx?: number, dz?: number): boolean; equipCmd(cmd: string, arg: string): { ok: boolean; fail: string | null } | null; rest(): Record<string, unknown> };
 }
 
 interface BenchReport {
@@ -511,7 +512,7 @@ class StarsproutGame {
       // Stage 7：一般移動沒有跳躍按鈕（企劃規則）；跳躍動畫保留給技能
       relabel(".skill-1", "背包");
       relabel(".skill-2", "寵物");
-      relabel(".skill-3", "", true);
+      this.hud.useRestButton();
     } else {
       relabel(".skill-1", "跳躍");
       relabel(".skill-2", "背包");
@@ -526,6 +527,7 @@ class StarsproutGame {
       else if (ws) {
         if (slot === "skill1") this.wpanel?.open("bag");
         else if (slot === "skill2") this.wpanel?.open("pet");
+        else if (slot === "skill3") this.toggleRest();
       } else if (slot === "skill1") this.pending.jump = true;
       else if (slot === "skill2") this.openPanel("bag");
       else this.openPanel("pet");
@@ -841,6 +843,8 @@ class StarsproutGame {
       this.skills.cancel();
       this.avatar.stopClip();
     }
+    if (down || speed01 > 0.05 || this.skills?.busy) this.standUp();
+    this.updateRest(dt);
     const casting = !!this.skills?.busy || !!this.mpCast;
     const attacking = this.avatar.state === "Attack" || casting;
     this.curSpeed = 0;
@@ -950,6 +954,7 @@ class StarsproutGame {
     const t = this.avatar.getAttackTiming();
     const r = this.combat.startAttack(this.now, this.pos.x, this.pos.z, lockedInst, t.hitAt - 1e-6);
     if (r.ok) {
+      this.standUp();
       this.attackTargetId = r.targetId;
       this.pending.attack = true;
       // 普通攻擊：C 的揮擊拖尾（有武器時）＋揮擊音效，到命中後一點點結束
@@ -963,6 +968,7 @@ class StarsproutGame {
   private onHit(r: PlayerAttackResult, fromSkill = false): void {
     if (!r.ok) return;
     this.hits++;
+    this.rest.combat(this.now);
     const mc = this.monsters.find((x) => x.instance.instanceId === r.targetId);
     if (!mc) return;
     const i = mc.instance;
@@ -1098,6 +1104,8 @@ class StarsproutGame {
       if (frame.effects.includes("attackImpact") && m.instance.claimAttackImpact() !== null) {
         const dmg = this.combat.monsterImpact(this.now, m.instance, this.pos.x, this.pos.z);
         if (dmg > 0) {
+          this.rest.combat(this.now);
+          this.standUp();
           this.fx?.playerHurt(this.pos.x, this.pos.y, this.pos.z, dmg);
           // 普通攻擊不打斷移動、攻擊（已定案規則）：站著不動時才播受傷動作
           if (this.curSpeed < 0.05 && this.avatar.state !== "Attack") this.pending.hurt = true;
@@ -1121,6 +1129,35 @@ class StarsproutGame {
   }
 
   // ---------------- Stage 9.3：藥水 ----------------
+  // ---------------- 坐下休息（單機；多人模式的生命由伺服器管理，尚未支援） ----------------
+  private readonly rest = new RestState();
+  toggleRest(): { sitting: boolean; reason?: string } {
+    if (!this.ws || this.ws.mp) return { sitting: false, reason: "unsupported" };
+    if (this.rest.sitting) this.standUp();
+    else {
+      const fail = this.rest.sit(this.now, { down: this.isDownNow, busy: this.avatar.state === "Attack" || !!this.skills?.busy });
+      if (fail) {
+        this.hud.toast(REST_FAIL_TEXT[fail], 1400);
+        return { sitting: false, reason: fail };
+      }
+      this.avatar.sitting = true;
+      this.hud.setRest(true);
+      this.hud.toast("坐下休息：慢慢回復生命，移動或攻擊會站起來", 1800);
+    }
+    return { sitting: this.rest.sitting };
+  }
+  private standUp(): void {
+    if (!this.rest.stand()) return;
+    this.avatar.sitting = false;
+    this.hud.setRest(false);
+  }
+  private updateRest(dt: number): void {
+    const n = this.rest.update(dt, this.combat.hp, this.combat.tuning.maxHp);
+    if (n <= 0) return;
+    this.combat.hp += n;
+    this.fx?.text("heal", new Vector3(this.pos.x, this.pos.y + 1.4, this.pos.z), n);
+  }
+
   private potionBusy = false;
   private potionBtnAdded = false;
   /** 藥水數量（單機＝存檔；多人＝伺服器背包） */
@@ -2746,6 +2783,7 @@ class StarsproutGame {
               self.spawnEquipDrop(def, self.pos.x + dx, self.pos.z + dz, "test");
               return true;
             },
+            rest: () => ({ sitting: self.rest.sitting, healed: self.rest.healed, weight: self.avatar.sitWeight, headY: self.avatar.headAnchor().y - self.pos.y, hp: self.combat.hp, maxHp: self.combat.tuning.maxHp, state: self.avatar.state, button: self.hudRoot.querySelector(".skill-3")?.textContent ?? null }),
             equipCmd: (cmd: string, arg: string) => {
               const eq = self.ws!.equip;
               const r = cmd === "wear" ? eq.wear(arg) : cmd === "takeOff" ? eq.takeOff(arg as never) : null;

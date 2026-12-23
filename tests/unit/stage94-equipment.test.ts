@@ -42,7 +42,7 @@ test("已定案的規則：4 階（Lv.5／10／15／20）× 7 個欄位、沒有
   assert.ok(cfg.defs.every((d) => !("rarity" in d) && !("set" in d)));
   assert.equal(CORE_RULES.equipmentHasRarity, false);
   assert.deepEqual(cfg.affixes.weapon.map((a) => [a.stat, a.values]), [["attackSpeed", [4, 6, 8, 10]], ["attack", [10, 12, 15]], ["hitRate", [6, 8, 10]], ["critRate", [10, 20]]]);
-  assert.deepEqual(cfg.affixes.armor.map((a) => [a.stat, a.values]), [["defense", [5, 10, 15, 20]], ["maxHp", [50, 100, 150, 200]], ["blockRate", [2, 4, 6, 8]], ["attackSpeed", [4, 6, 8, 10]]]);
+  assert.deepEqual(cfg.affixes.armor.map((a) => [a.stat, a.values]), [["defense", [5, 10, 15, 20]], ["maxHp", [25, 50, 75, 100]], ["blockRate", [2, 4, 6, 8]], ["attackSpeed", [4, 6, 8, 10]]]);
   // 劍與杖的能力、價格相同（只有外觀與職業限制不同）
   for (let t = 1; t <= 4; t++) assert.deepEqual([D(`t${t}_weapon_sword`).base, D(`t${t}_weapon_sword`).price], [D(`t${t}_weapon_staff`).base, D(`t${t}_weapon_staff`).price]);
 });
@@ -219,11 +219,11 @@ test("能力合成：(等級基礎＋固定值) ×(1＋詞條%)；生命相加�
   st.worn.weapon!.affix = { stat: "attack", value: 15 };
   st.worn.clothes!.affix = { stat: "defense", value: 20 };
   st.worn.pants!.affix = { stat: "defense", value: 10 };
-  st.worn.earrings!.affix = { stat: "maxHp", value: 200 };
+  st.worn.earrings!.affix = { stat: "maxHp", value: 100 };
   st.worn.back!.affix = { stat: "blockRate", value: 8 };
   st.worn.shoes!.affix = { stat: "attackSpeed", value: 10 };
   const s = applyEquipment(base, equipBonus(cfg, st));
-  assert.deepEqual(s, { attack: Math.round(300 * 1.15), attackSpeed: 110, defense: Math.round(151 * 1.3), maxHp: 780, hitRate: 0, critRate: 0, blockRate: 8 });
+  assert.deepEqual(s, { attack: Math.round(300 * 1.15), attackSpeed: 110, defense: Math.round(151 * 1.3), maxHp: 680, hitRate: 0, critRate: 0, blockRate: 8 });
   // 七件全是攻速 +10 → 170 → 上限 160（已定案）
   for (const k of EQUIP_SLOTS) st.worn[k]!.affix = { stat: "attackSpeed", value: 10 };
   assert.equal(applyEquipment(base, equipBonus(cfg, st)).attackSpeed, CORE_RULES.maxAttackSpeed);
