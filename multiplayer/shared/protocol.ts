@@ -231,7 +231,7 @@ type CombatEventBody =
   | { k: "bend"; bc: number; m: number }
   /** l（Stage 8.7R）：這隻怪物的第幾條命——同一個 m＋l 只會有一次死亡 */
   | { k: "die"; m: number; by: number; l?: number }
-  | { k: "loot"; u: string; i: string; n: number; x: number; z: number; o: number; ou: number; ex: number }
+  | { k: "loot"; u: string; i: string; n: number; x: number; z: number; o: number; ou: number; ex: number; /** Stage 9.4c：裝備掉落（i＝裝備 id、未鑑定） */ eq?: 1 }
   | { k: "lgone"; u: string; by: number }
   /** sm／sl（Stage 8.7R）：經驗來源（怪物、第幾條命）——同一位玩家同一個 sm＋sl 只會拿一次 */
   | { k: "exp"; p: number; n: number; lv: number; sm?: number; sl?: number }

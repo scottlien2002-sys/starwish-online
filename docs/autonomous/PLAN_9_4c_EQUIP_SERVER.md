@@ -29,6 +29,7 @@
 3. **戰鬥**：`FieldCombat.tuning(p)` 改成 `baseStatsForLevel` → `applyEquipment`（從玩家身上的裝備快取算，穿脫時更新快取，不在每一下攻擊讀資料庫）；命中／暴擊／格擋改用 `combatRates(bonus)`＋`rollAttack`／`rollBlock`（判定順序本來就一樣）。Boss 招式的 `blockable` 照舊。
    - **進度（2026-12-24 晚）**：已做——`PlayerCombatState.equip`（登入時從資料庫算、穿脫鑑定後更新）；`FieldCombat.tuning()` 用 `applyEquipment`；命中／暴擊／格擋用 `combatRates`（沒有裝備時數值與亂數消耗順序和原本完全相同）；生命上限含裝備，穿脫時目前生命依比例調整（`applyEquipBonus`）。**還沒有功能旗標**（掉落與前端做完才加 `equip`）。本機用已安裝的 `ws` 跑過：equip 4/4（連跑 3 次）、combat 19、junkyard 11、integration 12、crossmap 6、shop 3、trade 4 等都通過；PostgreSQL 的部分本機不能跑。
 4. **掉落**：`FieldCombat` 打倒怪物時用 `rollEquipDrop`（獨立亂數）；掉落物帶 `eq` 欄位，歸屬規則沿用現有的（傷害最高的人 30 秒內獨佔）；撿取走 `grantEquip`，背包滿了留在地上。
+   - **進度（2026-12-24 晚）**：伺服器端已做，**預設關閉**（`ServerOptions.equipDrops`／環境變數 `MP_EQUIP_DROPS=1`）——前端還沒有裝備畫面，舊前端也不認得這種掉落物；前端做完、發 `equip` 旗標時改成預設開啟。開啟時：`rollEquipDrop`（獨立亂數）、掉落事件多帶 `eq: 1`、撿取走 `grantEquip`（背包滿了回 `bag_full`、留在地上）、歸屬規則沿用。正式垃圾場也會掉（那張地圖的道具掉落表就是裝備）。測試在 `equip.test.ts` 第 5 項（用找出來的戰鬥種子讓第一隻怪必掉）。
 5. **前端**：`MpWorld` 加裝備服務（和 `mpGuildService` 類似）；`WorldSession.equipActive` 在伺服器有 `equip` 旗標時為 true，`statsBeforePets()` 用伺服器回來的裝備；鐵匠鋪視窗與背包的裝備區改成吃同一個介面（單機＝`LocalEquipment`、多人＝伺服器）。伺服器沒有 `equip` 旗標（舊的 Render）→ 維持現在的「多人模式尚未開放」。
 6. **坐下休息多人版**：指令 `rest`（開／關）＋旗標 `rest`；伺服器用 `src/game/rest.ts` 的同一個狀態機回血；移動、施放、受傷、格擋都會站起來；`ps` 帶坐下旗標，其他玩家看到坐姿。
 7. **測試**：`multiplayer/tests/equip.test.ts`（真正的伺服器＋機器人：買、重送、太遠、鑑定只能一次、穿上後傷害變高、格擋詞條生效、掉落歸屬、背包滿）；`rest.test.ts`（伺服器）；三地圖多人 E2E 加一段「村莊買一把劍 → 穿上 → 垃圾場傷害變高」。

@@ -22,7 +22,7 @@ import { applyDeathPenalty, expToNext, gainExp, levelStats } from "../../../src/
 import { rollDrops } from "../../../src/pets/petSystem.ts";
 import { rollGold } from "../../../src/economy/economyConfig.ts";
 import { createRng, type Rng } from "../../../src/core/rng.ts";
-import { applyEquipment, type EquipBonus } from "../../../src/economy/equipment.ts";
+import { applyEquipment, rollEquipDrop, type EquipBonus } from "../../../src/economy/equipment.ts";
 import { combatRates, type CombatRates } from "../../../src/core/combatRules.ts";
 import { FieldKnockback } from "../../../src/game/fieldKnockback.ts";
 import type { FieldTerrainQuery } from "../../../src/game/fieldTerrainQuery.ts";
@@ -125,6 +125,11 @@ export interface FieldCombatOptions {
   jyAreas?: readonly ({ x: number; z: number; r: number; why: string } | null)[];
   /** Stage 9.2b：正式垃圾場擊倒怪物掉金幣（economy.json 金幣表；不掉寵物道具，與單機一致）。jytest 測試場景不設定 → 維持不掉落 */
   jyGoldDrops?: boolean;
+  /**
+   * Stage 9.4c：打倒怪物會掉未鑑定的裝備（equipment.json 的掉落率；和單機同一個 rollEquipDrop）。
+   * 預設關閉：前端還沒有裝備畫面，舊前端也不認得這種掉落物。前端做完、發 equip 功能旗標時一起打開。
+   */
+  equipDrops?: boolean;
 }
 
 export interface LootEntity {
@@ -138,6 +143,9 @@ export interface LootEntity {
   ownerUntil: number;
   expiresAt: number;
   claimed: boolean;
+  /** Stage 9.4c：裝備掉落（撿取時走 grantEquip：一件一格、背包滿了留在地上）；src＝掉落來源（寫進掉落紀錄） */
+  eq?: boolean;
+  src?: string;
 }
 
 interface PendingHit {
@@ -171,6 +179,8 @@ interface CastLock {
 }
 
 export interface CombatCounters {
+  /** Stage 9.4c：掉了幾件裝備（equipDrops 開啟時才會有） */
+  equipDropped?: number;
   attacksAccepted: number;
   attacksRejected: Record<string, number>;
   hitsResolved: number;
@@ -266,6 +276,9 @@ export class FieldCombat {
 
   /** 戰鬥亂數種子（測試失敗時記錄，方便重現） */
   readonly seed: number;
+  /** Stage 9.4c：裝備掉落（預設關閉）與它自己的亂數 */
+  readonly equipDrops: boolean;
+  private readonly equipRng: Rng;
   /** Stage 8.7 */
   readonly plan: "starsprout" | "junkyard_test";
   /** Stage 9.2b：正式垃圾場掉金幣 */
@@ -276,6 +289,8 @@ export class FieldCombat {
   constructor(host: CombatHost, store: CharacterStore, seed: number = Date.now() >>> 0, opts: FieldCombatOptions = {}) {
     this.seed = seed;
     this.plan = opts.plan ?? "starsprout";
+    this.equipDrops = opts.equipDrops === true;
+    this.equipRng = createRng((seed ^ 0x9e3779b9) >>> 0);
     this.jyGoldDrops = opts.jyGoldDrops === true;
     this.elements = opts.elements ?? NEUTRAL_ELEMENT_RULES;
     this.host = host;
@@ -960,14 +975,20 @@ export class FieldCombat {
       m.dmgBy.clear();
       return;
     }
-    const items: { defId: string; qty: number }[] = this.plan === "junkyard_test" ? [] : rollDrops(this.rng, this.data.petTuning).map((k) => ({ defId: String(k), qty: 1 }));
+    const items: { defId: string; qty: number; eq?: boolean }[] = this.plan === "junkyard_test" ? [] : rollDrops(this.rng, this.data.petTuning).map((k) => ({ defId: String(k), qty: 1 }));
     const gold = rollGold(this.data.economy, def.monsterId, this.rng.next());
     if (gold > 0) items.push({ defId: "gold", qty: gold });
+    // Stage 9.4c：裝備掉落（獨立的亂數，不動到上面道具與金幣的亂數順序）
+    const eqDrop = this.equipDrops ? rollEquipDrop(this.data.equip, def.level, def.rank === "boss" || def.rank === "elite" ? def.rank : "normal", this.equipRng.next(), this.equipRng.next()) : null;
+    if (eqDrop) {
+      items.push({ defId: eqDrop, qty: 1, eq: true });
+      this.counters.equipDropped = (this.counters.equipDropped ?? 0) + 1;
+    }
     const nowMs = Date.now();
     items.forEach((it, i) => {
       const a = (i / Math.max(1, items.length)) * Math.PI * 2 + 0.7;
       const r = items.length > 1 ? 0.55 : 0;
-      const e: LootEntity = { uid: randomUUID(), defId: it.defId, qty: it.qty, x: q.x + Math.cos(a) * r, z: q.z + Math.sin(a) * r, ownerPid: top, ownerChar: owner?.characterId ?? null, ownerUntil: nowMs + R.lootOwnerSeconds * 1000, expiresAt: nowMs + R.lootLifetime * 1000, claimed: false };
+      const e: LootEntity = { uid: randomUUID(), defId: it.defId, qty: it.qty, x: q.x + Math.cos(a) * r, z: q.z + Math.sin(a) * r, ownerPid: top, ownerChar: owner?.characterId ?? null, ownerUntil: nowMs + R.lootOwnerSeconds * 1000, expiresAt: nowMs + R.lootLifetime * 1000, claimed: false, ...(it.eq ? { eq: true, src: `monster:${def.monsterId}` } : {}) };
       this.loot.set(e.uid, e);
       this.counters.lootSpawned++;
       this.emit(this.lootEvent(e));
@@ -977,7 +998,7 @@ export class FieldCombat {
   }
 
   lootEvent(e: LootEntity): CombatEvent {
-    return { k: "loot", u: e.uid, i: e.defId, n: e.qty, x: toCm(e.x), z: toCm(e.z), o: e.ownerPid, ou: e.ownerUntil, ex: e.expiresAt };
+    return { k: "loot", u: e.uid, i: e.defId, n: e.qty, x: toCm(e.x), z: toCm(e.z), o: e.ownerPid, ou: e.ownerUntil, ex: e.expiresAt, ...(e.eq ? { eq: 1 as const } : {}) };
   }
 
   // ---------------- 撿取：同一件只會成功一次 ----------------
@@ -1004,6 +1025,17 @@ export class FieldCombat {
         this.finishPick(e, p);
         this.onInventory(p);
         return { ok: true, defId: e.defId, qty: e.qty, gold: r.balance };
+      }
+      if (e.eq) {
+        // Stage 9.4c：裝備一件一格；裝備背包滿了 → 不給、留在地上（之後騰出空位可以再撿）
+        const g = await this.store.grantEquip(p.characterId, `loot-${uid}`, e.defId, this.data.equip.bagSize, e.src ?? "monster");
+        if (!g.ok) {
+          e.claimed = false;
+          return rej(g.err);
+        }
+        this.finishPick(e, p);
+        this.onInventory(p);
+        return { ok: true, defId: e.defId, qty: 1, ...(g.item ? { item: g.item } : {}) };
       }
       const r = await this.store.grantItem(p.characterId, `loot-${uid}`, e.defId, e.qty);
       if (!r.ok) throw new Error(r.err);

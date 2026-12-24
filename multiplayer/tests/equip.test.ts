@@ -13,6 +13,7 @@ import { EQUIP_SHOP_RULES } from "../server/equip.ts";
 import type { CombatEvent } from "../shared/protocol.ts";
 import { baseStatsForLevel, combatTuningFromStats } from "../../src/game/fieldRules.ts";
 import { COMBAT_TEST_RULES } from "../server/combat/rules.ts";
+import { createRng } from "../../src/core/rng.ts";
 
 const sp = (srv: GameServer, b: Bot) => srv.playerOf(b.c.characterId)!;
 const equips = (b: Bot) => (b.c.inventory?.items ?? []).filter((i) => i.eq === 1);
@@ -235,6 +236,80 @@ test("Stage 9.4c：戰鬥套用裝備——每下傷害、受傷倍率、生命�
     } finally {
       b.stop();
     }
+  } finally {
+    a.stop();
+    await srv.stop();
+  }
+});
+
+test("Stage 9.4c：裝備掉落（預設關閉；開啟後依掉落表）→ 走近撿起進裝備背包、寫掉落紀錄；背包滿了留在地上，騰出空位後撿得起來", async () => {
+  // 預設：不掉裝備（前端還沒做）
+  const off = await startServer();
+  try {
+    assert.equal(off.opts.equipDrops ?? false, false);
+  } finally {
+    await off.stop();
+  }
+  // 找一個「第一隻怪就掉裝備」的戰鬥種子（裝備掉落用獨立亂數＝種子 ^ 0x9e3779b9；一般怪 3%）
+  let seed = 1;
+  while (!(createRng((seed ^ 0x9e3779b9) >>> 0).next() < 0.03)) seed++;
+  const srv = await startServer({ equipDrops: true, combatSeed: seed });
+  const ev: CombatEvent[] = [];
+  const a = new Bot(srv, { name: "掉落裝備", devMap: "starsprout", onCombat: (e: CombatEvent) => ev.push(e) } as never);
+  try {
+    await a.online();
+    await a.until(() => (a.c.inventory?.items.length ?? 0) >= 2, 5000, "starter kit");
+    const cid = a.c.characterId;
+    const p = sp(srv, a);
+    const cb = srv.roomOf(cid)!.combat!;
+    assert.equal(cb.equipDrops, true);
+    const m = cb.monsters.find((x) => x.ctl.instance.definition.monsterId === "star_dew_bobo")!;
+    const inst = m.ctl.instance;
+    const near = (): void => {
+      p.state.x = Math.round((inst.currentPosition.x + 1.0) * 100) / 100;
+      p.state.z = Math.round(inst.currentPosition.z * 100) / 100;
+    };
+    inst.currentHp = 1;
+    // 打到倒下為止（有 5% 未命中）
+    const t0 = Date.now();
+    while (inst.isAlive && Date.now() - t0 < 15000) {
+      near();
+      p.cs.hp = p.cs.maxHp;
+      await a.c.request("atk", { t: m.nid });
+      await sleep(350);
+    }
+    assert.equal(inst.isAlive, false, "怪物倒下");
+    await a.until(() => ev.some((e) => e.k === "loot" && e.eq === 1), 3000, "equipment loot event");
+    const drop = ev.find((e): e is Extract<CombatEvent, { k: "loot" }> => e.k === "loot" && e.eq === 1)!;
+    assert.ok(/^t1_/.test(drop.i), `Lv.1 的怪掉第 1 階（Lv.5）裝備：${drop.i}`);
+    assert.equal(cb.counters.equipDropped, 1);
+    // 太遠撿不到；走近撿起（未鑑定）
+    p.state.x = drop.x / 100 + 30;
+    const far = await a.c.request("pick", { u: drop.u });
+    assert.deepEqual([far.ok, far.err], [false, "out_of_range"]);
+    p.state.x = drop.x / 100;
+    p.state.z = drop.z / 100;
+    const got = await a.c.request("pick", { u: drop.u });
+    assert.deepEqual([got.ok, (got.data as { i: string }).i], [true, drop.i]);
+    await a.until(() => equips(a).length === 1, 3000, "equipment in inventory");
+    assert.deepEqual([equips(a)[0]!.defId, equips(a)[0]!.a], [drop.i, undefined]);
+    assert.deepEqual((await srv.store.listEquipLog(cid, "drop")).map((d) => [d.defId, d.detail]), [[drop.i, "monster:star_dew_bobo"]]);
+    const again = await a.c.request("pick", { u: drop.u });
+    assert.deepEqual([again.ok, again.err], [false, "gone"], "同一件只能撿一次");
+    // 裝備背包塞滿（已有 1 件，再放 39 件）→ 地上的裝備撿不起來、留在地上
+    for (let i = 0; i < 39; i++) assert.equal((await srv.store.grantEquip(cid, `eqdrop-fill-${String(i).padStart(3, "0")}`, "t1_pants", 40, "test")).ok, true);
+    const loot = (cb as unknown as { loot: Map<string, Record<string, unknown>> }).loot;
+    const uid2 = "00000000-0000-4000-8000-0000000000aa";
+    loot.set(uid2, { uid: uid2, defId: "t1_shoes", qty: 1, x: p.state.x, z: p.state.z, ownerPid: p.pid, ownerChar: cid, ownerUntil: Date.now() + 30000, expiresAt: Date.now() + 90000, claimed: false, eq: true, src: "monster:test" });
+    const full = await a.c.request("pick", { u: uid2 });
+    assert.deepEqual([full.ok, full.err, loot.has(uid2)], [false, "bag_full", true]);
+    assert.equal((await srv.store.listItems(cid)).filter((i) => i.attrs?.eq === 1).length, 40);
+    // 賣掉一件（資料層）→ 再撿就成功
+    const one = (await srv.store.listItems(cid)).find((i) => i.defId === "t1_pants")!;
+    assert.equal((await srv.store.sellEquip(cid, "eqdrop-sell-0001", one.uid, one.version, 1)).ok, true);
+    const ok2 = await a.c.request("pick", { u: uid2 });
+    assert.deepEqual([ok2.ok, loot.has(uid2)], [true, false]);
+    assert.equal((await srv.store.listEquipLog(cid, "drop")).length, 41, "掉落紀錄：第一件＋測試放的 39 件＋最後這一件");
   } finally {
     a.stop();
     await srv.stop();

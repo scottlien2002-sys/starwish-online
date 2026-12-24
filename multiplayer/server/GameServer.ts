@@ -59,6 +59,11 @@ export interface ServerOptions {
    * 正式伺服器（Render）不設定 → 垃圾場不開放、傳送門不存在。公開開放由 A 統一處理。
    */
   junkyardOpen?: boolean;
+  /**
+   * Stage 9.4c：怪物掉落裝備（MP_EQUIP_DROPS=1）。預設關閉——前端的裝備畫面還沒做，舊前端不認得這種掉落物；
+   * 前端做完、發 equip 功能旗標時改成預設開啟。
+   */
+  equipDrops?: boolean;
   /** Stage 8.8：E2E 測試掛鉤（MP_E2E_HOOKS=1；只在資料區 test 生效）。正式伺服器不設定 */
   e2eHooks?: boolean;
   /** Stage 8.7R3（只給自動測試）：垃圾場怪物 AI 的個別覆寫；正式伺服器不設定（＝JY_BEHAVIOR_OVERRIDES，目前是空的） */
@@ -361,7 +366,7 @@ export class GameServer {
     if (map === "starsprout" || isDevMapId(map)) {
       // jytest＝80 m 測試平地；junkyard＝B 的正式垃圾場（同一套測試怪物參數，出生點、活動區域由地圖決定）
       const jy = map === "junkyard" ? this.jyOfficial : null;
-      r.combat = new FieldCombat(r, this.store, this.opts.combatSeed, { plan: isDevMapId(map) ? "junkyard_test" : "starsprout", elements: elementRulesOf(this.opts.elementRules), ...(jy ? { jySpawns: jy.spawns, jyAreas: jy.areas } : {}), ...(map === "junkyard" ? { jyGoldDrops: true } : {}), ...(this.opts.jyOverrides ? { jyOverrides: this.opts.jyOverrides } : {}) });
+      r.combat = new FieldCombat(r, this.store, this.opts.combatSeed, { plan: isDevMapId(map) ? "junkyard_test" : "starsprout", elements: elementRulesOf(this.opts.elementRules), ...(jy ? { jySpawns: jy.spawns, jyAreas: jy.areas } : {}), ...(map === "junkyard" ? { jyGoldDrops: true } : {}), ...(this.opts.equipDrops ? { equipDrops: true } : {}), ...(this.opts.jyOverrides ? { jyOverrides: this.opts.jyOverrides } : {}) });
       r.combat.onInventory = (p) => void this.sendInventory(p);
     }
     this.rooms.set(r.key, r);
@@ -1195,6 +1200,7 @@ export function optionsFromEnv(env: NodeJS.ProcessEnv, store?: CharacterStore): 
     junkyardMap: env.MP_JUNKYARD_MAP === "official" ? "official" : "test",
     junkyardOpen: env.MP_JUNKYARD_OPEN === "1",
     e2eHooks: env.MP_E2E_HOOKS === "1",
+    equipDrops: env.MP_EQUIP_DROPS === "1",
     elementRules: env.MP_ELEMENT_RULES === "test" ? "test" : "neutral",
     graceMs: Number(env.MP_GRACE_MS ?? RECONNECT_GRACE_MS),
     afterGraceMs: Number(env.MP_AFTER_GRACE_MS ?? 30 * 60 * 1000),
