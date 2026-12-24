@@ -1,0 +1,2 @@
+import{t}from"./shaderStore-D-XQlhUT.js";var e=`meshVertexDeclaration`,n=`uniform mat4 world;uniform float visibility;
+`;t.IncludesShadersStore[e]||(t.IncludesShadersStore[e]=n);var r={name:e,shader:n};export{r as t};

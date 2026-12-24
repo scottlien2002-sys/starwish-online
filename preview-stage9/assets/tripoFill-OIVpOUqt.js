@@ -1,1 +1,0 @@
-import"./core-DHHyAPs6.js";import{t as e}from"./math.color.pure-IYZTtZP2.js";var t={value:.3};function n(n,r){if(!r||t.value<=0)return;let i=t.value;n.emissiveColor=new e(i,i,i),n.diffuseColor=new e(.94,1,1.12)}export{n,t};

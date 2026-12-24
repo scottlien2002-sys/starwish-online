@@ -1,0 +1,3 @@
+import{t}from"./rolldown-runtime-P3Pd_6ND.js";import{t as e}from"./shaderStore-D-XQlhUT.js";var n=t({lightProxyPixelShader:()=>a}),r=`lightProxyPixelShader`,i=`flat varying vec2 vLimits;flat varying highp uint vMask;void main(void) {if (gl_FragCoord.y<vLimits.x || gl_FragCoord.y>vLimits.y) {discard;}
+gl_FragColor=vec4(vMask,0,0,1);}
+`;e.ShadersStore[r]||(e.ShadersStore[r]=i);var a={name:r,shader:i};export{n as t};

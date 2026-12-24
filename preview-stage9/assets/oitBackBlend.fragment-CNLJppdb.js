@@ -1,0 +1,2 @@
+import{t}from"./rolldown-runtime-P3Pd_6ND.js";import{t as e}from"./shaderStore-D-XQlhUT.js";var n=t({oitBackBlendPixelShader:()=>a}),r=`oitBackBlendPixelShader`,i=`precision highp float;uniform sampler2D uBackColor;void main() {glFragColor=texelFetch(uBackColor,ivec2(gl_FragCoord.xy),0);if (glFragColor.a==0.0) { 
+discard;}}`;e.ShadersStore[r]||(e.ShadersStore[r]=i);var a={name:r,shader:i};export{n as t};

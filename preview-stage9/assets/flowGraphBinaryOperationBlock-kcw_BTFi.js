@@ -1,0 +1,1 @@
+import{t}from"./flowGraphCachedOperationBlock-BcXxpd6l.js";var e=class extends t{constructor(t,e,n,r,i,a){super(n,a),this._operation=r,this._className=i,this.a=this.registerDataInput(`a`,t),this.b=this.registerDataInput(`b`,e)}_doOperation(t){let e=this.a.getValue(t),n=this.b.getValue(t);return this._operation(e,n)}getClassName(){return this._className}};export{e as t};

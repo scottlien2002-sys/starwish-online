@@ -1,0 +1,2 @@
+import{t}from"./shaderStore-D-XQlhUT.js";var e=`subSurfaceScatteringFunctions`,n=`fn testLightingForSSS(diffusionProfile: f32)->bool
+{return diffusionProfile<1.;}`;t.IncludesShadersStoreWGSL[e]||(t.IncludesShadersStoreWGSL[e]=n);var r={name:e,shader:n};export{r as t};

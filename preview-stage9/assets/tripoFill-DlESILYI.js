@@ -1,0 +1,1 @@
+import"./core-4u_tJdQ-.js";import{t}from"./math.color.pure-DsjjInVv.js";var e={value:.3};function n(n,r){if(!r||e.value<=0)return;let i=e.value;n.emissiveColor=new t(i,i,i),n.diffuseColor=new t(.94,1,1.12)}export{n,e as t};

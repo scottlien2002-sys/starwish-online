@@ -1,0 +1,2 @@
+import{t}from"./shaderStore-D-XQlhUT.js";var e=`oitFinalSimpleBlendPixelShader`,n=`precision highp float;uniform sampler2D uFrontColor;void main() {ivec2 fragCoord=ivec2(gl_FragCoord.xy);vec4 frontColor=texelFetch(uFrontColor,fragCoord,0);glFragColor=frontColor;}
+`;t.ShadersStore[e]||(t.ShadersStore[e]=n);var r={name:e,shader:n};export{r as oitFinalSimpleBlendPixelShader};

@@ -1,0 +1,1 @@
+import{n,t}from"./tga-05fH_EGl.js";var e=class{constructor(){this.supportCascades=!1}loadCubeData(){throw`.env not supported in Cube.`}loadData(e,r,i){let a=new Uint8Array(e.buffer,e.byteOffset,e.byteLength),o=t(a);i(o.width,o.height,r.generateMipMaps,!1,()=>{n(r,a)})}};export{e as _TGATextureLoader};

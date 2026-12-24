@@ -1,0 +1,2 @@
+import{t}from"./rolldown-runtime-P3Pd_6ND.js";import{t as e}from"./shaderStore-D-XQlhUT.js";var n=t({fluidRenderingParticleThicknessPixelShader:()=>a}),r=`fluidRenderingParticleThicknessPixelShader`,i=`uniform float particleAlpha;varying vec2 uv;void main(void) {vec3 normal;normal.xy=uv*2.0-1.0;float r2=dot(normal.xy,normal.xy);if (r2>1.0) discard;float thickness=sqrt(1.0-r2);glFragColor=vec4(vec3(particleAlpha*thickness),1.0);}
+`;e.ShadersStore[r]||(e.ShadersStore[r]=i);var a={name:r,shader:i};export{n as t};
