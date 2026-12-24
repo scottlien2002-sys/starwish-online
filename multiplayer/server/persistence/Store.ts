@@ -44,6 +44,26 @@ export interface InventoryItem {
   /** bag＝背包、storage＝倉庫 */
   location: "bag" | "storage";
   version: number;
+  /** Stage 9.4c：裝備才有（eq＝1 表示這是一件裝備；affix＝鑑定詞條，沒有＝未鑑定；src＝來源）。一般道具沒有這個欄位 */
+  attrs?: EquipAttrs;
+}
+
+/** Stage 9.4c：裝備的附加資料（存在 items.attrs） */
+export interface EquipAttrs {
+  eq: 1;
+  affix?: { stat: string; value: number };
+  src?: string;
+}
+/** 購買／鑑定裝備：balance＝異動後金幣、item＝異動後的那一件 */
+export type EquipGoldResult = { ok: true; balance: number; item: InventoryItem; dup?: boolean } | { ok: false; err: string; dup?: boolean };
+/** 裝備紀錄（已定案：掉落、鑑定紀錄分開儲存） */
+export type EquipLogKind = "drop" | "appraise";
+export interface EquipLogEntry {
+  kind: EquipLogKind;
+  uid: string;
+  defId: string;
+  /** drop：來源（怪物 id 等）；appraise：「stat:value」 */
+  detail: string;
 }
 
 export type GoldResult = { ok: true; balance: number; dup?: boolean } | { ok: false; err: string; dup?: boolean };
@@ -105,6 +125,20 @@ export interface CharacterStore {
   buyItem(characterId: string, requestId: string, defId: string, qty: number, cost: number, maxStack: number): Promise<BuyResult>;
   /** Stage 9.3 使用背包裡的可堆疊道具 1 個（原子＋冪等）；沒有 → none_left。只扣數量，效果由呼叫端套用 */
   useItem(characterId: string, requestId: string, defId: string): Promise<UseItemResult>;
+  /**
+   * Stage 9.4c 裝備（每一件各自一格、不堆疊；都是原子＋冪等，價格與詞條由伺服器決定後傳入）。
+   * 「裝備背包」＝attrs.eq 的道具裡，在背包、沒有穿在身上的那些；bagMax＝裝備背包格數上限。
+   * - buyEquip：扣 cost、給 1 件未鑑定。失敗：bad_request／bag_full／insufficient_gold
+   * - grantEquip：掉落撿取（不扣款；寫一筆掉落紀錄）。失敗：bad_request／bag_full
+   * - appraiseEquip：扣 cost、寫入詞條（只能一次）。失敗：not_owner／version_conflict／already_appraised／insufficient_gold
+   * - sellEquip：道具消失、入帳 price。失敗：not_owner／version_conflict／equipped（穿在身上的要先脫下）
+   */
+  buyEquip(characterId: string, requestId: string, defId: string, cost: number, bagMax: number): Promise<EquipGoldResult>;
+  grantEquip(characterId: string, requestId: string, defId: string, bagMax: number, source: string): Promise<ItemResult>;
+  appraiseEquip(characterId: string, requestId: string, uid: string, expectedVersion: number, cost: number, affix: { stat: string; value: number }): Promise<EquipGoldResult>;
+  sellEquip(characterId: string, requestId: string, uid: string, expectedVersion: number, price: number): Promise<GoldResult>;
+  /** 掉落或鑑定紀錄（依發生順序） */
+  listEquipLog(characterId: string, kind: EquipLogKind): Promise<EquipLogEntry[]>;
   /** 等級與經驗（工作階段鎖檢查） */
   saveProgress(characterId: string, lockEpoch: number, level: number, exp: number): Promise<boolean>;
   /** 裝備（只能裝自己背包裡的道具） */
@@ -146,7 +180,8 @@ export class MemoryStore implements CharacterStore {
   private readonly chars = new Map<string, CharacterRecord>();
   private readonly tokens = new Map<string, string>();
   private readonly items = new Map<string, InventoryItem & { owner: string }>();
-  private readonly ledger = new Map<string, ItemResult | GoldResult | TradeResult | BuyResult | UseItemResult>();
+  private readonly ledger = new Map<string, ItemResult | GoldResult | TradeResult | BuyResult | UseItemResult | EquipGoldResult>();
+  private readonly equipLog: (EquipLogEntry & { owner: string })[] = [];
   private readonly accounts = new Map<string, AccountRecord>();
   private readonly sessions = new Map<string, SessionRecord & { revoked: boolean }>();
 
@@ -200,7 +235,7 @@ export class MemoryStore implements CharacterStore {
   }
 
   async listItems(characterId: string): Promise<InventoryItem[]> {
-    return [...this.items.values()].filter((i) => i.owner === characterId && i.state !== "consumed").map(({ owner: _o, ...i }) => ({ ...i }));
+    return [...this.items.values()].filter((i) => i.owner === characterId && i.state !== "consumed").map((i) => this.view(i));
   }
 
   async grantItem(characterId: string, requestId: string, defId: string, qty: number): Promise<ItemResult> {
@@ -332,6 +367,109 @@ export class MemoryStore implements CharacterStore {
     c.exp = exp;
     c.version++;
     return true;
+  }
+
+  // ---------------- Stage 9.4c：裝備 ----------------
+  private view(i: InventoryItem & { owner: string }): InventoryItem {
+    const { owner: _o, ...rest } = i;
+    return { ...rest, ...(rest.attrs ? { attrs: { ...rest.attrs, ...(rest.attrs.affix ? { affix: { ...rest.attrs.affix } } : {}) } } : {}) };
+  }
+  /** 裝備背包裡有幾件（在背包、沒穿在身上） */
+  private equipBagCount(characterId: string): number {
+    const worn = new Set(Object.values(this.chars.get(characterId)?.equipment ?? {}));
+    let n = 0;
+    for (const i of this.items.values()) if (i.owner === characterId && i.state === "owned" && i.location === "bag" && i.attrs?.eq === 1 && !worn.has(i.uid)) n++;
+    return n;
+  }
+  private newEquip(characterId: string, defId: string, src: string): InventoryItem & { owner: string } {
+    const item = { uid: randomUUID(), defId, qty: 1, state: "owned" as const, location: "bag" as const, version: 1, owner: characterId, attrs: { eq: 1 as const, src } };
+    this.items.set(item.uid, item);
+    return item;
+  }
+
+  async buyEquip(characterId: string, requestId: string, defId: string, cost: number, bagMax: number): Promise<EquipGoldResult> {
+    const k = `${characterId}\u0000${requestId}`;
+    const prev = this.ledger.get(k) as EquipGoldResult | undefined;
+    if (prev) return { ...prev, dup: true };
+    const c = this.chars.get(characterId);
+    let r: EquipGoldResult;
+    if (!c || !defId || !Number.isInteger(cost) || cost < 0) r = { ok: false, err: "bad_request" };
+    else if (this.equipBagCount(characterId) >= bagMax) r = { ok: false, err: "bag_full" };
+    else if (c.gold < cost) r = { ok: false, err: "insufficient_gold" };
+    else {
+      c.gold -= cost;
+      c.version++;
+      r = { ok: true, balance: c.gold, item: this.view(this.newEquip(characterId, defId, "shop")) };
+    }
+    this.ledger.set(k, r);
+    return r;
+  }
+
+  async grantEquip(characterId: string, requestId: string, defId: string, bagMax: number, source: string): Promise<ItemResult> {
+    const k = `${characterId}\u0000${requestId}`;
+    const prev = this.ledger.get(k) as ItemResult | undefined;
+    if (prev) return { ...prev, dup: true };
+    let r: ItemResult;
+    if (!this.chars.has(characterId) || !defId) r = { ok: false, err: "bad_request" };
+    else if (this.equipBagCount(characterId) >= bagMax) r = { ok: false, err: "bag_full" };
+    else {
+      const item = this.newEquip(characterId, defId, source);
+      this.equipLog.push({ owner: characterId, kind: "drop", uid: item.uid, defId, detail: source });
+      r = { ok: true, item: this.view(item) };
+    }
+    // 背包滿了不記在帳上：騰出空位後同一個掉落物可以再撿一次
+    if (r.ok || r.err !== "bag_full") this.ledger.set(k, r);
+    return r;
+  }
+
+  async appraiseEquip(characterId: string, requestId: string, uid: string, expectedVersion: number, cost: number, affix: { stat: string; value: number }): Promise<EquipGoldResult> {
+    const k = `${characterId}\u0000${requestId}`;
+    const prev = this.ledger.get(k) as EquipGoldResult | undefined;
+    if (prev) return { ...prev, dup: true };
+    const c = this.chars.get(characterId);
+    const it = this.items.get(uid);
+    let r: EquipGoldResult;
+    if (!c || !Number.isInteger(cost) || cost < 0 || !affix || typeof affix.stat !== "string" || !Number.isFinite(affix.value)) r = { ok: false, err: "bad_request" };
+    else if (!it || it.owner !== characterId || it.state !== "owned" || it.attrs?.eq !== 1) r = { ok: false, err: "not_owner" };
+    else if (it.version !== expectedVersion) r = { ok: false, err: "version_conflict" };
+    else if (it.attrs.affix) r = { ok: false, err: "already_appraised" };
+    else if (c.gold < cost) r = { ok: false, err: "insufficient_gold" };
+    else {
+      c.gold -= cost;
+      c.version++;
+      it.attrs = { ...it.attrs, affix: { stat: affix.stat, value: affix.value } };
+      it.version++;
+      this.equipLog.push({ owner: characterId, kind: "appraise", uid, defId: it.defId, detail: `${affix.stat}:${affix.value}` });
+      r = { ok: true, balance: c.gold, item: this.view(it) };
+    }
+    this.ledger.set(k, r);
+    return r;
+  }
+
+  async sellEquip(characterId: string, requestId: string, uid: string, expectedVersion: number, price: number): Promise<GoldResult> {
+    const k = `${characterId}\u0000${requestId}`;
+    const prev = this.ledger.get(k) as GoldResult | undefined;
+    if (prev) return { ...prev, dup: true };
+    const c = this.chars.get(characterId);
+    const it = this.items.get(uid);
+    let r: GoldResult;
+    if (!c || !Number.isInteger(price) || price < 0) r = { ok: false, err: "bad_request" };
+    else if (!it || it.owner !== characterId || it.state !== "owned" || it.location !== "bag" || it.attrs?.eq !== 1) r = { ok: false, err: "not_owner" };
+    else if (it.version !== expectedVersion) r = { ok: false, err: "version_conflict" };
+    else if (Object.values(c.equipment).includes(uid)) r = { ok: false, err: "equipped" };
+    else {
+      it.state = "consumed";
+      it.version++;
+      c.gold += price;
+      c.version++;
+      r = { ok: true, balance: c.gold };
+    }
+    this.ledger.set(k, r);
+    return r;
+  }
+
+  async listEquipLog(characterId: string, kind: EquipLogKind): Promise<EquipLogEntry[]> {
+    return this.equipLog.filter((e) => e.owner === characterId && e.kind === kind).map(({ owner: _o, ...e }) => ({ ...e }));
   }
 
   async equip(characterId: string, lockEpoch: number, slot: string, uid: string | null): Promise<boolean> {

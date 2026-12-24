@@ -9,17 +9,26 @@ import { readFileSync } from "node:fs";
 import { hostname } from "node:os";
 import { parseAppearance } from "../../../src/core/gameSave.ts";
 import type { AppearanceWire, Gender, MapId } from "../../shared/protocol.ts";
-import { hashToken, MAX_CHARACTERS_PER_ACCOUNT_TEST, newToken, type AccountRecord, type CharacterRecord, type CharacterStore, type GoldResult, type InventoryItem, type ItemResult, type SaveResult, type SessionRecord, type TradeResult, type TradeSide, type BuyResult, type UseItemResult } from "./Store.ts";
+import { hashToken, MAX_CHARACTERS_PER_ACCOUNT_TEST, newToken, type AccountRecord, type CharacterRecord, type CharacterStore, type GoldResult, type InventoryItem, type ItemResult, type SaveResult, type SessionRecord, type TradeResult, type TradeSide, type BuyResult, type UseItemResult, type EquipGoldResult, type EquipLogEntry, type EquipLogKind } from "./Store.ts";
 
 type Sql = ReturnType<typeof postgres>;
 type Row = Record<string, unknown>;
+/** 交易內的查詢介面（sql.begin 的參數） */
+type Tx = postgres.TransactionSql;
 
 const SCHEMA = new URL("../../db/schema.sql", import.meta.url);
 const num = (v: unknown): number => Number(v);
 const numOrNull = (v: unknown): number | null => (v === null || v === undefined ? null : Number(v));
 
 function toItem(x: Row): InventoryItem {
-  return { uid: String(x.uid), defId: String(x.def_id), qty: num(x.qty), state: x.state as InventoryItem["state"], location: x.location === "storage" ? "storage" : "bag", version: num(x.version) };
+  const base: InventoryItem = { uid: String(x.uid), defId: String(x.def_id), qty: num(x.qty), state: x.state as InventoryItem["state"], location: x.location === "storage" ? "storage" : "bag", version: num(x.version) };
+  // Stage 9.4c：裝備才帶 attrs（一般道具的 attrs 是 {}，不放進回傳值，和之前相同）
+  const a = x.attrs as { eq?: unknown; affix?: { stat?: unknown; value?: unknown }; src?: unknown } | null | undefined;
+  if (a && typeof a === "object" && a.eq === 1) {
+    const affix = a.affix && typeof a.affix.stat === "string" && Number.isFinite(Number(a.affix.value)) ? { stat: a.affix.stat, value: Number(a.affix.value) } : undefined;
+    base.attrs = { eq: 1, ...(affix ? { affix } : {}), ...(typeof a.src === "string" ? { src: a.src } : {}) };
+  }
+  return base;
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -124,7 +133,7 @@ export class PgStore implements CharacterStore {
   }
 
   async listItems(characterId: string): Promise<InventoryItem[]> {
-    const r = await this.sql`SELECT i.uid, i.def_id, i.qty, i.state, i.location, i.version FROM items i JOIN characters c ON c.id = i.owner_id WHERE i.owner_id = ${characterId}::uuid AND c.realm = ${this.realm} AND i.state <> 'consumed' ORDER BY i.created_at`;
+    const r = await this.sql`SELECT i.uid, i.def_id, i.qty, i.state, i.location, i.version, i.attrs FROM items i JOIN characters c ON c.id = i.owner_id WHERE i.owner_id = ${characterId}::uuid AND c.realm = ${this.realm} AND i.state <> 'consumed' ORDER BY i.created_at`;
     return r.map((x) => toItem(x as Row));
   }
 
@@ -231,6 +240,135 @@ export class PgStore implements CharacterStore {
       await tx`UPDATE request_ledger SET result = ${tx.json(res as never)} WHERE character_id = ${characterId}::uuid AND request_id = ${requestId}`;
       return res;
     }) as Promise<BuyResult>;
+  }
+
+  // ---------------- Stage 9.4c：裝備（每個方法一個交易；先鎖角色那一列，同一位玩家的裝備異動依序執行） ----------------
+  /** 冪等：同一個 requestId 第二次起回第一次的結果。回傳 null＝第一次（呼叫端繼續做，最後用 finish 寫入結果） */
+  private async ledgerBegin<T>(tx: Tx, characterId: string, requestId: string, kind: string): Promise<(T & { dup: true }) | null> {
+    const ins = await tx`INSERT INTO request_ledger (character_id, request_id, kind, result) VALUES (${characterId}::uuid, ${requestId}, ${kind}, '{"pending":true}') ON CONFLICT DO NOTHING RETURNING request_id`;
+    if (ins.length > 0) return null;
+    const prev = await tx`SELECT result FROM request_ledger WHERE character_id = ${characterId}::uuid AND request_id = ${requestId}`;
+    // 紀錄用的 log 欄位只留在帳上，不回給呼叫端（和第一次的回傳值相同）
+    const { log: _log, ...rest } = prev[0]!.result as T & { log?: unknown };
+    return { ...(rest as unknown as T), dup: true };
+  }
+  private async ledgerFinish(tx: Tx, characterId: string, requestId: string, res: unknown): Promise<void> {
+    await tx`UPDATE request_ledger SET result = ${tx.json(res as never)} WHERE character_id = ${characterId}::uuid AND request_id = ${requestId}`;
+  }
+  /** 鎖住角色並回傳金幣、身上的裝備 uid；找不到角色回 null */
+  private async lockChar(tx: Tx, characterId: string): Promise<{ gold: number; worn: string[] } | null> {
+    if (!UUID_RE.test(characterId)) return null;
+    const ch = await tx`SELECT gold, equipment FROM characters WHERE id = ${characterId}::uuid AND realm = ${this.realm} FOR UPDATE`;
+    if (!ch[0]) return null;
+    const eq = ch[0].equipment && typeof ch[0].equipment === "object" ? Object.values(ch[0].equipment as Record<string, string>).map(String) : [];
+    return { gold: num(ch[0].gold), worn: eq };
+  }
+  private async equipBagCount(tx: Tx, characterId: string, worn: string[]): Promise<number> {
+    const rows = await tx`SELECT uid FROM items WHERE owner_id = ${characterId}::uuid AND state = 'owned' AND location = 'bag' AND attrs->>'eq' = '1'`;
+    return rows.filter((r) => !worn.includes(String(r.uid))).length;
+  }
+
+  async buyEquip(characterId: string, requestId: string, defId: string, cost: number, bagMax: number): Promise<EquipGoldResult> {
+    return this.sql.begin(async (tx) => {
+      const dup = await this.ledgerBegin<EquipGoldResult>(tx, characterId, requestId, "equip_buy");
+      if (dup) return dup;
+      let res: EquipGoldResult;
+      const ch = await this.lockChar(tx, characterId);
+      if (!ch || !defId || !Number.isInteger(cost) || cost < 0) res = { ok: false, err: "bad_request" };
+      else if ((await this.equipBagCount(tx, characterId, ch.worn)) >= bagMax) res = { ok: false, err: "bag_full" };
+      else if (ch.gold < cost) res = { ok: false, err: "insufficient_gold" };
+      else {
+        const g = await tx`UPDATE characters SET gold = gold - ${cost}, version = version + 1, updated_at = now() WHERE id = ${characterId}::uuid RETURNING gold`;
+        const balance = num(g[0]!.gold);
+        await tx`INSERT INTO gold_ledger (character_id, delta, balance_after, reason, request_id) VALUES (${characterId}::uuid, ${-cost}, ${balance}, ${`equip_buy:${defId}`}, ${requestId})`;
+        const it = await tx`INSERT INTO items (owner_id, def_id, qty, attrs) VALUES (${characterId}::uuid, ${defId}, 1, ${tx.json({ eq: 1, src: "shop" } as never)}) RETURNING uid, def_id, qty, state, location, version, attrs`;
+        res = { ok: true, balance, item: toItem(it[0] as Row) };
+      }
+      await this.ledgerFinish(tx, characterId, requestId, res);
+      return res;
+    }) as Promise<EquipGoldResult>;
+  }
+
+  async grantEquip(characterId: string, requestId: string, defId: string, bagMax: number, source: string): Promise<ItemResult> {
+    return this.sql.begin(async (tx) => {
+      const dup = await this.ledgerBegin<ItemResult>(tx, characterId, requestId, "equip_drop");
+      if (dup) return dup;
+      let res: ItemResult;
+      const ch = await this.lockChar(tx, characterId);
+      if (!ch || !defId) res = { ok: false, err: "bad_request" };
+      else if ((await this.equipBagCount(tx, characterId, ch.worn)) >= bagMax) {
+        // 背包滿了不記在帳上：騰出空位後同一個掉落物可以再撿一次
+        await tx`DELETE FROM request_ledger WHERE character_id = ${characterId}::uuid AND request_id = ${requestId}`;
+        return { ok: false, err: "bag_full" };
+      } else {
+        const it = await tx`INSERT INTO items (owner_id, def_id, qty, attrs) VALUES (${characterId}::uuid, ${defId}, 1, ${tx.json({ eq: 1, src: source } as never)}) RETURNING uid, def_id, qty, state, location, version, attrs`;
+        res = { ok: true, item: toItem(it[0] as Row), log: { kind: "drop", uid: String(it[0]!.uid), defId, detail: source } } as ItemResult;
+      }
+      await this.ledgerFinish(tx, characterId, requestId, res);
+      if (res.ok) delete (res as { log?: unknown }).log;
+      return res;
+    }) as Promise<ItemResult>;
+  }
+
+  async appraiseEquip(characterId: string, requestId: string, uid: string, expectedVersion: number, cost: number, affix: { stat: string; value: number }): Promise<EquipGoldResult> {
+    return this.sql.begin(async (tx) => {
+      const dup = await this.ledgerBegin<EquipGoldResult>(tx, characterId, requestId, "equip_appraise");
+      if (dup) return dup;
+      let res: EquipGoldResult;
+      const ch = await this.lockChar(tx, characterId);
+      const it = ch && UUID_RE.test(uid) ? await tx`SELECT owner_id, def_id, state, version, attrs FROM items WHERE uid = ${uid}::uuid FOR UPDATE` : [];
+      const attrs = (it[0]?.attrs ?? null) as { eq?: unknown; affix?: unknown } | null;
+      if (!ch || !Number.isInteger(cost) || cost < 0 || !affix || typeof affix.stat !== "string" || !Number.isFinite(affix.value)) res = { ok: false, err: "bad_request" };
+      else if (!it[0] || String(it[0].owner_id) !== characterId || it[0].state !== "owned" || attrs?.eq !== 1) res = { ok: false, err: "not_owner" };
+      else if (num(it[0].version) !== expectedVersion) res = { ok: false, err: "version_conflict" };
+      else if (attrs.affix) res = { ok: false, err: "already_appraised" };
+      else if (ch.gold < cost) res = { ok: false, err: "insufficient_gold" };
+      else {
+        const g = await tx`UPDATE characters SET gold = gold - ${cost}, version = version + 1, updated_at = now() WHERE id = ${characterId}::uuid RETURNING gold`;
+        const balance = num(g[0]!.gold);
+        await tx`INSERT INTO gold_ledger (character_id, delta, balance_after, reason, request_id) VALUES (${characterId}::uuid, ${-cost}, ${balance}, ${`equip_appraise:${String(it[0].def_id)}`}, ${requestId})`;
+        const up = await tx`UPDATE items SET attrs = attrs || ${tx.json({ affix: { stat: affix.stat, value: affix.value } } as never)}, version = version + 1, updated_at = now() WHERE uid = ${uid}::uuid RETURNING uid, def_id, qty, state, location, version, attrs`;
+        res = { ok: true, balance, item: toItem(up[0] as Row), log: { kind: "appraise", uid, defId: String(it[0].def_id), detail: `${affix.stat}:${affix.value}` } } as EquipGoldResult;
+      }
+      await this.ledgerFinish(tx, characterId, requestId, res);
+      if (res.ok) delete (res as { log?: unknown }).log;
+      return res;
+    }) as Promise<EquipGoldResult>;
+  }
+
+  async sellEquip(characterId: string, requestId: string, uid: string, expectedVersion: number, price: number): Promise<GoldResult> {
+    return this.sql.begin(async (tx) => {
+      const dup = await this.ledgerBegin<GoldResult>(tx, characterId, requestId, "equip_sell");
+      if (dup) return dup;
+      let res: GoldResult;
+      const ch = await this.lockChar(tx, characterId);
+      const it = ch && UUID_RE.test(uid) ? await tx`SELECT owner_id, def_id, state, location, version, attrs FROM items WHERE uid = ${uid}::uuid FOR UPDATE` : [];
+      if (!ch || !Number.isInteger(price) || price < 0) res = { ok: false, err: "bad_request" };
+      else if (!it[0] || String(it[0].owner_id) !== characterId || it[0].state !== "owned" || it[0].location !== "bag" || (it[0].attrs as { eq?: unknown } | null)?.eq !== 1) res = { ok: false, err: "not_owner" };
+      else if (num(it[0].version) !== expectedVersion) res = { ok: false, err: "version_conflict" };
+      else if (ch.worn.includes(uid)) res = { ok: false, err: "equipped" };
+      else {
+        await tx`UPDATE items SET state = 'consumed', version = version + 1, updated_at = now() WHERE uid = ${uid}::uuid`;
+        const g = await tx`UPDATE characters SET gold = gold + ${price}, version = version + 1, updated_at = now() WHERE id = ${characterId}::uuid RETURNING gold`;
+        const balance = num(g[0]!.gold);
+        await tx`INSERT INTO gold_ledger (character_id, delta, balance_after, reason, request_id) VALUES (${characterId}::uuid, ${price}, ${balance}, ${`equip_sell:${String(it[0].def_id)}`}, ${requestId})`;
+        res = { ok: true, balance };
+      }
+      await this.ledgerFinish(tx, characterId, requestId, res);
+      return res;
+    }) as Promise<GoldResult>;
+  }
+
+  /** 掉落、鑑定紀錄：分開存在 request_ledger 的 kind（equip_drop／equip_appraise），每筆成功的結果帶 log */
+  async listEquipLog(characterId: string, kind: EquipLogKind): Promise<EquipLogEntry[]> {
+    if (!UUID_RE.test(characterId)) return [];
+    const rows = await this.sql`SELECT l.result FROM request_ledger l JOIN characters c ON c.id = l.character_id WHERE l.character_id = ${characterId}::uuid AND c.realm = ${this.realm} AND l.kind = ${kind === "drop" ? "equip_drop" : "equip_appraise"} ORDER BY l.created_at, l.request_id`;
+    const out: EquipLogEntry[] = [];
+    for (const r of rows) {
+      const log = (r.result as { ok?: boolean; log?: EquipLogEntry } | null)?.log;
+      if (log && typeof log.uid === "string") out.push({ kind, uid: log.uid, defId: String(log.defId), detail: String(log.detail) });
+    }
+    return out;
   }
 
   /** Stage 9.3 使用可堆疊道具 1 個（冪等＋列鎖定）：最後 1 個用掉時那一格標成 consumed（qty 必須 > 0） */

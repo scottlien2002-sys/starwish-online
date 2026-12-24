@@ -1,0 +1,40 @@
+# 9.4c 裝備伺服器權威——實作計畫（2026-12-24 寫；還沒開始寫程式）
+
+目的：多人模式也有裝備（購買、鑑定、穿脫、掉落、出售），資料在伺服器；同一次 Render 更新一起帶上「坐下休息多人版」與「命中／暴擊／格擋詞條（伺服器）」。
+規則與數值全部沿用單機已經在用的那一份（`src/economy/equipment.ts`、`src/config/equipment.json`、`src/core/combatRules.ts`、`src/game/rest.ts`），伺服器不另外寫一套。
+
+## 現況（讀程式確認過）
+- 伺服器的道具表 `items` 已經有 `attrs jsonb` 欄位（`multiplayer/db/schema.sql`）→ 詞條可以放這裡，**不需要改資料表結構**；`InventoryItem` 目前沒有把 `attrs` 讀出來。
+- `CharacterRecord.equipment`（slot → 道具 uid）與 `CharacterStore.equip()` 已存在（Stage 8.x 的測試武器用）。
+- 商店的做法可以照抄：`multiplayer/server/shop.ts`（檢查用單機同一組函式 → `CharacterStore.buyItem` 一個交易內扣款＋給物＋`requestId` 冪等）。
+- 戰鬥能力：`FieldCombat.tuning(p)`＝`baseStatsForLevel(level)` → `combatTuningFromStats`；命中／暴擊／格擋用 `COMBAT_TEST_RULES` 的固定值（`FieldCombat.ts` 801、802、1092、1174 行附近）。
+- 功能旗標：`multiplayer/server/build.ts` 的 `BASE_FEATURES`；前端用 `serverBuild.features.includes(...)` 決定要不要顯示（藥水就是這樣做的）。
+- 本機不能跑 `multiplayer/tests`（需要 `ws`）→ 伺服器測試只能靠 CI；規則函式的單元測試本機可以跑。
+
+## 分段（每段可以單獨進 CI）
+1. **資料層**：`InventoryItem.attrs`（讀寫）；`CharacterStore` 新增
+   - `buyEquip(characterId, requestId, defId, cost, bagMax)`：扣款＋給 1 件（不堆疊），同一個交易；
+   - `appraiseEquip(characterId, requestId, uid, expectedVersion, cost, affix)`：扣款＋寫入詞條（`attrs.affix` 原本是空的才寫），同一個交易；
+   - `sellEquip(characterId, requestId, uid, expectedVersion, price)`：道具標成 consumed＋入帳；
+   - `grantEquip(characterId, requestId, defId, source)`：掉落撿取用（背包滿了回 `bag_full`，不給）。
+   MemoryStore 與 PgStore 都要做；`pg.test.ts` 加案例（重送、金幣不足、版本不符、背包滿）。掉落／鑑定紀錄分開存（已定案）：**已選定**——PostgreSQL 用 `request_ledger.kind`＝`equip_drop`／`equip_appraise`（成功的那一筆結果帶 `log`），記憶體版用獨立的清單；讀取用 `listEquipLog(characterId, kind)`。
+   - **進度（2026-12-24）**：這一段的程式已寫（`Store.ts`、`PgStore.ts`；`InventoryItem.attrs`、`buyEquip`／`grantEquip`／`appraiseEquip`／`sellEquip`／`listEquipLog`），還沒有任何指令呼叫它（伺服器行為沒有變）。共用的檢查在 `multiplayer/tests/equip-store-contract.ts`：記憶體版本機通過（`tests/unit/stage94c-equip-store.test.ts`）；PostgreSQL 版接在 `pg.test.ts`，**要等 CI 才知道結果**。
+2. **指令**（`multiplayer/server/equip.ts`，照 `shop.ts` 的結構）：`eqshop`（目錄）、`eqbuy`、`eqappr`、`eqsell`、`eqwear`、`eqoff`。
+   - 買、鑑定、賣：必須在星芽村、站在鐵匠巴爾克附近（`NPC_SPOTS` 的 `smith`＋互動半徑＋3 m）。
+   - 鑑定的亂數在伺服器擲（`rollAffix`，和單機同一個函式）；客戶端送的數值一律忽略。
+   - 穿：檢查等級、武器種類、欄位（`wearBlocked`）；穿脫後 `statsDirty`，生命上限變動時照單機的比例調整目前生命。
+3. **戰鬥**：`FieldCombat.tuning(p)` 改成 `baseStatsForLevel` → `applyEquipment`（從玩家身上的裝備快取算，穿脫時更新快取，不在每一下攻擊讀資料庫）；命中／暴擊／格擋改用 `combatRates(bonus)`＋`rollAttack`／`rollBlock`（判定順序本來就一樣）。Boss 招式的 `blockable` 照舊。
+4. **掉落**：`FieldCombat` 打倒怪物時用 `rollEquipDrop`（獨立亂數）；掉落物帶 `eq` 欄位，歸屬規則沿用現有的（傷害最高的人 30 秒內獨佔）；撿取走 `grantEquip`，背包滿了留在地上。
+5. **前端**：`MpWorld` 加裝備服務（和 `mpGuildService` 類似）；`WorldSession.equipActive` 在伺服器有 `equip` 旗標時為 true，`statsBeforePets()` 用伺服器回來的裝備；鐵匠鋪視窗與背包的裝備區改成吃同一個介面（單機＝`LocalEquipment`、多人＝伺服器）。伺服器沒有 `equip` 旗標（舊的 Render）→ 維持現在的「多人模式尚未開放」。
+6. **坐下休息多人版**：指令 `rest`（開／關）＋旗標 `rest`；伺服器用 `src/game/rest.ts` 的同一個狀態機回血；移動、施放、受傷、格擋都會站起來；`ps` 帶坐下旗標，其他玩家看到坐姿。
+7. **測試**：`multiplayer/tests/equip.test.ts`（真正的伺服器＋機器人：買、重送、太遠、鑑定只能一次、穿上後傷害變高、格擋詞條生效、掉落歸屬、背包滿）；`rest.test.ts`（伺服器）；三地圖多人 E2E 加一段「村莊買一把劍 → 穿上 → 垃圾場傷害變高」。
+
+## 不做（這一段）
+- 強化 +1～+10（`enhance.json` 還是 null；成功率、材料、失敗處理要先設計）。
+- 玩家之間交易裝備（`trade` 已有原子交易，但已鑑定裝備能不能交易沒有定案 → 先不開放，列入「等使用者」）。
+- 把單機存檔的裝備搬到伺服器（兩邊各自獨立；單機存檔是本機測試資料）。
+
+## 風險
+- 一次 Render 更新帶三樣東西（裝備、坐下、詞條）：每一段都用功能旗標，前端看到旗標才開；任何一段有問題可以先不發那個旗標。
+- 多人模式一有裝備，一般怪的壓力會下降（GDD §裝備的模擬表）；精英／Boss 專屬機制要排在這之後不久。
+- 舊前端（P2-R2、P3 預覽）連到新伺服器：不認得新指令與新的掉落欄位 → 掉落事件的新欄位只能是「多出來的欄位」，不能改既有欄位的意思。

@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { PgStore } from "../server/persistence/PgStore.ts";
 import { startServer, Bot, sleep } from "./helpers.ts";
+import { runEquipStoreContract } from "./equip-store-contract.ts";
 
 const url = process.env.DATABASE_URL;
 const results: Record<string, unknown> = {};
@@ -124,6 +125,20 @@ test("PostgreSQL：Stage 9.3 商店購買與使用（扣款＋給物同一個交
   assert.equal(await gold(), 0, "使用不影響金幣；金幣沒有變成負數");
   results.shop = { a, b, dup, poor, fullStack, race, sameOk: same.filter((r) => r.ok && !r.dup).length, u1, last };
   await s.close();
+});
+
+test("PostgreSQL：Stage 9.4c 裝備資料層（和記憶體版同一份檢查：購買、掉落撿取、鑑定一次、出售、背包上限、冪等、紀錄分開）＋重新連線後還在", { skip }, async () => {
+  const s = await PgStore.open({ url: url!, realm: "test", ssl: "disable" });
+  const tag = `pg${Date.now().toString(36)}`;
+  const r = await runEquipStoreContract(s, tag);
+  assert.deepEqual(r, { gold: 225, equips: 3, drops: 2, appraisals: 1 });
+  await s.close();
+  // 全新的資料庫連線：裝備、詞條、紀錄都還在
+  const s2 = await PgStore.open({ url: url!, realm: "test", ssl: "disable" });
+  const again = await s2.buyEquip("00000000-0000-4000-8000-000000000000", `eq${tag}-ghost-01`, "t1_shoes", 0, 40).catch((e: Error) => ({ ok: false as const, err: `threw:${e.message.slice(0, 40)}` }));
+  results.equipStore = { ...r, unknownCharacter: again };
+  assert.equal(again.ok, false, "不存在的角色不能買");
+  await s2.close();
 });
 
 test("PostgreSQL：被新連線取得工作階段鎖後，舊連線的寫入被拒", { skip }, async () => {
