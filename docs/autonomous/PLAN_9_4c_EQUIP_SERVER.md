@@ -23,6 +23,8 @@
    - 買、鑑定、賣：必須在星芽村、站在鐵匠巴爾克附近（`NPC_SPOTS` 的 `smith`＋互動半徑＋3 m）。
    - 鑑定的亂數在伺服器擲（`rollAffix`，和單機同一個函式）；客戶端送的數值一律忽略。
    - 穿：檢查等級、武器種類、欄位（`wearBlocked`）；穿脫後 `statsDirty`，生命上限變動時照單機的比例調整目前生命。
+   - **進度（2026-12-24）**：規則層已寫——`multiplayer/server/equip.ts`（`EquipService`：目錄、買、鑑定、賣、穿、脫、`bonus()` 加成快取），測試 `tests/unit/stage94c-equip-service.test.ts`（記憶體版資料層，本機通過）。**還沒有接到 `GameServer` 的指令分派、沒有功能旗標、前端也還沒有**——伺服器的行為沒有變。寫測試時找到並修掉 1 個問題：賣出後重送同一個請求會回「沒有這件裝備」（道具已經不在）→ 改成先問資料層是不是重送。
+   - 接指令時要處理：(a) 既有的 `equip` 指令（Stage 8.x 測試武器）和裝備欄 `weapon` 共用同一格——穿上正式武器會取代測試武器的 uid；脫下後 `GameServer` 961 行附近「沒有武器就發起始裝備」的邏輯會不會再發一次，要先看清楚；(b) 穿脫後生命上限變動時照單機的比例調整目前生命；(c) `trade.ts` 要擋掉 `attrs.eq` 的道具（已鑑定裝備能不能交易沒有定案）；(d) 指令名稱 `eqshop`／`eqbuy`／`eqappr`／`eqsell`／`eqwear`／`eqoff` 加進 `GameServer` 476 行的指令清單與 `protocol.ts`。
 3. **戰鬥**：`FieldCombat.tuning(p)` 改成 `baseStatsForLevel` → `applyEquipment`（從玩家身上的裝備快取算，穿脫時更新快取，不在每一下攻擊讀資料庫）；命中／暴擊／格擋改用 `combatRates(bonus)`＋`rollAttack`／`rollBlock`（判定順序本來就一樣）。Boss 招式的 `blockable` 照舊。
 4. **掉落**：`FieldCombat` 打倒怪物時用 `rollEquipDrop`（獨立亂數）；掉落物帶 `eq` 欄位，歸屬規則沿用現有的（傷害最高的人 30 秒內獨佔）；撿取走 `grantEquip`，背包滿了留在地上。
 5. **前端**：`MpWorld` 加裝備服務（和 `mpGuildService` 類似）；`WorldSession.equipActive` 在伺服器有 `equip` 旗標時為 true，`statsBeforePets()` 用伺服器回來的裝備；鐵匠鋪視窗與背包的裝備區改成吃同一個介面（單機＝`LocalEquipment`、多人＝伺服器）。伺服器沒有 `equip` 旗標（舊的 Render）→ 維持現在的「多人模式尚未開放」。
