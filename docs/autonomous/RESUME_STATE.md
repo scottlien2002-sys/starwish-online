@@ -1,30 +1,34 @@
 # 續跑狀態（每輪結束更新；新工作階段先讀這份）
 
-更新：2026-12-24 20:55（台北）｜第 6 輪結束：9.4b-2 已部署並確認；9.4c 伺服器端已寫（CI 待看）
+更新：2026-12-25 06:40（台北）｜第 7 輪結束：9.4c 前端做完、五個 integration 工作流程通過、預覽已更新；公開網址閘門__GATE_SHORT__
 
 ## 基準
 - 實機驗收基準：`a634e5df`（`/preview-stage88-p2r2/`），不可覆蓋。
 - 多人穩定性候選：`77c008a2`（`/preview-stage88-p3/`）。
-- **Stage 9 預覽**：`/preview-stage9/`＝**`66bce1c`**（9.1＋9.2＋9.3＋9.4b＋生命詞條調整、坐下休息＋**9.4b-2 命中／暴擊／格擋（單機）**）；`feature/render-stage9`＝`66bce1c`；gh-pages `a08eeff`。
-- **目前開發線**：分支 `auto/stage9`。`66bce1c` 之後是 9.4c 的伺服器程式（`64969f4` 指令、`a80e348` 戰鬥、`32510b2` 掉落、`000d87a` 坐下）與文件；**這些還沒進預覽**。
-- 備份：`backup/auto-stage9-base-77c008a2`、`backup/gh-pages-stage9-pre-2`～`-pre-7`（`-pre-7`＝`b03e81a`，9.4b-2 部署前）。下一次部署前建 `backup/gh-pages-stage9-pre-8`（現在的 gh-pages 是 `a08eeff`）。
-- Render：最後已知是 `4895f1ad`（2026-12-05）。這個環境連不到 Render。可以更新到 `051f142` 或 `66bce1c`（伺服器行為相同）。**不要建議更新到 `66bce1c` 之後的 commit**——9.4c 還沒跑 CI、前端還沒做。
+- **Stage 9 預覽**：`/preview-stage9/`＝**`14df252`**（9.1＋9.2＋9.3＋9.4b＋坐下休息＋9.4b-2＋**9.4c 多人裝備與坐下多人版的前端**）；`feature/render-stage9`＝`14df252`；gh-pages `c117914`。
+- **目前開發線**：分支 `auto/stage9`。`14df252` 之後只有文件。
+- 備份：`backup/auto-stage9-base-77c008a2`、`backup/gh-pages-stage9-pre-2`～`-pre-8`（`-pre-8`＝`a08eeff`，9.4c 部署前）。下一次部署前建 `backup/gh-pages-stage9-pre-9`（現在的 gh-pages 是 `c117914`）。
+- Render：最後已知是 `4895f1ad`（2026-12-05）。這個環境連不到 Render。**現在建議更新到 `14df252`**（伺服器含 9.1／9.2／9.3／9.4c；五個 integration 工作流程全部通過）。更新之前，多人模式沒有裝備、坐下、藥水、等級成長等伺服器功能。
 
-## 部署狀態（9.4b-2）
-- **已部署、已結案**：`66bce1c`。CI & Deploy run 51566669083 success；公開網址閘門 `PASS 5/5 組`；gh-pages `b03e81a` → `a08eeff`，和 `backup/gh-pages-stage9-pre-7` 比對只有 `preview-stage9` 與 `shared-assets/index.json` 的更新時間不同。實機未驗收。
-- CI：`integration/stage9-combat`（`0991b0e`）4 通過、1 不合格；`-combat2`（`646e30a`）4 通過、1 不合格；`-combat3`（`66bce1c`）五個全部通過。三次的第一次結果都在 QA_REPORT。
+## 部署狀態（9.4c 前端）
+- **預覽已更新**：`14df252`。CI & Deploy run 51669079246；gh-pages `a08eeff` → `c117914`（2026-12-25 06:23 台北），和 `backup/gh-pages-stage9-pre-8` 比對只有 `preview-stage9` 與 `shared-assets/index.json` 的更新時間不同。型別檢查（CI，有完整套件）、整包單元測試、建置、Stage 5.6／Stage 6 的 E2E 通過。
+- 公開網址閘門：__GATE_LONG__
+- 實機未驗收。公開的多人網址連的是舊的 Render 伺服器 → 9.4c 的多人功能在線上看不到（鐵匠不營業、沒有坐下鍵，和原本一樣）；單機沒有變。
+- CI：`integration/stage9-equipfe`（`3c35b37`）3 通過、2 不合格；`-equipfe2`（`dea27f6`）4 通過、1 不合格；`-equipfe3`（`14df252`）五個全部通過。三次的第一次結果都在 QA_REPORT。上一輪留下的 `-equipsrv`：4 通過、1 個工作卡在下載程式碼被取消（只重跑那個工作，通過）。
 
 ## 本輪做了什麼
-- 9.4b-2：`src/core/combatRules.ts`（命中 95%、暴擊 10% ×1.5、格擋 0%；詞條相加；上限 100／50／50%）接進單機普通攻擊、怪物攻擊、技能；畫面文字、背包選單顯示機率；模擬器與 GDD 更新。怪物數值沒有改。
-- 測試流程修正 3 件（都不是遊戲錯誤）：裝備 E2E 新步驟留下會反擊的怪物；合作打倒 M008 的經驗被死亡懲罰扣回；pages-c-migration 舊測試 B 被打倒。
-- 9.4c 伺服器端（計畫與進度：`PLAN_9_4c_EQUIP_SERVER.md`）：資料層、規則層（這兩段在 `66bce1c`，CI 通過）；指令分派、戰鬥套用裝備與詞條、掉落（預設關閉）、坐下的伺服器那一半（本機伺服器測試全部通過，**CI 待看**）。沒有功能旗標；前端還沒做。
+- 9.4c 前端：`src/economy/equipUi.ts`（畫面用的介面）、`src/economy/mpEquipment.ts`（多人那一層）；鐵匠鋪視窗與背包選單單機／多人共用；`WorldSession.equipActive`（多人看伺服器的 `equip` 旗標）、`localEquip`（只有單機才做的事）、`mpEquip`、`equipUi`；多人的裝備掉落物與撿取提示。
+- 坐下多人版：村莊沿用「坐下」鍵、戰鬥地圖新的「坐下」鍵（`Hud.addRestButton`、`.skill-rest`）；`MpWorld.setRest／resting`；其他玩家 `ANIM.Sit`（6）→ 名牌「（休息中）」＋坐姿（`mpRemoteAvatar.ts` 用同一個 `SitPose`）。
+- 伺服器：功能旗標 `equip`、`rest`；掉落預設開啟（`MP_EQUIP_DROPS=0` 關）；`Room` 的玩家狀態在坐下時送 `ANIM.Sit`。
+- 測試：`stage94c-mp-equipment`（單元 6）、`multiplayer/tests/equip-client.test.ts`（2）、三地圖多人 E2E 的 4b、6b。
+- 測試流程修正：三地圖 E2E 等鐵匠鋪視窗建立；pages-c-migration 舊測試的路線記錄與怪物重生等待條件（`tools/mp-old-e2e-knockdown-recover.mjs`）。
+- 9.5 設計草案（`PLAN_9_5_SKILLS_MP.md`）：用動作長度算過，打單一目標只有三連斬比普通攻擊強。
 
 ## 下一步
-1. **先看 `integration/stage9-equipsrv` 的 CI**（這一輪結束時推的；內容＝`auto/stage9` 當時的 HEAD）。重點：Multiplayer 工作流程的 `equip.test.ts`、`rest.test.ts`、`pg.test.ts`（裝備交易在 PostgreSQL 版的擋法只有 CI 能驗證）、`trade.test.ts`；其他四個工作流程應該不受影響（前端只多了 `NetClient.self.rest`、`MpFieldCombat` 的經驗統計）。不合格的保留第一次結果、找根因。**這個分支不要部署到預覽**（對單機沒有新東西；等前端做完一起）。
-2. 9.4c 前端：`MpWorld` 的裝備服務；鐵匠鋪與背包改成單機／多人共用介面；掉落物畫面與撿取；多人的坐下鍵（讀 `self.rest`）；其他玩家看到坐姿（要動玩家快照或固定資料——先看 `PlayerTuple` 的動畫代碼能不能加一個值而不影響舊前端）；功能旗標 `equip`、`rest`；掉落改預設開啟；三地圖多人 E2E 加一段。
-3. 追蹤：pages-c-migration 補上的那條路還沒有實際用到；合作打倒 M008 再觀察。
-4. TASK_QUEUE「9.4b 補測」。
-5. 等使用者：Render 更新、iPhone 實機、命中詞條三個數值效果相同要不要調整、已鑑定裝備能不能交易。
+1. __NEXT1__
+2. TASK_QUEUE 由上往下：9.4c 補測（多人的鑑定／出售、實際掉落與撿取、背包滿、遠距離模型的坐姿）；9.2x-3 冷卻還原 Chromium（把斷線的時機提前到送出施放的當下）；9.3x 多人藥水的瀏覽器 E2E；9.5 技能與 MP（先寫模擬器定消耗表）。強化 +1～+10 要先設計。
+3. 追蹤：pages-c-migration「洛恩巡邏差 0.52 m」（原因未定）；`server-resume` 工作下載程式碼卡住（1 次）；合作打倒 M008 再觀察（這一輪三次執行六組，5 組驗證到、1 組有人被打倒沒有驗證）。
+4. 等使用者：**Render 更新到 `14df252`**、iPhone 實機（單機各段＋Render 更新後的多人裝備與坐下）、命中詞條三個數值效果相同要不要調整、已鑑定裝備能不能交易、GDD「已定案」區塊的生命詞條文字要不要同步成新數值。
 
 ## 環境注意
 - **2026-12-24 發現：本機可以跑多人伺服器測試**。`/opt/npm-tools/node_modules/ws` 已經裝在機器上（不是新安裝）：`mkdir -p multiplayer/node_modules && ln -sfn /opt/npm-tools/node_modules/ws multiplayer/node_modules/ws`（`node_modules` 不進版控），然後 `cd multiplayer && node --test --test-concurrency=1 tests/equip.test.ts`。需要 `postgres` 套件的（`pg.test.ts`、`replaced-session.test.ts`）本機仍然不能跑。每個檔案 10～100 秒，一次跑太多會超過指令時間上限 → 分批。
@@ -45,5 +49,9 @@
 - 自己推的、已經被新 commit 取代的 integration 執行可以取消（本輪取消了 `integration/stage9-coopfix` 的 4 個）；不要動別人的。
 - 排程續跑：「星願物語 自主開發續跑」每日 02:17、14:17（台北）。
 - 本機有 esbuild（`/opt/npm-tools/node_modules/esbuild/bin/esbuild`）：不需要 Babylon 的模組（`WorldSession`、`WorldPanel`、`SmithWindow`、經濟／裝備規則）可以打包成一個檔案，用全域 Playwright 在本機 Chromium 開起來按（要用本機 http 伺服器＋`<meta charset="utf-8">`）。這不是遊戲畫面，只能檢查 DOM 視窗的操作與版面；有 3D 的部分還是只能靠 CI。
+- 2026-12-25：同一時間只跑一組 integration CI。這一輪第一組還沒跑完就推第二組，pages-c-migration 的舊測試在慢的機器上多出兩個取樣時機的不合格。要修測試又不想等的時候，先等正在跑的那一組的關鍵工作（mp-threemap 約 7～16 分鐘就有結果）再推。
+- 2026-12-25：`multiplayer/tests/crossmap.test.ts` 本機約 63 秒；`junkyard`、`reconnect-visibility` 加起來超過 280 秒，本機要用長一點的指令時間上限（最多 10 分鐘）分開跑。
+- 2026-12-25：鐵匠鋪視窗（`SmithWindow`）是村莊的 NPC 美術載入完才建立的；E2E 在重新整理村莊之後要先等 `__starwishWorld.equip().smith` 出現。多人模式的測試掛鉤 `smith("buy"…)`、`equipCmd(…)` 回傳 Promise（單機是立刻回傳）。
+- 2026-12-25：這一輪 CI & Deploy 比上次慢（推分支後 63 分鐘預覽才更新；上次 54 分鐘）。
 - 這個環境沒有 `add_repo` 工具；repo 已經掛在 `/home/claude/starwish-online`（一開始在 main），`git fetch origin auto/stage9` 後 checkout 即可。
 - 等 CI 的時候可以用 `sleep`（一次最多約 10 分鐘，要一個一個依序下，不要同時送出好幾個）分段等；這一輪 integration（約 70 分）＋部署（約 1 小時 50 分）都等到了，整輪約 5 小時 20 分。
