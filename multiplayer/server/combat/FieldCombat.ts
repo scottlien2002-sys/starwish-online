@@ -22,6 +22,8 @@ import { applyDeathPenalty, expToNext, gainExp, levelStats } from "../../../src/
 import { rollDrops } from "../../../src/pets/petSystem.ts";
 import { rollGold } from "../../../src/economy/economyConfig.ts";
 import { createRng, type Rng } from "../../../src/core/rng.ts";
+import { applyEquipment, type EquipBonus } from "../../../src/economy/equipment.ts";
+import { combatRates, type CombatRates } from "../../../src/core/combatRules.ts";
 import { FieldKnockback } from "../../../src/game/fieldKnockback.ts";
 import type { FieldTerrainQuery } from "../../../src/game/fieldTerrainQuery.ts";
 import { skillById, type HitSpec, type SkillDef } from "../../../src/combat-vfx/core/skills.ts";
@@ -52,19 +54,33 @@ function castReachKind(def: { jumps?: boolean; events: readonly { kind: string }
 import type { MonMeta } from "../../shared/protocol.ts";
 import { BASIC_ATTACK_TARGET_TYPE, MP_TEST, SUPPORT_SKILLS_TEST, needsEnemy, supportBase, targetingOf, type SkillTargeting, type SupportSkillTest, type TargetError, type TargetRef } from "./targeting.ts";
 
+/**
+ * Stage 9.4c：身上的裝備改變（登入、穿、脫、鑑定）→ 更新加成與生命上限。
+ * 目前生命依新舊上限的比例調整（和單機相同：穿上生命裝備不會憑空回血、脫下不會超過上限）；倒地中維持 0。
+ */
+export function applyEquipBonus(cs: { level: number; hp: number; maxHp: number; statsDirty: boolean; equip?: EquipBonus | null }, bonus: EquipBonus | null): void {
+  const prevMax = Math.max(1, cs.maxHp);
+  cs.equip = bonus;
+  cs.maxHp = levelStats(cs.level).maxHp + Math.round(bonus?.maxHp ?? 0);
+  if (cs.hp > 0 && cs.maxHp !== prevMax) cs.hp = Math.max(1, Math.min(cs.maxHp, Math.round((cs.hp * cs.maxHp) / prevMax)));
+  else cs.hp = Math.min(cs.hp, cs.maxHp);
+  cs.statsDirty = true;
+}
+
 /** 玩家基礎能力值（Claude A 測試設定；寵物加成在 Stage 8.4 移到伺服器前一律不採用客戶端數值） */
 export const SERVER_BASE_STATS = FIELD_TEST.baseStats;
 
 /** Stage 9.1：依等級設定生命、魔力上限；refill＝回滿（升級、重新登入），否則只把目前值限制在新上限內 */
-export function applyLevelStats(cs: { level: number; hp: number; maxHp: number; mp: number; maxMp: number; statsDirty: boolean }, refill: boolean): void {
+export function applyLevelStats(cs: { level: number; hp: number; maxHp: number; mp: number; maxMp: number; statsDirty: boolean; equip?: EquipBonus | null }, refill: boolean): void {
   const s = levelStats(cs.level);
-  cs.maxHp = s.maxHp;
+  // Stage 9.4c：生命上限＝等級基礎＋身上裝備（和單機 applyEquipment 相同：相加）
+  cs.maxHp = s.maxHp + Math.round(cs.equip?.maxHp ?? 0);
   cs.maxMp = s.maxMp;
   if (refill) {
-    cs.hp = s.maxHp;
+    cs.hp = cs.maxHp;
     cs.mp = s.maxMp;
   } else {
-    cs.hp = Math.min(cs.hp, s.maxHp);
+    cs.hp = Math.min(cs.hp, cs.maxHp);
     cs.mp = Math.min(cs.mp, s.maxMp);
   }
   cs.statsDirty = true;
@@ -314,9 +330,16 @@ export class FieldCombat {
   /** 玩家的戰鬥數值（伺服器端；攻速上限 160） */
   tuning(p: ServerPlayer): ReturnType<typeof combatTuningFromStats> & { attackSpeed: number } {
     // Stage 9.1：等級成長（生命、攻擊、防禦）由伺服器依角色等級計算
-    const b = baseStatsForLevel(p.cs.level);
-    const s = { ...b, attackSpeed: clampAttackSpeed(b.attackSpeed) };
+    // Stage 9.4c：再加上身上的裝備（基礎能力與攻擊 %／防禦 %／生命／攻速詞條；和單機同一個 applyEquipment）
+    const b0 = baseStatsForLevel(p.cs.level);
+    const b = p.cs.equip ? applyEquipment(b0, p.cs.equip) : b0;
+    const s = { attack: b.attack, defense: b.defense, maxHp: b.maxHp, attackSpeed: clampAttackSpeed(b.attackSpeed) };
     return { ...combatTuningFromStats(s), attackSpeed: s.attackSpeed };
+  }
+
+  /** Stage 9.4b-2／9.4c：命中、暴擊、格擋機率＝戰鬥規則的基礎值（和 COMBAT_TEST_RULES 相同）＋裝備詞條；沒有裝備＝原本的固定值 */
+  rates(p: ServerPlayer): CombatRates {
+    return combatRates(p.cs.equip);
   }
 
   private reject(reason: string): { ok: false; err: string; why?: string } {
@@ -798,8 +821,9 @@ export class FieldCombat {
         this.emit({ k: "hit", c: h.castId, h: h.hitId, p: p.pid, t: m.nid, d: 0, cr: 0, ms: 1, mr: 3, hp: m.ctl.instance.currentHp, kl: 0 });
         continue;
       }
-      const miss = !h.spec?.forceCrit && this.rng.next() > R.hitRate;
-      const crit = !miss && (!!h.spec?.forceCrit || this.rng.next() < R.critRate);
+      const rates = this.rates(p);
+      const miss = !h.spec?.forceCrit && this.rng.next() > rates.hit;
+      const crit = !miss && (!!h.spec?.forceCrit || this.rng.next() < rates.crit);
       const mult = h.spec?.mult ?? 1;
       // Stage 8.7：屬性判定（預設規則倍率 1.0＝不改變傷害；玩家目前沒有屬性）
       const er = this.elements.resolve(p.cs.element ?? "none", m.element);
@@ -1089,7 +1113,7 @@ export class FieldCombat {
       this.noteReach("monster", rc.why);
       return;
     }
-    const blocked = this.rng.next() < R.playerBlockRate;
+    const blocked = this.rng.next() < this.rates(p).block;
     this.damagePlayer(m, p, inst.definition.attack, blocked, nowS);
   }
 
@@ -1171,7 +1195,7 @@ export class FieldCombat {
           continue;
         }
         pids.push(p.pid);
-        const blocked = c.def.blockable && this.rng.next() < R.playerBlockRate;
+        const blocked = c.def.blockable && this.rng.next() < this.rates(p).block;
         this.damagePlayer(m, p, c.def.damage, blocked, nowS, { bc: c.b, hi: i });
         this.addThreat(m, p.pid, 1);
       }

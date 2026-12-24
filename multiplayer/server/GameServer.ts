@@ -20,7 +20,7 @@ import { EQUIP_SLOTS } from "../../src/core/gameSave.ts";
 import { elementRulesOf } from "./combat/elements.ts";
 import { buildInfo } from "./build.ts";
 import { loadOfficialJunkyard, B_JUNKYARD_HASHES, type OfficialJunkyard } from "./junkyard/officialMap.ts";
-import { FieldCombat, applyLevelStats } from "./combat/FieldCombat.ts";
+import { FieldCombat, applyEquipBonus, applyLevelStats } from "./combat/FieldCombat.ts";
 import { MAX_LEVEL, sanitizeProgress } from "../../src/core/progression.ts";
 import { AuthService } from "./auth/AuthService.ts";
 import { COMBAT_TEST_RULES, STARTER_KIT_TEST, TRADE_TEST, WEAPON_ITEMS_TEST } from "./combat/rules.ts";
@@ -574,6 +574,8 @@ export class GameServer {
     if (c.ws.readyState !== 1) return;
     const lockEpoch = await this.store.acquireLock(rec.id);
     if (!this.live.has(rec.id)) rec = await this.ensureStarterKit(rec, lockEpoch);
+    // Stage 9.4c：新進場的角色先算好身上裝備的加成（還在線上的角色沿用原本的；穿、脫、鑑定時會更新）
+    const equipBonus0 = this.live.has(rec.id) ? null : await this.equipSvc.refresh(rec.id);
     if (c.ws.readyState !== 1) return;
     let live = this.live.get(rec.id);
     if (live) {
@@ -621,6 +623,8 @@ export class GameServer {
       player.cs.gold = rec.gold;
       // Stage 9.1：等級上限 20；生命、魔力上限依等級（重新登入回滿，之後 applyAfterGrace 可能還原離線當下的值）
       { const sp9 = sanitizeProgress(rec.level, rec.exp); player.cs.level = sp9.level; player.cs.exp = sp9.exp; }
+      // Stage 9.4c：身上的裝備（伺服器從資料庫算；applyLevelStats 會把裝備的生命加進上限）
+      player.cs.equip = equipBonus0;
       applyLevelStats(player.cs, true);
       const room = this.pickRoom(map);
       if (memo) this.applyAfterGrace(player, room, memo);
@@ -1085,6 +1089,8 @@ export class GameServer {
       const sv = this.equipSvc;
       if ((k === "eqwear" || k === "eqoff") && p.cs.busyUntil > live.room.clock) return { ok: false, err: "busy" };
       const r = k === "eqshop" ? await sv.catalog(p) : k === "eqbuy" ? await sv.buy(p, live.room.map, id, o) : k === "eqappr" ? await sv.appraise(p, live.room.map, id, o) : k === "eqsell" ? await sv.sell(p, live.room.map, id, o) : k === "eqwear" ? await sv.wear(p, o) : await sv.takeOff(p, o);
+      // 穿、脫、鑑定之後：更新戰鬥用的加成與生命上限
+      if (r.ok && (k === "eqwear" || k === "eqoff" || k === "eqappr")) applyEquipBonus(p.cs, sv.cachedBonus(p.characterId));
       if (r.ok && k !== "eqshop") await this.sendInventory(p);
       return r;
     }

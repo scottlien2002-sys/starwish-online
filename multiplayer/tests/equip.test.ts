@@ -2,13 +2,17 @@
  * Stage 9.4c 裝備指令（真正的伺服器＋NetClient 機器人；規則層的細部案例在 tests/unit/stage94c-equip-service.test.ts）。
  * 重點：指令真的接上（eqshop／eqbuy／eqappr／eqsell／eqwear／eqoff）、背包訊息帶裝備與詞條、重送只成交一次、
  * 戰鬥地圖不能買、舊的 equip 指令不能繞過等級檢查、裝備不能交易。
- * ⚠ 這一段**還沒有**把裝備能力套進戰鬥，也還沒有功能旗標（build.features 沒有 equip）。價格、鑑定費用與機率是製作端設計的測試設定。
+ * 第 3 段：戰鬥套用裝備（每下傷害、受傷倍率、生命上限、命中／暴擊／格擋詞條）。
+ * ⚠ 還沒有功能旗標（build.features 沒有 equip）：掉落與前端還沒做。價格、鑑定費用與機率是製作端設計的測試設定。
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Bot, sleep, startServer } from "./helpers.ts";
 import type { GameServer } from "../server/GameServer.ts";
 import { EQUIP_SHOP_RULES } from "../server/equip.ts";
+import type { CombatEvent } from "../shared/protocol.ts";
+import { baseStatsForLevel, combatTuningFromStats } from "../../src/game/fieldRules.ts";
+import { COMBAT_TEST_RULES } from "../server/combat/rules.ts";
 
 const sp = (srv: GameServer, b: Bot) => srv.playerOf(b.c.characterId)!;
 const equips = (b: Bot) => (b.c.inventory?.items ?? []).filter((i) => i.eq === 1);
@@ -28,7 +32,7 @@ test("Stage 9.4c：鐵匠鋪買裝備 → 伺服器扣金幣、背包多一件�
   try {
     await a.online();
     await a.until(() => (a.c.inventory?.items.length ?? 0) >= 2, 5000, "starter kit");
-    assert.equal(srv.build.features.includes("equip"), false, "戰鬥與前端還沒接：不發 equip 旗標");
+    assert.equal(srv.build.features.includes("equip"), false, "掉落與前端還沒接：不發 equip 旗標");
     await seedGold(srv, a, 400, "eqtest-seed-0001");
     await a.until(() => a.c.inventory!.gold === 500, 3000, "500 gold");
     const cat = await a.c.request("eqshop");
@@ -150,6 +154,89 @@ test("Stage 9.4c：戰鬥地圖不能買、鑑定、賣（可以穿脫）；裝�
   } finally {
     a.stop();
     b.stop();
+    await srv.stop();
+  }
+});
+
+test("Stage 9.4c：戰鬥套用裝備——每下傷害、受傷倍率、生命上限、命中／暴擊／格擋；脫下還原；重新登入還在；沒有裝備時和原本相同", async () => {
+  const srv = await startServer({ graceMs: 300 });
+  const ev: CombatEvent[] = [];
+  const a = new Bot(srv, { name: "裝備戰鬥", devMap: "starsprout", onCombat: (e: CombatEvent) => ev.push(e) } as never);
+  try {
+    await a.online();
+    await a.until(() => (a.c.inventory?.items.length ?? 0) >= 2, 5000, "starter kit");
+    const cid = a.c.characterId;
+    const p = sp(srv, a);
+    const cb = srv.roomOf(cid)!.combat!;
+    p.cs.level = 5;
+    const base = combatTuningFromStats(baseStatsForLevel(5));
+    // 沒有裝備：和原本的固定規則完全相同
+    assert.deepEqual(cb.rates(p), { hit: COMBAT_TEST_RULES.hitRate, crit: COMBAT_TEST_RULES.critRate, block: COMBAT_TEST_RULES.playerBlockRate });
+    assert.deepEqual([cb.tuning(p).attackDamage, cb.tuning(p).maxHp, cb.tuning(p).damageTakenMul], [base.attackDamage, base.maxHp, base.damageTakenMul]);
+    // 由資料層放三件並寫好詞條（等同在村莊買好、鑑定好）：劍＝暴擊 +20、上衣＝生命 +100、鞋子＝格擋 +8
+    const give = async (def: string, affix: { stat: string; value: number }, n: number): Promise<string> => {
+      const g = await srv.store.grantEquip(cid, `eqcombat-grant-${n}`, def, 40, "test");
+      assert.ok(g.ok && g.item);
+      assert.equal((await srv.store.appraiseEquip(cid, `eqcombat-appr-${n}`, g.item!.uid, 1, 0, affix)).ok, true);
+      return g.item!.uid;
+    };
+    const sword = await give("t1_weapon_sword", { stat: "critRate", value: 20 }, 1);
+    const clothes = await give("t1_clothes", { stat: "maxHp", value: 100 }, 2);
+    const shoes = await give("t1_shoes", { stat: "blockRate", value: 8 }, 3);
+    await a.c.request("inv");
+    p.cs.hp = 90; // 生命 180 的一半
+    p.cs.maxHp = 180;
+    for (const u of [sword, clothes, shoes]) assert.equal((await a.c.request("eqwear", { u })).ok, true);
+    const t = cb.tuning(p);
+    const st = baseStatsForLevel(5);
+    assert.equal(t.attackDamage, Math.max(1, Math.round((20 * (st.attack + 12)) / 100)), "每下傷害含武器的攻擊 +12");
+    assert.ok(Math.abs(t.damageTakenMul - 50 / (st.defense + 4 + 2)) < 1e-9, "受傷倍率含上衣 +4、鞋子 +2 防禦");
+    assert.deepEqual([p.cs.maxHp, t.maxHp], [280, 280], "生命上限 180 ＋ 100");
+    assert.equal(p.cs.hp, 140, "目前生命依比例調整（90／180 → 140／280），不會憑空回滿");
+    const r = cb.rates(p);
+    assert.ok(Math.abs(r.crit - 0.3) < 1e-9 && Math.abs(r.block - 0.08) < 1e-9 && r.hit === 0.95, JSON.stringify(r));
+    await a.until(() => a.c.self?.maxHp === 280 && a.c.self?.hp === 140, 3000, "client sees maxHp 280 / hp 140");
+    // 實際打一下：傷害是伺服器算的（一般命中、暴擊 ×1.5 或未命中）
+    const m = cb.monsters.find((x) => x.ctl.instance.definition.monsterId === "crown_hammer_rabbit")!;
+    const q = m.ctl.instance.currentPosition;
+    p.state.x = Math.round((q.x + 1.0 + (m.ctl.instance.definition.bodyRadius ?? 0)) * 100) / 100;
+    p.state.z = Math.round(q.z * 100) / 100;
+    assert.equal((await a.c.request("atk", { t: m.nid })).ok, true);
+    await a.until(() => ev.some((e) => e.k === "hit" && e.t === m.nid), 3000, "hit event");
+    const hit = ev.find((e): e is Extract<CombatEvent, { k: "hit" }> => e.k === "hit" && e.t === m.nid)!;
+    const expect = hit.ms ? 0 : hit.cr ? Math.max(1, Math.round(t.attackDamage * 1.5)) : t.attackDamage;
+    assert.equal(hit.d, expect, `傷害 ${hit.d}（未命中 ${hit.ms}、暴擊 ${hit.cr}）`);
+    // 脫下上衣：生命上限回到 180，目前生命依比例
+    // 出手中不能穿脫（busy）；等這一下打完，並離開怪物（不要在比對生命時被打）
+    p.state.x += 40;
+    await sleep(900);
+    const clock = srv.roomOf(cid)!.clock;
+    p.cs.busyUntil = clock + 30; // 固定成「出手中」（不靠時間差）
+    const busy = await a.c.request("eqoff", { s: "clothes" });
+    assert.deepEqual([busy.ok, busy.err], [false, "busy"], "出手中不能脫");
+    p.cs.busyUntil = 0;
+    const hpBefore = p.cs.hp;
+    const off = await a.c.request("eqoff", { s: "clothes" });
+    assert.deepEqual([off.ok, off.err], [true, undefined]);
+    assert.deepEqual([p.cs.maxHp, p.cs.hp], [180, Math.max(1, Math.round((hpBefore * 180) / 280))]);
+    // 重新登入：裝備與加成還在（從資料庫算）
+    const token = a.c.token!;
+    a.stop();
+    // 等保留時間過去（角色離開房間）→ 之後是全新進場，加成從資料庫重新算
+    const tGone = Date.now();
+    while (srv.playerOf(cid) && Date.now() - tGone < 5000) await sleep(50);
+    assert.equal(srv.playerOf(cid), undefined, "保留時間過後角色已離開");
+    const b = new Bot(srv, { name: "裝備戰鬥", devMap: "starsprout", resumeToken: token } as never);
+    try {
+      await b.online();
+      const p2 = sp(srv, b);
+      assert.equal(b.c.characterId, cid);
+      assert.deepEqual([p2.cs.equip?.attack, p2.cs.equip?.critRate, p2.cs.equip?.blockRate, p2.cs.equip?.maxHp], [12, 20, 8, 0]);
+    } finally {
+      b.stop();
+    }
+  } finally {
+    a.stop();
     await srv.stop();
   }
 });

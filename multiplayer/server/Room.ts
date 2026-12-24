@@ -59,6 +59,8 @@ export interface PlayerCombatState {
   readonly buffs: Map<string, { until: number; damageTakenMul: number; from: number }>;
   /** Stage 8.7：攻擊／防禦屬性（目前玩家沒有屬性；只有自動測試會設定，客戶端不能送） */
   element?: import("./combat/elements.ts").ElementId;
+  /** Stage 9.4c：身上裝備的加成（伺服器從資料庫算出來，登入與穿、脫、鑑定時更新；沒有＝沒有裝備）。客戶端不能送 */
+  equip?: import("../../src/economy/equipment.ts").EquipBonus | null;
 }
 
 /**
