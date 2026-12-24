@@ -1,10 +1,11 @@
 /**
- * Stage 9.4b 鐵匠鋪視窗（鐵匠師傅・巴爾克）：購買裝備、鑑定、出售。單機版；資料與規則都在 LocalEquipment（這裡只有畫面）。
+ * Stage 9.4b 鐵匠鋪視窗（鐵匠師傅・巴爾克）：購買裝備、鑑定、出售。這裡只有畫面；資料與規則在 EquipUi——
+ * 單機＝LocalEquipment（存檔，立刻有結果）、多人＝MpEquipment（Stage 9.4c：伺服器，等回覆的期間按鈕先停用）。
  * iPhone 直向可操作：寬度 min(94vw, 460px)、內容可捲動、按鈕至少 44 px、右上角關閉。
  * 每次送出帶唯一 requestId（重複點擊不會重複扣款或重複入帳）。
  * 強化（+1～+10）尚未設計，這裡不提供。
  */
-import type { LocalEquipment } from "../../economy/localEquipment.ts";
+import { settle, type EquipUi, type MaybePromise } from "../../economy/equipUi.ts";
 
 export type SmithTab = "buy" | "appraise" | "sell";
 
@@ -37,11 +38,13 @@ export class SmithWindow {
   /** 最近一次操作的結果（測試用） */
   lastResult: Record<string, unknown> | null = null;
 
-  private readonly eq: LocalEquipment;
+  private readonly eq: EquipUi;
   private readonly gold: () => number;
   private readonly onClose: () => void;
+  /** 多人：正在等伺服器回覆的操作數（> 0 時按鈕停用，避免同一件按兩次） */
+  private pending = 0;
 
-  constructor(eq: LocalEquipment, gold: () => number, onClose: () => void) {
+  constructor(eq: EquipUi, gold: () => number, onClose: () => void) {
     this.eq = eq;
     this.gold = gold;
     this.onClose = onClose;
@@ -96,29 +99,47 @@ export class SmithWindow {
     return `smith:${kind}:${Date.now().toString(36)}:${++this.seq}`;
   }
 
-  buy(def: string, requestId = this.rid("buy")): boolean {
-    const r = this.eq.buy(def, requestId);
-    this.lastResult = { action: "buy", def, ...r };
-    this.msg = r.ok ? `買了${this.eq.cfg.defs.find((d) => d.id === def)?.name ?? ""}（未鑑定），花了 ${r.cost} 金幣` : r.message;
+  /** 單機立刻有結果（回傳 boolean，和原本一樣）；多人要等伺服器（回傳 Promise，等待期間按鈕停用） */
+  private run<T extends { ok: boolean }>(v: MaybePromise<T>, done: (r: T) => void): MaybePromise<boolean> {
+    if (!(v instanceof Promise)) {
+      done(v);
+      this.render();
+      return v.ok;
+    }
+    this.pending++;
+    this.msg = "處理中…";
     this.render();
-    return r.ok;
+    return settle(
+      v.catch((): T => ({ ok: false, fail: "error", message: "操作失敗，請再試一次。" }) as unknown as T),
+      (r) => {
+        this.pending--;
+        done(r);
+        this.render();
+        return r.ok;
+      },
+    );
   }
 
-  appraise(uid: string, requestId = this.rid("appraise")): boolean {
-    const r = this.eq.appraise(uid, requestId);
-    const it = [...this.eq.bag(), ...this.eq.worn().flatMap((w) => (w.item ? [w.item] : []))].find((x) => x.uid === uid);
-    this.lastResult = { action: "appraise", uid, ...r };
-    this.msg = r.ok ? `鑑定結果：${it?.text ?? ""}（永久固定）${it?.affixPending ? "｜這個詞條戰鬥尚未生效" : ""}` : r.message;
-    this.render();
-    return r.ok;
+  buy(def: string, requestId = this.rid("buy")): MaybePromise<boolean> {
+    return this.run(this.eq.buy(def, requestId), (r) => {
+      this.lastResult = { action: "buy", def, ...r };
+      this.msg = r.ok ? `買了${this.eq.cfg.defs.find((d) => d.id === def)?.name ?? ""}（未鑑定），花了 ${r.cost} 金幣` : r.message;
+    });
   }
 
-  sell(uid: string, requestId = this.rid("sell")): boolean {
-    const r = this.eq.sell(uid, requestId);
-    this.lastResult = { action: "sell", uid, ...r };
-    this.msg = r.ok ? `賣出，得到 ${r.paid} 金幣` : r.message;
-    this.render();
-    return r.ok;
+  appraise(uid: string, requestId = this.rid("appraise")): MaybePromise<boolean> {
+    return this.run(this.eq.appraise(uid, requestId), (r) => {
+      const it = [...this.eq.bag(), ...this.eq.worn().flatMap((w) => (w.item ? [w.item] : []))].find((x) => x.uid === uid);
+      this.lastResult = { action: "appraise", uid, ...r };
+      this.msg = r.ok ? `鑑定結果：${r.text ?? it?.text ?? ""}（永久固定）${it?.affixPending ? "｜這個詞條戰鬥尚未生效" : ""}` : r.message;
+    });
+  }
+
+  sell(uid: string, requestId = this.rid("sell")): MaybePromise<boolean> {
+    return this.run(this.eq.sell(uid, requestId), (r) => {
+      this.lastResult = { action: "sell", uid, ...r };
+      this.msg = r.ok ? `賣出，得到 ${r.paid} 金幣` : r.message;
+    });
   }
 
   private item(parent: HTMLElement, html: string, label: string, enabled: boolean, act: string, fn: () => void): void {
@@ -128,7 +149,7 @@ export class SmithWindow {
     const b = document.createElement("button");
     b.type = "button";
     b.textContent = label;
-    b.disabled = !enabled;
+    b.disabled = !enabled || this.pending > 0;
     b.dataset.a = act;
     b.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -153,7 +174,7 @@ export class SmithWindow {
       this.body.appendChild(d);
     };
     if (this.tab === "buy") {
-      note(`<small>買到的裝備都是未鑑定；等級不夠可以先買、到等級才能穿。${eq.cfg.mode === "test" ? "價格是測試設定。" : ""}</small>`);
+      note(`<small>買到的裝備都是未鑑定；等級不夠可以先買、到等級才能穿。${eq.cfg.mode === "test" ? "價格是測試設定。" : ""}${eq.remote ? "多人模式：裝備與金幣都在伺服器。" : ""}</small>`);
       let lv = 0;
       for (const o of eq.offers()) {
         if (o.level !== lv) {
@@ -163,7 +184,7 @@ export class SmithWindow {
         this.item(this.body, `${o.text}<br><small>${o.price === null ? "價格尚未定案" : `${o.price} 金幣`}</small>`, "購買", o.price !== null && gold >= o.price && !eq.bagFull, `buy:${o.def}`, () => this.buy(o.def));
       }
     } else if (this.tab === "appraise") {
-      note("<small>每件裝備只能鑑定一次，得到一條詞條，永久固定。穿在身上的也可以鑑定。命中、暴擊、格擋詞條在單機的戰鬥中有效（基礎命中 95%、暴擊 10%、格擋 0%，詞條直接相加）。</small>");
+      note("<small>每件裝備只能鑑定一次，得到一條詞條，永久固定。穿在身上的也可以鑑定。命中、暴擊、格擋詞條在戰鬥中有效（基礎命中 95%、暴擊 10%、格擋 0%，詞條直接相加）。</small>");
       const list = [...eq.worn().flatMap((w) => (w.item ? [w.item] : [])), ...eq.bag()].filter((x) => !x.appraised);
       if (!list.length) note("沒有還沒鑑定的裝備。");
       for (const it of list) this.item(this.body, `${it.text}${it.worn ? "　<small>穿著中</small>" : ""}<br><small>${it.appraiseCost === null ? "鑑定費用尚未定案" : `鑑定費 ${it.appraiseCost} 金幣`}</small>`, "鑑定", it.appraiseCost !== null && gold >= it.appraiseCost, `appraise:${it.uid}`, () => this.appraise(it.uid));
@@ -179,6 +200,6 @@ export class SmithWindow {
   /** 測試用：目前畫面摘要 */
   state(): Record<string, unknown> {
     const x = this.root.querySelector<HTMLButtonElement>(".sw-x")!.getBoundingClientRect();
-    return { open: this.isOpen, tab: this.where, msg: this.msg, last: this.lastResult, buttons: [...this.body.querySelectorAll<HTMLButtonElement>("button")].map((b) => ({ a: b.dataset.a, disabled: b.disabled })), closeBtn: { w: x.width, h: x.height, inView: x.left >= 0 && x.top >= 0 && x.right <= window.innerWidth && x.bottom <= window.innerHeight }, hScroll: document.documentElement.scrollWidth - window.innerWidth };
+    return { open: this.isOpen, tab: this.where, msg: this.msg, last: this.lastResult, pending: this.pending, remote: this.eq.remote, buttons: [...this.body.querySelectorAll<HTMLButtonElement>("button")].map((b) => ({ a: b.dataset.a, disabled: b.disabled })), closeBtn: { w: x.width, h: x.height, inView: x.left >= 0 && x.top >= 0 && x.right <= window.innerWidth && x.bottom <= window.innerHeight }, hScroll: document.documentElement.scrollWidth - window.innerWidth };
   }
 }

@@ -21,8 +21,10 @@ import { parseConsumableBag, pickQuickPotion, totalPotions, useLocal, type Consu
 import equipmentJson from "../config/equipment.json";
 import affixJson from "../config/affixes.json";
 import type { AffixConfig } from "../config/validate.ts";
-import { parseEquipState, resolveEquipment, type RawEquipmentConfig } from "../economy/equipment.ts";
+import { applyEquipment, parseEquipState, resolveEquipment, type RawEquipmentConfig } from "../economy/equipment.ts";
 import { LocalEquipment } from "../economy/localEquipment.ts";
+import { MpEquipment } from "../economy/mpEquipment.ts";
+import type { EquipUi } from "../economy/equipUi.ts";
 import { baseStatsForLevel } from "./fieldRules.ts";
 import type { CharacterStats } from "../pets/petSystem.ts";
 
@@ -57,7 +59,7 @@ export class WorldSession {
   /** 商會服務：有正式伺服器網址（&guildApi=）時用正式 API；否則用接在角色存檔上的本機服務（標示「不是真正的多人交易」） */
   readonly guild: GuildMarketService;
   readonly rng: Rng;
-  /** Stage 9.4b：裝備（單機；多人模式不套用，見 statsBeforePets／equipActive） */
+  /** Stage 9.4b：單機的裝備（存檔）。多人模式用 mpEquip（伺服器）；畫面一律走 equipUi */
   readonly equip: LocalEquipment;
   readonly isNew: boolean;
   private readonly storage: Storage | null;
@@ -155,15 +157,45 @@ export class WorldSession {
     this.saveTimer = window.setTimeout(() => this.persist(), 400);
   }
 
-  /** Stage 9.4b：裝備有沒有作用（單機才有；多人模式的裝備要等伺服器權威 9.4c） */
-  get equipActive(): boolean {
+  /** Stage 9.4b：單機的裝備（存檔、本機掉落、本機戰鬥的命中／暴擊／格擋）。多人模式一律不用這一份 */
+  get localEquip(): boolean {
     return !this.mp;
   }
 
-  /** 寵物加成之前的角色能力：等級基礎＋身上的裝備（多人模式只有等級基礎，和伺服器一致） */
+  /** Stage 9.4c：多人模式的裝備（資料在伺服器）。第一次用到時建立 */
+  private mpEquipment: MpEquipment | null = null;
+  get mpEquip(): MpEquipment | null {
+    const mp = this.mp;
+    if (!mp) return null;
+    this.mpEquipment ??= new MpEquipment(this.equip.cfg, {
+      get supported() {
+        return mp.equipSupported;
+      },
+      inventory: () => mp.client.inventory,
+      level: () => mp.client.self?.level ?? 1,
+      weapon: () => mp.client.appearance.weapon,
+      request: (kind, payload, requestId) => mp.client.request(kind, payload, requestId),
+    });
+    return this.mpEquipment;
+  }
+
+  /** 裝備有沒有作用：單機一定有；多人模式要伺服器有 "equip" 功能（舊的伺服器沒有 → 鐵匠不營業、背包選單顯示尚未開放） */
+  get equipActive(): boolean {
+    return !this.mp || this.mp.equipSupported;
+  }
+
+  /** 鐵匠鋪視窗與背包選單用的裝備介面（單機＝存檔；多人＝伺服器） */
+  get equipUi(): EquipUi {
+    return this.mpEquip ?? this.equip;
+  }
+
+  /** 寵物加成之前的角色能力：等級基礎＋身上的裝備（多人模式用伺服器的等級與伺服器背包裡的裝備，和伺服器的算法相同；伺服器沒有裝備功能時只有等級基礎） */
   statsBeforePets(): CharacterStats {
-    const base = baseStatsForLevel(this.save.character.level);
-    return this.equipActive ? this.equip.apply(base) : base;
+    const mq = this.mpEquip;
+    if (!mq) return this.equip.apply(baseStatsForLevel(this.save.character.level));
+    if (!this.equipActive) return baseStatsForLevel(this.save.character.level);
+    const s = applyEquipment(baseStatsForLevel(this.mp?.client.self?.level ?? this.save.character.level), mq.bonus());
+    return { attack: s.attack, attackSpeed: s.attackSpeed, defense: s.defense, maxHp: s.maxHp };
   }
 
   /** 等級與經驗（升級表為測試設定） */

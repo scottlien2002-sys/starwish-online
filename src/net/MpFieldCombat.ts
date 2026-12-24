@@ -58,6 +58,8 @@ export interface FieldHost {
   faceYaw?(yaw: number): void;
   /** Stage 8.7：Boss 施放被伺服器取消（bcancel） */
   bossCancel?(bc: number): void;
+  /** Stage 9.4c：裝備掉落物的名稱（裝備 id → 名稱；不認得 → null） */
+  equipName?(defId: string): string | null;
 }
 
 const ITEM_LABEL: Record<string, string> = { seed: "種子", egg: "孵化蛋", birdEgg: "鳥蛋", monsterMaterial: "怪物材料", shopFeed: "商店飼料", gold: "金幣" };
@@ -87,6 +89,11 @@ interface LootView {
   mesh: Mesh;
   born: number;
   requested: number;
+  /** Stage 9.4c：裝備（撿到、背包滿了要提示） */
+  eq: boolean;
+  defId: string;
+  /** 已經提示過「裝備背包已滿」（同一件只提示一次） */
+  fullTold: boolean;
 }
 
 /**
@@ -118,7 +125,7 @@ export class MpFieldCombat {
   readonly audio: CombatAudio | null;
   private readonly ownsFx: boolean;
   /** 統計（測試介面） */
-  readonly stats = { attacksSent: 0, attacksOk: 0, attacksRejected: 0, skillsSent: 0, skillsOk: 0, hitsShown: 0, castsShown: 0, remoteCastsShown: 0, picksSent: 0, picksOk: 0, picksRejected: 0, monsterHitsTaken: 0, damageDealt: 0, lastReject: "", displacementsShown: 0, duplicateEventsIgnored: 0, castsCancelled: 0, ownNumbers: 0, duplicateDeathsIgnored: 0, duplicateExpIgnored: 0, cdFromServer: 0, cdMissing: 0, serverYawUsed: 0, expEvents: 0, expTotal: 0 };
+  readonly stats = { attacksSent: 0, attacksOk: 0, attacksRejected: 0, skillsSent: 0, skillsOk: 0, hitsShown: 0, castsShown: 0, remoteCastsShown: 0, picksSent: 0, picksOk: 0, picksRejected: 0, monsterHitsTaken: 0, damageDealt: 0, lastReject: "", displacementsShown: 0, duplicateEventsIgnored: 0, castsCancelled: 0, ownNumbers: 0, duplicateDeathsIgnored: 0, duplicateExpIgnored: 0, cdFromServer: 0, cdMissing: 0, serverYawUsed: 0, expEvents: 0, expTotal: 0, equipLootSeen: 0, equipPicked: 0 };
   /** 死亡／經驗去重（m＋l、sm＋sl；只保留最近 256 筆） */
   private readonly onceKeys = new Set<string>();
   private onceKey(k: string): boolean {
@@ -163,6 +170,8 @@ export class MpFieldCombat {
   private readonly dedupe = new CombatEventDedupe();
   private dedupeWelcome = 0;
   private readonly pendingCmd = new Map<string, "atk" | "sk" | "pick">();
+  /** 撿取指令 → 掉落物 uid（裝備撿到／背包滿了的提示用） */
+  private readonly pendingPick = new Map<string, string>();
   private readonly gender: "male" | "female";
 
   constructor(client: NetClient, host: FieldHost, gender: "male" | "female") {
@@ -411,7 +420,23 @@ export class MpFieldCombat {
     else if (k === "sk") {
       if (ok) this.stats.skillsOk++;
       else this.host.toast(TARGET_ERROR_TEXT[err ?? ""] ?? (err === "skill_cooldown" ? "技能冷卻中" : err === "wrong_weapon" ? "目前的武器不能使用這個技能" : `技能無法使用（${err}）`), 900);
-    } else if (k === "pick") ok ? this.stats.picksOk++ : this.stats.picksRejected++;
+    } else if (k === "pick") {
+      ok ? this.stats.picksOk++ : this.stats.picksRejected++;
+      // Stage 9.4c：裝備——撿到時提示名稱；裝備背包滿了留在地上（同一件只提示一次，之後 6 秒再試一次）
+      const uid = this.pendingPick.get(id);
+      this.pendingPick.delete(id);
+      const v = uid ? this.lootViews.get(uid) : undefined;
+      if (v?.eq && ok) {
+        this.stats.equipPicked++;
+        this.host.toast(`撿到 ${this.lootLabel(v.defId)}（未鑑定）`, 1400);
+      } else if (v?.eq && err === "bag_full") {
+        v.requested = this.time + 4;
+        if (!v.fullTold) {
+          v.fullTold = true;
+          this.host.toast("裝備背包已滿，撿不起來", 1400);
+        }
+      }
+    }
     if (!ok && err) this.stats.lastReject = `${k}:${err}`;
   }
 
@@ -558,7 +583,7 @@ export class MpFieldCombat {
         if (e.p === me) this.host.toast(`經驗 +${e.n}${this.client.self && e.lv > this.client.self.level ? `・升級！Lv.${e.lv}` : ""}`, 1300);
         return;
       case "loot":
-        this.spawnLoot({ uid: e.u, defId: e.i, qty: e.n, x: e.x / 100, z: e.z / 100, ownerPid: e.o, ownerUntil: e.ou, expiresAt: e.ex });
+        this.spawnLoot({ uid: e.u, defId: e.i, qty: e.n, x: e.x / 100, z: e.z / 100, ownerPid: e.o, ownerUntil: e.ou, expiresAt: e.ex, ...(e.eq === 1 ? { eq: true } : {}) });
         return;
       case "lgone": {
         const v = this.lootViews.get(e.u);
@@ -737,7 +762,8 @@ export class MpFieldCombat {
     let m = this.mats.get(defId);
     if (!m) {
       m = new StandardMaterial(`mpLoot_${defId}`, this.host.scene);
-      const c = defId === "gold" ? new Color3(1, 0.82, 0.25) : defId === "egg" || defId === "birdEgg" ? new Color3(1, 0.93, 0.78) : defId === "monsterMaterial" ? new Color3(0.62, 0.48, 0.95) : new Color3(0.55, 0.85, 0.45);
+      // Stage 9.4c：裝備共用一個材質（key＝"equip"；和單機地上的裝備一樣是淡藍色的方塊）
+      const c = defId === "equip" ? new Color3(0.72, 0.82, 1) : defId === "gold" ? new Color3(1, 0.82, 0.25) : defId === "egg" || defId === "birdEgg" ? new Color3(1, 0.93, 0.78) : defId === "monsterMaterial" ? new Color3(0.62, 0.48, 0.95) : new Color3(0.55, 0.85, 0.45);
       m.diffuseColor = c;
       m.emissiveColor = c.scale(0.45);
       this.mats.set(defId, m);
@@ -748,16 +774,19 @@ export class MpFieldCombat {
   private spawnLoot(l: ServerLoot): void {
     if (this.lootViews.has(l.uid)) return;
     const mesh =
-      l.defId === "gold"
+      l.eq
+        ? MeshBuilder.CreateBox(`mpLoot_${l.uid}`, { size: 0.2 }, this.host.scene)
+        : l.defId === "gold"
         ? MeshBuilder.CreateCylinder(`mpLoot_${l.uid}`, { diameter: 0.2, height: 0.035, tessellation: 18 }, this.host.scene)
         : l.defId === "monsterMaterial"
           ? MeshBuilder.CreatePolyhedron(`mpLoot_${l.uid}`, { type: 1, size: 0.09 }, this.host.scene)
           : MeshBuilder.CreateSphere(`mpLoot_${l.uid}`, { diameter: 0.18, segments: 10 }, this.host.scene);
     if (l.defId === "gold") mesh.rotation.x = Math.PI / 2;
-    mesh.material = this.mat(l.defId);
+    mesh.material = this.mat(l.eq ? "equip" : l.defId);
     mesh.isPickable = false;
     mesh.position.set(l.x, this.host.surface(l.x, l.z) + 0.25, l.z);
-    this.lootViews.set(l.uid, { mesh, born: this.time, requested: -10 });
+    if (l.eq) this.stats.equipLootSeen++;
+    this.lootViews.set(l.uid, { mesh, born: this.time, requested: -10, eq: !!l.eq, defId: l.defId, fullTold: false });
   }
 
   private updateLoot(dt: number): void {
@@ -778,6 +807,7 @@ export class MpFieldCombat {
         v.requested = this.time;
         const id = this.client.command("pick", { u: uid });
         this.pendingCmd.set(id, "pick");
+        this.pendingPick.set(id, uid);
         this.stats.picksSent++;
       }
     }
@@ -786,7 +816,7 @@ export class MpFieldCombat {
   }
 
   lootLabel(defId: string): string {
-    return ITEM_LABEL[defId] ?? defId;
+    return ITEM_LABEL[defId] ?? this.host.equipName?.(defId) ?? defId;
   }
 
   info(): Record<string, unknown> {

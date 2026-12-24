@@ -58,7 +58,7 @@ import { createPetMerchantService, type PetMerchantService } from "../pets/petMe
 import { createPetAppraisalService, type PetAppraisalService } from "../pets/petAppraisalService.ts";
 import { isSoul } from "../pets/petSystem.ts";
 import type { WorldSession } from "./worldSession.ts";
-import { REST_FAIL_TEXT, RestState } from "./rest.ts";
+import { REST_FAIL_TEXT, RestState, type RestFail } from "./rest.ts";
 import { diffNames, isMonsterTempMaterial } from "./sceneDiff.ts";
 import { WorldPanel } from "../ui/WorldPanel.ts";
 import { MODEL_LOD_LABEL, pickModelLod } from "./modelLod.ts";
@@ -205,7 +205,7 @@ export interface PlayApi {
   bench(seconds: number): Promise<BenchReport>;
   perf: { session(): ReturnType<PerfOverlay["session"]>; reset(): void };
   /** Stage 7（?play=world）才有 */
-  world?: { info(): Record<string, unknown>; toVillage(): void; setHp(hp: number): void; skyPeek(on: boolean): void; potions(): Record<string, unknown>; usePotion(id?: string): Record<string, unknown>; dropEquip(def: string, dx?: number, dz?: number): boolean; equipCmd(cmd: string, arg: string): { ok: boolean; fail: string | null } | null; rest(): Record<string, unknown>; combat(force?: "hit" | "miss" | "crit" | "block" | null): Record<string, unknown> };
+  world?: { info(): Record<string, unknown>; toVillage(): void; setHp(hp: number): void; skyPeek(on: boolean): void; potions(): Record<string, unknown>; usePotion(id?: string): Record<string, unknown>; dropEquip(def: string, dx?: number, dz?: number): boolean; equipCmd(cmd: string, arg: string): { ok: boolean; fail: string | null } | null | Promise<{ ok: boolean; fail: string | null }>; mpEquip(): Record<string, unknown> | null; rest(): Record<string, unknown>; combat(force?: "hit" | "miss" | "crit" | "block" | null): Record<string, unknown> };
 }
 
 interface BenchReport {
@@ -530,6 +530,7 @@ class StarsproutGame {
     this.hud.events.on("skillPressed", ({ slot }) => {
       if (slot === "attack") this.tryAttack(true);
       else if (slot === "potion") this.usePotionQuick();
+      else if (slot === "rest") this.toggleRest();
       else if (ws?.mp && slot === "skill3") this.castSkill(this.mpWeaponSkill());
       else if (ws) {
         if (slot === "skill1") this.wpanel?.open("bag");
@@ -758,6 +759,7 @@ class StarsproutGame {
             if (this.curSpeed < 0.05 && this.avatar.state !== "Attack") this.pending.hurt = true;
           },
           toast: (m, ms) => this.hud.toast(m, ms),
+          equipName: (def) => this.ws?.equip.cfg.defs.find((d) => d.id === def)?.name ?? null,
           weapon: () => this.look?.weapon ?? null,
           lite: this.lod === "lite",
           fx: this.fx,
@@ -852,6 +854,7 @@ class StarsproutGame {
     }
     if (down || speed01 > 0.05 || this.skills?.busy) this.standUp();
     this.updateRest(dt);
+    this.syncMpRest();
     const casting = !!this.skills?.busy || !!this.mpCast;
     const attacking = this.avatar.state === "Attack" || casting;
     this.curSpeed = 0;
@@ -1023,7 +1026,7 @@ class StarsproutGame {
         }
       }
       // Stage 9.4b：裝備掉落（單機；未鑑定。一般 3%／精英 25%／Boss 必掉，依怪物等級決定階級；多人模式等伺服器權威 9.4c）
-      if (this.ws && this.ws.equipActive) {
+      if (this.ws && this.ws.localEquip) {
         const def = this.ws.equip.rollDrop(i.definition.level, i.definition.rank ?? "normal", this.equipRng.next(), this.equipRng.next());
         if (def) this.spawnEquipDrop(def, i.currentPosition.x - 0.4, i.currentPosition.z - 0.3, i.definition.monsterId);
       }
@@ -1148,7 +1151,39 @@ class StarsproutGame {
   // ---------------- Stage 9.3：藥水 ----------------
   // ---------------- 坐下休息（單機；多人模式的生命由伺服器管理，尚未支援） ----------------
   private readonly rest = new RestState();
+  private mpRestBusy = false;
+  private mpRestBtn = false;
+  /**
+   * Stage 9.4c：多人模式的坐下休息。能不能坐、回血、什麼時候站起來都由伺服器決定；這裡只有按鈕與坐姿。
+   * 伺服器沒有這個功能（舊版本）→ 沒有按鈕，和原本一樣。
+   */
+  private syncMpRest(): void {
+    const mp = this.ws?.mp;
+    if (!mp || !mp.restSupported) return;
+    if (!this.mpRestBtn) {
+      this.mpRestBtn = true;
+      this.hud.addRestButton();
+    }
+    const sit = mp.resting;
+    if (sit !== this.avatar.sitting) {
+      this.avatar.sitting = sit;
+      this.hud.setRest(sit);
+    }
+  }
+  private async mpToggleRest(): Promise<void> {
+    const mp = this.ws!.mp!;
+    if (this.mpRestBusy) return;
+    this.mpRestBusy = true;
+    const r = await mp.setRest(!mp.resting);
+    this.mpRestBusy = false;
+    if (!r.ok) this.hud.toast(REST_FAIL_TEXT[r.err as RestFail] ?? `現在不能坐下（${r.err}）`, 1400);
+    else if (r.on) this.hud.toast("坐下休息：慢慢回復生命，移動或攻擊會站起來", 1800);
+  }
   toggleRest(): { sitting: boolean; reason?: string } {
+    if (this.ws?.mp?.restSupported) {
+      void this.mpToggleRest();
+      return { sitting: this.ws.mp.resting, reason: "pending" };
+    }
     if (!this.ws || this.ws.mp) return { sitting: false, reason: "unsupported" };
     if (this.rest.sitting) this.standUp();
     else {
@@ -1417,7 +1452,7 @@ class StarsproutGame {
       this.combat.rolls = null;
       return;
     }
-    this.combatRates = combatRates(ws.equipActive ? ws.equip.bonus() : null);
+    this.combatRates = combatRates(ws.localEquip ? ws.equip.bonus() : null);
     this.combat.rolls ??= {
       attack: () => this.rollPlayerAttack(false),
       critDamage: (base) => rolledDamage(base, 1, true),
@@ -1446,7 +1481,7 @@ class StarsproutGame {
     const ws = this.ws;
     if (!ws) return null;
     const t = this.combat.tuning;
-    return { active: ws.equipActive, bag: ws.equip.bag(), worn: ws.equip.worn().map((x) => ({ slot: x.slot, item: x.item })), dropped: this.equipDropped, picked: this.equipPicked, onGround: this.lootEquip.size, stats: { ...this.stats }, tuning: { maxHp: t.maxHp, attackDamage: t.attackDamage, attackInterval: t.attackInterval, damageTakenMul: t.damageTakenMul } };
+    return { active: ws.localEquip, bag: ws.equip.bag(), worn: ws.equip.worn().map((x) => ({ slot: x.slot, item: x.item })), dropped: this.equipDropped, picked: this.equipPicked, onGround: this.lootEquip.size, stats: { ...this.stats }, tuning: { maxHp: t.maxHp, attackDamage: t.attackDamage, attackInterval: t.attackInterval, damageTakenMul: t.damageTakenMul } };
   }
 
   private afterPetChange(msg: string): void {
@@ -2841,21 +2876,30 @@ class StarsproutGame {
             usePotion: (id?: string) => self.usePotionQuick(id),
             // Stage 9.4b（自動測試）：在腳邊前方放一件裝備掉落物（和怪物掉落走同一條路）；穿、脫（和選單按鈕走同一條路）
             dropEquip: (def: string, dx = 2.2, dz = 0) => {
-              if (!self.ws!.equipActive || !self.ws!.equip.cfg.defs.some((x) => x.id === def)) return false;
+              if (!self.ws!.localEquip || !self.ws!.equip.cfg.defs.some((x) => x.id === def)) return false;
               self.spawnEquipDrop(def, self.pos.x + dx, self.pos.z + dz, "test");
               return true;
             },
-            rest: () => ({ sitting: self.rest.sitting, healed: self.rest.healed, weight: self.avatar.sitWeight, headY: self.avatar.headAnchor().y - self.pos.y, hp: self.combat.hp, maxHp: self.combat.tuning.maxHp, state: self.avatar.state, button: self.hudRoot.querySelector(".skill-3")?.textContent ?? null }),
+            rest: () => ({ sitting: self.ws?.mp ? self.ws.mp.resting : self.rest.sitting, mpButton: self.hudRoot.querySelector(".skill-rest")?.textContent ?? null, healed: self.rest.healed, weight: self.avatar.sitWeight, headY: self.avatar.headAnchor().y - self.pos.y, hp: self.combat.hp, maxHp: self.combat.tuning.maxHp, state: self.avatar.state, button: self.hudRoot.querySelector(".skill-3")?.textContent ?? null }),
             // Stage 9.4b-2（自動測試）：命中／暴擊／格擋的機率與累計次數；force＝固定下一次起的判定結果（null＝照機率）
             combat: (force?: "hit" | "miss" | "crit" | "block" | null) => {
               if (force !== undefined) self.forcedRoll = force;
               return { rates: self.combatRates ? { ...self.combatRates } : null, text: self.combatRates ? combatRatesText(self.combatRates) : null, forced: self.forcedRoll, crits: self.combat.crits, misses: self.combat.rolledMisses, blocks: self.combat.blocks, skillMisses: self.skills?.stats.misses ?? 0, skillMissLog: self.skillMisses.slice(-10), hits: self.hits, hitsTaken: self.combat.hitsTaken, attackDamage: self.combat.tuning.attackDamage, critDamage: rolledDamage(self.combat.tuning.attackDamage, 1, true), texts: { ...(self.fx?.stats.texts ?? {}) } };
             },
             equipCmd: (cmd: string, arg: string) => {
-              const eq = self.ws!.equip;
+              const eq = self.ws!.equipUi;
               const r = cmd === "wear" ? eq.wear(arg) : cmd === "takeOff" ? eq.takeOff(arg as never) : null;
-              if (r?.ok) self.afterPetChange("");
-              return r ? { ok: r.ok, fail: r.ok ? null : r.fail } : null;
+              if (!r) return null;
+              const fin = (x: { ok: true } | { ok: false; fail: string }): { ok: boolean; fail: string | null } => {
+                if (x.ok) self.afterPetChange("");
+                return { ok: x.ok, fail: x.ok ? null : x.fail };
+              };
+              return r instanceof Promise ? r.then(fin) : fin(r);
+            },
+            // Stage 9.4c（自動測試）：多人模式的裝備（伺服器背包）與目前的角色屬性
+            mpEquip: () => {
+              const q = self.ws!.mpEquip;
+              return q ? { active: self.ws!.equipActive, bag: q.bag(), worn: q.worn().map((x) => ({ slot: x.slot, item: x.item })), bonus: q.bonus(), stats: { ...self.stats }, field: self.mpField?.info() ?? null } : null;
             },
           }
         : undefined,

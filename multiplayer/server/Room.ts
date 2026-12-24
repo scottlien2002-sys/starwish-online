@@ -189,7 +189,8 @@ export class ServerPlayer implements PlayerView {
 
   tuple(): PlayerTuple {
     const s = this.state;
-    const anim = this.down ? ANIM.Death : s.anim;
+    // Stage 9.4c：坐下休息中 → 其他玩家看到坐姿（自己的畫面看 snap.ps 第 10 項）
+    const anim = this.down ? ANIM.Death : this.rest.sitting ? ANIM.Sit : s.anim;
     return [this.pid, toCm(s.x), toCm(s.z), toMrad(s.yaw), anim, this.down ? 0 : Math.round(s.speed * 100), this.connected ? 1 : 0, this.act, this.actSeq];
   }
   meta(): PlayerMeta {

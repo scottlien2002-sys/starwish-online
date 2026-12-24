@@ -1,6 +1,6 @@
 /**
  * Stage 9.4c 坐下休息（多人；伺服器結算）。規則與數值和單機同一份（src/game/rest.ts：坐下 2 秒後每秒回復最大生命的 3%；
- * 戰鬥 3 秒內不能坐；移動、出手、被打、倒地會站起來）。⚠ 數值是製作端設計。還沒有功能旗標，其他玩家還看不到坐姿。
+ * 戰鬥 3 秒內不能坐；移動、出手、被打、倒地會站起來）。⚠ 數值是製作端設計。功能旗標 rest；其他玩家看到坐姿的部分在 equip-client.test.ts（ANIM.Sit）。
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";

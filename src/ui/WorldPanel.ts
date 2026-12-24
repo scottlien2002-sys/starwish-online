@@ -6,6 +6,7 @@ import { affixText, bonusScale, canEvolve, isSoul, ITEM_IDS, stageCount, type It
 import type { WorldSession } from "../game/worldSession.ts";
 import { CORE_RULES } from "../core/rules.ts";
 import { combatRates, combatRatesText } from "../core/combatRules.ts";
+import { settle } from "../economy/equipUi.ts";
 import type { CharacterStats } from "../pets/petSystem.ts";
 import type { PerfOverlay } from "../render/PerfOverlay.ts";
 import { QUALITY_LABEL, type QualityLevel } from "../render/quality.ts";
@@ -248,7 +249,7 @@ export class WorldPanel {
       p.save.pets.map((x) => [x.id, x.stage, x.feedCount, x.life ?? "", !!x.frozen, x.affixes?.length ?? -1, x.stage > 0 && canEvolve(p.cfg, x, p.tuning)]),
       this.w.save.wallet.seq,
       // Stage 9.4b：裝備（背包、穿著、詞條、等級——等級到了「穿上」按鈕要亮起來）
-      this.w.equipActive ? [this.w.save.character.level, this.w.save.equip.bag.map((x) => [x.uid, x.affix?.stat ?? "", x.affix?.value ?? 0]), Object.values(this.w.save.equip.worn).map((x) => (x ? [x.uid, x.affix?.stat ?? "", x.affix?.value ?? 0] : 0))] : 0,
+      this.w.equipActive ? this.w.equipUi.signature() : 0,
       this.tab === "more" ? this.hooks.stats().combat ?? "" : "",
       this.copied,
     ]);
@@ -352,10 +353,10 @@ export class WorldPanel {
         btn(row(d), "孵化", () => this.done(p.hatch(it.kind, this.hooks.clock(), it.id) ? `開始孵化${ITEM_LABEL[it.kind]}${it.affixes ? "（詞條跟著寵物）" : ""}` : "不能孵化（可能在掛賣中）"), p.enabled && !it.locked);
       }
       const st = this.hooks.stats();
-      // Stage 9.4b：裝備（單機）。穿、脫在這裡；購買、鑑定、出售到星芽村找鐵匠巴爾克
+      // Stage 9.4b：裝備。穿、脫在這裡；購買、鑑定、出售到星芽村找鐵匠巴爾克。Stage 9.4c：多人模式的資料在伺服器（要等回覆）
       if (w.equipActive) {
-        const eq = w.equip;
-        const head = line(`<b>裝備</b>　<small>身上 7 格｜到星芽村找鐵匠巴爾克購買、鑑定、出售｜外觀不會改變</small>`);
+        const eq = w.equipUi;
+        const head = line(`<b>裝備</b>　<small>身上 7 格｜到星芽村找鐵匠巴爾克購買、鑑定、出售｜外觀不會改變${eq.remote ? "｜多人模式：資料在伺服器" : ""}</small>`);
         head.className = "wp-card";
         head.dataset.sec = "equip-worn";
         // Stage 9.4b-2：目前的命中／暴擊／格擋（基礎值＋身上裝備的詞條）
@@ -366,8 +367,7 @@ export class WorldPanel {
           d.dataset.slot = s.slot;
           if (s.item) {
             const b = btn(row(d), "脫下", () => {
-              const r = eq.takeOff(s.slot);
-              this.done(r.ok ? `脫下了${s.item!.name}` : r.message);
+              void settle(eq.takeOff(s.slot), (r) => this.done(r.ok ? `脫下了${s.item!.name}` : r.message));
             });
             b.dataset.a = `equip-off:${s.slot}`;
           }
@@ -378,12 +378,11 @@ export class WorldPanel {
         for (const it of eq.bag()) {
           const d = line(`${it.text}${it.affixPending ? "<small>（這個詞條戰鬥尚未生效）</small>" : ""}${it.wearFail === "level_low" ? `　<small class="wp-warn">Lv.${it.level} 才能穿</small>` : it.wearFail === "wrong_weapon" ? `　<small class="wp-warn">武器種類不同</small>` : ""}`, bagBox);
           const b = btn(row(d), "穿上", () => {
-            const r = eq.wear(it.uid);
-            this.done(r.ok ? `穿上了${it.name}` : r.message);
+            void settle(eq.wear(it.uid), (r) => this.done(r.ok ? `穿上了${it.name}` : r.message));
           }, it.wearFail === null);
           b.dataset.a = `equip-wear:${it.uid}`;
         }
-      } else line(`<small>裝備：多人模式尚未開放（裝備要由伺服器保管，開發中）。</small>`);
+      } else line(`<small>裝備：這個多人伺服器尚未更新，還不能使用裝備（裝備由伺服器保管）。</small>`);
       line(
         `<small>角色屬性（基礎 → 含裝備與寵物）：攻擊 ${st.base.attack} → <b>${st.now.attack}</b>｜攻速 ${st.base.attackSpeed} → <b>${st.now.attackSpeed}</b>（上限 ${CORE_RULES.maxAttackSpeed}）｜防禦 ${st.base.defense} → <b>${st.now.defense}</b>｜生命 ${st.base.maxHp} → <b>${st.now.maxHp}</b></small>`,
       );

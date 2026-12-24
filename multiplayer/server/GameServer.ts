@@ -1210,7 +1210,8 @@ export function optionsFromEnv(env: NodeJS.ProcessEnv, store?: CharacterStore): 
     junkyardMap: env.MP_JUNKYARD_MAP === "official" ? "official" : "test",
     junkyardOpen: env.MP_JUNKYARD_OPEN === "1",
     e2eHooks: env.MP_E2E_HOOKS === "1",
-    equipDrops: env.MP_EQUIP_DROPS === "1",
+    // Stage 9.4c：怪物掉裝備。前端（鐵匠鋪、裝備背包）已接上 → 預設開啟；MP_EQUIP_DROPS=0 可以關掉
+    equipDrops: env.MP_EQUIP_DROPS !== "0",
     elementRules: env.MP_ELEMENT_RULES === "test" ? "test" : "neutral",
     graceMs: Number(env.MP_GRACE_MS ?? RECONNECT_GRACE_MS),
     afterGraceMs: Number(env.MP_AFTER_GRACE_MS ?? 30 * 60 * 1000),

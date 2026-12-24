@@ -16,9 +16,11 @@ import type { BuildInfo } from "../shared/protocol.ts";
  * - lifeDedupe：die.l、exp.sm／sl（8.7R）
  * - bossSync：Boss 範圍技能事件（8.7）
  * - shop：NPC 商店與藥水指令 shop／buy／use（9.3）；沒有這一項的伺服器，前端不顯示藥水商品與藥水鍵
+ * - equip：裝備伺服器權威（9.4c）：eqshop／eqbuy／eqappr／eqsell／eqwear／eqoff、背包訊息的裝備欄位、戰鬥套用裝備與詞條、怪物掉裝備
+ * - rest：坐下休息（9.4c）：rest 指令、伺服器回血、snap.ps 第 10 項、其他玩家的 ANIM.Sit
  * - junkyard：伺服器開放正式垃圾場（只有設定 MP_JUNKYARD_OPEN 的整合環境才會列出）
  */
-export const BASE_FEATURES = ["cds", "cdUntil", "reach", "lifeDedupe", "bossSync", "shop"] as const;
+export const BASE_FEATURES = ["cds", "cdUntil", "reach", "lifeDedupe", "bossSync", "shop", "equip", "rest"] as const;
 
 const COMMIT_RE = /^[0-9a-f]{7,40}$/i;
 const BRANCH_RE = /^[\w./-]{1,100}$/;

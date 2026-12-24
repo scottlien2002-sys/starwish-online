@@ -28,7 +28,7 @@ import { WorldPanel } from "../ui/WorldPanel.ts";
 import { MODEL_LOD_LABEL, pickModelLod } from "./modelLod.ts";
 import { PortalTrigger } from "./portalTrigger.ts";
 import { VILLAGE_SOUTH_PORTAL } from "./worldPortals.ts";
-import { REST_FAIL_TEXT, RestState } from "./rest.ts";
+import { REST_FAIL_TEXT, RestState, type RestFail } from "./rest.ts";
 import { baseStatsForLevel } from "./fieldRules.ts";
 import { levelStats } from "../core/progression.ts";
 import { combatTuningFromStats } from "./fieldRules.ts";
@@ -170,13 +170,14 @@ class VillageGame {
     // 一般移動沒有跳躍按鈕（企劃規則）；技能專用跳躍動畫保留在角色模型裡
     relabel(".skill-1", "背包");
     relabel(".skill-2", "寵物");
-    if (w.mp) relabel(".skill-3", "", true);
+    // Stage 9.4c：多人模式要伺服器有坐下功能才顯示「坐下」鍵（舊的伺服器沒有 → 和原本一樣隱藏）
+    if (w.mp && !w.mp.restSupported) relabel(".skill-3", "", true);
     else this.hud.useRestButton();
     this.hud.events.on("skillPressed", ({ slot }) => {
       if (slot === "attack") this.hud.toast("星芽村是安全區，沒有戰鬥。從南門前往星芽原野打怪。", 1600);
       else if (slot === "skill1") this.panel.open("bag");
       else if (slot === "skill2") this.panel.open("pet");
-      else if (slot === "skill3" && !w.mp) this.toggleRest();
+      else if (slot === "skill3" && (!w.mp || w.mp.restSupported)) this.toggleRest();
     });
     const joystick = new VirtualJoystick(this.hud.joystickZone, this.input, TUNING.joystick.radius, TUNING.joystick.deadZone);
     new CameraTouchControl(canvas, this.input, TUNING.camera.rotateSensitivity, TUNING.camera.pitchSensitivity, TUNING.camera.pinchSensitivity);
@@ -275,10 +276,11 @@ class VillageGame {
       })
       .then(async (full) => {
         const { VillageInteract } = await import("../maps/village/VillageInteract.ts");
-        // Stage 9.4b：鐵匠鋪（單機才營業；多人模式的裝備要等伺服器權威）
+        // Stage 9.4b：鐵匠鋪
+        // Stage 9.4c：多人模式要伺服器有裝備功能才營業（裝備與金幣都在伺服器）
         if (w.equipActive) {
           const { SmithWindow } = await import("../maps/village/SmithWindow.ts");
-          this.smith = new SmithWindow(w.equip, () => w.gold, () => this.afterChange());
+          this.smith = new SmithWindow(w.equipUi, () => (w.mp ? (w.mp.client.inventory?.gold ?? w.mp.client.self?.gold ?? 0) : w.gold), () => this.afterChange());
         }
         this.interact = new VillageInteract(scene, full.merchant, {
           avatarUrl: `${import.meta.env.BASE_URL}models/village-p3/pm2_avatar.png`,
@@ -331,7 +333,19 @@ class VillageGame {
   private npcInfo: { ids: string[]; board: boolean; merchant: boolean } | null = null;
 
   private readonly rest = new RestState();
+  private mpRestBusy = false;
+  /** Stage 9.4c：多人模式的坐下／站起由伺服器決定（回血也在伺服器）；畫面的坐姿跟著伺服器的狀態（frame 裡同步） */
+  private async mpToggleRest(): Promise<void> {
+    const mp = this.w.mp!;
+    if (this.mpRestBusy) return;
+    this.mpRestBusy = true;
+    const r = await mp.setRest(!mp.resting);
+    this.mpRestBusy = false;
+    if (!r.ok) this.hud.toast(REST_FAIL_TEXT[r.err as RestFail] ?? `現在不能坐下（${r.err}）`, 1400);
+    else if (r.on) this.hud.toast("坐下休息：慢慢回復生命，移動會站起來", 1800);
+  }
   private toggleRest(): void {
+    if (this.w.mp) return void this.mpToggleRest();
     if (this.rest.sitting) return this.standUp();
     const fail = this.rest.sit(0, { down: false, busy: false });
     if (fail) return this.hud.toast(REST_FAIL_TEXT[fail], 1400);
@@ -400,6 +414,11 @@ class VillageGame {
     this.updateRest(dt);
     this.curSpeed = 0;
     const mp = this.w.mp;
+    // Stage 9.4c：多人模式的坐姿與按鈕文字跟著伺服器的狀態（移動、換地圖時伺服器會讓角色站起來）
+    if (mp && mp.resting !== this.avatar.sitting) {
+      this.avatar.sitting = mp.resting;
+      this.hud.setRest(mp.resting);
+    }
     if (mp) {
       // Stage 8.1：移動交給多人連線（客戶端預測＋伺服器校正；速度與碰撞由伺服器以自己的時間計算）
       const st = mp.step(dt, speed01 > 0.05 ? v.x * s * speed01 : 0, speed01 > 0.05 ? v.z * s * speed01 : 0);
@@ -450,7 +469,9 @@ class VillageGame {
       this.hud.setFps(this.perf.avgFps(2));
       const vMaxHp = combatTuningFromStats(this.w.pets.characterStats(this.w.statsBeforePets())).maxHp;
       const vMp = levelStats(this.w.progress.level).maxMp;
-      this.hud.setBars({ hp: this.hp() ?? vMaxHp, maxHp: vMaxHp, mp: vMp, maxMp: vMp, exp: this.w.progress.exp, expToNext: this.w.progress.expToNext });
+      // Stage 9.4c：伺服器有坐下功能時，村莊的生命條顯示伺服器的生命（坐下回血在伺服器結算）；其他情況和原本一樣
+      const srv = this.w.mp?.restSupported ? this.w.mp.client.self : null;
+      this.hud.setBars({ hp: srv ? srv.hp : (this.hp() ?? vMaxHp), maxHp: srv ? srv.maxHp : vMaxHp, mp: vMp, maxMp: vMp, exp: this.w.progress.exp, expToNext: this.w.progress.expToNext });
       this.hud.setLevel(this.w.progress.level);
       this.panel.refresh();
     }
@@ -472,7 +493,7 @@ class VillageGame {
         pos: [self.pos.x, self.pos.y, self.pos.z],
         gold: self.w.gold,
         hp: self.hp(),
-        rest: { sitting: self.rest.sitting, healed: self.rest.healed, weight: self.avatar.sitWeight, headY: self.avatar.headAnchor().y - self.pos.y },
+        rest: { sitting: self.w.mp ? self.w.mp.resting : self.rest.sitting, healed: self.rest.healed, weight: self.avatar.sitWeight, headY: self.avatar.headAnchor().y - self.pos.y },
         items: { ...self.w.pets.save.items },
         bag: self.w.pets.bag().map((b) => ({ id: b.id, kind: b.kind, affixes: b.affixes, locked: !!b.locked })),
         pets: self.w.pets.save.pets.map((p) => ({ id: p.id, stage: p.stage, affixes: p.affixes, life: p.life ?? "alive", satiety: p.satiety ?? null, frozen: !!p.frozen })),
@@ -516,17 +537,19 @@ class VillageGame {
       appraisal: () => self.w.appraisal,
       guildService: () => self.w.guild,
       // Stage 9.4b（自動測試）：裝備狀態；鐵匠鋪操作（和視窗按鈕走同一條路）；穿、脫
-      equip: () => ({ active: self.w.equipActive, bag: self.w.equip.bag(), worn: self.w.equip.worn().map((x) => ({ slot: x.slot, item: x.item })), offers: self.w.equip.offers(), legacy: { ...self.w.save.equipment }, logs: { drop: self.w.save.equip.dropLog.length, appraisal: self.w.save.equip.appraisalLog.length, enhance: self.w.save.equip.enhanceLog.length }, stats: self.w.pets.characterStats(self.w.statsBeforePets()), smith: self.smith?.state() ?? null }),
+      equip: () => ({ active: self.w.equipActive, remote: self.w.equipUi.remote, bag: self.w.equipUi.bag(), worn: self.w.equipUi.worn().map((x) => ({ slot: x.slot, item: x.item })), offers: self.w.equipUi.offers(), legacy: { ...self.w.save.equipment }, logs: { drop: self.w.save.equip.dropLog.length, appraisal: self.w.save.equip.appraisalLog.length, enhance: self.w.save.equip.enhanceLog.length }, stats: self.w.pets.characterStats(self.w.statsBeforePets()), smith: self.smith?.state() ?? null }),
       smith: (cmd: string, arg = "", rid?: string) => {
         const sm = self.smith;
         if (!sm) return null;
+        // 單機：立刻回傳視窗狀態（和原本一樣）；多人：等伺服器回覆後回傳（Promise）
+        let pending: boolean | Promise<boolean> = true;
         if (cmd === "open") sm.open((arg || "buy") as never);
         else if (cmd === "tab") sm.show(arg as never);
-        else if (cmd === "buy") sm.buy(arg, rid);
-        else if (cmd === "appraise") sm.appraise(arg, rid);
-        else if (cmd === "sell") sm.sell(arg, rid);
+        else if (cmd === "buy") pending = sm.buy(arg, rid);
+        else if (cmd === "appraise") pending = sm.appraise(arg, rid);
+        else if (cmd === "sell") pending = sm.sell(arg, rid);
         else if (cmd === "close") sm.close();
-        return sm.state();
+        return pending instanceof Promise ? pending.then(() => sm.state()) : sm.state();
       },
       // 自動測試用（單機存檔；和 give 一樣只改本機測試存檔）：給金幣（記在金幣紀錄「測試」）、設定等級
       grant: (gold: number, level?: number) => {
@@ -537,9 +560,14 @@ class VillageGame {
         return { gold: self.w.gold, level: self.w.progress.level };
       },
       equipCmd: (cmd: string, arg: string) => {
-        const r = cmd === "wear" ? self.w.equip.wear(arg) : cmd === "takeOff" ? self.w.equip.takeOff(arg as never) : null;
-        if (r?.ok) self.afterChange();
-        return r ? { ok: r.ok, fail: r.ok ? null : r.fail } : null;
+        const eq = self.w.equipUi;
+        const r = cmd === "wear" ? eq.wear(arg) : cmd === "takeOff" ? eq.takeOff(arg as never) : null;
+        if (!r) return null;
+        const fin = (x: { ok: true } | { ok: false; fail: string }): { ok: boolean; fail: string | null } => {
+          if (x.ok) self.afterChange();
+          return { ok: x.ok, fail: x.ok ? null : x.fail };
+        };
+        return r instanceof Promise ? r.then(fin) : fin(r);
       },
       give: (item: string, n = 1) => {
         self.w.pets.giveItem(item as never, n);

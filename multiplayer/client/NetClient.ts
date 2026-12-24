@@ -96,6 +96,8 @@ export interface ServerLoot {
   ownerPid: number;
   ownerUntil: number;
   expiresAt: number;
+  /** Stage 9.4c：這是一件裝備（defId＝裝備 id、未鑑定） */
+  eq?: boolean;
 }
 
 /** 伺服器保存的本人戰鬥數值（ps）。客戶端只顯示，不計算 */
@@ -770,7 +772,7 @@ export class NetClient {
     if (m.ps) this.self = { hp: m.ps[0], maxHp: m.ps[1], level: m.ps[2], exp: m.ps[3], expNext: m.ps[4], gold: m.ps[5], down: m.ps[6] === 1, mp: m.ps[7] ?? 0, maxMp: m.ps[8] ?? 0, rest: m.ps[9] === 1 };
     for (const e of m.ev ?? []) {
       this.combatEvents++;
-      if (e.k === "loot") this.loot.set(e.u, { uid: e.u, defId: e.i, qty: e.n, x: fromCm(e.x), z: fromCm(e.z), ownerPid: e.o, ownerUntil: e.ou, expiresAt: e.ex });
+      if (e.k === "loot") this.loot.set(e.u, { uid: e.u, defId: e.i, qty: e.n, x: fromCm(e.x), z: fromCm(e.z), ownerPid: e.o, ownerUntil: e.ou, expiresAt: e.ex, ...(e.eq === 1 ? { eq: true } : {}) });
       else if (e.k === "lgone") this.loot.delete(e.u);
       else if (e.k === "hit") {
         const b = this.monBuf.get(e.t);

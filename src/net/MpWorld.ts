@@ -232,6 +232,26 @@ export class MpWorld {
     return r.ok ? { ok: true, gold: d.gold ?? 0, have: d.have ?? 0, qty: d.n ?? qty } : { ok: false, err: r.err ?? "error" };
   }
 
+  // ---------------- Stage 9.4c：裝備與坐下休息（伺服器權威；舊的伺服器沒有這兩個功能 → 前端維持原本的行為） ----------------
+  /** 伺服器有沒有裝備指令（鐵匠鋪、穿脫、戰鬥套用裝備、掉落） */
+  get equipSupported(): boolean {
+    return this.client.serverBuild?.features?.includes("equip") ?? false;
+  }
+  /** 伺服器有沒有坐下休息 */
+  get restSupported(): boolean {
+    return this.client.serverBuild?.features?.includes("rest") ?? false;
+  }
+  /** 伺服器說自己現在坐著（移動、出手、被打、換地圖時伺服器會讓角色站起來） */
+  get resting(): boolean {
+    return this.restSupported && this.client.self?.rest === true;
+  }
+  /** 坐下／站起：伺服器決定能不能坐（倒地、動作中、戰鬥 3 秒內不行） */
+  async setRest(on: boolean): Promise<{ ok: true; on: boolean } | { ok: false; err: string }> {
+    if (!this.restSupported) return { ok: false, err: "unsupported" };
+    const r = await this.ask("rest", { on });
+    return r.ok ? { ok: true, on: (r.data as { on?: number } | undefined)?.on === 1 } : { ok: false, err: r.err ?? "error" };
+  }
+
   /** Stage 8.8：伺服器是否開放星廢垃圾場（welcome.build.features） */
   get junkyardOpen(): boolean {
     return this.client.serverBuild?.features?.includes("junkyard") ?? false;
@@ -503,6 +523,8 @@ export class MpWorld {
     }
     if (a) {
       const dead = r.anim === ANIM.Death;
+      // Stage 9.4c：其他玩家坐下休息（伺服器的動畫代碼）→ 坐姿（骨架不支援時只有名牌的文字）
+      a.sitting = r.anim === ANIM.Sit;
       const newAct = r.actSeq !== v.lastActSeq;
       v.lastActSeq = r.actSeq;
       const h = a.update(
@@ -544,7 +566,7 @@ export class MpWorld {
       v.label.style.display = vis ? "block" : "none";
       if (vis) v.label.style.transform = `translate(${(this.proj.x * scale).toFixed(1)}px, ${(this.proj.y * scale).toFixed(1)}px) translate(-50%, -100%)`;
       v.label.classList.toggle("off", !r.link);
-      v.label.textContent = `${r.name}${r.link ? "" : "（斷線中）"}${r.anim === ANIM.Death ? "（倒地）" : ""}`;
+      v.label.textContent = `${r.name}${r.link ? "" : "（斷線中）"}${r.anim === ANIM.Death ? "（倒地）" : r.anim === ANIM.Sit ? "（休息中）" : ""}`;
     }
   }
 
@@ -557,7 +579,7 @@ export class MpWorld {
   }
 
   /** 測試用：遠端玩家畫面狀態 */
-  remoteInfo(): { id: number; name: string; loaded: boolean; state: string | null; pos: [number, number] | null; yaw: number | null; link: number; parts: number; file: string | null; weapon: string | null; hairTinted: number; lod: string; hairColor: string | null; gender: string }[] {
+  remoteInfo(): { id: number; name: string; loaded: boolean; rest: boolean; sitWeight: number; label: string; state: string | null; pos: [number, number] | null; yaw: number | null; link: number; parts: number; file: string | null; weapon: string | null; hairTinted: number; lod: string; hairColor: string | null; gender: string }[] {
     const list = this.client.remotes();
     return [...this.remotes.values()].map((v) => {
       const r = list.find((x) => x.id === v.id);
@@ -565,6 +587,10 @@ export class MpWorld {
         id: v.id,
         name: r?.name ?? "",
         loaded: !!v.avatar,
+        // Stage 9.4c：伺服器說這位玩家坐著／畫面上的坐姿權重（0＝站、1＝坐；骨架不支援時一直是 0）／名牌文字
+        rest: r?.anim === ANIM.Sit,
+        sitWeight: v.avatar?.sitWeight ?? 0,
+        label: v.label.textContent ?? "",
         state: v.avatar?.state ?? null,
         pos: v.avatar ? [v.avatar.root.position.x, v.avatar.root.position.z] : null,
         yaw: v.avatar ? v.avatar.root.rotation.y : null,

@@ -5,7 +5,7 @@ export type HudEvents = {
   skillPressed: { slot: SkillSlot };
 };
 
-export type SkillSlot = "attack" | "skill1" | "skill2" | "skill3" | "potion";
+export type SkillSlot = "attack" | "skill1" | "skill2" | "skill3" | "potion" | "rest";
 
 /** Stage 9.3 藥水快捷鍵的顯示狀態 */
 export interface PotionButtonState {
@@ -92,6 +92,23 @@ export class Hud {
     this.restBtn = this.root.querySelector<HTMLButtonElement>(".skill-3");
     if (!this.restBtn) return;
     this.restBtn.style.display = "";
+    this.setRest(false);
+  }
+
+  /**
+   * Stage 9.4c：多人模式戰鬥地圖的「坐下」鍵（那裡技3 是技能鍵）。位置在藥水鍵正上方（和「寵物」同一列）；按下送 skillPressed { slot: "rest" }。
+   */
+  addRestButton(): void {
+    if (this.restBtn) return;
+    const host = this.root.querySelector<HTMLDivElement>(".hud-skills");
+    if (!host) return;
+    const b = document.createElement("button");
+    b.className = "skill-btn skill-rest";
+    b.dataset.slot = "rest";
+    b.dataset.layout = "btn-rest";
+    host.appendChild(b);
+    this.bind(b);
+    this.restBtn = b;
     this.setRest(false);
   }
 

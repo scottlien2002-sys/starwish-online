@@ -6,6 +6,8 @@
 //  4. 同時走進垃圾場入口傳送陣 → 原野北端（5.5, 80.5）會合；A 回垃圾場、B 留原野（分流：互相看不到）；B 再進垃圾場會合
 //  5. 兩人一起「垃圾場 ↔ 原野」往返 N 次（預設 10）：每次都在正確抵達點、等級／經驗／金幣不變、沒有多出的經驗
 //  6. A 在垃圾場倒地（伺服器 E2E 掛鉤 dev_down）→ 星芽村復活；B 重新整理（重新登入）→ 回到垃圾場原位置
+//  4b. Stage 9.4c 坐下休息（多人）：A 按「坐下」鍵 → 伺服器讓 A 坐下 → B 的畫面看到 A 坐著（名牌、坐姿）；A 移動 → 站起來
+//  6b. Stage 9.4c 裝備（多人）：A 在星芽村走到鐵匠 → 買一件（伺服器扣金幣）→ 穿上 → 伺服器的生命上限／前端的能力跟著變
 //  7. 重複登入：同一個角色在新分頁登入 → 舊分頁被伺服器中斷（WebKit 舊分頁顯示問題仍追蹤中）
 // 傳送都是「走進傳送陣」（伺服器權威移動＋伺服器判定傳送），沒有任何直接換地圖的呼叫。
 // 用法：node tests/e2e/run-mp-threemap-e2e.mjs dist chromium|webkit [往返次數]
@@ -14,6 +16,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { loadPlaywright, serve } from "./static-server.mjs";
 import { VillageRouteFollower } from "./village-route.ts";
+import { NPC_SPOTS } from "../../src/maps/village/layout.ts";
 
 const dist = resolve(process.argv[2] ?? "dist");
 const browserName = process.argv[3] ?? "chromium";
@@ -212,6 +215,37 @@ try {
   a = await st(A);
   b = await st(B);
   check("再會合：B 也進垃圾場，互相看見", a.map === "junkyard" && b.map === "junkyard" && a.remotes.includes("小願") && b.remotes.includes("阿星"), { a: a.remotes, b: b.remotes });
+
+  // ---------- 4b. Stage 9.4c 坐下休息（多人；伺服器權威）----------
+  // 兩人都在垃圾場入口附近（怪物的仇恨範圍外）。能不能坐由伺服器決定；3 秒內打過或被打過會回 combat → 記為沒有驗證
+  {
+    const feat = a.build?.features ?? [];
+    const btn0 = await E(A, () => window.__starwishPlay.world.rest());
+    check("Stage 9.4c：伺服器有 equip、rest 功能旗標；多人戰鬥地圖出現「坐下」鍵", feat.includes("equip") && feat.includes("rest") && btn0.mpButton === "坐下", { feat, button: btn0.mpButton });
+    await A.page.dispatchEvent(".skill-rest", "pointerdown").catch(() => null);
+    await A.page.dispatchEvent(".skill-rest", "pointerup").catch(() => null);
+    const satOk = await A.page.waitForFunction(() => window.__mpWorld.client.self?.rest === true, null, { timeout: 30000 }).then(() => true).catch(() => false);
+    if (!satOk) {
+      skip(`多人坐下：按下「坐下」鍵 30 秒內伺服器沒有讓 A 坐下（可能在戰鬥中）→ 坐姿與其他玩家看到坐下沒有驗證：${JSON.stringify(await E(A, () => ({ self: window.__mpWorld.client.self, toast: document.querySelector(".hud-toast")?.textContent ?? null })).catch(() => null))}`);
+    } else {
+      await A.page.waitForFunction(() => window.__starwishPlay.world.rest().weight > 0.9, null, { timeout: 60000 }).catch(() => null);
+      const mine = await E(A, () => window.__starwishPlay.world.rest());
+      check("多人坐下：自己的畫面坐下（坐姿權重 > 0.9、按鈕變成「站起」）", mine.sitting === true && mine.weight > 0.9 && mine.mpButton === "站起", mine);
+      const seen = () => E(B, () => { const r = window.__mpWorld.remoteInfo().find((x) => x.name === "阿星"); return r ? { rest: r.rest, sitWeight: r.sitWeight, label: r.label, loaded: r.loaded, lod: r.lod, state: r.state } : null; });
+      await B.page.waitForFunction(() => { const r = window.__mpWorld.remoteInfo().find((x) => x.name === "阿星"); return !!r && r.rest && r.sitWeight > 0.9; }, null, { timeout: 60000 }).catch(() => null);
+      const other = await seen();
+      results.samples.restRemote = { mine, other };
+      check("多人坐下：B 的畫面收到 A 坐下（伺服器的玩家狀態）、名牌顯示「休息中」", other?.rest === true && /休息中/.test(other.label ?? ""), other);
+      check("多人坐下：B 的畫面上 A 是坐姿（坐姿權重 > 0.9）", (other?.sitWeight ?? 0) > 0.9, other);
+      // A 移動 → 伺服器讓 A 站起來 → 兩邊都恢復
+      await drive(A, 0, -1);
+      await A.page.waitForFunction(() => window.__mpWorld.client.self?.rest === false, null, { timeout: 30000 }).catch(() => null);
+      await drive(A, 0, 0);
+      await B.page.waitForFunction(() => { const r = window.__mpWorld.remoteInfo().find((x) => x.name === "阿星"); return !!r && !r.rest && r.sitWeight < 0.05; }, null, { timeout: 60000 }).catch(() => null);
+      const up = { mine: await E(A, () => window.__starwishPlay.world.rest()), other: await seen() };
+      check("多人坐下：A 移動 → 伺服器讓 A 站起來，兩邊畫面都恢復站姿", up.mine.sitting === false && up.mine.mpButton === "坐下" && up.other?.rest === false && (up.other?.sitWeight ?? 1) < 0.05, up);
+    }
+  }
 
   // ---------- 5. 往返 N 次 ----------
   const before = [(await st(A)).self, (await st(B)).self];
@@ -565,6 +599,54 @@ try {
   await A.page.reload({ waitUntil: "load" });
   await waitVillage(A);
   check("村莊重新整理：仍在村莊", (await st(A)).map === "village");
+
+  // ---------- 6b. Stage 9.4c 裝備（多人；伺服器權威）----------
+  // A 在星芽村（Lv.11）。買一件「生命上限」的裝備（披風 100 金幣）最容易從伺服器的數值看出效果；金幣不夠就買 80 金幣的鞋子（防禦）
+  {
+    const SMITH = NPC_SPOTS.find((n) => n.id === "smith");
+    const eq0 = await E(A, () => { const e = window.__starwishWorld.equip(); return { active: e.active, remote: e.remote, bag: e.bag.length, worn: e.worn.filter((w) => w.item).length, offers: e.offers.length, stats: e.stats, smith: !!e.smith }; });
+    const s0 = (await st(A)).self;
+    check("多人裝備：伺服器有 equip 功能 → 村莊的鐵匠鋪營業、裝備資料來自伺服器（一開始沒有裝備）", eq0.active === true && eq0.remote === true && eq0.smith === true && eq0.bag === 0 && eq0.worn === 0 && eq0.offers === 28, eq0);
+    const def = s0.gold >= 100 ? "t1_back" : s0.gold >= 80 ? "t1_shoes" : null;
+    if (!def) skip(`多人裝備：A 的金幣只有 ${s0.gold}，買不起最便宜的裝備 → 購買與穿上沒有驗證`);
+    else {
+      const price = def === "t1_back" ? 100 : 80;
+      // 離鐵匠太遠（復活點在星願之泉）→ 伺服器拒絕，不扣金幣
+      const p0 = await st(A);
+      const d0 = Math.hypot(p0.x - SMITH.x, p0.z - SMITH.z);
+      // 伺服器的距離上限是 6 m（互動半徑 3＋網路寬容 3）；復活點有 20 個，最近的離鐵匠 6.8 m → 留一點餘裕，太近就不測這一項
+      if (d0 > 7.5) {
+        await E(A, () => window.__starwishWorld.smith("open"));
+        const far = await E(A, (d) => window.__starwishWorld.smith("buy", d), def);
+        const sFar = (await st(A)).self;
+        check("多人裝備：離鐵匠太遠 → 伺服器拒絕（too_far），金幣不變", far.last?.ok === false && far.last?.fail === "too_far" && sFar.gold === s0.gold, { d0, last: far.last, msg: far.msg, gold: [s0.gold, sFar.gold] });
+        await E(A, () => window.__starwishWorld.smith("close"));
+      } else skip(`多人裝備：A 的復活點離鐵匠只有 ${d0.toFixed(1)} m → 「太遠不能買」沒有驗證（伺服器測試 equip.test.ts 有）`);
+      await walkTo(A, SMITH.x, SMITH.z, { r: 3.5, ms: 300000 });
+      const at = await st(A);
+      results.samples.smithWalk = { to: [SMITH.x, SMITH.z], at: [at.x, at.z], d: Math.hypot(at.x - SMITH.x, at.z - SMITH.z) };
+      await E(A, () => window.__starwishWorld.smith("open"));
+      const bought = await E(A, (d) => window.__starwishWorld.smith("buy", d), def);
+      await A.page.waitForFunction(() => window.__starwishWorld.equip().bag.length === 1, null, { timeout: 20000 }).catch(() => null);
+      const eq1 = await E(A, () => { const e = window.__starwishWorld.equip(); return { bag: e.bag.map((x) => ({ uid: x.uid, def: x.def, text: x.text, wearFail: x.wearFail, appraised: x.appraised })), gold: window.__mpWorld.client.inventory?.gold ?? null }; });
+      check(`多人裝備：走到鐵匠 → 購買 ${def}（伺服器扣 ${price} 金幣、背包多一件未鑑定）`, bought.last?.ok === true && bought.last?.cost === price && eq1.bag.length === 1 && eq1.bag[0].def === def && eq1.bag[0].appraised === false && eq1.gold === s0.gold - price, { last: bought.last, msg: bought.msg, eq1, gold0: s0.gold, walk: results.samples.smithWalk });
+      await E(A, () => window.__starwishWorld.smith("close"));
+      if (eq1.bag.length === 1) {
+        const worn = await E(A, (u) => window.__starwishWorld.equipCmd("wear", u), eq1.bag[0].uid);
+        const want = def === "t1_back" ? s0.maxHp + 15 : s0.maxHp;
+        await A.page.waitForFunction((m) => window.__mpWorld.client.self?.maxHp === m && window.__starwishWorld.equip().worn.some((w) => w.item), want, { timeout: 20000 }).catch(() => null);
+        const eq2 = await E(A, () => { const e = window.__starwishWorld.equip(); return { bag: e.bag.length, worn: e.worn.filter((w) => w.item).map((w) => [w.slot, w.item.def]), stats: e.stats, self: { ...window.__mpWorld.client.self } }; });
+        const statOk = def === "t1_back" ? eq2.self.maxHp === s0.maxHp + 15 && eq2.stats.maxHp === eq0.stats.maxHp + 15 : eq2.stats.defense === eq0.stats.defense + 2;
+        check("多人裝備：穿上 → 伺服器的裝備欄更新；伺服器的生命上限（披風 +15）或前端顯示的防禦（鞋子 +2）跟著變", worn?.ok === true && eq2.bag === 0 && eq2.worn.length === 1 && eq2.worn[0][1] === def && statOk, { worn, eq2, before: { maxHp: s0.maxHp, stats: eq0.stats } });
+        // 重新整理（重新登入）後裝備還在（資料在伺服器，不在這台瀏覽器）
+        await A.page.reload({ waitUntil: "load" });
+        await waitVillage(A);
+        await A.page.waitForFunction(() => window.__starwishWorld.equip().worn.some((w) => w.item), null, { timeout: 30000 }).catch(() => null);
+        const eq3 = await E(A, () => { const e = window.__starwishWorld.equip(); return { worn: e.worn.filter((w) => w.item).map((w) => [w.slot, w.item.def]), maxHp: window.__mpWorld.client.self?.maxHp ?? null }; });
+        check("多人裝備：重新整理後裝備還穿著（伺服器保存）", eq3.worn.length === 1 && eq3.worn[0][1] === def && (def !== "t1_back" || eq3.maxHp === s0.maxHp + 15), eq3);
+      }
+    }
+  }
 
   // ---------- 7. 重複登入 ----------
   b = await stR(B);

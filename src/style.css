@@ -247,6 +247,16 @@ body {
   background: radial-gradient(circle at 35% 30%, #ffc2b0, #f0564a);
 }
 
+/* Stage 9.4c：多人模式戰鬥地圖的「坐下」鍵（藥水鍵正上方、和技2 同一列；單機用技3 的位置，不會出現這顆） */
+.skill-rest {
+  right: calc(var(--atk) + var(--gap) + var(--sk) + var(--gap));
+  bottom: calc(var(--atk) + var(--gap));
+  width: var(--sk);
+  height: var(--sk);
+  font-size: 13px;
+  background: radial-gradient(circle at 35% 30%, #c9b8ff, #8b6cf0);
+}
+
 .skill-potion.empty,
 .skill-potion.cooling {
   filter: grayscale(0.65) brightness(0.9);
@@ -304,7 +314,8 @@ body {
   }
 
   /* Stage 9.3：直向畫面較窄，藥水鍵往技1 靠近一點（間距 6px），不壓到搖桿區（寬度 ≥ 360px） */
-  .skill-potion {
+  .skill-potion,
+  .skill-rest {
     right: calc(var(--atk) + var(--gap) + var(--sk) + 6px);
   }
 }

@@ -60,8 +60,8 @@ export class SitPose {
   }
 
   /** 骨架認不得（缺任何一根）→ null，角色就不擺坐姿 */
-  static create(root: TransformNode, base: TransformNode, nodes: readonly TransformNode[]): SitPose | null {
-    const find = (n: string): TransformNode | undefined => nodes.find((t: TransformNode) => t.name === n);
+  static create(root: TransformNode, base: TransformNode, nodes: readonly TransformNode[], nameOf: (t: TransformNode) => string = (t) => t.name): SitPose | null {
+    const find = (n: string): TransformNode | undefined => nodes.find((t: TransformNode) => nameOf(t) === n);
     for (const rig of RIGS) {
       const hips = find(rig.hips);
       if (!hips) continue;

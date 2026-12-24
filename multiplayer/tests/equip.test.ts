@@ -3,7 +3,7 @@
  * 重點：指令真的接上（eqshop／eqbuy／eqappr／eqsell／eqwear／eqoff）、背包訊息帶裝備與詞條、重送只成交一次、
  * 戰鬥地圖不能買、舊的 equip 指令不能繞過等級檢查、裝備不能交易。
  * 第 3 段：戰鬥套用裝備（每下傷害、受傷倍率、生命上限、命中／暴擊／格擋詞條）。
- * ⚠ 還沒有功能旗標（build.features 沒有 equip）：掉落與前端還沒做。價格、鑑定費用與機率是製作端設計的測試設定。
+ * 功能旗標 equip（前端看到才開放多人的鐵匠鋪與裝備背包）。⚠ 價格、鑑定費用與機率是製作端設計的測試設定。
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -27,13 +27,13 @@ async function seedGold(srv: GameServer, b: Bot, amount: number, rid: string): P
   await b.c.request("inv");
 }
 
-test("Stage 9.4c：鐵匠鋪買裝備 → 伺服器扣金幣、背包多一件未鑑定；太遠與戰鬥地圖不能買；重送只成交一次；還沒有 equip 功能旗標", async () => {
+test("Stage 9.4c：鐵匠鋪買裝備 → 伺服器扣金幣、背包多一件未鑑定；太遠與戰鬥地圖不能買；重送只成交一次；有 equip 功能旗標", async () => {
   const srv = await startServer();
   const a = new Bot(srv, { name: "買裝備" });
   try {
     await a.online();
     await a.until(() => (a.c.inventory?.items.length ?? 0) >= 2, 5000, "starter kit");
-    assert.equal(srv.build.features.includes("equip"), false, "掉落與前端還沒接：不發 equip 旗標");
+    assert.equal(srv.build.features.includes("equip"), true, "前端已接上：發 equip 旗標");
     await seedGold(srv, a, 400, "eqtest-seed-0001");
     await a.until(() => a.c.inventory!.gold === 500, 3000, "500 gold");
     const cat = await a.c.request("eqshop");

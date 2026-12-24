@@ -40,9 +40,10 @@ export interface AppearanceWire {
 export type ActKind = "attack" | "hurt" | "death";
 
 /** 動畫代碼：0 Idle、1 Run；2 以後保留給 Stage 8.1+（Attack／Hurt／Death／Jump） */
-export const ANIM = Object.freeze({ Idle: 0, Run: 1, Attack: 2, Hurt: 3, Death: 4, Jump: 5 });
+/** Sit（Stage 9.4c）：坐下休息中（伺服器有 "rest" 功能才會送；舊前端不認得這個值，會當成站著不動） */
+export const ANIM = Object.freeze({ Idle: 0, Run: 1, Attack: 2, Hurt: 3, Death: 4, Jump: 5, Sit: 6 });
 export type AnimCode = (typeof ANIM)[keyof typeof ANIM];
-export const ANIM_NAME: readonly string[] = ["Idle", "Run", "Attack", "Hurt", "Death", "Jump"];
+export const ANIM_NAME: readonly string[] = ["Idle", "Run", "Attack", "Hurt", "Death", "Jump", "Sit"];
 
 /** 一段相同方向的輸入：[方向 x（-127..127）, 方向 z（-127..127）, 步數] */
 export type InputRun = [number, number, number];
@@ -94,12 +95,12 @@ export interface PingMsg {
  * - buy { o 商品代碼, n 數量 }：只在星芽村商會掌櫃附近；成功 → data { i, n, cost, gold, have }，之後送 inv
  * - use { i 道具 id }：成功 → data { i, healed, hp, left, until 冷卻結束的伺服器時間 ms }；冷卻中 → err "cooldown"＋data.until
  * 客戶端不送價格、回復量、冷卻；送了也會被忽略。
- * Stage 9.4c 裝備（細節見 server/equip.ts；**還沒有功能旗標**——戰鬥還沒有套用裝備能力，前端也還沒有接；旗標 "equip" 等那兩段做完才加）：
+ * Stage 9.4c 裝備（細節見 server/equip.ts；伺服器 build.features 有 "equip" 才支援——前端看到這個旗標才開放多人模式的鐵匠鋪與裝備背包）：
  * - eqshop：鐵匠鋪目錄與自己的裝備 → data { bagSize, appraisalCost, sellRate, offers:[{ d 裝備 id, n, s 欄位, lv, p 價格, st 能力種類, b 基礎能力 }], items:[{ u, d, v, a?, w? }] }
  * - eqbuy { d }、eqappr { u }、eqsell { u }：只在星芽村鐵匠巴爾克附近；成功後送 inv
  * - eqwear { u }、eqoff { s 欄位 }：任何地圖；等級、武器種類由伺服器檢查
  * 客戶端不送價格與詞條；送了也會被忽略。裝備暫時不能交易（trade 回 equip_not_tradable）。
- * Stage 9.4c 坐下休息（**還沒有功能旗標**；其他玩家還看不到坐姿）：
+ * Stage 9.4c 坐下休息（伺服器 build.features 有 "rest" 才支援；其他玩家從玩家狀態的動畫代碼 ANIM.Sit 看到坐姿）：
  * - rest { on: true／false }：坐下／站起。失敗 err＝down／busy／combat（和單機 RestFail 相同）；成功 data { on: 1／0 }
  * - 回血由伺服器結算（坐下 2 秒後每秒 3% 最大生命）；移動、出手、施放、被打（含格擋）、倒地、換地圖會站起來；自己的狀態在 snap.ps 第 10 項
  */

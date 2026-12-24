@@ -8,6 +8,7 @@
  */
 import { EQUIP_SLOTS, type EquipSlot } from "../core/gameSave.ts";
 import { credit, type WalletState } from "./wallet.ts";
+import type { EquipUi } from "./equipUi.ts";
 import {
   addEquip,
   applyEquipment,
@@ -88,8 +89,10 @@ export interface LocalEquipmentOpts {
   changed(): void;
 }
 
-export class LocalEquipment {
+export class LocalEquipment implements EquipUi {
   readonly cfg: EquipCfg;
+  /** 單機：資料在存檔（EquipUi） */
+  readonly remote = false;
   readonly state: EquipState;
   private readonly wallet: WalletState;
   private readonly o: LocalEquipmentOpts;
@@ -206,6 +209,12 @@ export class LocalEquipment {
 
   bonus(): EquipBonus {
     return equipBonus(this.cfg, this.state);
+  }
+
+  /** 會改變背包選單按鈕或版面的資料（等級到了「穿上」要亮起來） */
+  signature(): unknown {
+    const sig = (x: EquipItem | null): unknown => (x ? [x.uid, x.affix?.stat ?? "", x.affix?.value ?? 0] : 0);
+    return [this.o.level(), this.state.bag.map(sig), Object.values(this.state.worn).map(sig)];
   }
 
   /** 等級基礎能力 → 加上身上的裝備（寵物加成在這之後由寵物系統套用） */

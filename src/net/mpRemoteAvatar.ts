@@ -10,8 +10,9 @@
  * - 技能：可以播 Claude C 的技能動作片段（由伺服器的施放事件驅動時間），一般移動只用 Idle／Run／Attack／Hurt／Death。
  * 介面與 NoviceAvatar.update() 相同，MpWorld 可以用 `&remote=lite` 回到 Stage 8.2 的 Lite 模型（回退）。
  */
-import { Color3, Mesh, VertexBuffer, type AbstractMesh, type Scene } from "@babylonjs/core";
+import { Color3, Mesh, VertexBuffer, type AbstractMesh, type Scene, type TransformNode } from "@babylonjs/core";
 import { CombatAvatar } from "../combat-vfx/CombatAvatar.ts";
+import { SitPose } from "../characters/sitPose.ts";
 
 export interface RemoteAnimInput {
   speed: number;
@@ -44,6 +45,16 @@ export class RemoteCombatAvatar {
   private lock = 0;
   private dead = false;
   private skill = false;
+  /**
+   * Stage 9.4c：坐下休息（伺服器說這位玩家坐著）。和本地角色同一個程式坐姿（SitPose：不需要新模型或新動畫）。
+   * 第一次有人坐下才建立；只有坐著或正在站起來的期間才掛每幀的處理（平常沒有任何額外負擔）。骨架認不得 → 沒有坐姿。
+   */
+  sitting = false;
+  private sit: SitPose | null | undefined;
+  private sitObs: { remove(): void } | null = null;
+  get sitWeight(): number {
+    return this.sit?.weight ?? 0;
+  }
 
   private constructor(av: CombatAvatar, file: string) {
     this.av = av;
@@ -127,7 +138,38 @@ export class RemoteCombatAvatar {
     }
     av.yaw = av.root.rotation.y;
     av.update(dt);
+    this.updateSit(dt);
     return 0;
+  }
+
+  private updateSit(dt: number): void {
+    const want = this.sitting && !this.dead;
+    if (want && this.sit === undefined) this.sit = this.createSit();
+    const sit = this.sit;
+    if (!sit) return;
+    sit.weight = Math.max(0, Math.min(1, sit.weight + (want ? dt / 0.45 : -dt / 0.22)));
+    if (sit.weight > 0 && !this.sitObs) {
+      const o = this.av.root.getScene().onBeforeRenderObservable.add(() => {
+        if (!this.culled) sit.apply();
+      });
+      this.sitObs = { remove: () => this.av.root.getScene().onBeforeRenderObservable.remove(o) };
+    } else if (sit.weight <= 0 && this.sitObs) {
+      sit.apply(); // 權重 0：把高度放回原位
+      this.sitObs.remove();
+      this.sitObs = null;
+    }
+  }
+
+  private createSit(): SitPose | null {
+    const strip = (t: TransformNode): string => t.name.split("#")[0] ?? t.name;
+    const nodes = this.av.root.getChildTransformNodes(false);
+    const hips = nodes.find((t: TransformNode) => strip(t) === "hips" || strip(t) === "Pelvis");
+    if (!hips) return null;
+    // 高度要調整的節點：角色根節點底下、包含臀部骨骼的那一個（GLB 的最上層）
+    let base: TransformNode = hips;
+    while (base.parent && base.parent !== this.av.root) base = base.parent as TransformNode;
+    if (base.parent !== this.av.root || base === hips) return null;
+    return SitPose.create(this.av.root, base, nodes, strip);
   }
 
   /** 伺服器施放事件驅動的技能動作（t＝技能時間軸秒數）。片段不存在時回傳 false（改播普通攻擊） */
@@ -162,6 +204,8 @@ export class RemoteCombatAvatar {
   }
 
   dispose(): void {
+    this.sitObs?.remove();
+    this.sitObs = null;
     this.av.dispose();
   }
 }
