@@ -26,6 +26,7 @@ import { AuthService } from "./auth/AuthService.ts";
 import { COMBAT_TEST_RULES, STARTER_KIT_TEST, TRADE_TEST, WEAPON_ITEMS_TEST } from "./combat/rules.ts";
 import { TradeBook, parseSide, type TradeOffer } from "./trade.ts";
 import { ShopService } from "./shop.ts";
+import { EquipService } from "./equip.ts";
 import { loadCombatData } from "./combat/data.ts";
 import type { CharacterRecord } from "./persistence/Store.ts";
 import { parseAppearance } from "../../src/core/gameSave.ts";
@@ -36,6 +37,9 @@ import { TokenBucket, originAllowed, parseClientMsg, protocolOk, sanitizeName } 
 import { RequestLedger } from "./RequestLedger.ts";
 import { MemoryStore, type CharacterStore } from "./persistence/Store.ts";
 import { createEmoteSystem, type RoomSystem } from "./extensions.ts";
+
+/** Stage 9.4c：裝備指令（非同步；走資料庫） */
+const EQUIP_CMDS: ReadonlySet<string> = new Set(["eqshop", "eqbuy", "eqappr", "eqsell", "eqwear", "eqoff"]);
 
 export interface ServerOptions {
   /** 測試用（Stage 8.6 之前的位移／負載測試）：允許不指定目標施放攻擊技能。正式伺服器一律不設定（＝false） */
@@ -123,6 +127,8 @@ export class GameServer {
   readonly trades: TradeBook;
   /** Stage 9.3：NPC 商店與藥水 */
   readonly shop: ShopService;
+  /** Stage 9.4c：裝備指令（eqshop／eqbuy／eqappr／eqsell／eqwear／eqoff）。戰鬥還沒有套用裝備能力 */
+  readonly equipSvc: EquipService;
   private cpuPrev: { user: number; system: number; wall: number } | null = null;
   readonly ledger = new RequestLedger();
   private http!: Server;
@@ -187,6 +193,7 @@ export class GameServer {
     this.store = opts.store ?? new MemoryStore();
     this.trades = new TradeBook(this.store);
     this.shop = new ShopService(this.store, loadCombatData().economy.consumables);
+    this.equipSvc = new EquipService(this.store, loadCombatData().equip, Math.random);
     this.auth = new AuthService(this.store, { allowedOrigins: opts.allowedOrigins, allowGuest: opts.allowGuest !== false, log: opts.log });
   }
 
@@ -473,7 +480,7 @@ export class GameServer {
         }
         const live = this.live.get(p.characterId);
         if (!live) return;
-        if (m.k === "pick" || m.k === "move" || m.k === "equip" || m.k === "inv" || m.k === "trade" || m.k === "shop" || m.k === "buy" || m.k === "use") return this.asyncCmd(c, p, live, m.id, m.k, m.p);
+        if (m.k === "pick" || m.k === "move" || m.k === "equip" || m.k === "inv" || m.k === "trade" || m.k === "shop" || m.k === "buy" || m.k === "use" || EQUIP_CMDS.has(m.k)) return this.asyncCmd(c, p, live, m.id, m.k, m.p);
         const sys = live.room.systems.find((s) => s.commands.includes(m.k));
         const now = Date.now();
         const r = this.ledger.run(p.characterId, m.id, now, () => {
@@ -688,6 +695,7 @@ export class GameServer {
       this.rememberAfterGrace(p, live.room);
       live.room.remove(p.pid);
       this.live.delete(p.characterId);
+      this.equipSvc.forget(p.characterId);
       void this.persist(live, true);
     }, this.opts.graceMs);
     this.log(`disconnect pid=${p.pid} (grace ${this.opts.graceMs} ms)`);
@@ -1042,6 +1050,8 @@ export class GameServer {
       if (uid) {
         const it = (await this.store.listItems(p.characterId)).find((i) => i.uid === uid);
         if (!it || it.location !== "bag") return { ok: false, err: "not_in_bag" };
+        // Stage 9.4c：正式裝備只能用 eqwear 穿（那裡會檢查等級、武器種類、欄位）；這個舊指令只給測試武器用
+        if (it.attrs?.eq === 1) return { ok: false, err: "use_eqwear" };
         if (slot === "weapon") {
           kind = WEAPON_ITEMS_TEST[it.defId] ?? null;
           if (!kind) return { ok: false, err: "not_weapon" };
@@ -1068,6 +1078,14 @@ export class GameServer {
     if (k === "use") {
       const r = await this.shop.use(p, id, o, Date.now());
       if (r.ok) await this.sendInventory(p);
+      return r;
+    }
+    // Stage 9.4c：裝備（見 equip.ts）。穿、脫在出手中不能做（和舊的 equip 指令相同）
+    if (EQUIP_CMDS.has(k)) {
+      const sv = this.equipSvc;
+      if ((k === "eqwear" || k === "eqoff") && p.cs.busyUntil > live.room.clock) return { ok: false, err: "busy" };
+      const r = k === "eqshop" ? await sv.catalog(p) : k === "eqbuy" ? await sv.buy(p, live.room.map, id, o) : k === "eqappr" ? await sv.appraise(p, live.room.map, id, o) : k === "eqsell" ? await sv.sell(p, live.room.map, id, o) : k === "eqwear" ? await sv.wear(p, o) : await sv.takeOff(p, o);
+      if (r.ok && k !== "eqshop") await this.sendInventory(p);
       return r;
     }
     return { ok: false, err: "unknown_cmd" };
@@ -1142,7 +1160,7 @@ export class GameServer {
   async sendInventory(p: ServerPlayer): Promise<void> {
     const [items, rec] = await Promise.all([this.store.listItems(p.characterId), this.store.get(p.characterId)]);
     if (rec) p.cs.gold = rec.gold;
-    const msg: InvMsg = { t: "inv", items: items.map((i) => ({ uid: i.uid, defId: i.defId, qty: i.qty, location: i.location, version: i.version })), gold: rec?.gold ?? p.cs.gold, equipment: { ...(rec?.equipment ?? {}) } };
+    const msg: InvMsg = { t: "inv", items: items.map((i) => ({ uid: i.uid, defId: i.defId, qty: i.qty, location: i.location, version: i.version, ...(i.attrs?.eq === 1 ? { eq: 1 as const, ...(i.attrs.affix ? { a: { ...i.attrs.affix } } : {}) } : {}) })), gold: rec?.gold ?? p.cs.gold, equipment: { ...(rec?.equipment ?? {}) } };
     p.cs.statsDirty = true;
     p.send(msg);
   }

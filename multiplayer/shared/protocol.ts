@@ -94,6 +94,11 @@ export interface PingMsg {
  * - buy { o 商品代碼, n 數量 }：只在星芽村商會掌櫃附近；成功 → data { i, n, cost, gold, have }，之後送 inv
  * - use { i 道具 id }：成功 → data { i, healed, hp, left, until 冷卻結束的伺服器時間 ms }；冷卻中 → err "cooldown"＋data.until
  * 客戶端不送價格、回復量、冷卻；送了也會被忽略。
+ * Stage 9.4c 裝備（細節見 server/equip.ts；**還沒有功能旗標**——戰鬥還沒有套用裝備能力，前端也還沒有接；旗標 "equip" 等那兩段做完才加）：
+ * - eqshop：鐵匠鋪目錄與自己的裝備 → data { bagSize, appraisalCost, sellRate, offers:[{ d 裝備 id, n, s 欄位, lv, p 價格, st 能力種類, b 基礎能力 }], items:[{ u, d, v, a?, w? }] }
+ * - eqbuy { d }、eqappr { u }、eqsell { u }：只在星芽村鐵匠巴爾克附近；成功後送 inv
+ * - eqwear { u }、eqoff { s 欄位 }：任何地圖；等級、武器種類由伺服器檢查
+ * 客戶端不送價格與詞條；送了也會被忽略。裝備暫時不能交易（trade 回 equip_not_tradable）。
  */
 export interface CmdMsg {
   t: "cmd";
@@ -266,7 +271,8 @@ export interface ErrorMsg {
 /** 背包（只送給本人） */
 export interface InvMsg {
   t: "inv";
-  items: { uid: string; defId: string; qty: number; location: "bag" | "storage"; version: number }[];
+  /** eq＝1：裝備（Stage 9.4c）；a＝鑑定詞條（沒有＝未鑑定）。一般道具沒有這兩個欄位 */
+  items: { uid: string; defId: string; qty: number; location: "bag" | "storage"; version: number; eq?: 1; a?: { stat: string; value: number } }[];
   gold: number;
   equipment: Record<string, string>;
 }

@@ -1,0 +1,155 @@
+/**
+ * Stage 9.4c 裝備指令（真正的伺服器＋NetClient 機器人；規則層的細部案例在 tests/unit/stage94c-equip-service.test.ts）。
+ * 重點：指令真的接上（eqshop／eqbuy／eqappr／eqsell／eqwear／eqoff）、背包訊息帶裝備與詞條、重送只成交一次、
+ * 戰鬥地圖不能買、舊的 equip 指令不能繞過等級檢查、裝備不能交易。
+ * ⚠ 這一段**還沒有**把裝備能力套進戰鬥，也還沒有功能旗標（build.features 沒有 equip）。價格、鑑定費用與機率是製作端設計的測試設定。
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { Bot, sleep, startServer } from "./helpers.ts";
+import type { GameServer } from "../server/GameServer.ts";
+import { EQUIP_SHOP_RULES } from "../server/equip.ts";
+
+const sp = (srv: GameServer, b: Bot) => srv.playerOf(b.c.characterId)!;
+const equips = (b: Bot) => (b.c.inventory?.items ?? []).filter((i) => i.eq === 1);
+function toSmith(srv: GameServer, b: Bot): void {
+  const p = sp(srv, b);
+  p.state.x = Math.round((EQUIP_SHOP_RULES.npc.x + 0.5) * 100) / 100;
+  p.state.z = Math.round(EQUIP_SHOP_RULES.npc.z * 100) / 100;
+}
+async function seedGold(srv: GameServer, b: Bot, amount: number, rid: string): Promise<void> {
+  assert.equal((await srv.store.changeGold(b.c.characterId, rid, amount, "test_seed")).ok, true);
+  await b.c.request("inv");
+}
+
+test("Stage 9.4c：鐵匠鋪買裝備 → 伺服器扣金幣、背包多一件未鑑定；太遠與戰鬥地圖不能買；重送只成交一次；還沒有 equip 功能旗標", async () => {
+  const srv = await startServer();
+  const a = new Bot(srv, { name: "買裝備" });
+  try {
+    await a.online();
+    await a.until(() => (a.c.inventory?.items.length ?? 0) >= 2, 5000, "starter kit");
+    assert.equal(srv.build.features.includes("equip"), false, "戰鬥與前端還沒接：不發 equip 旗標");
+    await seedGold(srv, a, 400, "eqtest-seed-0001");
+    await a.until(() => a.c.inventory!.gold === 500, 3000, "500 gold");
+    const cat = await a.c.request("eqshop");
+    const cd = cat.data as { bagSize: number; offers: { d: string; p: number }[]; items: unknown[] };
+    assert.deepEqual([cat.ok, cd.bagSize, cd.offers.length, cd.items.length], [true, 40, 28, 0]);
+    assert.ok(cd.offers.some((o) => o.d === "t1_weapon_sword" && o.p === 150));
+    // 出生在星願之泉，離鐵匠很遠
+    const far = await a.c.request("eqbuy", { d: "t1_weapon_sword" });
+    assert.deepEqual([far.ok, far.err], [false, "too_far"]);
+    toSmith(srv, a);
+    const rid = "eqtest_buy_0001";
+    const ok = await a.c.request("eqbuy", { d: "t1_weapon_sword", cost: 0, p: 0 }, rid);
+    const od = ok.data as { u: string; d: string; cost: number; gold: number };
+    assert.deepEqual([ok.ok, od.d, od.cost, od.gold], [true, "t1_weapon_sword", 150, 350]);
+    await a.until(() => equips(a).length === 1 && a.c.inventory!.gold === 350, 3000, "inventory shows the sword / 350 gold");
+    assert.deepEqual([equips(a)[0]!.uid, equips(a)[0]!.defId, equips(a)[0]!.a], [od.u, "t1_weapon_sword", undefined], "未鑑定");
+    const again = await a.c.request("eqbuy", { d: "t1_weapon_sword" }, rid);
+    assert.equal(again.ok, true, "重送回第一次的結果");
+    await sleep(200);
+    assert.deepEqual([equips(a).length, (await srv.store.get(a.c.characterId))!.gold], [1, 350], "沒有再扣款、沒有多一件");
+    const poor = await a.c.request("eqbuy", { d: "t2_weapon_sword" });
+    assert.deepEqual([poor.ok, poor.err], [false, "not_enough_gold"]);
+    const unknown = await a.c.request("eqbuy", { d: "t9_nothing" });
+    assert.deepEqual([unknown.ok, unknown.err], [false, "unknown_item"]);
+  } finally {
+    a.stop();
+    await srv.stop();
+  }
+});
+
+test("Stage 9.4c：鑑定（伺服器擲詞條、只能一次）→ 穿上（等級不足被拒）→ 脫下 → 出售；舊的 equip 指令不能穿正式裝備", async () => {
+  const srv = await startServer();
+  const a = new Bot(srv, { name: "鑑定穿脫" });
+  try {
+    await a.online();
+    await a.until(() => (a.c.inventory?.items.length ?? 0) >= 2, 5000, "starter kit");
+    await seedGold(srv, a, 400, "eqtest-seed-0002");
+    toSmith(srv, a);
+    const buy = await a.c.request("eqbuy", { d: "t1_clothes" });
+    const uid = (buy.data as { u: string }).u;
+    await a.until(() => equips(a).length === 1, 3000, "clothes in inventory");
+    const gold0 = (await srv.store.get(a.c.characterId))!.gold; // 500 − 80
+    assert.equal(gold0, 420);
+    const ap = await a.c.request("eqappr", { u: uid, a: { stat: "defense", value: 9999 } }, "eqtest_appr_0001");
+    const ad = ap.data as { a: { stat: string; value: number }; cost: number; gold: number };
+    assert.deepEqual([ap.ok, ad.cost, ad.gold], [true, 20, 400]);
+    const allowed: Record<string, number[]> = { defense: [5, 10, 15, 20], maxHp: [25, 50, 75, 100], blockRate: [2, 4, 6, 8], attackSpeed: [4, 6, 8, 10] };
+    assert.ok(allowed[ad.a.stat]?.includes(ad.a.value), `詞條在已定案的防具表內：${JSON.stringify(ad.a)}`);
+    await a.until(() => equips(a)[0]?.a?.stat === ad.a.stat && a.c.inventory!.gold === 400, 3000, "inventory shows the affix");
+    const dup = await a.c.request("eqappr", { u: uid }, "eqtest_appr_0001");
+    assert.deepEqual([dup.ok, (dup.data as { a: unknown }).a], [true, ad.a], "重送回同一條詞條");
+    const twice = await a.c.request("eqappr", { u: uid });
+    assert.deepEqual([twice.ok, twice.err, (await srv.store.get(a.c.characterId))!.gold], [false, "already_appraised", 400]);
+    // Lv.1 穿不上 Lv.5 的衣服；舊的 equip 指令也不行
+    const low = await a.c.request("eqwear", { u: uid });
+    assert.deepEqual([low.ok, low.err], [false, "level_low"]);
+    const old = await a.c.request("equip", { slot: "clothes", u: uid });
+    assert.deepEqual([old.ok, old.err], [false, "use_eqwear"]);
+    assert.equal((await srv.store.get(a.c.characterId))!.equipment.clothes, undefined);
+    sp(srv, a).cs.level = 5;
+    const wear = await a.c.request("eqwear", { u: uid });
+    assert.deepEqual([wear.ok, wear.data], [true, { s: "clothes", u: uid }]);
+    await a.until(() => a.c.inventory!.equipment.clothes === uid, 3000, "inventory shows clothes worn");
+    assert.equal(srv.equipSvc.cachedBonus(a.c.characterId)!.defense, 4);
+    // 穿在身上的不能賣；脫下後賣 80 × 0.3 = 24
+    const sellWorn = await a.c.request("eqsell", { u: uid });
+    assert.deepEqual([sellWorn.ok, sellWorn.err], [false, "worn"]);
+    const off = await a.c.request("eqoff", { s: "clothes" });
+    assert.equal(off.ok, true);
+    await a.until(() => a.c.inventory!.equipment.clothes === undefined, 3000, "clothes taken off");
+    const sell = await a.c.request("eqsell", { u: uid }, "eqtest_sell_0001");
+    assert.deepEqual([sell.ok, (sell.data as { price: number; gold: number }).price, (sell.data as { gold: number }).gold], [true, 24, 424]);
+    await a.until(() => equips(a).length === 0 && a.c.inventory!.gold === 424, 3000, "sold");
+    const sellAgain = await a.c.request("eqsell", { u: uid }, "eqtest_sell_0001");
+    assert.equal(sellAgain.ok, true, "重送回第一次的結果");
+    assert.equal((await srv.store.get(a.c.characterId))!.gold, 424);
+    assert.deepEqual([(await srv.store.listEquipLog(a.c.characterId, "appraise")).length, (await srv.store.listEquipLog(a.c.characterId, "drop")).length], [1, 0]);
+  } finally {
+    a.stop();
+    await srv.stop();
+  }
+});
+
+test("Stage 9.4c：戰鬥地圖不能買、鑑定、賣（可以穿脫）；裝備不能交易", async () => {
+  const srv = await startServer();
+  const a = new Bot(srv, { name: "原野裝備", devMap: "starsprout" } as never);
+  const b = new Bot(srv, { name: "交易對象", devMap: "starsprout" } as never);
+  try {
+    await a.online();
+    await b.online();
+    await a.until(() => (a.c.inventory?.items.length ?? 0) >= 2, 5000, "starter kit");
+    const r = await a.c.request("eqbuy", { d: "t1_shoes" });
+    assert.deepEqual([r.ok, r.err], [false, "shop_village_only"]);
+    // 直接由資料層放一件（等同之前在村莊買好或撿到）
+    const g = await srv.store.grantEquip(a.c.characterId, "eqtest-grant-0001", "t1_shoes", 40, "test");
+    assert.ok(g.ok && g.item);
+    const uid = g.item!.uid;
+    await a.c.request("inv");
+    await a.until(() => equips(a).length === 1, 3000, "shoes in inventory");
+    for (const k of ["eqappr", "eqsell"]) {
+      const x = await a.c.request(k, { u: uid });
+      assert.deepEqual([x.ok, x.err], [false, "shop_village_only"], k);
+    }
+    sp(srv, a).cs.level = 5;
+    assert.equal((await a.c.request("eqwear", { u: uid })).ok, true);
+    assert.equal((await a.c.request("eqoff", { s: "shoes" })).ok, true);
+    // 交易：A 把鞋子交給 B → 成交時被拒絕，道具還在 A 身上
+    const pa = sp(srv, a), pb = sp(srv, b);
+    pb.state.x = pa.state.x + 1;
+    pb.state.z = pa.state.z;
+    const ver = equips(a)[0]!.version;
+    const offer = await a.c.request("trade", { op: "offer", to: b.c.pid, items: [{ u: uid, v: ver }], gold: 0 });
+    assert.equal(offer.ok, true);
+    const acc = await b.c.request("trade", { op: "accept", tid: (offer.data as { tid: string }).tid });
+    assert.deepEqual([acc.ok, acc.err], [false, "equip_not_tradable"]);
+    const mine = (await srv.store.listItems(a.c.characterId)).filter((i) => i.attrs?.eq === 1);
+    assert.deepEqual([mine.length, mine[0]?.uid], [1, uid]);
+    assert.equal((await srv.store.listItems(b.c.characterId)).filter((i) => i.attrs?.eq === 1).length, 0);
+  } finally {
+    a.stop();
+    b.stop();
+    await srv.stop();
+  }
+});

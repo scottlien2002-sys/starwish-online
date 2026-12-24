@@ -8,6 +8,8 @@ import { readFileSync } from "node:fs";
 import { resolveTuning, type PetConfig, type PetTuning } from "../../../src/pets/petSystem.ts";
 import { resolveEconomy, type Economy, type RawEconomy } from "../../../src/economy/economyConfig.ts";
 import type { ClipTiming } from "../../../src/combat-vfx/core/timeline.ts";
+import { resolveEquipment, type EquipCfg, type RawEquipmentConfig } from "../../../src/economy/equipment.ts";
+import type { AffixConfig } from "../../../src/config/validate.ts";
 
 const root = new URL("../../../", import.meta.url);
 const readJson = <T>(rel: string): T => JSON.parse(readFileSync(new URL(rel, root), "utf8")) as T;
@@ -15,6 +17,8 @@ const readJson = <T>(rel: string): T => JSON.parse(readFileSync(new URL(rel, roo
 export interface CombatData {
   petTuning: PetTuning;
   economy: Economy;
+  /** Stage 9.4c：裝備設定（equipment.json 的測試區塊＋affixes.json；和單機同一份） */
+  equip: EquipCfg;
   /** 已交付的怪物模型檔（決定哪些骨骼動畫怪物會出現；與客戶端同一份清單） */
   deliveredModels: Set<string>;
   /** 技能片段時間：gender → clip → timing */
@@ -37,6 +41,7 @@ export function loadCombatData(): CombatData {
   cached = {
     petTuning: resolveTuning(pets, "preview"),
     economy: resolveEconomy("test", eco),
+    equip: resolveEquipment("test", readJson<RawEquipmentConfig>("src/config/equipment.json"), readJson<AffixConfig>("src/config/affixes.json")),
     deliveredModels: new Set(manifest.files ?? []),
     clips: { male: clipsOf("male"), female: clipsOf("female") },
   };

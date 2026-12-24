@@ -562,6 +562,8 @@ export class MemoryStore implements CharacterStore {
         if (it.location !== "bag") return "not_in_bag";
         if (it.version !== x.version) return "version_conflict";
         if (Object.values(c.equipment).includes(x.uid)) return "equipped";
+        // Stage 9.4c：裝備（attrs.eq）暫時不能交易（已鑑定裝備能不能交易還沒有定案）
+        if (it.attrs?.eq === 1) return "equip_not_tradable";
       }
       return null;
     };

@@ -483,7 +483,7 @@ export class PgStore implements CharacterStore {
       // 依 id 排序上鎖：兩筆交易同時進行也不會互相等待（死結）
       const ids = [a.characterId, b.characterId].sort();
       const chars = await tx`SELECT id, gold, equipment FROM characters WHERE id IN (${ids[0]!}::uuid, ${ids[1]!}::uuid) AND realm = ${this.realm} ORDER BY id FOR UPDATE`;
-      const items = allUids.length ? await tx`SELECT uid, owner_id, state, location, version FROM items WHERE uid IN ${tx(allUids)} ORDER BY uid FOR UPDATE` : [];
+      const items = allUids.length ? await tx`SELECT uid, owner_id, state, location, version, attrs FROM items WHERE uid IN ${tx(allUids)} ORDER BY uid FOR UPDATE` : [];
       const byId = new Map(chars.map((c) => [String(c.id), c]));
       const byUid = new Map(items.map((x) => [String(x.uid), x]));
       const check = (side: TradeSide): string | null => {
@@ -497,6 +497,8 @@ export class PgStore implements CharacterStore {
           if (it.location !== "bag") return "not_in_bag";
           if (num(it.version) !== x.version) return "version_conflict";
           if (eq.includes(x.uid)) return "equipped";
+          // Stage 9.4c：裝備（attrs.eq）暫時不能交易（已鑑定裝備能不能交易還沒有定案）
+          if ((it.attrs as { eq?: unknown } | null)?.eq === 1) return "equip_not_tradable";
         }
         return null;
       };
