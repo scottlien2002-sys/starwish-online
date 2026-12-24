@@ -263,6 +263,14 @@ try {
   a = await st(A);
   b = await st(B);
   const exp0 = [a.self?.exp ?? 0, b.self?.exp ?? 0];
+  // 2026-12-24（run 51527575950 chromium）：打倒目標後 2.5 秒內 B 被其他 M008 打倒，Lv.11 的死亡懲罰（75）把剛拿到的 55 經驗扣回 0 →
+  // 只看「最後的經驗值」分不出「沒拿到」和「拿到後被扣」。改成直接數伺服器的經驗事件（前端收到幾次、合計多少），最後的經驗值另外對帳。
+  const xpStat = (P) =>
+    E(P, () => {
+      const f = window.__starwishPlay?.info().mp?.field;
+      return f ? { n: f.expEvents ?? null, total: f.expTotal ?? null } : null;
+    }).catch(() => null);
+  const xp0 = [await xpStat(A), await xpStat(B)];
   const lv0 = [a.self?.level ?? 1, b.self?.level ?? 1];
   const coop = await (async () => {
     const t0 = Date.now();
@@ -447,11 +455,27 @@ try {
       }).catch(() => null),
     );
   }
-  results.samples.coop = { coop, exp: [a.self?.exp, b.self?.exp], exp0, lv: [a.self?.level, b.self?.level], lv0 };
+  const xp1 = [await xpStat(A), await xpStat(B)];
+  // 每個人：收到的經驗事件（次數、合計）、最後的狀態（倒地、地圖）
+  const side = (s, i) => {
+    const ev = xp0[i] && xp1[i] && xp0[i].n !== null && xp1[i].n !== null ? { n: xp1[i].n - xp0[i].n, total: xp1[i].total - xp0[i].total } : null;
+    return { ev, exp: s.self?.exp ?? null, level: s.self?.level ?? null, down: s.self?.down ?? null, hp: s.self?.hp ?? null, map: s.map ?? null };
+  };
+  const sides = [side(a, 0), side(b, 1)];
+  results.samples.coop = { coop, exp: [a.self?.exp, b.self?.exp], exp0, lv: [a.self?.level, b.self?.level], lv0, sides };
   if (coop.why === "knocked_out") skip(`合作戰鬥中有玩家被 M008 打倒（Lv11 對 Lv11，伺服器判定；地圖 ${JSON.stringify(coop.maps)}）→ 這次合作經驗沒有驗證`);
   else if (coop.ok) {
-    const gain = (s, i) => (s.self.level === lv0[i] ? s.self.exp - exp0[i] : null);
-    check("合作打倒 M008：伺服器結算，兩人各得經驗一次（+55，Stage 9.1）", gain(a, 0) === 55 && gain(b, 1) === 55, results.samples.coop);
+    // 讀不到經驗事件的計數（打倒後頁面已經換到村莊）→ 這個人這次沒有辦法驗證
+    const lost = sides.filter((x) => !x.ev);
+    if (lost.length) skip(`合作打倒 M008 之後有玩家的頁面已經離開垃圾場（被打倒回村），讀不到經驗事件 ${JSON.stringify(sides)} → 這次合作經驗沒有驗證`);
+    else {
+      // 伺服器的經驗事件：兩人各一次、各 +55
+      const events = sides.every((x) => x.ev.n === 1 && x.ev.total === 55);
+      // 最後的經驗值對帳：沒被打倒＝+55；打倒目標後才被打倒＝再扣死亡懲罰（Lv.11：升級所需 1500 的 5%＝75，最低扣到 0）
+      const PENALTY_LV11 = 75;
+      const final = sides.map((x, i) => x.level === lv0[i] && (x.exp === exp0[i] + 55 || (x.down === true && x.exp === Math.max(0, exp0[i] + 55 - PENALTY_LV11))));
+      check("合作打倒 M008：伺服器結算，兩人各得經驗一次（經驗事件各 1 次、各 +55；最後的經驗值＝+55，之後被打倒的再扣 Stage 9.2c 死亡懲罰）", events && final.every(Boolean), { ...results.samples.coop, events, final });
+    }
   } else check("合作打倒 M008（伺服器權威）", false, coop);
 
   // ---------- 3 前置：打倒目標、經驗結算檢查完之後，A 再施放一次蓄力爆發並立刻重新整理頁面 ----------

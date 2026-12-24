@@ -118,7 +118,7 @@ export class MpFieldCombat {
   readonly audio: CombatAudio | null;
   private readonly ownsFx: boolean;
   /** 統計（測試介面） */
-  readonly stats = { attacksSent: 0, attacksOk: 0, attacksRejected: 0, skillsSent: 0, skillsOk: 0, hitsShown: 0, castsShown: 0, remoteCastsShown: 0, picksSent: 0, picksOk: 0, picksRejected: 0, monsterHitsTaken: 0, damageDealt: 0, lastReject: "", displacementsShown: 0, duplicateEventsIgnored: 0, castsCancelled: 0, ownNumbers: 0, duplicateDeathsIgnored: 0, duplicateExpIgnored: 0, cdFromServer: 0, cdMissing: 0, serverYawUsed: 0 };
+  readonly stats = { attacksSent: 0, attacksOk: 0, attacksRejected: 0, skillsSent: 0, skillsOk: 0, hitsShown: 0, castsShown: 0, remoteCastsShown: 0, picksSent: 0, picksOk: 0, picksRejected: 0, monsterHitsTaken: 0, damageDealt: 0, lastReject: "", displacementsShown: 0, duplicateEventsIgnored: 0, castsCancelled: 0, ownNumbers: 0, duplicateDeathsIgnored: 0, duplicateExpIgnored: 0, cdFromServer: 0, cdMissing: 0, serverYawUsed: 0, expEvents: 0, expTotal: 0 };
   /** 死亡／經驗去重（m＋l、sm＋sl；只保留最近 256 筆） */
   private readonly onceKeys = new Set<string>();
   private onceKey(k: string): boolean {
@@ -549,6 +549,11 @@ export class MpFieldCombat {
         if (e.sm !== undefined && e.sl !== undefined && e.p === me && !this.onceKey(`x${e.sm}:${e.sl}`)) {
           this.stats.duplicateExpIgnored++;
           return;
+        }
+        // 診斷用（E2E）：自己收到幾次經驗事件、合計多少（之後被打倒扣經驗也看得出「有沒有拿到過」）
+        if (e.p === me) {
+          this.stats.expEvents++;
+          this.stats.expTotal += e.n;
         }
         if (e.p === me) this.host.toast(`經驗 +${e.n}${this.client.self && e.lv > this.client.self.level ? `・升級！Lv.${e.lv}` : ""}`, 1300);
         return;

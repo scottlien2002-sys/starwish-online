@@ -256,9 +256,24 @@ for (const name of browsers) {
         if (b1.blocks > b0.blocks) break;
       }
       const hpB1 = api.info().hp;
+      // 收尾（2026-12-24，run 51527575950 的第一次結果：這一段把怪物打成會反擊，接下來的「坐下」檢查就被牠一直打——
+      // WebKit 坐不下去、Chromium 角色被打倒回村）：把這隻怪物打倒，再等遊戲時間過 4 秒（戰鬥後 3 秒內不能坐），讓後面的檢查從沒有戰鬥的狀態開始
+      api.setMonsterHp?.(pick.id, 1);
+      const finish = await strike("hit");
       const end = w.combat(null);
+      const g0 = api.info().gameTime;
+      const tCalm = performance.now();
+      let calm = { hurt: api.info().combatFx?.hurt ?? 0, at: g0 };
+      while (performance.now() - tCalm < 240000) {
+        await sleep(250);
+        const i = api.info();
+        const h = i.combatFx?.hurt ?? 0;
+        if (h !== calm.hurt) calm = { hurt: h, at: i.gameTime };
+        if (i.gameTime - Math.max(calm.at, g0) >= 4) break;
+      }
       w.setHp(api.info().maxHp);
-      return { c0, miss, crit, hit, block: { blocks: b1.blocks - b0.blocks, hitsTaken: b1.hitsTaken - b0.hitsTaken, blockText: (b1.texts.block ?? 0) - (b0.texts.block ?? 0), hp: [hpB0, hpB1], ms: Math.round(performance.now() - t0) }, forcedAfter: end.forced, monster: pick.id };
+      const after = { killed: (mon()?.hp ?? 0) <= 0 || mon()?.state === "death" || mon()?.state === "respawn", finish, calmGameSeconds: +(api.info().gameTime - Math.max(calm.at, g0)).toFixed(1), waitMs: Math.round(performance.now() - tCalm) };
+      return { c0, miss, crit, hit, after, block: { blocks: b1.blocks - b0.blocks, hitsTaken: b1.hitsTaken - b0.hitsTaken, blockText: (b1.texts.block ?? 0) - (b0.texts.block ?? 0), hp: [hpB0, hpB1], ms: Math.round(performance.now() - t0) }, forcedAfter: end.forced, monster: pick.id };
     });
     // 預期的機率：基礎 95%／10%／0%＋身上裝備的詞條（從裝備說明文字讀）
     const wornTexts = f0.worn.filter((x) => x.item).map((x) => x.item.text);
@@ -271,6 +286,7 @@ for (const name of browsers) {
     check("9.4b-2 暴擊：怪物扣的血＝每下傷害 × 1.5（四捨五入）", !cb.error && cb.crit.hits === 1 && cb.crit.crits === 1 && cb.crit.hpDrop === cb.c0.critDamage, { ...cb.crit, critDamage: cb.c0?.critDamage });
     check("9.4b-2 一般命中：怪物扣的血＝每下傷害（沒有暴擊）", !cb.error && cb.hit.hits === 1 && cb.hit.crits === 0 && cb.hit.hpDrop === cb.c0.attackDamage, { ...cb.hit, attackDamage: cb.c0?.attackDamage });
     check("9.4b-2 格擋：怪物打到時不扣血、不算受擊、顯示「格擋」；測試結束後恢復照機率判定", !cb.error && cb.block.blocks >= 1 && cb.block.hitsTaken === 0 && cb.block.hp[1] === cb.block.hp[0] && cb.block.blockText >= 1 && cb.forcedAfter === null, cb.block);
+    check("9.4b-2 收尾：打倒這隻怪物、遊戲時間 4 秒內沒有再受傷（後面的坐下檢查從沒有戰鬥的狀態開始）", !cb.error && cb.after?.killed === true && cb.after.calmGameSeconds >= 4, cb.after);
     await shot("04b_field_combat");
 
     // ---------- 9. 坐下休息：按鈕、坐姿、回血、站起來；回到村莊也可以坐 ----------
