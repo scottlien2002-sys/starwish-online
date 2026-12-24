@@ -490,6 +490,15 @@ export class GameServer {
         const now = Date.now();
         const r = this.ledger.run(p.characterId, m.id, now, () => {
           if (m.k === "respawn") return this.respawn(p, live);
+          // Stage 9.4c：坐下休息（回血在 Room.step 結算；見 protocol.ts）
+          if (m.k === "rest") {
+            if ((m.p as { on?: unknown } | null | undefined)?.on === true) {
+              const fail = p.rest.sit(live.room.clock, { down: p.down, busy: p.cs.busyUntil > live.room.clock || !!p.disp });
+              if (fail) return { ok: false, err: fail };
+            } else p.rest.stand();
+            p.cs.statsDirty = true;
+            return { ok: true, data: { on: p.rest.sitting ? 1 : 0 } };
+          }
           // Stage 8.8：E2E 測試掛鉤（只有 MP_E2E_HOOKS=1 且資料區是 test）：讓自己立刻倒地，驗證「倒地 → 回村 → 走回原野」流程
           if (m.k === "dev_down") {
             if (!this.opts.e2eHooks || this.store.realm !== "test") return { ok: false, err: "unknown_cmd" };
@@ -834,6 +843,7 @@ export class GameServer {
     const room = this.pickRoom(to.map);
     // Stage 8.7R2：冷卻、施放中、倒地時間換成新房間的時鐘（剩餘時間不變）
     rebaseCombatClock(p.cs, room.clock - from.clock);
+    p.rest.reset();
     room.add(p);
     live.room = room;
     p.persistDirty = true;

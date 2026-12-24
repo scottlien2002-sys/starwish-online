@@ -110,6 +110,8 @@ export interface SelfStats {
   /** Stage 8.6 測試用 MP（伺服器權威） */
   mp: number;
   maxMp: number;
+  /** Stage 9.4c：坐下休息中（伺服器狀態；舊伺服器沒有這一項＝false） */
+  rest?: boolean;
 }
 
 export type NetEvent =
@@ -765,7 +767,7 @@ export class NetClient {
       const l = b.buf.latest;
       if (l) b.buf.push({ ...l, t: m.st });
     }
-    if (m.ps) this.self = { hp: m.ps[0], maxHp: m.ps[1], level: m.ps[2], exp: m.ps[3], expNext: m.ps[4], gold: m.ps[5], down: m.ps[6] === 1, mp: m.ps[7] ?? 0, maxMp: m.ps[8] ?? 0 };
+    if (m.ps) this.self = { hp: m.ps[0], maxHp: m.ps[1], level: m.ps[2], exp: m.ps[3], expNext: m.ps[4], gold: m.ps[5], down: m.ps[6] === 1, mp: m.ps[7] ?? 0, maxMp: m.ps[8] ?? 0, rest: m.ps[9] === 1 };
     for (const e of m.ev ?? []) {
       this.combatEvents++;
       if (e.k === "loot") this.loot.set(e.u, { uid: e.u, defId: e.i, qty: e.n, x: fromCm(e.x), z: fromCm(e.z), ownerPid: e.o, ownerUntil: e.ou, expiresAt: e.ex });

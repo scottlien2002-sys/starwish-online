@@ -32,6 +32,7 @@
    - **進度（2026-12-24 晚）**：伺服器端已做，**預設關閉**（`ServerOptions.equipDrops`／環境變數 `MP_EQUIP_DROPS=1`）——前端還沒有裝備畫面，舊前端也不認得這種掉落物；前端做完、發 `equip` 旗標時改成預設開啟。開啟時：`rollEquipDrop`（獨立亂數）、掉落事件多帶 `eq: 1`、撿取走 `grantEquip`（背包滿了回 `bag_full`、留在地上）、歸屬規則沿用。正式垃圾場也會掉（那張地圖的道具掉落表就是裝備）。測試在 `equip.test.ts` 第 5 項（用找出來的戰鬥種子讓第一隻怪必掉）。
 5. **前端**：`MpWorld` 加裝備服務（和 `mpGuildService` 類似）；`WorldSession.equipActive` 在伺服器有 `equip` 旗標時為 true，`statsBeforePets()` 用伺服器回來的裝備；鐵匠鋪視窗與背包的裝備區改成吃同一個介面（單機＝`LocalEquipment`、多人＝伺服器）。伺服器沒有 `equip` 旗標（舊的 Render）→ 維持現在的「多人模式尚未開放」。
 6. **坐下休息多人版**：指令 `rest`（開／關）＋旗標 `rest`；伺服器用 `src/game/rest.ts` 的同一個狀態機回血；移動、施放、受傷、格擋都會站起來；`ps` 帶坐下旗標，其他玩家看到坐姿。
+   - **進度（2026-12-24 晚）**：伺服器端已做——指令 `rest { on }`（失敗原因和單機相同：`down`／`busy`／`combat`）、`ServerPlayer.rest`（同一個 `RestState`）、`Room.step` 每個 tick 結算回血與「移動／出手／施放／倒地／離線就站起來」、被打（含格擋）站起來並進入 3 秒戰鬥時間、換房間時重設、自己的狀態在 `snap.ps` 第 10 項（舊前端不讀）。村莊也可以坐。**還沒做**：功能旗標 `rest`、其他玩家看到坐姿（要動玩家快照或固定資料，和前端一起做）、前端的坐下鍵接多人。測試 `multiplayer/tests/rest.test.ts`（2 項，本機連跑通過）。
 7. **測試**：`multiplayer/tests/equip.test.ts`（真正的伺服器＋機器人：買、重送、太遠、鑑定只能一次、穿上後傷害變高、格擋詞條生效、掉落歸屬、背包滿）；`rest.test.ts`（伺服器）；三地圖多人 E2E 加一段「村莊買一把劍 → 穿上 → 垃圾場傷害變高」。
 
 ## 不做（這一段）

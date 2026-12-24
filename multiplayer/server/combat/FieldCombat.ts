@@ -1161,6 +1161,9 @@ export class FieldCombat {
     // Stage 8.7：屬性（怪物屬性 vs 玩家屬性；預設規則倍率 1.0）
     const er = this.elements.resolve(m.element, p.cs.element ?? "none");
     const dmg = blocked ? 0 : applyElement(Math.max(1, Math.floor(base * t.damageTakenMul * buffMul)), er);
+    // Stage 9.4c 坐下休息：被打到（包含被格擋的那一下）算在戰鬥中，坐著會站起來
+    p.rest.combat(nowS);
+    p.rest.stand();
     p.cs.hp = Math.max(0, p.cs.hp - dmg);
     p.cs.statsDirty = true;
     this.counters.monsterHits++;
@@ -1302,7 +1305,7 @@ export class FieldCombat {
     for (const m of this.monsters) m.threat.delete(pid);
   }
 
-  statsOf(p: ServerPlayer): [number, number, number, number, number, number, number, number, number] {
-    return [p.cs.hp, p.cs.maxHp, p.cs.level, p.cs.exp, expToNext(p.cs.level), p.cs.gold, p.down ? 1 : 0, Math.floor(p.cs.mp), p.cs.maxMp];
+  statsOf(p: ServerPlayer): import("../Room.ts").StatsTuple {
+    return [p.cs.hp, p.cs.maxHp, p.cs.level, p.cs.exp, expToNext(p.cs.level), p.cs.gold, p.down ? 1 : 0, Math.floor(p.cs.mp), p.cs.maxMp, p.rest.sitting ? 1 : 0];
   }
 }

@@ -16,6 +16,7 @@ import type { PlayerView, RoomSystem, RoomView } from "./extensions.ts";
 import type { FieldCombat } from "./combat/FieldCombat.ts";
 import { expToNext } from "../../src/core/progression.ts";
 import { PetMerchantPatrolClock, petMerchantPose, PET_MERCHANT } from "../../src/maps/village/petMerchant.ts";
+import { RestState } from "../../src/game/rest.ts";
 
 export interface PlayerCounters {
   stepsApplied: number;
@@ -68,6 +69,9 @@ export interface PlayerCombatState {
  * 每個房間的時鐘不同，換房間時要整批平移，剩餘時間才會不變。
  * 修正前：從時鐘較快的房間換到較慢的房間（例如原野 1 → 原野 2、原野 → 垃圾場），冷卻與施放中會延長「兩個房間時鐘的差距」。
  */
+/** 自己的戰鬥資料（snap.ps）：[生命, 最大生命, 等級, 經驗, 下一級所需, 金幣, 倒地, 魔力, 最大魔力, 坐下中（Stage 9.4c）] */
+export type StatsTuple = [number, number, number, number, number, number, number, number, number, number];
+
 export function rebaseCombatClock(cs: PlayerCombatState, delta: number): void {
   if (!Number.isFinite(delta) || delta === 0) return;
   cs.nextAtk += delta;
@@ -125,6 +129,8 @@ export class ServerPlayer implements PlayerView {
   readonly state: MoveState;
   /** 倒地中（Stage 8.2 前由客戶端回報，只影響顯示與移動；復活只能透過伺服器的 respawn） */
   down = false;
+  /** Stage 9.4c：坐下休息（伺服器結算回血；和單機同一個狀態機 src/game/rest.ts）。時間用所在房間的時鐘 */
+  readonly rest = new RestState();
   /** Stage 8.5：位置稽核紀錄（追蹤異常位置；每位玩家最近 20 筆：種類、時間、座標、細節） */
   readonly audit: { kind: string; at: number; x: number; z: number; detail?: string }[] = [];
   noteAudit(kind: string, detail?: string): void {
@@ -268,8 +274,8 @@ export interface TransferRequest {
  * 沒有戰鬥的地圖（星芽村）的 ps。Stage 8.8 Final R1：補上 mp、maxMp（和戰鬥地圖的 FieldCombat.statsOf 相同 9 項）。
  * 之前村莊只送 7 項 → 前端讀到 mp／maxMp＝0（A 觀察 3-1）。伺服器的魔力一直都在，只是沒送；不是刻意設計。
  */
-function statsOf(p: ServerPlayer): [number, number, number, number, number, number, number, number, number] {
-  return [p.cs.hp, p.cs.maxHp, p.cs.level, p.cs.exp, expToNext(p.cs.level), p.cs.gold, p.down ? 1 : 0, Math.floor(p.cs.mp), p.cs.maxMp];
+function statsOf(p: ServerPlayer): StatsTuple {
+  return [p.cs.hp, p.cs.maxHp, p.cs.level, p.cs.exp, expToNext(p.cs.level), p.cs.gold, p.down ? 1 : 0, Math.floor(p.cs.mp), p.cs.maxMp, p.rest.sitting ? 1 : 0];
 }
 
 const sameTuple = (a: PlayerTuple | null, b: PlayerTuple): boolean => !!a && a.every((v, i) => v === b[i]);
@@ -453,6 +459,21 @@ export class Room implements RoomView {
         p.noteAudit("illegal", `reverted to ${x0.toFixed(2)},${z0.toFixed(2)}`);
         p.state.x = x0;
         p.state.z = z0;
+      }
+      // Stage 9.4c 坐下休息：出手或施放中算在戰鬥中；移動、出手、施放、倒地、離線 → 站起來；坐著 2 秒後每秒回復最大生命的 3%
+      const busy = p.cs.busyUntil > this.clock;
+      if (busy) p.rest.combat(this.clock);
+      if (p.rest.sitting) {
+        if (busy || p.down || !p.connected || p.disp || Math.hypot(p.state.x - x0, p.state.z - z0) > 0.005) {
+          p.rest.stand();
+          p.cs.statsDirty = true;
+        } else {
+          const heal = p.rest.update(dt, p.cs.hp, p.cs.maxHp);
+          if (heal > 0) {
+            p.cs.hp += heal;
+            p.cs.statsDirty = true;
+          }
+        }
       }
     }
     for (const s of this.systems) s.tick?.(this, dt);

@@ -99,6 +99,9 @@ export interface PingMsg {
  * - eqbuy { d }、eqappr { u }、eqsell { u }：只在星芽村鐵匠巴爾克附近；成功後送 inv
  * - eqwear { u }、eqoff { s 欄位 }：任何地圖；等級、武器種類由伺服器檢查
  * 客戶端不送價格與詞條；送了也會被忽略。裝備暫時不能交易（trade 回 equip_not_tradable）。
+ * Stage 9.4c 坐下休息（**還沒有功能旗標**；其他玩家還看不到坐姿）：
+ * - rest { on: true／false }：坐下／站起。失敗 err＝down／busy／combat（和單機 RestFail 相同）；成功 data { on: 1／0 }
+ * - 回血由伺服器結算（坐下 2 秒後每秒 3% 最大生命）；移動、出手、施放、被打（含格擋）、倒地、換地圖會站起來；自己的狀態在 snap.ps 第 10 項
  */
 export interface CmdMsg {
   t: "cmd";
@@ -190,7 +193,8 @@ export interface SnapMsg {
   ev?: CombatEvent[];
   /** 自己的戰鬥資料（有變動或 full 時）：[生命, 最大生命, 等級, 經驗, 下一級所需, 金幣, 倒地 1/0] */
   /** [hp, maxHp, level, exp, expNext, gold, down, mp?, maxMp?]（Stage 8.6 起附 MP） */
-  ps?: [number, number, number, number, number, number, number] | [number, number, number, number, number, number, number, number, number];
+  /** Stage 9.4c 起再多一項：坐下中 1/0（舊前端不讀這一項） */
+  ps?: [number, number, number, number, number, number, number] | [number, number, number, number, number, number, number, number, number] | [number, number, number, number, number, number, number, number, number, number];
 }
 
 export type MonMeta = [number, string, string, number] | [number, string, string, number, number, string, string];

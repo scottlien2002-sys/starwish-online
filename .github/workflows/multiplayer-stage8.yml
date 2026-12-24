@@ -95,10 +95,14 @@ jobs:
         run: |
           set -o pipefail
           node --test --test-reporter=tap --test-concurrency=1 tests/shop.test.ts | tee reports/shop-tap.txt
-      - name: Stage 9.4c equipment commands (server-authoritative buy / appraise / wear / sell at the smith; real WebSocket server + bots; combat bonus not wired yet)
+      - name: Stage 9.4c equipment commands (server-authoritative buy / appraise / wear / sell at the smith; real WebSocket server + bots; combat bonus applied; drops behind a default-off option; no feature flag yet)
         run: |
           set -o pipefail
           node --test --test-reporter=tap --test-concurrency=1 tests/equip.test.ts | tee reports/equip-tap.txt
+      - name: Stage 9.4c sit-down rest (server-side regen, combat lock, interrupts; real WebSocket server + bots; other players do not see the pose yet)
+        run: |
+          set -o pipefail
+          node --test --test-reporter=tap --test-concurrency=1 tests/rest.test.ts | tee reports/rest-tap.txt
       - name: Stage 8.5 skill displacement vs boundary / river / colliders, landing hit, disconnect / down mid-skill (A's N75 handoff)
         run: |
           set -o pipefail

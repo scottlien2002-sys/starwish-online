@@ -36,6 +36,14 @@ export class RestState {
     return null;
   }
 
+  /** 換地圖（多人：換房間後時鐘不同）：站起來並清掉戰鬥時間 */
+  reset(): void {
+    this.sitting = false;
+    this.healed = 0;
+    this.wait = 0;
+    this.lastCombatAt = -Infinity;
+  }
+
   /** 回傳這一次是不是真的站起來（原本坐著） */
   stand(): boolean {
     const was = this.sitting;
