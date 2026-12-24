@@ -1,30 +1,30 @@
 # 續跑狀態（每輪結束更新；新工作階段先讀這份）
 
-更新：2026-12-24 18:40（台北）｜第 6 輪：9.4b-2 命中／暴擊／格擋接單機（**部署進行中，結果待確認**）；9.4c 第 1、2 段
+更新：2026-12-24 20:55（台北）｜第 6 輪結束：9.4b-2 已部署並確認；9.4c 伺服器端已寫（CI 待看）
 
 ## 基準
 - 實機驗收基準：`a634e5df`（`/preview-stage88-p2r2/`），不可覆蓋。
 - 多人穩定性候選：`77c008a2`（`/preview-stage88-p3/`）。
-- **Stage 9 預覽**：`/preview-stage9/`。上一版＝`051f142`；這一輪推了 **`66bce1c`** 到 `feature/render-stage9`（2026-12-24 18:34 台北），CI & Deploy 還在跑。
-- **目前開發線**：分支 `auto/stage9`。遊戲程式＝`66bce1c`；之後的 commit 只有文件。
-- 備份：`backup/auto-stage9-base-77c008a2`、`backup/gh-pages-stage9-pre-2`～`-pre-6`、**`-pre-7`（`b03e81a`，這一輪部署前）**。下一次部署前建 `backup/gh-pages-stage9-pre-8`。
-- Render：最後已知是 `4895f1ad`（2026-12-05）。這個環境連不到 Render。可以更新到 `051f142` 或 `66bce1c`（伺服器行為相同；`66bce1c` 多了還沒接上的裝備程式）。
+- **Stage 9 預覽**：`/preview-stage9/`＝**`66bce1c`**（9.1＋9.2＋9.3＋9.4b＋生命詞條調整、坐下休息＋**9.4b-2 命中／暴擊／格擋（單機）**）；`feature/render-stage9`＝`66bce1c`；gh-pages `a08eeff`。
+- **目前開發線**：分支 `auto/stage9`。`66bce1c` 之後是 9.4c 的伺服器程式（`64969f4` 指令、`a80e348` 戰鬥、`32510b2` 掉落、`000d87a` 坐下）與文件；**這些還沒進預覽**。
+- 備份：`backup/auto-stage9-base-77c008a2`、`backup/gh-pages-stage9-pre-2`～`-pre-7`（`-pre-7`＝`b03e81a`，9.4b-2 部署前）。下一次部署前建 `backup/gh-pages-stage9-pre-8`（現在的 gh-pages 是 `a08eeff`）。
+- Render：最後已知是 `4895f1ad`（2026-12-05）。這個環境連不到 Render。可以更新到 `051f142` 或 `66bce1c`（伺服器行為相同）。**不要建議更新到 `66bce1c` 之後的 commit**——9.4c 還沒跑 CI、前端還沒做。
 
 ## 部署狀態（9.4b-2）
-- **待確認**：`66bce1c` 已推到 `feature/render-stage9`。要看：CI & Deploy 那一次執行的結論、公開網址閘門記錄（要等整個工作結束才讀得到，步驟顯示成功不代表合格）、gh-pages 和 `backup/gh-pages-stage9-pre-7` 比對只有 `preview-stage9`（與共用資產索引檔的時間）不同。
-- CI：`integration/stage9-combat`（`0991b0e`）4 通過、1 不合格；`-combat2`（`646e30a`）4 通過、1 不合格；`-combat3`（`66bce1c`）五個全部通過。三次的第一次結果都保留在 QA_REPORT。
+- **已部署、已結案**：`66bce1c`。CI & Deploy run 51566669083 success；公開網址閘門 `PASS 5/5 組`；gh-pages `b03e81a` → `a08eeff`，和 `backup/gh-pages-stage9-pre-7` 比對只有 `preview-stage9` 與 `shared-assets/index.json` 的更新時間不同。實機未驗收。
+- CI：`integration/stage9-combat`（`0991b0e`）4 通過、1 不合格；`-combat2`（`646e30a`）4 通過、1 不合格；`-combat3`（`66bce1c`）五個全部通過。三次的第一次結果都在 QA_REPORT。
 
 ## 本輪做了什麼
 - 9.4b-2：`src/core/combatRules.ts`（命中 95%、暴擊 10% ×1.5、格擋 0%；詞條相加；上限 100／50／50%）接進單機普通攻擊、怪物攻擊、技能；畫面文字、背包選單顯示機率；模擬器與 GDD 更新。怪物數值沒有改。
-- 9.4c：計畫 `PLAN_9_4c_EQUIP_SERVER.md`；第 1 段資料層（記憶體版＋PostgreSQL，CI 的 PostgreSQL 測試通過）、第 2 段規則層 `multiplayer/server/equip.ts`（本機單元測試）。**沒有接到伺服器指令**。
-- 測試流程修正 3 件（都不是遊戲錯誤）：裝備 E2E 新步驟留下會反擊的怪物；合作打倒 M008 的經驗被死亡懲罰扣回；pages-c-migration 舊測試 B 被打倒。細節在 QA_REPORT。
+- 測試流程修正 3 件（都不是遊戲錯誤）：裝備 E2E 新步驟留下會反擊的怪物；合作打倒 M008 的經驗被死亡懲罰扣回；pages-c-migration 舊測試 B 被打倒。
+- 9.4c 伺服器端（計畫與進度：`PLAN_9_4c_EQUIP_SERVER.md`）：資料層、規則層（這兩段在 `66bce1c`，CI 通過）；指令分派、戰鬥套用裝備與詞條、掉落（預設關閉）、坐下的伺服器那一半（本機伺服器測試全部通過，**CI 待看**）。沒有功能旗標；前端還沒做。
 
 ## 下一步
-1. **先確認這一輪的部署**（見上面「部署狀態」）；確認後更新 CHANGELOG、QA_REPORT、Project 總進度與問題追蹤表的「待確認」字樣。
-2. 9.4c 接著做（`PLAN_9_4c_EQUIP_SERVER.md`）：指令分派＋功能旗標＋伺服器測試（`multiplayer/tests/equip.test.ts`）→ 戰鬥（裝備能力、命中／暴擊／格擋詞條用 `combatRates`）→ 掉落 → 前端 → 坐下多人版。計畫裡「接指令時要處理」的 4 點先看。
+1. **先看 `integration/stage9-equipsrv` 的 CI**（這一輪結束時推的；內容＝`auto/stage9` 當時的 HEAD）。重點：Multiplayer 工作流程的 `equip.test.ts`、`rest.test.ts`、`pg.test.ts`（裝備交易在 PostgreSQL 版的擋法只有 CI 能驗證）、`trade.test.ts`；其他四個工作流程應該不受影響（前端只多了 `NetClient.self.rest`、`MpFieldCombat` 的經驗統計）。不合格的保留第一次結果、找根因。**這個分支不要部署到預覽**（對單機沒有新東西；等前端做完一起）。
+2. 9.4c 前端：`MpWorld` 的裝備服務；鐵匠鋪與背包改成單機／多人共用介面；掉落物畫面與撿取；多人的坐下鍵（讀 `self.rest`）；其他玩家看到坐姿（要動玩家快照或固定資料——先看 `PlayerTuple` 的動畫代碼能不能加一個值而不影響舊前端）；功能旗標 `equip`、`rest`；掉落改預設開啟；三地圖多人 E2E 加一段。
 3. 追蹤：pages-c-migration 補上的那條路還沒有實際用到；合作打倒 M008 再觀察。
-4. TASK_QUEUE「9.4b 補測」（背包滿了留在地上、垃圾場掉裝備、坐下被打會站起來）。
-5. 等使用者：Render 更新、iPhone 實機、命中詞條三個數值效果相同要不要調整。
+4. TASK_QUEUE「9.4b 補測」。
+5. 等使用者：Render 更新、iPhone 實機、命中詞條三個數值效果相同要不要調整、已鑑定裝備能不能交易。
 
 ## 環境注意
 - **2026-12-24 發現：本機可以跑多人伺服器測試**。`/opt/npm-tools/node_modules/ws` 已經裝在機器上（不是新安裝）：`mkdir -p multiplayer/node_modules && ln -sfn /opt/npm-tools/node_modules/ws multiplayer/node_modules/ws`（`node_modules` 不進版控），然後 `cd multiplayer && node --test --test-concurrency=1 tests/equip.test.ts`。需要 `postgres` 套件的（`pg.test.ts`、`replaced-session.test.ts`）本機仍然不能跑。每個檔案 10～100 秒，一次跑太多會超過指令時間上限 → 分批。

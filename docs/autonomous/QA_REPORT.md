@@ -9,7 +9,7 @@
 - 部署前備份 `backup/gh-pages-stage9-pre-7`（`b03e81a`）。推 `feature/render-stage9`（往前，不是 force push）。
 - 工作流程裡的型別檢查、整包單元測試、建置、Stage 5.6／Stage 6 的 E2E 通過後，預覽在 19:28（台北）更新：gh-pages `b03e81a` → `a08eeff`（往前 1 個 commit）。
 - 和備份比對（最上層 28 個項目的雜湊）：只有 `preview-stage9` 與 `shared-assets` 不同；`shared-assets` 169 個檔案裡只有 `index.json` 不同，內容只差 `updatedAt` 那一行。其他預覽資料夾（含 `preview-stage88-p2r2`、`preview-stage88-p3`）相同。
-- 公開網址閘門與工作的最後結論：**見這一節最後一行（工作結束後補上）**。
+- 公開網址閘門記錄 `PASS 5/5 組`（單機高畫質橫向、多人高畫質橫向／直向、多人中畫質橫向——WebKit 的 iPhone 尺寸模擬；多人高畫質 Chromium；每組資源沒有 4xx／5xx）。HUD 版面測試與舊版 E2E 通過；整個工作 success（20:45 台北結束）。這些都是 CI，不是 iPhone 實機。
 
 ### G. 9.4c 伺服器端（還沒跑 CI）
 - 本機發現機器上已經有 `ws` 套件（不是新安裝）→ 多人伺服器測試可以在本機跑（做法在 RESUME_STATE「環境注意」）。
