@@ -1,5 +1,48 @@
 # QA 報告（每輪附加在最上面）
 
+## 2026-12-25 02:21～（台北）｜第 7 輪：9.4c 前端（多人裝備、坐下多人版）；三次 CI 的第一次結果與修正
+
+### A. 上一輪留下的 CI：`integration/stage9-equipsrv`（`0fde651`）
+- 通過 4 個：Chunk retry gate（51588233333）、P3 compat＋login（51588233388）、Stage 7.5 CombatFx（51588233400）、Multiplayer Stage 8（51588233334；含 `equip.test.ts`、`rest.test.ts`、`pg.test.ts` 的 PostgreSQL 版裝備檢查、`trade.test.ts`）。
+- **第一次結果是「取消」1 個**：three-map playthrough（51588233365）。裡面的 mp-threemap 兩個瀏覽器與 playthrough 工作都通過；`server-resume` 工作卡在第一步「下載程式碼」（`git fetch` 全部分支）30 分鐘，被工作的時間上限取消——測試一項都還沒開始跑。這個 repo 的分支很多，同樣的抓取在本機也會逾時。
+- 處理：只重跑那一個工作（同一個 run 的第 2 次嘗試）：8 分 35 秒跑完、通過。這是基礎設施問題，沒有測試不合格；程式與時間上限都沒有改。如果再發生，要把這個工作改成只抓需要的 commit。
+
+### B. 本機
+- 新增單元測試 `stage94c-mp-equipment`（6 項）通過；整包分兩批：401＋325 通過，`starwish-toon-class` 不通過（本機缺 Babylon，一直如此）。
+- 伺服器測試（機器上已有的 `ws`）：`equip-client` 2（新）、`equip` 5、`rest` 2、`shop`＋`trade`＋`unit`＋`authority`＋`integration` 共 41、`combat` 19、`crossmap` 6，都通過。`junkyard`、`reconnect-visibility` 這一輪本機沒有跑完（指令時間上限），由 CI 驗證。需要 `postgres` 套件的本機不能跑。
+- `tsc --noEmit`：和修改前逐行比對，沒有新增的錯誤（都是缺套件）。
+- 鐵匠鋪視窗的多人流程：本機把視窗＋多人那一層打包，用假的延遲伺服器（300 ms）在 Chromium 開（393×852）——按下購買後顯示「處理中…」、所有按鈕停用，回覆後顯示結果、金幣更新；鑑定、出售同樣。這只是視窗，不是遊戲畫面。
+- 「坐下」鍵的位置（多人戰鬥地圖的新按鈕）：本機用靜態樣式看四種畫面尺寸（852×393、667×375、393×852、360×780），和藥水、技1～3、攻擊、搖桿區、狀態列都不重疊、都在畫面內。**不是遊戲畫面，也不是 iPhone 實機**。
+
+### C. 第一次 CI `integration/stage9-equipfe`（`3c35b37`）——保留，沒有重跑
+- 通過 3 個：Chunk retry gate（51647746498）、P3 compat＋login（51647746548）、Stage 7.5 CombatFx（51647746521）。
+- **不合格 2 個**：
+  1. three-map playthrough（51647746505）：mp-threemap webkit 27/29、chromium 24/26。新加的坐下檢查（4b）兩個瀏覽器都通過（自己坐下、另一位玩家的畫面看到坐姿權重 1 與名牌「休息中」、移動後兩邊站起來）。不合格的是新加的裝備步驟（6b）第一項：`smith:false`，下一行讀到 null 丟出例外。根因：這一步前面剛重新整理村莊，鐵匠鋪視窗要等村莊的 NPC 美術載入完才建立，測試沒有等。遊戲沒有問題。修正（`dea27f6`，只改測試）：先等視窗出現（上限 180 秒）。同一個 run 的 playthrough、server-resume 工作通過。
+  2. Multiplayer Stage 8（51647746665）：`pages-c-migration` 的 preview-mp82 migrated chromium 30/31（其他工作都通過，包含 server 工作的 `equip-client.test.ts`、PostgreSQL 測試）。這是上一輪補的「被打倒後回原野」第一次實際用到：B 被打倒 → 回村 → 走回原野成功，後面的掉落、重生、重連檢查也通過；最後「沿原路走回營地傳送陣」逾時（等 B 回村 420 秒）。根因（讀舊測試確認）：舊測試在原野會記錄走過的路、回營地時倒著走；補的那一段是在記錄還開著的時候走的，村莊的座標被記進原野的路線，而且 B 回原野後已經不在路線的終點。這個工作用的是 9 月的舊前端、舊伺服器、舊測試，和這一輪的遊戲程式無關。
+
+### D. 第二次 CI `integration/stage9-equipfe2`（`dea27f6`）
+- 通過 4 個：Chunk retry gate（51648986792）、P3 compat＋login（51648986941）、Stage 7.5 CombatFx（51648986835）、three-map playthrough（51648986815：mp-threemap webkit 35/35、chromium 33/33——6b 全部通過：太遠被拒、走到鐵匠、買披風扣 100 金幣、穿上後伺服器生命上限 300 → 315、重新整理後還穿著）。
+- **不合格 1 個**：Multiplayer Stage 8（51648986763）的 `pages-c-migration`，preview-mp82 migrated chromium 35/37，兩項（都是舊測試、舊程式）：
+  1. 「怪物重生同步」：取樣時兩邊生命都回滿、狀態都還是 death，A 畫面的怪物在倒下的位置、B 畫面正在移到重生點，差 2.1 m。根因：舊測試等「生命回滿而且狀態不是 dead」就比對，但狀態有 death／dead／respawn 三種，等待條件少排除兩種；通過的幾次取樣時已經是 idle／move。
+  2. 「洛恩巡邏兩邊位置一致」：差 0.52 m（門檻 0.5）；B 畫面的洛恩是暫停中、A 畫面與伺服器不是。**原因沒有直接證據**（推測是 B 的畫面狀態比伺服器舊）→ 沒有修，繼續追蹤。
+- 這兩次 CI 是同時跑的（第一次還沒跑完就推了第二次），機器比平常慢；之後同一時間只跑一組。
+
+### E. 第三次 CI `integration/stage9-equipfe3`（`14df252`；只改 CI 用的舊測試修補工具與文件，遊戲與伺服器程式和 `dea27f6` 相同）
+- 修正（`tools/mp-old-e2e-knockdown-recover.mjs`）：回村前停止記錄路線、回原野後照舊測試自己的做法重新開始記錄；怪物重生等到兩邊都離開 death／dead／respawn 才比對。「位置一致 < 0.5 m」的判定與 40 秒的等待上限都沒有改。
+- **五個工作流程全部第一次就通過，沒有重跑**：Chunk retry gate（51658397408）、P3 compat＋login（51658397431）、three-map playthrough（51658397397：mp-threemap chromium 33/33、webkit 34/34，各有 2 項冷卻還原沒有驗證）、Stage 7.5 CombatFx（51658397360：test 48 分、village 60 分、maps 73 分）、Multiplayer Stage 8（51658397482）。
+- `pages-c-migration` 六組都通過（mp81 各 28/28、mp82 各 37/37）。兩個修正都實際用到：preview-mp82 migrated chromium 又有人被打倒（B，回村再走回原野 198 秒）→ 之後走回營地傳送陣成功、37/37；preview-mp82 migrated webkit 的「怪物重生同步」等了 9.2 秒才比對（兩邊都是 idle、位置相同），其他組 0.5 秒。洛恩巡邏三組差 0.08～0.19 m（這一次沒有重現 0.52 m）。
+- 新加的多人檢查（4b 坐下 5 項、6b 裝備 5 項）在第二、三次 CI 的四組都通過。
+
+### F. 部署
+- __F_RESULT__
+
+### G. 沒有驗證的項目
+- **真實 iPhone**：這一輪所有結果都是 CI（Chromium、WebKit）或本機，沒有實機。
+- **線上的多人伺服器（Render）**：仍是舊版本，沒有 `equip`、`rest` 功能。多人的鐵匠鋪、裝備、坐下只在 CI 的本機伺服器驗證過；公開網址連 Render 時這些功能不會出現（和原本一樣）。
+- 多人模式在瀏覽器裡沒有測的：鑑定、出售（伺服器測試與前端層測試有）、實際打怪掉裝備與撿取、裝備背包滿了的提示、戰鬥中被打到站起來（伺服器測試有）。
+- 三地圖多人 E2E 的冷卻還原：這三次 Chromium 斷線重連都沒有驗證到（重連 4.5～6.6 秒 > 冷卻 4 秒）、「重新整理頁面的冷卻還原」兩個瀏覽器都沒有做；第一次的 Chromium 有玩家被打倒，合作經驗沒有驗證（第二、三次四組都驗證到）。
+- 其他玩家的坐姿只在「近距離模型」驗證（兩人站在一起）；遠距離版模型（14 m 以外）與 45 m 以外停止繪製的情況沒有測。
+
 ## 2026-12-24 14:21～（台北）｜第 6 輪：9.4b-2 命中／暴擊／格擋接單機；9.4c 第 1、2 段
 
 ### A. 上一輪的 CI
