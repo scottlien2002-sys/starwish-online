@@ -429,6 +429,9 @@ for (const name of browsers) {
           return { hp: api.info().monsters.find((x) => x.id === id).hp, hits: api.skillState().stats.hits, numbers: api.skillState().combatFx.damageShown, logLen: api.skillState().hitLog.length, t: api.info().gameTime };
         }, pickTarget);
         await wait(500);
+        // Stage 9.4b-2：技能現在有 5% 機率落空（命中判定）。這一項檢查的是「落點、只扣一次、有數字」，不是命中率 →
+        // 這一次施放和下面「打一下讓目標死亡 → 解除鎖定」固定成「命中」（測試掛鉤；命中率本身由單元測試與裝備 E2E 的未命中案例檢查），之後恢復照機率判定
+        await V(() => window.__starwishPlay.world?.combat?.("hit"));
         const mr = await V(() => window.__starwishPlay.skill("star_meteor"));
         await waitIdle();
         await wait(1500);
@@ -461,6 +464,8 @@ for (const name of browsers) {
           await wait(250);
         }
         const ls3 = await V(() => window.__starwishPlay.lockState());
+        const forcedOff = await V(() => window.__starwishPlay.world?.combat?.(null)?.forced ?? null);
+        run.results.combatForceReset = forcedOff;
         check("Target Lock：目標死亡時自動解除鎖定、鎖定圈消失", ls3.current === null && !ls3.ring, ls3);
         // ---------- HUD（暫定）：預留樣式、閃光與震動可關閉 ----------
         const txt = await V(() => {

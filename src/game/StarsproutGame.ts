@@ -48,6 +48,7 @@ import { FieldLoot, type LootDrop } from "./fieldLoot.ts";
 import { modularAvailable, NoviceAvatar, type CharShadowMode, type NoviceGender, type NoviceLod } from "../characters/NoviceAvatar.ts";
 import { runRate } from "../actors/animTiming.ts";
 import { createRng } from "../core/rng.ts";
+import { attackDamage as rolledDamage, COMBAT_RULES, combatRates, combatRatesText, rollAttack, rollBlock, type CombatRates } from "../core/combatRules.ts";
 import { CORE_RULES } from "../core/rules.ts";
 import petCfgJson from "../config/pets.json";
 import { affixText, bonusScale, canEvolve, ITEM_IDS, stageCount, type CharacterStats, type FeedId, type ItemId, type PetConfig, type PetSourceId } from "../pets/petSystem.ts";
@@ -204,7 +205,7 @@ export interface PlayApi {
   bench(seconds: number): Promise<BenchReport>;
   perf: { session(): ReturnType<PerfOverlay["session"]>; reset(): void };
   /** Stage 7（?play=world）才有 */
-  world?: { info(): Record<string, unknown>; toVillage(): void; setHp(hp: number): void; skyPeek(on: boolean): void; potions(): Record<string, unknown>; usePotion(id?: string): Record<string, unknown>; dropEquip(def: string, dx?: number, dz?: number): boolean; equipCmd(cmd: string, arg: string): { ok: boolean; fail: string | null } | null; rest(): Record<string, unknown> };
+  world?: { info(): Record<string, unknown>; toVillage(): void; setHp(hp: number): void; skyPeek(on: boolean): void; potions(): Record<string, unknown>; usePotion(id?: string): Record<string, unknown>; dropEquip(def: string, dx?: number, dz?: number): boolean; equipCmd(cmd: string, arg: string): { ok: boolean; fail: string | null } | null; rest(): Record<string, unknown>; combat(force?: "hit" | "miss" | "crit" | "block" | null): Record<string, unknown> };
 }
 
 interface BenchReport {
@@ -340,6 +341,12 @@ class StarsproutGame {
   private readonly rng = createRng(Number(this.params.get("seed") ?? Date.now()) >>> 0);
   /** Stage 9.4b：裝備掉落用自己的亂數（不動到原本掉落、金幣的亂數順序） */
   private readonly equipRng = createRng((Number(this.params.get("seed") ?? Date.now()) ^ 0x9e3779b9) >>> 0);
+  /** Stage 9.4b-2：命中／暴擊／格擋用自己的亂數（不動到原本掉落、金幣、裝備掉落的亂數順序） */
+  private readonly combatRng = createRng((Number(this.params.get("seed") ?? Date.now()) ^ 0x51ed270b) >>> 0);
+  /** 目前的命中／暴擊／格擋機率（單機世界模式才有；多人由伺服器判定、舊預覽頁沒有這些規則） */
+  private combatRates: CombatRates | null = null;
+  /** 自動測試：固定判定結果（null＝照機率擲） */
+  private forcedRoll: "hit" | "miss" | "crit" | "block" | null = null;
   private readonly pets: PetManager;
   private readonly merchant: PetMerchantService;
   /** 星靈鑑定服務（Claude B 鑑定視窗規格 V2.1）；整合頁暫時在背包直接呼叫 */
@@ -966,14 +973,18 @@ class StarsproutGame {
   }
 
   private onHit(r: PlayerAttackResult, fromSkill = false): void {
-    if (!r.ok) return;
+    if (!r.ok) {
+      // Stage 9.4b-2：命中判定沒過 → 怪物身上顯示「未命中」（目標已死亡／離開範圍的落空不顯示，和原本相同）
+      if (r.reason === "miss" && r.rolled && r.targetId) this.showMiss(r.targetId);
+      return;
+    }
     this.hits++;
     this.rest.combat(this.now);
     const mc = this.monsters.find((x) => x.instance.instanceId === r.targetId);
     if (!mc) return;
     const i = mc.instance;
     const ip = i.currentPosition;
-    if (!fromSkill) this.fx?.playerHit(ip.x, this.terrain.surface(ip.x, ip.z), ip.z, i.definition.height ?? 1, r.damage, r.killed);
+    if (!fromSkill) this.fx?.playerHit(ip.x, this.terrain.surface(ip.x, ip.z), ip.z, i.definition.height ?? 1, r.damage, r.killed, r.crit === true);
     // 怪物死亡：C 的塵環＋星光碎片（死亡動作、淡出由怪物模組自己播）
     if (r.killed) this.fx?.death(ip.x, ip.z, Math.max(0.8, Math.min(1.8, (i.definition.height ?? 1) / 0.9)));
     // Stage 7.3：普通攻擊的輕微擊退（Claude C 受擊反應 V2：0.12＋震動×0.75，普通攻擊震動 0.14 → 約 0.22 m；Boss ×0.25）。
@@ -1103,6 +1114,12 @@ class StarsproutGame {
       p.y = this.terrain.surface(p.x, p.z);
       if (frame.effects.includes("attackImpact") && m.instance.claimAttackImpact() !== null) {
         const dmg = this.combat.monsterImpact(this.now, m.instance, this.pos.x, this.pos.z);
+        if (dmg === 0 && this.combat.lastImpactBlocked) {
+          // Stage 9.4b-2：格擋——不受傷害、不播受傷動作；仍算在戰鬥中（坐著會站起來、3 秒內不能坐下）
+          this.rest.combat(this.now);
+          this.standUp();
+          this.fx?.text("block", new Vector3(this.pos.x, this.pos.y + 1.4, this.pos.z), "格擋");
+        }
         if (dmg > 0) {
           this.rest.combat(this.now);
           this.standUp();
@@ -1384,8 +1401,44 @@ class StarsproutGame {
     this.stats = st;
     Object.assign(this.combat.tuning, combatTuningFromStats(st));
     this.avatar.setAttackSpeed(st.attackSpeed);
+    this.applyCombatRolls();
     if (resetHp) this.combat.hp = this.combat.tuning.maxHp;
     else if (this.combat.tuning.maxHp !== prevMax && !this.combat.isDown) this.combat.hp = Math.min(this.combat.tuning.maxHp, Math.round((this.combat.hp * this.combat.tuning.maxHp) / prevMax));
+  }
+
+  /**
+   * Stage 9.4b-2：命中／暴擊／格擋（單機世界模式）。機率＝戰鬥規則的基礎值＋身上裝備的詞條（src/core/combatRules.ts）。
+   * 多人模式由伺服器判定（伺服器已有同一組基礎值；裝備詞條要等 9.4c）；舊預覽頁（沒有世界存檔）維持必中、沒有暴擊與格擋。
+   */
+  private applyCombatRolls(): void {
+    const ws = this.ws;
+    if (!ws || ws.mp) {
+      this.combatRates = null;
+      this.combat.rolls = null;
+      return;
+    }
+    this.combatRates = combatRates(ws.equipActive ? ws.equip.bonus() : null);
+    this.combat.rolls ??= {
+      attack: () => this.rollPlayerAttack(false),
+      critDamage: (base) => rolledDamage(base, 1, true),
+      block: () => this.forcedRoll === "block" || (this.forcedRoll === null && rollBlock(this.combatRates!, () => this.combatRng.next())),
+    };
+  }
+
+  private rollPlayerAttack(forceCrit: boolean): { miss: boolean; crit: boolean } {
+    if (this.forcedRoll === "miss") return { miss: !forceCrit, crit: forceCrit };
+    if (this.forcedRoll === "crit") return { miss: false, crit: true };
+    if (this.forcedRoll === "hit" || this.forcedRoll === "block") return { miss: false, crit: forceCrit };
+    return rollAttack(this.combatRates!, () => this.combatRng.next(), forceCrit);
+  }
+
+  /** 「未命中」文字（怪物身上） */
+  private showMiss(targetId: string): void {
+    this.rest.combat(this.now);
+    const mc = this.monsters.find((x) => x.instance.instanceId === targetId);
+    if (!mc || !this.fx) return;
+    const ip = mc.instance.currentPosition;
+    this.fx.text("miss", new Vector3(ip.x, this.terrain.surface(ip.x, ip.z) + Math.max(0.35, (mc.instance.definition.height ?? 1) * 0.55), ip.z), "未命中");
   }
 
   /** Stage 9.4b（測試與選單）：裝備狀態摘要 */
@@ -1614,6 +1667,13 @@ class StarsproutGame {
         this.onHit({ ok: true, targetId: id, killed: r.killed, damage: dmg }, true);
         return true;
       },
+      // Stage 9.4b-2：單機世界模式的技能也用同一份命中／暴擊規則（多人由伺服器判定；舊預覽頁回傳 null＝維持 C 的展示值）
+      roll: (forceCrit) => (this.combatRates ? { ...this.rollPlayerAttack(forceCrit), critMult: COMBAT_RULES.critMult } : null),
+      missed: (id) => {
+        this.skillMisses.push({ id, t: this.now });
+        if (this.skillMisses.length > 80) this.skillMisses.shift();
+        this.showMiss(id);
+      },
       attackSpeed: () => this.stats?.attackSpeed ?? 100,
       playClip: (name) => this.avatar.playSkill(name, clips[name]?.duration ?? 1),
       clipTime: (t) => this.avatar.setSkillTime(t),
@@ -1831,6 +1891,8 @@ class StarsproutGame {
   lastTap: { pressMs: number; moved: number; tap: boolean; hit: string | null; x: number; y: number } | null = null;
   /** 技能命中紀錄（測試用：每一下的傷害與扣血前後） */
   readonly skillHitLog: { id: string; dmg: number; hpBefore: number; hpAfter: number; t: number }[] = [];
+  /** Stage 9.4b-2：技能命中判定落空的紀錄（不放進 skillHitLog：那份只記實際扣血） */
+  readonly skillMisses: { id: string; t: number }[] = [];
 
   private buildLockCancelButton(): void {
     const b = document.createElement("button");
@@ -2784,6 +2846,11 @@ class StarsproutGame {
               return true;
             },
             rest: () => ({ sitting: self.rest.sitting, healed: self.rest.healed, weight: self.avatar.sitWeight, headY: self.avatar.headAnchor().y - self.pos.y, hp: self.combat.hp, maxHp: self.combat.tuning.maxHp, state: self.avatar.state, button: self.hudRoot.querySelector(".skill-3")?.textContent ?? null }),
+            // Stage 9.4b-2（自動測試）：命中／暴擊／格擋的機率與累計次數；force＝固定下一次起的判定結果（null＝照機率）
+            combat: (force?: "hit" | "miss" | "crit" | "block" | null) => {
+              if (force !== undefined) self.forcedRoll = force;
+              return { rates: self.combatRates ? { ...self.combatRates } : null, text: self.combatRates ? combatRatesText(self.combatRates) : null, forced: self.forcedRoll, crits: self.combat.crits, misses: self.combat.rolledMisses, blocks: self.combat.blocks, skillMisses: self.skills?.stats.misses ?? 0, skillMissLog: self.skillMisses.slice(-10), hits: self.hits, hitsTaken: self.combat.hitsTaken, attackDamage: self.combat.tuning.attackDamage, critDamage: rolledDamage(self.combat.tuning.attackDamage, 1, true), texts: { ...(self.fx?.stats.texts ?? {}) } };
+            },
             equipCmd: (cmd: string, arg: string) => {
               const eq = self.ws!.equip;
               const r = cmd === "wear" ? eq.wear(arg) : cmd === "takeOff" ? eq.takeOff(arg as never) : null;

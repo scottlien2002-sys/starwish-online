@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { newEquipState, parseEquipState, resolveEquipment, type RawEquipmentConfig } from "../../src/economy/equipment.ts";
 import { isPendingAffix, LocalEquipment, PENDING_AFFIX_STATS } from "../../src/economy/localEquipment.ts";
+import { combatRates } from "../../src/core/combatRules.ts";
 import type { AffixConfig } from "../../src/config/validate.ts";
 import { ledgerConsistent, newWallet } from "../../src/economy/wallet.ts";
 import { EQUIP_SLOTS, newGameSave, parseGameSave } from "../../src/core/gameSave.ts";
@@ -160,17 +161,19 @@ test("戰鬥能力：等級基礎 → 裝備 →（寵物在這之後）；一�
   const t0 = combatTuningFromStats(base);
   const t1 = combatTuningFromStats(st);
   assert.ok(t1.attackDamage > t0.attackDamage && t1.maxHp === t0.maxHp + 25 && t1.damageTakenMul < t0.damageTakenMul);
-  // 詞條：攻擊 %、防禦 %、生命、攻速會生效；命中／暴擊／格擋目前不影響能力（戰鬥規則還沒有）
+  // 詞條：攻擊 %、防禦 %、生命、攻速會生效；命中／暴擊／格擋不改這四項能力（它們是戰鬥判定的機率，見下面）
   state.worn.weapon!.affix = { stat: "attack", value: 10 };
   state.worn.clothes!.affix = { stat: "maxHp", value: 100 };
   state.worn.pants!.affix = { stat: "attackSpeed", value: 10 };
   state.worn.shoes!.affix = { stat: "blockRate", value: 8 };
   const st2 = eq.apply(base);
   assert.deepEqual(st2, { attack: Math.round((base.attack + 12) * 1.1), attackSpeed: base.attackSpeed + 10, defense: base.defense + 11, maxHp: base.maxHp + 125 });
-  assert.deepEqual([...PENDING_AFFIX_STATS], ["hitRate", "critRate", "blockRate"]);
-  assert.equal(isPendingAffix(state.worn.shoes!.affix), true);
+  // Stage 9.4b-2：命中／暴擊／格擋已接進單機戰鬥 → 沒有「尚未生效」的詞條；機率＝基礎值＋詞條（百分點）
+  assert.deepEqual([...PENDING_AFFIX_STATS], []);
+  assert.equal(isPendingAffix(state.worn.shoes!.affix), false);
   assert.equal(isPendingAffix(state.worn.weapon!.affix), false);
-  assert.equal(eq.worn().find((w) => w.slot === "shoes")!.item!.affixPending, true);
+  assert.equal(eq.worn().find((w) => w.slot === "shoes")!.item!.affixPending, false);
+  assert.deepEqual(combatRates(eq.bonus()), { hit: 0.95, crit: 0.1, block: 0.08 });
   // 攻速上限 160（已定案）
   state.worn.pants!.affix = { stat: "attackSpeed", value: 10 };
   assert.ok(eq.apply({ ...base, attackSpeed: 158 }).attackSpeed === 160);

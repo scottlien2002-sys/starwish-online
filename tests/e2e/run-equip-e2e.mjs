@@ -198,6 +198,81 @@ for (const name of browsers) {
     check("原野：脫下武器 → 每下傷害回到等級基礎；再穿上 → 恢復", off.r?.ok && off.t1.attackDamage === Math.max(1, Math.round((20 * bare.attack) / 100)) && off.r2?.ok && off.t2.attackDamage === dmgExpect, run.results.takeOff);
     await shot("04_field");
 
+    // ---------- 8b. Stage 9.4b-2：命中／暴擊／格擋（單機）。機率＝基礎值＋身上裝備的詞條；用測試掛鉤固定判定結果，逐一檢查未命中、暴擊、一般命中、格擋 ----------
+    const cb = await V(async () => {
+      const api = window.__starwishPlay;
+      const w = api.world;
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      const c0 = w.combat(null);
+      const pick = api
+        .info()
+        .monsters.filter((m) => m.hp > 0)
+        .sort((a, b) => Math.hypot(a.x - api.info().pos[0], a.z - api.info().pos[2]) - Math.hypot(b.x - api.info().pos[0], b.z - api.info().pos[2]))[0];
+      if (!pick) return { error: "沒有怪物", c0 };
+      const mon = () => api.info().monsters.find((m) => m.id === pick.id);
+      api.setMonsterHp?.(pick.id, pick.maxHp ?? pick.hp);
+      // 打一下：一直按攻擊，直到「命中次數」或「判定落空次數」增加（CI 很慢 → 用實際時間上限 150 秒）
+      const strike = async (force) => {
+        const before = w.combat(force);
+        const hp0 = mon()?.hp ?? -1;
+        const t0 = performance.now();
+        let cur = before;
+        while (performance.now() - t0 < 150000) {
+          const m = mon();
+          const i = api.info();
+          if (!m || m.hp <= 0) break;
+          w.setHp(i.maxHp);
+          if (Math.hypot(m.x - i.pos[0], m.z - i.pos[2]) > 2.0) api.teleport(m.x + 1.0, m.z);
+          api.lockTarget(m.id);
+          api.press("attack");
+          await sleep(150);
+          cur = w.combat();
+          if (cur.hits > before.hits || cur.misses > before.misses) break;
+        }
+        const hp1 = mon()?.hp ?? -1;
+        return { force, hpDrop: hp0 - hp1, hits: cur.hits - before.hits, misses: cur.misses - before.misses, crits: cur.crits - before.crits, missText: (cur.texts.miss ?? 0) - (before.texts.miss ?? 0), ms: Math.round(performance.now() - t0) };
+      };
+      const miss = await strike("miss");
+      const crit = await strike("crit");
+      const hit = await strike("hit");
+      // 格擋：怪物已經被打過（會反擊）；固定成格擋 → 玩家不扣血、有「格擋」文字、受擊次數不增加
+      const b0 = w.combat("block");
+      w.setHp(api.info().maxHp);
+      await sleep(100);
+      const hpB0 = api.info().hp;
+      const t0 = performance.now();
+      let b1 = b0;
+      while (performance.now() - t0 < 240000) {
+        const m = mon();
+        const i = api.info();
+        if (!m || m.hp <= 0) break;
+        if (Math.hypot(m.x - i.pos[0], m.z - i.pos[2]) > 2.0) api.teleport(m.x + 1.0, m.z);
+        // 繼續打（固定成格擋時玩家的攻擊照一般命中算），怪物才會一直反擊；血量太低就補回去，不讓牠倒下
+        if (m.hp < (m.maxHp ?? 240) * 0.5) api.setMonsterHp?.(m.id, m.maxHp ?? 240);
+        api.lockTarget(m.id);
+        api.press("attack");
+        await sleep(200);
+        b1 = w.combat();
+        if (b1.blocks > b0.blocks) break;
+      }
+      const hpB1 = api.info().hp;
+      const end = w.combat(null);
+      w.setHp(api.info().maxHp);
+      return { c0, miss, crit, hit, block: { blocks: b1.blocks - b0.blocks, hitsTaken: b1.hitsTaken - b0.hitsTaken, blockText: (b1.texts.block ?? 0) - (b0.texts.block ?? 0), hp: [hpB0, hpB1], ms: Math.round(performance.now() - t0) }, forcedAfter: end.forced, monster: pick.id };
+    });
+    // 預期的機率：基礎 95%／10%／0%＋身上裝備的詞條（從裝備說明文字讀）
+    const wornTexts = f0.worn.filter((x) => x.item).map((x) => x.item.text);
+    const ptsOf = (label) => wornTexts.reduce((t, x) => t + Number(x.match(new RegExp(`${label} \\+(\\d+)%`))?.[1] ?? 0), 0);
+    const rateExpect = { hit: Math.min(1, 0.95 + ptsOf("命中率") / 100), crit: Math.min(0.5, 0.1 + ptsOf("暴擊率") / 100), block: Math.min(0.5, ptsOf("格擋率") / 100) };
+    const near = (a, b) => Math.abs(a - b) < 1e-9;
+    run.results.combatRolls = { ...cb, rateExpect, wornTexts };
+    check("9.4b-2 機率：命中／暴擊／格擋＝基礎 95%／10%／0%＋身上裝備的詞條", !!cb.c0?.rates && near(cb.c0.rates.hit, rateExpect.hit) && near(cb.c0.rates.crit, rateExpect.crit) && near(cb.c0.rates.block, rateExpect.block) && cb.c0.critDamage === Math.max(1, Math.round(cb.c0.attackDamage * 1.5)), { rates: cb.c0?.rates, rateExpect, text: cb.c0?.text });
+    check("9.4b-2 未命中：怪物不扣血、不算命中、顯示「未命中」", !cb.error && cb.miss.misses === 1 && cb.miss.hits === 0 && cb.miss.hpDrop === 0 && cb.miss.missText >= 1, cb.miss);
+    check("9.4b-2 暴擊：怪物扣的血＝每下傷害 × 1.5（四捨五入）", !cb.error && cb.crit.hits === 1 && cb.crit.crits === 1 && cb.crit.hpDrop === cb.c0.critDamage, { ...cb.crit, critDamage: cb.c0?.critDamage });
+    check("9.4b-2 一般命中：怪物扣的血＝每下傷害（沒有暴擊）", !cb.error && cb.hit.hits === 1 && cb.hit.crits === 0 && cb.hit.hpDrop === cb.c0.attackDamage, { ...cb.hit, attackDamage: cb.c0?.attackDamage });
+    check("9.4b-2 格擋：怪物打到時不扣血、不算受擊、顯示「格擋」；測試結束後恢復照機率判定", !cb.error && cb.block.blocks >= 1 && cb.block.hitsTaken === 0 && cb.block.hp[1] === cb.block.hp[0] && cb.block.blockText >= 1 && cb.forcedAfter === null, cb.block);
+    await shot("04b_field_combat");
+
     // ---------- 9. 坐下休息：按鈕、坐姿、回血、站起來；回到村莊也可以坐 ----------
     const stand = await V(() => (window.__starwishPlay.world.setHp(50), window.__starwishPlay.world.rest()));
     const layout = await V(() => {

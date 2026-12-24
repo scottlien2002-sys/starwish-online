@@ -64,6 +64,13 @@ export interface SkillHost {
   targets(): readonly SkillTarget[];
   /** 套用傷害（遊戲的命中流程：命中特效、音效、傷害數字、擊退、擊殺、經驗、掉落）；回傳是否真的打到 */
   damage(targetId: string, mult: number, crit: boolean, hit: { fx: readonly FxKey[]; sfx?: SfxKey; shake: number; ground?: { x: number; z: number } }): boolean;
+  /**
+   * Stage 9.4b-2（選用）：這一段命中的命中／暴擊判定由遊戲的戰鬥規則決定（單機世界模式）。
+   * 沒有提供或回傳 null＝原本的展示值（必中、DEMO_STATS 的暴擊率與倍率）。miss＝落空（不呼叫 damage，改呼叫 missed）。
+   */
+  roll?(forceCrit: boolean): { miss: boolean; crit: boolean; critMult: number } | null;
+  /** 命中判定落空時通知（畫「未命中」） */
+  missed?(targetId: string): void;
   attackSpeed(): number;
   playClip(name: string, duration: number): boolean;
   /** 動作跟著時間軸走（片段時間，秒） */
@@ -125,7 +132,7 @@ export class FieldSkills {
   private castSeq = 0;
   private rngState = 0x9e3779b9;
   /** 測試、報告用 */
-  readonly stats = { rejected: {} as Record<string, number>, hitstopMs: 0, casts: 0, hits: 0, projectiles: 0, projectileVisuals: 0, moved: 0, hitEvents: 0, bySkill: {} as Record<string, number>, viaCombatFx: 0 };
+  readonly stats = { rejected: {} as Record<string, number>, hitstopMs: 0, casts: 0, hits: 0, projectiles: 0, projectileVisuals: 0, moved: 0, hitEvents: 0, bySkill: {} as Record<string, number>, viaCombatFx: 0, misses: 0 };
   private readonly hitDone = new Set<string>();
 
   constructor(host: SkillHost, clips: Record<string, ClipTiming>) {
@@ -307,10 +314,17 @@ export class FieldSkills {
     if (this.hitDone.has(key)) return false;
     this.hitDone.add(key);
     if (this.hitDone.size > 4000) this.hitDone.clear();
-    const crit = hit.forceCrit === true || this.rand() < DEMO_STATS.critRate;
+    const rolled = this.host.roll?.(hit.forceCrit === true) ?? null;
+    if (rolled?.miss) {
+      this.stats.misses++;
+      this.host.missed?.(t.id);
+      return false;
+    }
+    const crit = rolled ? rolled.crit : hit.forceCrit === true || this.rand() < DEMO_STATS.critRate;
+    const critMult = rolled ? rolled.critMult : DEMO_STATS.critMult;
     // 範圍技能打到多隻：地面衝擊特效、音效、震動只出現一次（第一隻）；其他隻只畫身上的命中火花與數字
     const fx = first ? hit.fx : hit.fx.filter((k) => !IMPACT_FX.has(k));
-    const ok = this.host.damage(t.id, hit.mult * (crit ? DEMO_STATS.critMult : 1), crit, { fx, sfx: first ? hit.sfx : undefined, shake: first ? hit.shake : 0, ground: first ? area : undefined });
+    const ok = this.host.damage(t.id, hit.mult * (crit ? critMult : 1), crit, { fx, sfx: first ? hit.sfx : undefined, shake: first ? hit.shake : 0, ground: first ? area : undefined });
     if (ok) this.stats.hits++;
     return ok;
   }

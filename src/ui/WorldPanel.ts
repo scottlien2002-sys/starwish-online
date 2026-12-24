@@ -5,6 +5,7 @@
 import { affixText, bonusScale, canEvolve, isSoul, ITEM_IDS, stageCount, type ItemId } from "../pets/petSystem.ts";
 import type { WorldSession } from "../game/worldSession.ts";
 import { CORE_RULES } from "../core/rules.ts";
+import { combatRates, combatRatesText } from "../core/combatRules.ts";
 import type { CharacterStats } from "../pets/petSystem.ts";
 import type { PerfOverlay } from "../render/PerfOverlay.ts";
 import { QUALITY_LABEL, type QualityLevel } from "../render/quality.ts";
@@ -357,6 +358,9 @@ export class WorldPanel {
         const head = line(`<b>裝備</b>　<small>身上 7 格｜到星芽村找鐵匠巴爾克購買、鑑定、出售｜外觀不會改變</small>`);
         head.className = "wp-card";
         head.dataset.sec = "equip-worn";
+        // Stage 9.4b-2：目前的命中／暴擊／格擋（基礎值＋身上裝備的詞條）
+        const rates = line(`<small>${combatRatesText(combatRates(eq.bonus()))}</small>`, head);
+        rates.dataset.sec = "equip-rates";
         for (const s of eq.worn()) {
           const d = line(`<small>${s.label}</small>　${s.item ? `${s.item.text}${s.item.affixPending ? "<small>（這個詞條戰鬥尚未生效）</small>" : ""}` : "<small>—</small>"}`, head);
           d.dataset.slot = s.slot;

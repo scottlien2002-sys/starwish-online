@@ -163,7 +163,7 @@ export class SmithWindow {
         this.item(this.body, `${o.text}<br><small>${o.price === null ? "價格尚未定案" : `${o.price} 金幣`}</small>`, "購買", o.price !== null && gold >= o.price && !eq.bagFull, `buy:${o.def}`, () => this.buy(o.def));
       }
     } else if (this.tab === "appraise") {
-      note("<small>每件裝備只能鑑定一次，得到一條詞條，永久固定。穿在身上的也可以鑑定。命中、暴擊、格擋詞條目前戰鬥尚未生效。</small>");
+      note("<small>每件裝備只能鑑定一次，得到一條詞條，永久固定。穿在身上的也可以鑑定。命中、暴擊、格擋詞條在單機的戰鬥中有效（基礎命中 95%、暴擊 10%、格擋 0%，詞條直接相加）。</small>");
       const list = [...eq.worn().flatMap((w) => (w.item ? [w.item] : [])), ...eq.bag()].filter((x) => !x.appraised);
       if (!list.length) note("沒有還沒鑑定的裝備。");
       for (const it of list) this.item(this.body, `${it.text}${it.worn ? "　<small>穿著中</small>" : ""}<br><small>${it.appraiseCost === null ? "鑑定費用尚未定案" : `鑑定費 ${it.appraiseCost} 金幣`}</small>`, "鑑定", it.appraiseCost !== null && gold >= it.appraiseCost, `appraise:${it.uid}`, () => this.appraise(it.uid));

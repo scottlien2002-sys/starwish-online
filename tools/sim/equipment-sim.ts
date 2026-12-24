@@ -1,9 +1,9 @@
 /**
  * Stage 9.4a 裝備模擬（純計算）：各階一整套裝備對「打同級一般怪」的影響。
  * 用法：node tools/sim/equipment-sim.ts
- * 模型與 growth-sim.ts 相同（普通攻擊連打、命中 95%、暴擊 10%×1.5；不含技能、藥水、寵物）。
- * 命中、暴擊、格擋詞條在這裡照「加在基礎機率上的百分點」計算（命中上限 100%）——戰鬥還沒有接這三種詞條（9.4b），這是預估。
- * 情境：沒穿／一整套未鑑定／一整套＋每種詞條的期望值（依鑑定機率）／極端（武器攻擊 +15%、6 件防具都是防禦 +20%）。
+ * 模型與 growth-sim.ts 相同（普通攻擊連打；不含技能、藥水、寵物）。
+ * Stage 9.4b-2：命中、暴擊、格擋用遊戲的戰鬥規則（src/core/combatRules.ts：基礎 95%／10%×1.5／0%，詞條是百分點，上限 100%／50%／50%）。
+ * 情境：沒穿／一整套未鑑定／一整套＋每種詞條的期望值（依鑑定機率）／幾種極端組合。
  */
 import { readFileSync } from "node:fs";
 import { MONSTER_DEFINITIONS } from "../../src/config/monsters.ts";
@@ -11,6 +11,7 @@ import { JY_TEST_PARAMS } from "../../multiplayer/server/junkyard/junkyardTest.t
 import { baseStatsForLevel, combatTuningFromStats } from "../../src/game/fieldRules.ts";
 import { EQUIP_SLOTS } from "../../src/core/gameSave.ts";
 import type { AffixConfig } from "../../src/config/validate.ts";
+import { combatRates, expectedDamageFactor } from "../../src/core/combatRules.ts";
 import { addEquip, applyEquipment, equipBonus, newEquipState, resolveEquipment, wear, type EquipAffix, type EquipCfg, type EquipState, type RawEquipmentConfig } from "../../src/economy/equipment.ts";
 
 const read = (p: string): unknown => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
@@ -30,9 +31,7 @@ function setOf(tier: number, affix: (slot: string) => EquipAffix | null): EquipS
   }
   return st;
 }
-const HIT = 0.95, CRIT = 0.1, CRIT_MUL = 1.5;
-/** effectiveOnly＝只算 9.4b 已經生效的能力（命中、暴擊、格擋詞條還沒接戰鬥；戰鬥本身目前也沒有未命中與暴擊） */
-function fight(lv: number, st: EquipState | null, expected = false, effectiveOnly = false) {
+function fight(lv: number, st: EquipState | null, expected = false) {
   const base = baseStatsForLevel(lv);
   let s = st ? applyEquipment(base, equipBonus(cfg, st)) : { ...base, hitRate: 0, critRate: 0, blockRate: 0 };
   if (expected) {
@@ -47,40 +46,46 @@ function fight(lv: number, st: EquipState | null, expected = false, effectiveOnl
     const b = equipBonus(cfg, st!);
     b.attackPct += ev("weapon", "attack");
     b.attackSpeed += ev("weapon", "attackSpeed") + 6 * ev("armor", "attackSpeed");
-    if (!effectiveOnly) b.hitRate += ev("weapon", "hitRate");
-    if (!effectiveOnly) b.critRate += ev("weapon", "critRate");
+    b.hitRate += ev("weapon", "hitRate");
+    b.critRate += ev("weapon", "critRate");
     b.defensePct += 6 * ev("armor", "defense");
     b.maxHp += 6 * ev("armor", "maxHp");
-    if (!effectiveOnly) b.blockRate += 6 * ev("armor", "blockRate");
+    b.blockRate += 6 * ev("armor", "blockRate");
     s = applyEquipment(base, b);
   }
   const t = combatTuningFromStats(s);
-  // 目前的遊戲（9.4b）：普通攻擊必中、沒有暴擊 → effectiveOnly 時用 100%／0%
-  const hit = effectiveOnly ? 1 : Math.min(1, HIT + s.hitRate / 100), crit = effectiveOnly ? 0 : Math.min(1, CRIT + s.critRate / 100);
-  const dps = (t.attackDamage * hit * (1 + crit * (CRIT_MUL - 1))) / t.attackInterval;
+  const rates = combatRates(s);
+  const dps = (t.attackDamage * expectedDamageFactor(rates)) / t.attackInterval;
   const pool = mons.filter((m) => m.rank === "normal" && m.level <= lv);
   const m = pool[pool.length - 1]!;
   const ttk = m.maxHp / dps;
-  const taken = Math.max(1, Math.round(m.attack * t.damageTakenMul)) * (1 - s.blockRate / 100) * (ttk / m.cd);
-  return { ttk: +ttk.toFixed(1), hpLossPct: +((taken / t.maxHp) * 100).toFixed(1), atk: s.attack, def: s.defense, hp: s.maxHp, as: s.attackSpeed };
+  const taken = Math.max(1, Math.round(m.attack * t.damageTakenMul)) * (1 - rates.block) * (ttk / m.cd);
+  return { ttk: +ttk.toFixed(1), hpLossPct: +((taken / t.maxHp) * 100).toFixed(1), atk: s.attack, def: s.defense, hp: s.maxHp, as: s.attackSpeed, rates };
 }
+const cell = (r: { ttk: number; hpLossPct: number }): string => `${r.ttk} / ${r.hpLossPct}`;
 const rows = [];
+const extremes = [];
 for (const [tier, lv] of [[1, 5], [2, 10], [3, 15], [4, 20]] as const) {
   const none = fight(lv, null);
   const plain = fight(lv, setOf(tier, () => null));
   const avg = fight(lv, setOf(tier, () => null), true);
-  const extreme = fight(lv, setOf(tier, (s) => (s === "weapon" ? { stat: "attack", value: 15 } : { stat: "defense", value: 20 })));
-  rows.push({ lv, "沒穿 秒/損失%": `${none.ttk} / ${none.hpLossPct}`, "一整套未鑑定": `${plain.ttk} / ${plain.hpLossPct}`, "一整套＋詞條期望值": `${avg.ttk} / ${avg.hpLossPct}`, "極端（攻擊15%＋6×防禦20%）": `${extreme.ttk} / ${extreme.hpLossPct}`, "極端防禦": extreme.def });
+  rows.push({ lv, "沒穿 秒/損失%": cell(none), "一整套未鑑定": cell(plain), "一整套＋詞條期望值": cell(avg) });
+  const w = (stat: "attack" | "critRate" | "hitRate" | "attackSpeed", value: number, armor: EquipAffix | null) => fight(lv, setOf(tier, (s) => (s === "weapon" ? { stat, value } : armor)));
+  extremes.push({
+    lv,
+    "攻擊15%＋6×防禦20%": cell(w("attack", 15, { stat: "defense", value: 20 })),
+    "攻擊15%＋6×生命100": cell(w("attack", 15, { stat: "maxHp", value: 100 })),
+    "攻擊15%＋6×格擋8%": cell(w("attack", 15, { stat: "blockRate", value: 8 })),
+    "暴擊20%（防具未鑑定）": cell(w("critRate", 20, null)),
+    "命中10%（防具未鑑定）": cell(w("hitRate", 10, null)),
+    "攻擊15%（防具未鑑定）": cell(w("attack", 15, null)),
+    "攻速10（防具未鑑定）": cell(w("attackSpeed", 10, null)),
+  });
 }
+console.log("打同級一般怪：擊殺秒數 / 每隻損失生命 %（Stage 9.4b-2 的戰鬥規則：命中、暴擊、格擋都計入）");
 console.table(rows);
-// 9.4b 實際的遊戲（必中、沒有暴擊、命中／暴擊／格擋詞條沒有效果）
-const now = [];
-for (const [tier, lv] of [[1, 5], [2, 10], [3, 15], [4, 20]] as const) {
-  const none = fight(lv, null, false, true);
-  const plain = fight(lv, setOf(tier, () => null), false, true);
-  const avg = fight(lv, setOf(tier, () => null), true, true);
-  const hp200 = fight(lv, setOf(tier, (s) => (s === "weapon" ? { stat: "attack", value: 15 } : { stat: "maxHp", value: 100 })), false, true);
-  now.push({ lv, "沒穿 秒/損失%": `${none.ttk} / ${none.hpLossPct}`, "一整套未鑑定": `${plain.ttk} / ${plain.hpLossPct}`, "一整套＋詞條期望值": `${avg.ttk} / ${avg.hpLossPct}`, "極端（攻擊15%＋6×生命100）": `${hp200.ttk} / ${hp200.hpLossPct}`, "極端生命": hp200.hp });
-}
-console.log("9.4b 已生效的能力（普通攻擊必中、沒有暴擊；命中／暴擊／格擋詞條不計）");
-console.table(now);
+console.log("極端與單一武器詞條的比較");
+console.table(extremes);
+// 武器四種詞條最高值的輸出倍率（相對於未鑑定的武器；Lv.20 一整套）
+const b20 = fight(20, setOf(4, () => null));
+console.log("武器詞條最高值的每秒傷害（相對於未鑑定；Lv.20）", Object.fromEntries(([["attack", 15], ["critRate", 20], ["hitRate", 10], ["attackSpeed", 10]] as const).map(([stat, value]) => [stat, +(b20.ttk / fight(20, setOf(4, (s) => (s === "weapon" ? { stat, value } : null))).ttk).toFixed(3)])));

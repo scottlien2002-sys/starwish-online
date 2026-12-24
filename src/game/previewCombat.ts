@@ -31,8 +31,19 @@ export interface CombatMonster {
 }
 
 export type PlayerAttackResult =
-  | { ok: true; targetId: string; killed: boolean; damage: number }
-  | { ok: false; reason: "cooldown" | "no-target" | "down" | "miss" };
+  | { ok: true; targetId: string; killed: boolean; damage: number; crit?: boolean }
+  /** miss：目標已死亡／離開範圍（沒有 targetId）；或命中判定沒過（rolled＝true，帶 targetId；Stage 9.4b-2） */
+  | { ok: false; reason: "cooldown" | "no-target" | "down" | "miss"; targetId?: string; rolled?: boolean };
+
+/** Stage 9.4b-2：命中／暴擊／格擋判定（由遊戲畫面提供；沒有提供＝舊行為：必中、沒有暴擊、沒有格擋） */
+export interface CombatRollSource {
+  /** 玩家的一下普通攻擊 */
+  attack(): { miss: boolean; crit: boolean };
+  /** 暴擊時的傷害（每下傷害 → 暴擊傷害） */
+  critDamage(base: number): number;
+  /** 怪物的一下攻擊：true＝格擋（不受傷害） */
+  block(): boolean;
+}
 
 /** 按下攻擊鍵的結果：成功時傷害會在 hitAt（動畫揮中的時間）結算 */
 export type AttackStartResult =
@@ -70,6 +81,14 @@ export class PreviewCombat {
   attackHitKind: "normal" | "control" = "normal";
   /** 累計：玩家受到的攻擊次數（測試用） */
   hitsTaken = 0;
+  /** Stage 9.4b-2：命中／暴擊／格擋判定來源（null＝舊預覽頁：必中、沒有暴擊與格擋） */
+  rolls: CombatRollSource | null = null;
+  /** 最近一次 monsterImpact 是不是被格擋（回傳 0 時用來分辨「沒打到」和「格擋」） */
+  lastImpactBlocked = false;
+  /** 累計：格擋次數、命中判定落空次數、暴擊次數（測試與除錯面板用） */
+  blocks = 0;
+  rolledMisses = 0;
+  crits = 0;
 
   get isDown(): boolean {
     return this.downUntil !== null;
@@ -138,9 +157,16 @@ export class PreviewCombat {
     if (!target || !target.isAlive) return { ok: false, reason: "miss" };
     const d = Math.hypot(target.currentPosition.x - px, target.currentPosition.z - pz) - (target.definition.bodyRadius ?? 0);
     if (d > PREVIEW_COMBAT.playerAttackRange + 0.6) return { ok: false, reason: "miss" };
-    const dmg = this.tuning.attackDamage;
+    const roll = this.rolls?.attack() ?? null;
+    if (roll?.miss) {
+      this.rolledMisses++;
+      return { ok: false, reason: "miss", targetId: target.instanceId, rolled: true };
+    }
+    const crit = roll?.crit === true;
+    const dmg = crit ? this.rolls!.critDamage(this.tuning.attackDamage) : this.tuning.attackDamage;
+    if (crit) this.crits++;
     const r = target.receiveDamage(dmg, now, this.attackHitKind);
-    return { ok: true, targetId: target.instanceId, killed: r.killed, damage: dmg };
+    return crit ? { ok: true, targetId: target.instanceId, killed: r.killed, damage: dmg, crit: true } : { ok: true, targetId: target.instanceId, killed: r.killed, damage: dmg };
   }
 
   /** 按下攻擊並立即結算（不經過動畫；單元測試與純邏輯使用） */
@@ -152,12 +178,19 @@ export class PreviewCombat {
 
   /**
    * 怪物攻擊動畫的撞擊瞬間（attackImpact 特效事件）呼叫。
-   * 回傳實際扣的 HP（0 = 沒打中／玩家已倒地），並在 HP 歸零時讓玩家倒地。
+   * 回傳實際扣的 HP（0 = 沒打中／玩家已倒地／被格擋——格擋時 lastImpactBlocked＝true），並在 HP 歸零時讓玩家倒地。
    */
   monsterImpact(now: number, monster: CombatMonster, px: number, pz: number): number {
+    this.lastImpactBlocked = false;
     if (this.isDown || !monster.isAlive) return 0;
     const d = Math.hypot(monster.currentPosition.x - px, monster.currentPosition.z - pz);
     if (d > monster.definition.attackRange + PREVIEW_COMBAT.impactSlack) return 0;
+    // Stage 9.4b-2：格擋＝這一下完全不受傷害（距離判定過了才擲）
+    if (this.rolls?.block()) {
+      this.lastImpactBlocked = true;
+      this.blocks++;
+      return 0;
+    }
     const dmg = Math.max(this.tuning.damageTakenMul === 1 ? 0 : 1, Math.floor(monster.definition.attack * this.tuning.damageTakenMul));
     this.hp = Math.max(0, this.hp - dmg);
     this.hitsTaken++;
@@ -176,6 +209,7 @@ export class PreviewCombat {
     this.pending = null;
     this.lockedId = null;
     this.hitsTaken = 0;
+    this.lastImpactBlocked = false;
   }
 
   /** 測試用：直接讓玩家倒地（E2E 驗證倒地與復活流程） */

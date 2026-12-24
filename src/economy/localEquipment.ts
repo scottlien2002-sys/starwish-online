@@ -3,9 +3,8 @@
  * 把 equipment.ts 的規則函式接到「一份角色存檔」上：裝備狀態、錢包、亂數、存檔時機。
  * 多人模式不使用這一層（裝備要由伺服器保管，9.4c）；多人模式下 WorldSession 不套用裝備能力、不掉落、鐵匠不營業。
  *
- * 這一階段生效的能力：基礎能力（攻擊、防禦、生命）與詞條的攻擊 %、防禦 %、生命、攻速。
- * 命中率、暴擊率、格擋率詞條會鑑定出來、會顯示，但戰鬥規則還沒有命中／暴擊／格擋（9.4b-2 設計後才生效）；
- * 畫面上標示「尚未生效」，不假裝有效果。
+ * 生效的能力：基礎能力（攻擊、防禦、生命）與詞條的攻擊 %、防禦 %、生命、攻速；
+ * 命中率、暴擊率、格擋率詞條從 Stage 9.4b-2 起接進單機戰鬥（bonus() → src/core/combatRules.ts 的 combatRates）。
  */
 import { EQUIP_SLOTS, type EquipSlot } from "../core/gameSave.ts";
 import { credit, type WalletState } from "./wallet.ts";
@@ -36,8 +35,11 @@ import {
   type LocalEquipBuyResult,
 } from "./equipment.ts";
 
-/** 戰鬥規則還沒有接的詞條（鑑定得出來，但目前沒有效果） */
-export const PENDING_AFFIX_STATS: readonly AffixStat[] = Object.freeze(["hitRate", "critRate", "blockRate"]);
+/**
+ * 戰鬥規則還沒有接的詞條（鑑定得出來，但目前沒有效果）。
+ * Stage 9.4b-2 起命中／暴擊／格擋已接進單機戰鬥（src/core/combatRules.ts）→ 現在是空的；保留這個清單給之後新增的詞條用。
+ */
+export const PENDING_AFFIX_STATS: readonly AffixStat[] = Object.freeze([]);
 export const isPendingAffix = (a: EquipAffix | null): boolean => !!a && PENDING_AFFIX_STATS.includes(a.stat);
 
 /** 商店的商品說明不需要「未鑑定」（買到的都是未鑑定，另外用一行說明） */
