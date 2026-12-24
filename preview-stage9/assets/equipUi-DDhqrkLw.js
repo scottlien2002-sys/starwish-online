@@ -1,0 +1,1 @@
+function e(e,t){return e instanceof Promise?e.then(t):t(e)}export{e as t};
