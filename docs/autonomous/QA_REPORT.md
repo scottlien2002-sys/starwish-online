@@ -34,7 +34,11 @@
 - 新加的多人檢查（4b 坐下 5 項、6b 裝備 5 項）在第二、三次 CI 的四組都通過。
 
 ### F. 部署
-- __F_RESULT__
+- 部署前備份 `backup/gh-pages-stage9-pre-8`（`a08eeff`）。五個 integration 工作流程在 `14df252` 通過後，推 `feature/render-stage9`（`66bce1c` → `14df252`，往前，不是 force push）。
+- CI & Deploy（run 51669079246）：型別檢查（CI 有完整套件，這一輪的 3D 相關程式在這裡才真的被檢查）、整包單元測試、建置、Stage 5.6／Stage 6 的 E2E 通過後，預覽在 06:23（台北）更新：gh-pages `a08eeff` → `c117914`（往前 1 個 commit）。
+- 和備份比對（最上層 28 個項目的雜湊）：只有 `preview-stage9` 與 `shared-assets` 不同；`shared-assets` 169 個檔案裡只有 `index.json` 不同，內容只差 `updatedAt` 那一行。其他預覽資料夾（含 `preview-stage88-p2r2`、`preview-stage88-p3`）相同。
+- 公開網址閘門記錄 `PASS 5/5 組`；HUD 版面測試與舊版 E2E 通過；整個工作 success（07:50 台北結束）。這些都是 CI，不是 iPhone 實機。公開網址閘門連的多人伺服器是線上的 Render（舊版本）→ 它驗證的是「新前端連舊伺服器可以正常進入」，不是 9.4c 的多人功能。
+- **這個工作跑了 149 分 23 秒，時間上限是 150 分鐘**（上一次 131 分鐘；這一次 Stage 6 地圖 E2E 48 分、舊版 E2E 75 分，都比上次慢）。差 37 秒就會被取消。已把上限改成 200 分鐘（`ci-deploy.yml`，下一次部署生效；測試內容與判定沒有改）。
 
 ### G. 沒有驗證的項目
 - **真實 iPhone**：這一輪所有結果都是 CI（Chromium、WebKit）或本機，沒有實機。

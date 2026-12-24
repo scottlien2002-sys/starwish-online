@@ -16,7 +16,9 @@ concurrency:
 jobs:
   build-test-deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    # 2026-12-25：150 → 200。run 51669079246 整個工作跑了 149 分 23 秒才結束（通過），只差 37 秒就會被時間上限取消；
+    # 測試內容與判定沒有改，只是機器比平常慢（同一個工作上一次 131 分鐘）。預覽在第 13 步就已經更新，後面是舊版 E2E。
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v5
 
