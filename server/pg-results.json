@@ -1,0 +1,137 @@
+{
+  "restart": {
+    "characterId": "e584ddfb-4ded-4d88-8134-2cf358311c57",
+    "before": {
+      "x": 12.06,
+      "z": 10.8
+    },
+    "after": {
+      "x": 12.06,
+      "z": 10.8
+    },
+    "appearance": {
+      "hair": "hair01",
+      "hairColor": "#c0408a",
+      "weapon": "staff"
+    },
+    "gender": "female",
+    "version": 4,
+    "welcomeAp": {
+      "hair": "hair01",
+      "hairColor": "#c0408a",
+      "weapon": "staff"
+    },
+    "welcomeGender": "female"
+  },
+  "realm": {
+    "testCharacters": 2,
+    "prodCharacters": 0,
+    "prodSeesTestToken": false,
+    "prodGetTestCharacter": false
+  },
+  "inventory": {
+    "uid": "610cb1fb-00b4-476c-838e-fd5f415af644",
+    "g1": {
+      "ok": true,
+      "item": {
+        "uid": "610cb1fb-00b4-476c-838e-fd5f415af644",
+        "defId": "seed",
+        "qty": 1,
+        "state": "owned",
+        "location": "bag",
+        "version": 1
+      }
+    },
+    "g2dup": true,
+    "wrongVersion": {
+      "ok": false,
+      "err": "version_conflict"
+    },
+    "consume": {
+      "ok": true
+    },
+    "consumeAgain": {
+      "ok": false,
+      "err": "not_owner"
+    },
+    "after": []
+  },
+  "shop": {
+    "a": {
+      "ok": true,
+      "balance": 70,
+      "have": 3
+    },
+    "b": {
+      "ok": true,
+      "balance": 50,
+      "have": 5
+    },
+    "dup": {
+      "ok": true,
+      "have": 5,
+      "balance": 50,
+      "dup": true
+    },
+    "poor": {
+      "ok": false,
+      "err": "insufficient_gold"
+    },
+    "fullStack": {
+      "ok": false,
+      "err": "stack_full"
+    },
+    "race": [
+      {
+        "ok": true,
+        "balance": 10,
+        "have": 9
+      },
+      {
+        "ok": false,
+        "err": "insufficient_gold"
+      }
+    ],
+    "sameOk": 1,
+    "u1": {
+      "ok": true,
+      "left": 9
+    },
+    "last": [
+      {
+        "ok": true,
+        "left": 0
+      },
+      {
+        "ok": false,
+        "err": "none_left"
+      }
+    ]
+  },
+  "equipStore": {
+    "gold": 225,
+    "equips": 3,
+    "drops": 2,
+    "appraisals": 1,
+    "unknownCharacter": {
+      "ok": false,
+      "err": "threw:insert or update on table \"request_ledge"
+    }
+  },
+  "lock": {
+    "w1": {
+      "ok": true,
+      "version": 2
+    },
+    "stale": {
+      "ok": false,
+      "reason": "stale_lock",
+      "current": 2
+    },
+    "conflict": {
+      "ok": false,
+      "reason": "conflict",
+      "current": 2
+    }
+  }
+}
