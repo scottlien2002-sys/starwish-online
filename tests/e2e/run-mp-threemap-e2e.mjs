@@ -604,6 +604,10 @@ try {
   // A 在星芽村（Lv.11）。買一件「生命上限」的裝備（披風 100 金幣）最容易從伺服器的數值看出效果；金幣不夠就買 80 金幣的鞋子（防禦）
   {
     const SMITH = NPC_SPOTS.find((n) => n.id === "smith");
+    // 鐵匠鋪視窗是村莊的 NPC 美術載入完之後才建立的（剛重新整理過頁面）→ 先等它出現（第一次 CI run 51647746505 就是在這之前讀到 null）
+    const smithMs = Date.now();
+    await A.page.waitForFunction(() => !!window.__starwishWorld.equip().smith, null, { timeout: 180000 }).catch(() => null);
+    results.samples.smithReadyMs = Date.now() - smithMs;
     const eq0 = await E(A, () => { const e = window.__starwishWorld.equip(); return { active: e.active, remote: e.remote, bag: e.bag.length, worn: e.worn.filter((w) => w.item).length, offers: e.offers.length, stats: e.stats, smith: !!e.smith }; });
     const s0 = (await st(A)).self;
     check("多人裝備：伺服器有 equip 功能 → 村莊的鐵匠鋪營業、裝備資料來自伺服器（一開始沒有裝備）", eq0.active === true && eq0.remote === true && eq0.smith === true && eq0.bag === 0 && eq0.worn === 0 && eq0.offers === 28, eq0);
