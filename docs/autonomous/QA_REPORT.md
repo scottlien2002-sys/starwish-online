@@ -5,6 +5,19 @@
 ### A. 上一輪的 CI
 - 沒有待看的項目（上一輪的 integration 與部署都已結案）。
 
+### F. 部署 `66bce1c`（CI & Deploy run 51566669083）
+- 部署前備份 `backup/gh-pages-stage9-pre-7`（`b03e81a`）。推 `feature/render-stage9`（往前，不是 force push）。
+- 工作流程裡的型別檢查、整包單元測試、建置、Stage 5.6／Stage 6 的 E2E 通過後，預覽在 19:28（台北）更新：gh-pages `b03e81a` → `a08eeff`（往前 1 個 commit）。
+- 和備份比對（最上層 28 個項目的雜湊）：只有 `preview-stage9` 與 `shared-assets` 不同；`shared-assets` 169 個檔案裡只有 `index.json` 不同，內容只差 `updatedAt` 那一行。其他預覽資料夾（含 `preview-stage88-p2r2`、`preview-stage88-p3`）相同。
+- 公開網址閘門與工作的最後結論：**見這一節最後一行（工作結束後補上）**。
+
+### G. 9.4c 伺服器端（還沒跑 CI）
+- 本機發現機器上已經有 `ws` 套件（不是新安裝）→ 多人伺服器測試可以在本機跑（做法在 RESUME_STATE「環境注意」）。
+- 新測試：`equip.test.ts` 5 項（連跑 3 次都通過）、`rest.test.ts` 2 項（連跑通過；回血的判定改用伺服器的房間時鐘，不靠測試端的時間）。
+- 回歸（本機）：combat 19、junkyard 11、integration 12、crossmap 6、combat-sync 2、cooldown-sync 3、cooldown-down 3、targeting 9、displacement 5、displacement-n75 3、height-combat 4、height-quantize 7、reach 6、reconnect-visibility 1、resume-seq 2、resume-seq-crossmap 3、p2r1-stability 4、final-r1-observations 2、junkyard-official 2、wall-slide 3、auth 7、authority 4、unit 18、shop 3、trade 4——全部通過。
+- 本機不能跑：需要 `postgres` 套件的 `pg.test.ts`、`replaced-session.test.ts`（裝備交易在 PostgreSQL 版的擋法只有 CI 能驗證）；所有瀏覽器 E2E。
+- 寫測試時找到並修掉 2 個問題（都在還沒上線的新程式裡）：賣出後重送同一個請求回「沒有這件裝備」；舊的 `equip` 指令可以繞過等級檢查穿正式裝備。
+
 ### B. 本機
 - 單元測試：新增 `stage94b2-combat-rules`（12 項）、`stage94c-equip-store`（1 項）、`stage94c-equip-service`（6 項）全部通過；整包分兩批跑，除了 `starwish-toon-class`（本機缺 Babylon，一直如此）都通過。
 - `tsc --noEmit`：447 個缺套件的錯誤，和修改前逐行比對相同（沒有新增）。`multiplayer` 的 tsc 本機不能跑（缺型別套件）。

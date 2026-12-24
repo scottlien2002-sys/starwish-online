@@ -11,6 +11,15 @@
 - 測試：`tests/unit/stage94b2-combat-rules.test.ts`（12 項）；裝備 E2E 加 6 項（機率、未命中、暴擊、一般命中、格擋、收尾）；世界 E2E 的兩個「只打一下」的檢查（星隕落點、目標死亡解除鎖定）固定成命中。
 - 測試用掛鉤：`__starwishPlay.world.combat(force?)`（讀機率與次數；固定判定結果，只影響本機）。
 
+## Stage 9.4c 伺服器端（2026-12-24 晚；`auto/stage9` 的 `64969f4`～`000d87a`；**還沒進預覽、還沒跑 CI、沒有功能旗標**）
+- 指令接上 `GameServer`：`eqshop／eqbuy／eqappr／eqsell／eqwear／eqoff`；背包訊息的裝備多帶 `eq`、`a`（詞條）。
+- 戰鬥套用裝備：登入時從資料庫算加成、穿脫鑑定後更新；每下傷害、受傷倍率、生命上限（目前生命依比例調整）；命中／暴擊／格擋用 `combatRates`（沒有裝備時數值與亂數順序和原本相同）。
+- 掉落：`rollEquipDrop`（獨立亂數）、掉落事件帶 `eq: 1`、撿取走 `grantEquip`（背包滿了留在地上）。**預設關閉**（`MP_EQUIP_DROPS=1` 才開；前端做完再改成預設開啟）。
+- 坐下休息（伺服器那一半）：指令 `rest { on }`、每個 tick 結算回血與站起來的條件（村莊也可以）、被打（含格擋）站起來、換房間重設、自己的狀態在 `snap.ps` 第 10 項。其他玩家還看不到坐姿。
+- 安全：舊的 `equip` 指令不能穿正式裝備（原本可以繞過等級檢查）；裝備暫時不能交易（資料層擋掉）。
+- 測試：`multiplayer/tests/equip.test.ts`（5 項）、`rest.test.ts`（2 項），已加進 Multiplayer 工作流程。本機用機器上已有的 `ws` 跑過所有不需要 `postgres` 套件的伺服器測試檔，全部通過。
+- 還沒做：前端（多人的鐵匠鋪與背包、坐下鍵、看到別人坐下）、功能旗標 `equip`／`rest`。
+
 ## Stage 9.4c 第 1、2 段（2026-12-24；**還沒有接到伺服器指令，伺服器行為沒有變**）
 - 計畫：`docs/autonomous/PLAN_9_4c_EQUIP_SERVER.md`（7 段；同一次 Render 更新要帶裝備、坐下多人版、詞條）。
 - 第 1 段資料層：`CharacterStore.buyEquip／grantEquip／appraiseEquip／sellEquip／listEquipLog`、`InventoryItem.attrs`（記憶體版與 PostgreSQL 版；道具表原本就有 `attrs` 欄位，資料表結構沒有改）。兩個版本跑同一份檢查 `multiplayer/tests/equip-store-contract.ts`。
