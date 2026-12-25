@@ -18,9 +18,10 @@ import type { BuildInfo } from "../shared/protocol.ts";
  * - shop：NPC 商店與藥水指令 shop／buy／use（9.3）；沒有這一項的伺服器，前端不顯示藥水商品與藥水鍵
  * - equip：裝備伺服器權威（9.4c）：eqshop／eqbuy／eqappr／eqsell／eqwear／eqoff、背包訊息的裝備欄位、戰鬥套用裝備與詞條、怪物掉裝備
  * - rest：坐下休息（9.4c）：rest 指令、伺服器回血、snap.ps 第 10 項、其他玩家的 ANIM.Sit
+ * - skillMp：六個展示技能要花魔力（9.5；和單機同一份表 src/core/skillRules.ts）、村莊也回復魔力、坐下時魔力另外多回；沒有這一項的伺服器技能不花魔力
  * - junkyard：伺服器開放正式垃圾場（只有設定 MP_JUNKYARD_OPEN 的整合環境才會列出）
  */
-export const BASE_FEATURES = ["cds", "cdUntil", "reach", "lifeDedupe", "bossSync", "shop", "equip", "rest"] as const;
+export const BASE_FEATURES = ["cds", "cdUntil", "reach", "lifeDedupe", "bossSync", "shop", "equip", "rest", "skillMp"] as const;
 
 const COMMIT_RE = /^[0-9a-f]{7,40}$/i;
 const BRANCH_RE = /^[\w./-]{1,100}$/;

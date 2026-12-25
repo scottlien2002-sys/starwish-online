@@ -111,6 +111,10 @@ jobs:
         run: |
           set -o pipefail
           node --test --test-reporter=tap --test-concurrency=1 tests/equip-hooks.test.ts | tee reports/equip-hooks-tap.txt
+      - name: Stage 9.5 skill MP on the server (same cost table as single player; no_mp; regen in every room incl. the village; rest bonus; feature flag "skillMp")
+        run: |
+          set -o pipefail
+          node --test --test-reporter=tap --test-concurrency=1 tests/skill-mp.test.ts | tee reports/skill-mp-tap.txt
       - name: Stage 8.5 skill displacement vs boundary / river / colliders, landing hit, disconnect / down mid-skill (A's N75 handoff)
         run: |
           set -o pipefail

@@ -2160,8 +2160,9 @@ class StarsproutGame {
       const sc = mpf ? mpf.cooldown(b.id) : null;
       const left = mpf ? (sc?.left ?? 0) : this.skills!.cooldownLeft(b.id);
       const total = mpf ? (sc?.total ?? 0) : def.cooldown;
-      // Stage 9.5：單機魔力不足 → 技能鍵變灰（多人模式的魔力不足由伺服器回覆，這裡不預先判斷）
-      const noMp = !mpf && !!this.ws?.manaActive && !this.ws.canPayMana(b.id);
+      // Stage 9.5：魔力不足 → 技能鍵變灰。單機看存檔的魔力；多人看伺服器送來的魔力（伺服器有 skillMp 功能時；按下去仍然由伺服器決定）
+      const srvSelf = mpf && this.ws?.mp?.skillMpSupported ? this.ws.mp.client.self : null;
+      const noMp = mpf ? !!srvSelf && !!srvSelf.maxMp && srvSelf.mp < skillMpCost(b.id) : !!this.ws?.manaActive && !this.ws.canPayMana(b.id);
       const v = `${busy ? 1 : 0}|${Math.ceil(left * 10)}|${noMp ? 1 : 0}`;
       if (v === b.last) continue;
       b.last = v;

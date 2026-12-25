@@ -237,6 +237,10 @@ export class MpWorld {
   get equipSupported(): boolean {
     return this.client.serverBuild?.features?.includes("equip") ?? false;
   }
+  /** Stage 9.5：伺服器的技能要不要花魔力（沒有這一項的舊伺服器：技能不花魔力，技能鍵不變灰） */
+  get skillMpSupported(): boolean {
+    return this.client.serverBuild?.features?.includes("skillMp") ?? false;
+  }
   /** 伺服器有沒有坐下休息 */
   get restSupported(): boolean {
     return this.client.serverBuild?.features?.includes("rest") ?? false;

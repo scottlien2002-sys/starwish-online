@@ -52,7 +52,7 @@ function castReachKind(def: { jumps?: boolean; events: readonly { kind: string }
   return "melee";
 }
 import type { MonMeta } from "../../shared/protocol.ts";
-import { BASIC_ATTACK_TARGET_TYPE, MP_TEST, SUPPORT_SKILLS_TEST, needsEnemy, supportBase, targetingOf, type SkillTargeting, type SupportSkillTest, type TargetError, type TargetRef } from "./targeting.ts";
+import { BASIC_ATTACK_TARGET_TYPE, SUPPORT_SKILLS_TEST, needsEnemy, supportBase, targetingOf, type SkillTargeting, type SupportSkillTest, type TargetError, type TargetRef } from "./targeting.ts";
 
 /**
  * Stage 9.4c：身上的裝備改變（登入、穿、脫、鑑定）→ 更新加成與生命上限。
@@ -1061,13 +1061,7 @@ export class FieldCombat {
 
   // ---------------- 每 tick ----------------
   tick(dt: number, nowS: number): void {
-    // 0. MP 回復（測試值；整數變化時才通知本人）
-    for (const pl of this.host.players()) {
-      if (pl.cs.mp >= pl.cs.maxMp || pl.down) continue;
-      const before = Math.floor(pl.cs.mp);
-      pl.cs.mp = Math.min(pl.cs.maxMp, pl.cs.mp + MP_TEST.regenPerSec * dt);
-      if (Math.floor(pl.cs.mp) !== before) pl.cs.statsDirty = true;
-    }
+    // 0. MP 回復：Stage 9.5 第 3 段移到 Room.tick（村莊也要回復；坐下加成）
     // 0b. Stage 8.6R：每 tick 同步每隻怪物「第幾條命」（任何原因死亡都會讓舊的施放目標失效）
     for (const m of this.monsters) this.syncLife(m);
     // 1. 到時間的命中

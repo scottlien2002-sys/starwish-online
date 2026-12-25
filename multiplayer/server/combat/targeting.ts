@@ -14,6 +14,7 @@
  */
 import type { SkillDef } from "../../../src/combat-vfx/core/skills.ts";
 import { skillById } from "../../../src/combat-vfx/core/skills.ts";
+import { MP_RULES, skillMpCost } from "../../../src/core/skillRules.ts";
 
 /** A 的 SkillTargetType（src/game/targetLock.ts） */
 export type SkillTargetType = "enemy_single" | "enemy_area" | "enemy_front" | "self_area" | "ally_single" | "ally_area" | "self";
@@ -25,7 +26,7 @@ export interface SkillTargeting {
   type: SkillTargetType;
   /** ally_single 是否允許選自己（A：allowSelf） */
   allowSelf?: boolean;
-  /** 魔力消耗（測試值；攻擊技能 0＝不改變目前平衡） */
+  /** 魔力消耗（測試值；Stage 9.5 起攻擊技能用 src/core/skillRules.ts 的表） */
   mpCost: number;
 }
 
@@ -67,12 +68,13 @@ export const SUPPORT_SKILLS_TEST: Readonly<Record<string, SupportSkillTest>> = O
   test_guard: { id: "test_guard", clipOf: "staff_cast", weapon: "any", range: 0, cooldown: 6, targeting: { type: "self", mpCost: 5 }, effect: { kind: "guard", damageTakenMul: 0.7, seconds: 8 } },
 });
 
-/** MP（測試值）：上限、每秒回復 */
-export const MP_TEST = Object.freeze({ max: 40, regenPerSec: 2 });
+/** MP（測試值）：每秒回復。上限在成長表（applyLevelStats）；Stage 9.5 起和單機同一份規則（src/core/skillRules.ts） */
+export const MP_TEST = Object.freeze({ regenPerSec: MP_RULES.regenPerSec });
 
 export function targetingOf(skillId: string): SkillTargeting | null {
   const t = DEMO_SKILL_TARGET_TYPE[skillId];
-  if (t) return { type: t, mpCost: 0 };
+  // Stage 9.5 第 3 段：六個展示技能的消耗用和單機同一份表（之前是 0）。前端由功能旗標 "skillMp" 得知
+  if (t) return { type: t, mpCost: skillMpCost(skillId) };
   return SUPPORT_SKILLS_TEST[skillId]?.targeting ?? null;
 }
 /** 輔助測試技能借用的 C 技能定義（動作時間） */

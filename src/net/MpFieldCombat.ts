@@ -419,7 +419,7 @@ export class MpFieldCombat {
     }
     else if (k === "sk") {
       if (ok) this.stats.skillsOk++;
-      else this.host.toast(TARGET_ERROR_TEXT[err ?? ""] ?? (err === "skill_cooldown" ? "技能冷卻中" : err === "wrong_weapon" ? "目前的武器不能使用這個技能" : `技能無法使用（${err}）`), 900);
+      else this.host.toast(TARGET_ERROR_TEXT[err ?? ""] ?? (err === "skill_cooldown" ? "技能冷卻中" : err === "no_mp" ? "魔力不足" : err === "wrong_weapon" ? "目前的武器不能使用這個技能" : `技能無法使用（${err}）`), 900);
     } else if (k === "pick") {
       ok ? this.stats.picksOk++ : this.stats.picksRejected++;
       // Stage 9.4c：裝備——撿到時提示名稱；裝備背包滿了留在地上（同一件只提示一次，之後 6 秒再試一次）

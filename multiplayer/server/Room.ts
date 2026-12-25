@@ -17,6 +17,7 @@ import type { FieldCombat } from "./combat/FieldCombat.ts";
 import { expToNext } from "../../src/core/progression.ts";
 import { PetMerchantPatrolClock, petMerchantPose, PET_MERCHANT } from "../../src/maps/village/petMerchant.ts";
 import { RestState } from "../../src/game/rest.ts";
+import { regenMp } from "../../src/core/skillRules.ts";
 
 export interface PlayerCounters {
   stepsApplied: number;
@@ -392,6 +393,12 @@ export class Room implements RoomView {
     const maxSteps = Math.ceil((dt / STEP) * 1.34) + 1;
     for (const p of this.byPid.values()) {
       p.budget = Math.min(INPUT_BUDGET_MAX_S, p.budget + dt);
+      // Stage 9.5 第 3 段：魔力回復（所有地圖；每秒 2，坐下開始回復之後另外每秒 +3% 上限；倒地時不回）。放在最前面：技能位移中（下面會提早進下一位）也要回復。整數變化時才通知本人
+      if (!p.down && p.cs.mp < p.cs.maxMp) {
+        const before = Math.floor(p.cs.mp);
+        p.cs.mp = regenMp(p.cs.mp, p.cs.maxMp, dt, p.rest.recovering);
+        if (Math.floor(p.cs.mp) !== before) p.cs.statsDirty = true;
+      }
       const x0 = p.state.x;
       const z0 = p.state.z;
       let n = 0;
