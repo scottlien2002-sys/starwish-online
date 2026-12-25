@@ -384,17 +384,21 @@ try {
       const near1 = d1.ok ? await stepOn(d1.data) : null;
       const got = await waitB(() => window.__starwishPlay.world.mpEquip()?.bag.length === 1 && (window.__starwishPlay.info().mp?.field?.equipPicked ?? 0) >= 1, null, 60000);
       const e2 = await eqField(B);
-      if (!got && (near1 === null || near1 > 1.2)) skip(`地上的裝備（多人）：B 走不到掉落物旁邊（還差 ${near1} m；地形）→ 撿取與背包滿沒有驗證`);
+      if (!d1.ok) skip("地上的裝備（多人）：掛鉤沒有放成功（上一項已經不合格）→ 撿取與背包滿沒有做");
+      else if (!got && (near1 === null || near1 > 1.2)) skip(`地上的裝備（多人）：B 走不到掉落物旁邊（還差 ${near1} m；地形）→ 撿取與背包滿沒有驗證`);
       else {
         check("多人裝備掉落物：走近自動撿起 → 伺服器的裝備背包多一件未鑑定、地上那一件消失、提示「撿到 …（未鑑定）」", got && e2?.bag === 1 && e2.bagItems[0].def === "t1_pants" && e2.bagItems[0].appraised === false && e2.picked === e0.picked + 1 && !e2.eqLoot.some((l) => l.uid === d1.data.uid) && e2.toasts.some((t) => /撿到.*未鑑定/.test(t)), { near1, e2 });
         // (3) 塞到 40 件（已有 1 件 → 再放 39 件）→ 再放一件、走上去 → 撿不起來
         const fill = await devEq(B, { op: "fill", d: "t1_shoes", n: 39 });
         await waitB(() => window.__starwishPlay.world.mpEquip()?.bag.length === 40, null, 30000);
-        const d2 = await devEq(B, { op: "drop", d: "t1_head", dx: -2.5, dz: 0 });
+        const d2 = await devEq(B, { op: "drop", d: "t1_headwear", dx: -2.5, dz: 0 });
         const near2 = d2.ok ? await stepOn(d2.data) : null;
-        const told = await waitB(() => (window.__e2eToasts ?? []).some((t) => /裝備背包已滿/.test(t)), null, 60000);
+        const told = d2.ok ? await waitB(() => (window.__e2eToasts ?? []).some((t) => /裝備背包已滿/.test(t)), null, 60000) : false;
         const e3 = await eqField(B);
-        if (!told && (near2 === null || near2 > 1.2)) skip(`裝備背包滿了（多人）：B 走不到第二件掉落物旁邊（還差 ${near2} m）→ 沒有驗證`);
+        // 第一次 CI（run 51740464603 webkit）：這裡的裝備代號寫錯（t1_head；頭飾是 t1_headwear）→ 掛鉤回 bad_def，卻被記成「走不到」沒有驗證。
+        // 掛鉤本身失敗是測試流程的錯，要算不合格，不能當成沒有驗證。
+        if (!fill.ok || !d2.ok) check("多人裝備背包滿了：前置（掛鉤塞滿背包、再放一件掉落物）", false, { fill, d2 });
+        else if (!told && (near2 === null || near2 > 1.2)) skip(`裝備背包滿了（多人）：B 走不到第二件掉落物旁邊（還差 ${near2} m；${JSON.stringify(d2)}）→ 沒有驗證`);
         else {
           check("多人裝備背包滿了（40 件）：走到掉落物上 → 伺服器拒絕（bag_full）、提示「裝備背包已滿，撿不起來」、掉落物留在地上、背包仍是 40 件", fill.ok && fill.data?.granted === 39 && told && e3?.bag === 40 && e3.lastReject === "pick:bag_full" && e3.eqLoot.some((l) => l.uid === d2.data?.uid), { fill, d2, near2, e3 });
           // (4) 騰出空位（穿上鞋子與褲子：Lv.5 的裝備 → 先用等級掛鉤設成 Lv.5）→ 站在原地，同一件掉落物撿得起來
@@ -406,7 +410,7 @@ try {
             wear.push(uid ? await E(B, (u) => window.__starwishPlay.world.equipCmd("wear", u), uid).catch((e) => ({ ok: false, fail: String(e).slice(0, 120) })) : { ok: false, fail: "not_in_bag" });
           }
           // 撿取被拒之後前端 6 秒（遊戲時間）再試一次；CI 的 WebKit 遊戲時鐘很慢 → 等久一點
-          const again = await waitB((u) => !window.__mpWorld.client.loot.has(u) && window.__starwishPlay.world.mpEquip()?.bag.some((x) => x.def === "t1_head"), d2.data?.uid ?? "", 240000);
+          const again = await waitB((u) => !window.__mpWorld.client.loot.has(u) && window.__starwishPlay.world.mpEquip()?.bag.some((x) => x.def === "t1_headwear"), d2.data?.uid ?? "", 240000);
           const e4 = await eqField(B);
           check("多人裝備背包：穿上兩件騰出空位 → 留在地上的那一件自動撿起（背包 39 件、身上 2 件）", wear.every((w) => w?.ok === true) && again && e4?.bag === 39 && e4.worn.length === 2 && e4.picked === e0.picked + 2, { wear, e4: e4 ? { ...e4, bagItems: undefined } : null });
         }
@@ -729,6 +733,14 @@ try {
   // ---------- 6. 死亡回村 ----------
   // 合作戰鬥中被怪物打倒（伺服器判定）也算「死亡回村」；沒倒地就用伺服器 E2E 掛鉤 dev_down
   let aNow = await st(A);
+  // 2026-12-25（run 51740464603 webkit，第一次結果保留在 QA_REPORT）：A 在合作戰鬥的最後被 M008 打倒，走到這裡時頁面還在垃圾場
+  // （倒地後要等幾秒才回村）。原本只看「地圖是不是垃圾場」→ 把 A 當成還站著、用掛鉤再倒地一次（伺服器回 already_down），
+  // 判定又多扣一次死亡懲罰（實際只倒地一次）。已經倒地就等牠回村，之後照「合作時已經被打倒」的路徑判定。
+  if (aNow?.map === "junkyard" && aNow.self?.down === true) {
+    results.samples.downAtStep6 = { ...aNow.self };
+    await waitVillage(A).catch(() => null);
+    aNow = await st(A);
+  }
   if (!aNow || aNow.map !== "junkyard") {
     await waitVillage(A).catch(() => null);
     aNow = await st(A);
