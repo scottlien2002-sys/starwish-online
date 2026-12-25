@@ -1,34 +1,32 @@
 # 續跑狀態（每輪結束更新；新工作階段先讀這份）
 
-更新：2026-12-25 08:00（台北）｜第 7 輪結束：9.4c 前端做完、五個 integration 工作流程通過、預覽已更新並確認（公開網址閘門 5/5）
+更新：__ROUND8_TIME__（台北）｜第 8 輪結束：9.4c 補測做完（三次 CI，第三次 mp-threemap 兩個瀏覽器全部通過）；強化草案與 9.5 規則層（都還沒接進遊戲）；**這一輪沒有部署**
 
 ## 基準
 - 實機驗收基準：`a634e5df`（`/preview-stage88-p2r2/`），不可覆蓋。
 - 多人穩定性候選：`77c008a2`（`/preview-stage88-p3/`）。
-- **Stage 9 預覽**：`/preview-stage9/`＝**`14df252`**（9.1＋9.2＋9.3＋9.4b＋坐下休息＋9.4b-2＋**9.4c 多人裝備與坐下多人版的前端**）；`feature/render-stage9`＝`14df252`；gh-pages `c117914`。
-- **目前開發線**：分支 `auto/stage9`。`14df252` 之後只有文件、設計用的模擬器（`tools/sim/skill-sim.ts`）、部署工作流程的時間上限。
-- 備份：`backup/auto-stage9-base-77c008a2`、`backup/gh-pages-stage9-pre-2`～`-pre-8`（`-pre-8`＝`a08eeff`，9.4c 部署前）。下一次部署前建 `backup/gh-pages-stage9-pre-9`（現在的 gh-pages 是 `c117914`）。
-- Render：最後已知是 `4895f1ad`（2026-12-05）。這個環境連不到 Render。**現在建議更新到 `14df252`**（伺服器含 9.1／9.2／9.3／9.4c；五個 integration 工作流程全部通過）。更新之前，多人模式沒有裝備、坐下、藥水、等級成長等伺服器功能。
+- **Stage 9 預覽**：`/preview-stage9/`＝**`14df252`**（和上一輪相同：9.1＋9.2＋9.3＋9.4b＋坐下休息＋9.4b-2＋9.4c 前端）；`feature/render-stage9`＝`14df252`；gh-pages `c117914`。**這一輪沒有動**。
+- **目前開發線**：分支 `auto/stage9`。`14df252` 之後：文件、設計用的模擬器、`ci-deploy.yml` 的時間上限（200 分鐘，還沒有實際用過）、伺服器的測試掛鉤 `dev_eq`（正式設定無效）、測試、`src/economy/enhance.ts` 與 `src/core/skillRules.ts`（遊戲還沒有引用，不會進打包檔）。**遊戲前端的程式和 `14df252` 相同**，所以沒有重新部署。
+- 備份：`backup/auto-stage9-base-77c008a2`、`backup/gh-pages-stage9-pre-2`～`-pre-8`。下一次部署前建 `backup/gh-pages-stage9-pre-9`（現在的 gh-pages 是 `c117914`；這一輪沒有建，因為沒有部署）。
+- Render：最後已知是 `4895f1ad`（2026-12-05）。這個環境連不到 Render。**建議更新到 `14df252`**（沒有變）。`auto/stage9` 上比較新的伺服器程式只多了測試掛鉤，不需要為它再更新。
 
-## 部署狀態（9.4c 前端）
-- **預覽已更新**：`14df252`。CI & Deploy run 51669079246；gh-pages `a08eeff` → `c117914`（2026-12-25 06:23 台北），和 `backup/gh-pages-stage9-pre-8` 比對只有 `preview-stage9` 與 `shared-assets/index.json` 的更新時間不同。型別檢查（CI，有完整套件）、整包單元測試、建置、Stage 5.6／Stage 6 的 E2E 通過。
-- 公開網址閘門 `PASS 5/5 組`；整個工作 success（07:50 台北）。**已結案**。這個工作跑了 149 分 23 秒（上限 150）→ 上限已改成 200 分鐘（`ci-deploy.yml`，下一次部署生效）。
-- 實機未驗收。公開的多人網址連的是舊的 Render 伺服器 → 9.4c 的多人功能在線上看不到（鐵匠不營業、沒有坐下鍵，和原本一樣）；單機沒有變。
-- CI：`integration/stage9-equipfe`（`3c35b37`）3 通過、2 不合格；`-equipfe2`（`dea27f6`）4 通過、1 不合格；`-equipfe3`（`14df252`）五個全部通過。三次的第一次結果都在 QA_REPORT。上一輪留下的 `-equipsrv`：4 通過、1 個工作卡在下載程式碼被取消（只重跑那個工作，通過）。
+## CI 狀態（第 8 輪）
+- `integration/stage9-eqtest`（`d28f037`）：3 通過、three-map playthrough 不合格（webkit 43/44）、Multiplayer 的 `server` 工作卡在安裝瀏覽器被時間上限取消。
+- `integration/stage9-eqtest2`（`e5e0c5c`）：4 通過、three-map playthrough 不合格（webkit 41/43、chromium 41/42；都是新步驟 5b 的測試流程）。
+- `integration/stage9-eqtest3`（`3c92eb8`）：mp-threemap webkit 47/47、chromium 40/40。__ROUND8_CI3__
+- 三次的第一次結果、根因、修正都在 QA_REPORT 第 8 輪。
 
 ## 本輪做了什麼
-- 9.4c 前端：`src/economy/equipUi.ts`（畫面用的介面）、`src/economy/mpEquipment.ts`（多人那一層）；鐵匠鋪視窗與背包選單單機／多人共用；`WorldSession.equipActive`（多人看伺服器的 `equip` 旗標）、`localEquip`（只有單機才做的事）、`mpEquip`、`equipUi`；多人的裝備掉落物與撿取提示。
-- 坐下多人版：村莊沿用「坐下」鍵、戰鬥地圖新的「坐下」鍵（`Hud.addRestButton`、`.skill-rest`）；`MpWorld.setRest／resting`；其他玩家 `ANIM.Sit`（6）→ 名牌「（休息中）」＋坐姿（`mpRemoteAvatar.ts` 用同一個 `SitPose`）。
-- 伺服器：功能旗標 `equip`、`rest`；掉落預設開啟（`MP_EQUIP_DROPS=0` 關）；`Room` 的玩家狀態在坐下時送 `ANIM.Sit`。
-- 測試：`stage94c-mp-equipment`（單元 6）、`multiplayer/tests/equip-client.test.ts`（2）、三地圖多人 E2E 的 4b、6b。
-- 測試流程修正：三地圖 E2E 等鐵匠鋪視窗建立；pages-c-migration 舊測試的路線記錄與怪物重生等待條件（`tools/mp-old-e2e-knockdown-recover.mjs`）。
-- 9.5 設計草案（`PLAN_9_5_SKILLS_MP.md`）：用動作長度算過，打單一目標只有三連斬比普通攻擊強。
+- 9.4c 補測：伺服器 E2E 掛鉤 `dev_eq`（`gold`／`drop`／`fill`／`force`）＋`multiplayer/tests/equip-hooks.test.ts`；三地圖多人 E2E 的 4c（遠距離模型坐姿）、5b（地上的裝備、背包滿）、合作目標必掉、6c（鑑定、出售）；6b 的起點改成相對值；第 6 步「已倒地還在垃圾場」的處理。
+- 強化 +1～+10：設計草案（GDD §強化）＋規則層＋模擬器＋單元測試。**沒有接進遊戲，等使用者確認「平衡型」的解讀**。
+- 9.5 第 1 段：`src/core/skillRules.ts`（消耗表、回復）＋單元測試。
 
 ## 下一步
-1. 沒有待看的 CI 或部署（這一輪的 integration 與部署都已結案）。`auto/stage9` 在 `14df252` 之後只有文件、`tools/sim/skill-sim.ts`、`ci-deploy.yml` 的時間上限——下一次推 integration 時一起驗證。
-2. TASK_QUEUE 由上往下：9.4c 補測（多人的鑑定／出售、實際掉落與撿取、背包滿、遠距離模型的坐姿）；9.2x-3 冷卻還原 Chromium（把斷線的時機提前到送出施放的當下）；9.3x 多人藥水的瀏覽器 E2E；9.5 技能與 MP（先寫模擬器定消耗表）。強化 +1～+10 要先設計。
-3. 追蹤：pages-c-migration「洛恩巡邏差 0.52 m」（原因未定）；`server-resume` 工作下載程式碼卡住（1 次）；合作打倒 M008 再觀察（這一輪三次執行六組，5 組驗證到、1 組有人被打倒沒有驗證）。
-4. 等使用者：**Render 更新到 `14df252`**、iPhone 實機（單機各段＋Render 更新後的多人裝備與坐下）、命中詞條三個數值效果相同要不要調整、已鑑定裝備能不能交易、GDD「已定案」區塊的生命詞條文字要不要同步成新數值。
+1. 先看 `integration/stage9-eqtest3` 其餘工作流程的最後結果（如果這份文件上面寫的是「還在跑」）。有不合格的照規則處理（保留第一次結果、找根因）。
+2. TASK_QUEUE 由上往下：**9.5 第 2 段**（單機：技能扣魔力、每秒回復、坐下回魔、HUD 的 MP 條、魔力不足時技能鍵變灰與提示、魔力存進角色存檔；規則用 `src/core/skillRules.ts`）。這一段會改遊戲畫面 → 做完跑五個 integration 工作流程 → 部署 `/preview-stage9/`（先建 `backup/gh-pages-stage9-pre-9`）。風險：世界 E2E、裝備 E2E、三地圖 E2E 裡施放技能的步驟要確認魔力夠（Lv.1 只有 40）。
+3. 強化：使用者確認之後才接進遊戲。沒有回覆就繼續做 9.5、9.3x（多人藥水的瀏覽器 E2E）、9.2x-3（冷卻還原 Chromium）。
+4. 追蹤：第 6 步修正的路徑還沒有實際用到；合作戰鬥這一輪六組只有 3 組打倒目標；Multiplayer `server` 工作的時間上限；pages-c-migration「洛恩巡邏差 0.52 m」。
+5. 等使用者：**Render 更新到 `14df252`**、iPhone 實機、**強化的設計確認**、命中詞條三個數值效果相同要不要調整、已鑑定裝備能不能交易、GDD「已定案」區塊的生命詞條文字要不要同步。
 
 ## 環境注意
 - **2026-12-24 發現：本機可以跑多人伺服器測試**。`/opt/npm-tools/node_modules/ws` 已經裝在機器上（不是新安裝）：`mkdir -p multiplayer/node_modules && ln -sfn /opt/npm-tools/node_modules/ws multiplayer/node_modules/ws`（`node_modules` 不進版控），然後 `cd multiplayer && node --test --test-concurrency=1 tests/equip.test.ts`。需要 `postgres` 套件的（`pg.test.ts`、`replaced-session.test.ts`）本機仍然不能跑。每個檔案 10～100 秒，一次跑太多會超過指令時間上限 → 分批。
@@ -55,3 +53,10 @@
 - 2026-12-25：這一輪 CI & Deploy 比上次慢（推分支後 63 分鐘預覽才更新；上次 54 分鐘）。
 - 這個環境沒有 `add_repo` 工具；repo 已經掛在 `/home/claude/starwish-online`（一開始在 main），`git fetch origin auto/stage9` 後 checkout 即可。
 - 等 CI 的時候可以用 `sleep`（一次最多約 10 分鐘，要一個一個依序下，不要同時送出好幾個）分段等；這一輪 integration（約 70 分）＋部署（約 1 小時 50 分）都等到了，整輪約 5 小時 20 分。
+- 2026-12-25（第 8 輪）：裝備代號的欄位名稱是 `headwear`、`clothes`、`pants`、`shoes`、`earrings`、`back`、`weapon_sword`／`weapon_staff`（例：`t1_headwear`）。寫錯時伺服器回 `bad_def`／`unknown_item`。
+- 2026-12-25：多人的掉落物 30 秒後任何人都可以撿，而且站在 1.5 m 內會自動撿。E2E 裡要測「某個人撿」時，掉落物要離其他玩家 2.5 m 以上。
+- 2026-12-25：E2E 的提示文字（`.hud-toast`）只顯示 1.4 秒，CI 一圈可能更久 → 用 `watchToasts()` 在頁面裡記下出現過的提示（`window.__e2eToasts`）。
+- 2026-12-25：垃圾場入口抵達點（0, −124）附近：最近的怪物出生點在 45 m 外；z＝−124 這一排 x＝−19～17 可以走。
+- 2026-12-25：伺服器 E2E 掛鉤（只有 `MP_E2E_HOOKS=1` 且測試資料區）：`dev_down`、`dev_level { lv }`、`dev_eq { op: gold|drop|fill|force, … }`。頁面裡用 `window.__mpWorld.client.request("dev_eq", {...})`（回傳 Promise）。
+- 2026-12-25：這一輪三組 integration CI 有部分重疊（等關鍵工作 mp-threemap 與 pages-c-migration 跑完才推下一組）；沒有出現上一輪那種舊測試取樣不合格。mp-threemap 在重疊時要 25～35 分鐘（平常 7～16 分鐘）。
+- 2026-12-25：`tsc --noEmit` 本機的基準是 447 個缺套件的錯誤（上一輪記 446）。比對方式：修改前後各跑一次、去掉行號後 `diff`。
