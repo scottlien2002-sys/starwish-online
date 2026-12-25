@@ -27,6 +27,7 @@ import { COMBAT_TEST_RULES, STARTER_KIT_TEST, TRADE_TEST, WEAPON_ITEMS_TEST } fr
 import { TradeBook, parseSide, type TradeOffer } from "./trade.ts";
 import { ShopService } from "./shop.ts";
 import { EquipService } from "./equip.ts";
+import { findEquipDef } from "../../src/economy/equipment.ts";
 import { loadCombatData } from "./combat/data.ts";
 import type { CharacterRecord } from "./persistence/Store.ts";
 import { parseAppearance } from "../../src/core/gameSave.ts";
@@ -485,7 +486,7 @@ export class GameServer {
         }
         const live = this.live.get(p.characterId);
         if (!live) return;
-        if (m.k === "pick" || m.k === "move" || m.k === "equip" || m.k === "inv" || m.k === "trade" || m.k === "shop" || m.k === "buy" || m.k === "use" || EQUIP_CMDS.has(m.k)) return this.asyncCmd(c, p, live, m.id, m.k, m.p);
+        if (m.k === "pick" || m.k === "move" || m.k === "equip" || m.k === "inv" || m.k === "trade" || m.k === "shop" || m.k === "buy" || m.k === "use" || m.k === "dev_eq" || EQUIP_CMDS.has(m.k)) return this.asyncCmd(c, p, live, m.id, m.k, m.p);
         const sys = live.room.systems.find((s) => s.commands.includes(m.k));
         const now = Date.now();
         const r = this.ledger.run(p.characterId, m.id, now, () => {
@@ -1042,6 +1043,60 @@ export class GameServer {
     if (k === "inv") {
       await this.sendInventory(p);
       return { ok: true };
+    }
+    // Stage 9.4c 補測：E2E 測試掛鉤（和 dev_down／dev_level 一樣只有 MP_E2E_HOOKS=1 且資料區是 test；正式伺服器回 unknown_cmd）。
+    // 讓瀏覽器 E2E 測得到「鑑定／出售」「地上的裝備撿取」「裝備背包滿了」「打倒怪物掉裝備」，不必等 3% 的掉落率、也不必先賺金幣：
+    //   gold  { n }            給金幣（冪等，帳目種類 e2e）——鑑定費用
+    //   drop  { d, dx?, dz? }  在自己旁邊放一件裝備掉落物（歸自己；撿取走正常的 pick 指令）
+    //   fill  { d, n }         直接放 n 件未鑑定裝備進背包（走 grantEquip；滿了就停）
+    //   force {}               這個房間下一隻被打倒的怪物一定掉裝備（掉哪一件照舊用亂數）
+    if (k === "dev_eq") {
+      if (!this.opts.e2eHooks || this.store.realm !== "test") return { ok: false, err: "unknown_cmd" };
+      const cfg = loadCombatData().equip;
+      const op = o.op;
+      if (op === "gold") {
+        const n = Math.floor(Number(o.n));
+        if (!(n >= 1 && n <= 100000)) return { ok: false, err: "bad_amount" };
+        const g = await this.store.changeGold(p.characterId, `dev-eq-${id}`, n, "e2e");
+        if (!g.ok) return { ok: false, err: g.err };
+        p.cs.gold = g.balance;
+        p.cs.statsDirty = true;
+        await this.sendInventory(p);
+        return { ok: true, data: { gold: g.balance } };
+      }
+      const defId = typeof o.d === "string" ? o.d : "";
+      if (op === "drop") {
+        if (!live.room.combat) return { ok: false, err: "no_combat_here" };
+        if (!live.room.combat.equipDrops) return { ok: false, err: "equip_drops_off" };
+        if (!findEquipDef(cfg, defId)) return { ok: false, err: "bad_def" };
+        const off = (v: unknown, d: number): number => (Number.isFinite(Number(v)) ? Math.max(-5, Math.min(5, Number(v))) : d);
+        return { ok: true, data: live.room.combat.e2eDropEquip(p, defId, off(o.dx, 2.2), off(o.dz, 0)) };
+      }
+      if (op === "fill") {
+        if (!findEquipDef(cfg, defId)) return { ok: false, err: "bad_def" };
+        const n = Math.floor(Number(o.n));
+        if (!(n >= 1 && n <= cfg.bagSize)) return { ok: false, err: "bad_amount" };
+        let granted = 0;
+        let full = false;
+        for (let i = 0; i < n; i++) {
+          const g = await this.store.grantEquip(p.characterId, `dev-eq-${id}-${i}`, defId, cfg.bagSize, "e2e");
+          if (!g.ok) {
+            if (g.err !== "bag_full") return { ok: false, err: g.err };
+            full = true;
+            break;
+          }
+          granted++;
+        }
+        await this.sendInventory(p);
+        return { ok: true, data: { granted, full } };
+      }
+      if (op === "force") {
+        if (!live.room.combat) return { ok: false, err: "no_combat_here" };
+        if (!live.room.combat.equipDrops) return { ok: false, err: "equip_drops_off" };
+        live.room.combat.e2eForceEquipDrop = true;
+        return { ok: true };
+      }
+      return { ok: false, err: "bad_op" };
     }
     if (k === "pick") {
       const cb = live.room.combat;

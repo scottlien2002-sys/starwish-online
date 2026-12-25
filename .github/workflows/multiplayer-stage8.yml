@@ -107,6 +107,10 @@ jobs:
         run: |
           set -o pipefail
           node --test --test-reporter=tap --test-concurrency=1 tests/equip-client.test.ts | tee reports/equip-client-tap.txt
+      - name: Stage 9.4c E2E hook dev_eq (test servers only - unknown_cmd without MP_E2E_HOOKS; gold / placed equipment drop / fill bag / forced next drop go through the normal store and pick-up path)
+        run: |
+          set -o pipefail
+          node --test --test-reporter=tap --test-concurrency=1 tests/equip-hooks.test.ts | tee reports/equip-hooks-tap.txt
       - name: Stage 8.5 skill displacement vs boundary / river / colliders, landing hit, disconnect / down mid-skill (A's N75 handoff)
         run: |
           set -o pipefail

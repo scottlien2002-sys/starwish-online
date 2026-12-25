@@ -979,7 +979,12 @@ export class FieldCombat {
     const gold = rollGold(this.data.economy, def.monsterId, this.rng.next());
     if (gold > 0) items.push({ defId: "gold", qty: gold });
     // Stage 9.4c：裝備掉落（獨立的亂數，不動到上面道具與金幣的亂數順序）
-    const eqDrop = this.equipDrops ? rollEquipDrop(this.data.equip, def.level, def.rank === "boss" || def.rank === "elite" ? def.rank : "normal", this.equipRng.next(), this.equipRng.next()) : null;
+    // e2eForceEquipDrop（E2E 掛鉤 dev_eq force；只有測試伺服器設得到）：下一隻被打倒的怪物「掉不掉」那一次擲骰固定為 0（一定掉），
+    // 掉哪一件照舊用亂數；亂數的消耗次數不變。用過一次就清掉。
+    const forced = this.e2eForceEquipDrop;
+    if (forced) this.e2eForceEquipDrop = false;
+    const eqR1 = this.equipDrops ? this.equipRng.next() : 1;
+    const eqDrop = this.equipDrops ? rollEquipDrop(this.data.equip, def.level, def.rank === "boss" || def.rank === "elite" ? def.rank : "normal", forced ? 0 : eqR1, this.equipRng.next()) : null;
     if (eqDrop) {
       items.push({ defId: eqDrop, qty: 1, eq: true });
       this.counters.equipDropped = (this.counters.equipDropped ?? 0) + 1;
@@ -1202,6 +1207,23 @@ export class FieldCombat {
     p.cs.hp = 0;
     p.cs.statsDirty = true;
     this.markDown(p, nowS);
+  }
+
+  /** Stage 9.4c 補測：E2E 掛鉤 dev_eq force 設定（見 onMonsterDefeated 的裝備掉落） */
+  e2eForceEquipDrop = false;
+
+  /**
+   * Stage 9.4c 補測：E2E 掛鉤 dev_eq drop（GameServer 已檢查 MP_E2E_HOOKS 與資料區）。
+   * 在玩家旁邊放一件裝備掉落物：歸屬、存在時間、事件、撿取（grantEquip、背包滿了留在地上）都和怪物掉落走同一條路。
+   */
+  e2eDropEquip(p: ServerPlayer, defId: string, dx: number, dz: number): { uid: string; x: number; z: number } {
+    const nowMs = Date.now();
+    const e: LootEntity = { uid: randomUUID(), defId, qty: 1, x: p.x + dx, z: p.z + dz, ownerPid: p.pid, ownerChar: p.characterId, ownerUntil: nowMs + R.lootOwnerSeconds * 1000, expiresAt: nowMs + R.lootLifetime * 1000, claimed: false, eq: true, src: "e2e" };
+    this.loot.set(e.uid, e);
+    this.counters.lootSpawned++;
+    this.counters.equipDropped = (this.counters.equipDropped ?? 0) + 1;
+    this.emit(this.lootEvent(e));
+    return { uid: e.uid, x: e.x, z: e.z };
   }
 
   /** Stage 8.7：Boss 範圍技能（開始、到時間的命中、取消、結束） */
