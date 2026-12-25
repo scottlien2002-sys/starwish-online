@@ -374,9 +374,18 @@ try {
         const s = await st(B);
         return s ? +Math.hypot(s.x - spot.x, s.z - spot.z).toFixed(2) : null;
       };
+      // 第二次 CI（run 51746864029 webkit 41/43，第一次結果保留在 QA_REPORT）的兩個不合格都是這一步的測試流程：
+      //  (a) 「A 的畫面也收到」是在 B 一看到就立刻讀 A → A 的頁面還沒收到那一筆事件（讀到 null）。改成等 A 也收到再讀。
+      //  (b) 第二件掉落物放在 B 原本站的位置，離 A 只有 1.1 m；背包滿的檢查做完時已經過了 30 秒的歸屬時間，
+      //      A（背包是空的）照遊戲規則把它撿走了（之後 A 的背包多 1 件）→ 「B 騰出空位後撿起來」等不到。
+      //      遊戲的行為是對的（30 秒後任何人可撿）。改成兩件都往遠離 A 的方向放（離 A 至少 2.5 m）。
+      const aPos = await st(A);
+      const away = !aPos || b0.x >= aPos.x ? 1 : -1;
+      const farFromA = (spot) => (aPos && spot ? +Math.hypot(spot.x - aPos.x, spot.z - aPos.z).toFixed(2) : null);
       // (1) 放一件在 2.5 m 外（自動撿取範圍 1.5 m 之外）→ 兩人的畫面都出現、還沒被撿
-      const d1 = await devEq(B, { op: "drop", d: "t1_pants", dx: 2.5, dz: 0 });
+      const d1 = await devEq(B, { op: "drop", d: "t1_pants", dx: 2.5 * away, dz: 0 });
       await waitB((u) => window.__mpWorld.client.loot.has(u) && (window.__starwishPlay.info().mp?.field?.equipLootSeen ?? 0) >= 1, d1.data?.uid ?? "", 20000);
+      await A.page.waitForFunction((u) => window.__mpWorld.client.loot.has(u), d1.data?.uid ?? "", { timeout: 20000 }).catch(() => null);
       const e1 = await eqField(B);
       const aSees = await E(A, (u) => { const l = window.__mpWorld.client.loot.get(u); return l ? { eq: !!l.eq, mine: l.ownerPid === window.__mpWorld.client.pid } : null; }, d1.data?.uid ?? "").catch(() => null);
       check("多人裝備掉落物：伺服器放一件 → B 的畫面出現（裝備掉落物 +1、歸 B、還沒撿）；A 的畫面也收到、不是 A 的", d1.ok && e1?.seen === e0.seen + 1 && e1.eqLoot.some((l) => l.uid === d1.data.uid && l.mine && l.def === "t1_pants") && e1.bag === 0 && aSees?.eq === true && aSees.mine === false, { d1, e1, aSees });
@@ -391,7 +400,8 @@ try {
         // (3) 塞到 40 件（已有 1 件 → 再放 39 件）→ 再放一件、走上去 → 撿不起來
         const fill = await devEq(B, { op: "fill", d: "t1_shoes", n: 39 });
         await waitB(() => window.__starwishPlay.world.mpEquip()?.bag.length === 40, null, 30000);
-        const d2 = await devEq(B, { op: "drop", d: "t1_headwear", dx: -2.5, dz: 0 });
+        const d2 = await devEq(B, { op: "drop", d: "t1_headwear", dx: 2.5 * away, dz: 0 });
+        results.samples.eqDropFromA = [farFromA(d1.data), farFromA(d2.data)];
         const near2 = d2.ok ? await stepOn(d2.data) : null;
         const told = d2.ok ? await waitB(() => (window.__e2eToasts ?? []).some((t) => /裝備背包已滿/.test(t)), null, 60000) : false;
         const e3 = await eqField(B);
@@ -412,7 +422,7 @@ try {
           // 撿取被拒之後前端 6 秒（遊戲時間）再試一次；CI 的 WebKit 遊戲時鐘很慢 → 等久一點
           const again = await waitB((u) => !window.__mpWorld.client.loot.has(u) && window.__starwishPlay.world.mpEquip()?.bag.some((x) => x.def === "t1_headwear"), d2.data?.uid ?? "", 240000);
           const e4 = await eqField(B);
-          check("多人裝備背包：穿上兩件騰出空位 → 留在地上的那一件自動撿起（背包 39 件、身上 2 件）", wear.every((w) => w?.ok === true) && again && e4?.bag === 39 && e4.worn.length === 2 && e4.picked === e0.picked + 2, { wear, e4: e4 ? { ...e4, bagItems: undefined } : null });
+          check("多人裝備背包：穿上兩件騰出空位 → 留在地上的那一件自動撿起（背包 39 件、身上 2 件）", wear.every((w) => w?.ok === true) && again && e4?.bag === 39 && e4.worn.length === 2 && e4.picked === e0.picked + 2, { wear, fromA: results.samples.eqDropFromA, aBag: (await eqField(A))?.bag ?? null, e4: e4 ? { ...e4, bagItems: undefined } : null });
         }
       }
     }
