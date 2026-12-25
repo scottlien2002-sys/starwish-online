@@ -9,6 +9,8 @@
 - **強化 +1～+10 的設計草案（`a5ba2f1`；只有規則層、單元測試、模擬器，還沒有接到遊戲）**：`src/economy/enhance.ts`、`enhance.json` 的 `test` 區塊（正式區塊仍是 null）、`tools/sim/enhance-sim.ts`、`tests/unit/stage9x-enhance.test.ts`（7 項）。內容與理由在 GDD §強化。「平衡型」的解讀與材料要使用者確認。
 - **9.5 第 1 段（規則層；技能在遊戲裡還不會扣魔力）**：`src/core/skillRules.ts`（六個展示技能的魔力消耗表、每秒回復 2、坐下另外每秒 +3%）、`tests/unit/stage95-skill-rules.test.ts`（4 項）。
 - 沒有改的：遊戲規則與數值、畫面、存檔、畫質與美術、`docs/CORE_RULES.md`、GDD「已定案」區塊。伺服器只多了測試掛鉤（正式設定無效）。
+- CI：`integration/stage9-eqtest3`（`3c92eb8`）五個工作流程全部通過；前兩次的不合格與修正在 QA_REPORT 第 8 輪。
+- 沒有部署的理由：和已部署的 `14df252` 相比，遊戲前端的程式沒有變（新增的 `enhance.ts`、`skillRules.ts` 還沒有被遊戲引用），重新部署只會得到相同的預覽。`feature/render-stage9` 與 gh-pages 都沒有動。
 
 ## Stage 9.4c 前端：多人模式的裝備與坐下休息（2026-12-25；遊戲程式 `3c35b37`；**已部署到 `/preview-stage9/`＝`14df252`**）
 - 伺服器發功能旗標 `equip`、`rest`；怪物掉裝備改成預設開啟（`MP_EQUIP_DROPS=0` 可以關）。**線上的多人伺服器（Render）還是舊版本，要更新之後才有這些功能**；在那之前多人模式和原本一樣（鐵匠不營業、沒有坐下鍵）。

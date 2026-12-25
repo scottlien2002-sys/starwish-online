@@ -33,8 +33,9 @@
   - 5b 四項兩個瀏覽器都通過：掉落物出現（A 也看到、不是 A 的）、走近撿起、40 件滿了留在地上並提示、穿上兩件後同一件自動撿起（背包 39、身上 2；掉落物離 A 2.5 m 與 4.5～5.5 m，A 的背包 0）。
   - 4c、6c 兩個瀏覽器都通過。
   - 實際打怪掉裝備：webkit 通過（兩人的畫面都出現、A 撿起、背包 0 → 1）；chromium 這次有人被打倒，沒有驗證。
-- 其餘工作流程的結果見本節最後一行（寫這份報告時還在跑的會補上）。
-__ROUND8_FINAL__
+- **五個工作流程全部通過**：Chunk retry gate（51751820411）、P3 compat＋login（51751820404）、three-map playthrough（51751820438）、Stage 7.5 CombatFx（51751820490）、Multiplayer Stage 8（51751820573；`server` 工作含 `equip-hooks.test.ts` 與 PostgreSQL）。
+- 補充：第二次 CI 的 three-map playthrough（51746864029）最後結果是不合格（mp-threemap 兩個瀏覽器如 D 所述；playthrough、server-resume 工作通過）。
+- 這三組 CI 有部分時間重疊（等前一組的 mp-threemap 與 pages-c-migration 跑完才推下一組）：第三組的 Multiplayer `game` 工作跑了 97 分鐘（平常約 65 分鐘），沒有不合格。
 
 ### F. 三次合計：新步驟各自驗證到幾次
 | 檢查 | webkit | chromium |

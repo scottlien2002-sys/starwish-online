@@ -1,6 +1,6 @@
 # 續跑狀態（每輪結束更新；新工作階段先讀這份）
 
-更新：__ROUND8_TIME__（台北）｜第 8 輪結束：9.4c 補測做完（三次 CI，第三次 mp-threemap 兩個瀏覽器全部通過）；強化草案與 9.5 規則層（都還沒接進遊戲）；**這一輪沒有部署**
+更新：2026-12-25 17:45（台北）｜第 8 輪結束：9.4c 補測做完（三次 CI，第三次 mp-threemap 兩個瀏覽器全部通過）；強化草案與 9.5 規則層（都還沒接進遊戲）；**這一輪沒有部署**
 
 ## 基準
 - 實機驗收基準：`a634e5df`（`/preview-stage88-p2r2/`），不可覆蓋。
@@ -13,7 +13,7 @@
 ## CI 狀態（第 8 輪）
 - `integration/stage9-eqtest`（`d28f037`）：3 通過、three-map playthrough 不合格（webkit 43/44）、Multiplayer 的 `server` 工作卡在安裝瀏覽器被時間上限取消。
 - `integration/stage9-eqtest2`（`e5e0c5c`）：4 通過、three-map playthrough 不合格（webkit 41/43、chromium 41/42；都是新步驟 5b 的測試流程）。
-- `integration/stage9-eqtest3`（`3c92eb8`）：mp-threemap webkit 47/47、chromium 40/40。__ROUND8_CI3__
+- `integration/stage9-eqtest3`（`3c92eb8`）：**五個工作流程全部通過**（51751820411、51751820404、51751820438、51751820490、51751820573）；mp-threemap webkit 47/47、chromium 40/40。
 - 三次的第一次結果、根因、修正都在 QA_REPORT 第 8 輪。
 
 ## 本輪做了什麼
@@ -22,7 +22,7 @@
 - 9.5 第 1 段：`src/core/skillRules.ts`（消耗表、回復）＋單元測試。
 
 ## 下一步
-1. 先看 `integration/stage9-eqtest3` 其餘工作流程的最後結果（如果這份文件上面寫的是「還在跑」）。有不合格的照規則處理（保留第一次結果、找根因）。
+1. 沒有待看的 CI 或部署（`integration/stage9-eqtest3` 五個都通過；這一輪沒有部署）。
 2. TASK_QUEUE 由上往下：**9.5 第 2 段**（單機：技能扣魔力、每秒回復、坐下回魔、HUD 的 MP 條、魔力不足時技能鍵變灰與提示、魔力存進角色存檔；規則用 `src/core/skillRules.ts`）。這一段會改遊戲畫面 → 做完跑五個 integration 工作流程 → 部署 `/preview-stage9/`（先建 `backup/gh-pages-stage9-pre-9`）。風險：世界 E2E、裝備 E2E、三地圖 E2E 裡施放技能的步驟要確認魔力夠（Lv.1 只有 40）。
 3. 強化：使用者確認之後才接進遊戲。沒有回覆就繼續做 9.5、9.3x（多人藥水的瀏覽器 E2E）、9.2x-3（冷卻還原 Chromium）。
 4. 追蹤：第 6 步的修正實際用到 1 次並合格（再觀察）；合作戰鬥這一輪六組只有 3 組打倒目標；Multiplayer `server` 工作的時間上限；pages-c-migration「洛恩巡邏差 0.52 m」。
