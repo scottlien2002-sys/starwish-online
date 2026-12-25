@@ -27,6 +27,7 @@ import { MpEquipment } from "../economy/mpEquipment.ts";
 import type { EquipUi } from "../economy/equipUi.ts";
 import { baseStatsForLevel } from "./fieldRules.ts";
 import type { CharacterStats } from "../pets/petSystem.ts";
+import { MP_RULES, manaMax, manaNow, manaPay, manaSet, manaTick, skillMpCost } from "../core/skillRules.ts";
 
 
 export type ConfigMode = "test" | "official";
@@ -207,6 +208,8 @@ export class WorldSession {
   /** 擊敗怪物得到經驗；回傳升了幾級 */
   addExp(amount: number): number {
     const ups = gainExp(this.save.character, amount);
+    // Stage 9.5：升級時魔力和生命一樣回滿（多人伺服器的 applyLevelStats 也是）
+    if (ups > 0) this.save.character.mp = null;
     this.persistSoon();
     return ups;
   }
@@ -216,6 +219,41 @@ export class WorldSession {
     const lost = applyDeathPenalty(this.save.character);
     if (lost > 0) this.persistSoon();
     return lost;
+  }
+
+  // ---------------- Stage 9.5：魔力（單機；多人模式的魔力在伺服器，這裡的函式都不要用） ----------------
+  /** 單機的技能要不要花魔力（多人模式由伺服器決定） */
+  get manaActive(): boolean {
+    return !this.mp;
+  }
+  get maxMana(): number {
+    return manaMax(this.save.character);
+  }
+  get mana(): number {
+    return manaNow(this.save.character);
+  }
+  /** 這一次坐下／這個頁面累計：花掉的、自然回復的、其中坐下多回的（測試與診斷用） */
+  readonly manaStats = { spent: 0, regen: 0, restRegen: 0 };
+  /** 每幀的自然回復（resting＝坐下已經開始回復）。存檔由定期的 remember 帶上，不另外寫 */
+  tickMana(dt: number, resting: boolean): void {
+    const c = this.save.character;
+    if (c.mp === null || !(dt > 0)) return;
+    const n = manaTick(c, dt, resting);
+    this.manaStats.regen += n;
+    if (resting) this.manaStats.restRegen += Math.max(0, n - MP_RULES.regenPerSec * dt);
+  }
+  canPayMana(skillId: string): boolean {
+    return manaNow(this.save.character) >= skillMpCost(skillId);
+  }
+  payMana(skillId: string): boolean {
+    if (!manaPay(this.save.character, skillId)) return false;
+    this.manaStats.spent += skillMpCost(skillId);
+    this.persistSoon();
+    return true;
+  }
+  setMana(v: number): void {
+    manaSet(this.save.character, v);
+    this.persistSoon();
   }
 
   // ---------------- Stage 9.3：藥水（單機；多人模式由伺服器保管，見 MpWorld） ----------------
@@ -273,6 +311,8 @@ export class WorldSession {
     }
     travel(this.save, to);
     this.save.character.hp = hp;
+    // Stage 9.5：倒地復活後魔力回滿（和多人伺服器相同）；一般傳送保留目前的魔力
+    if (reason === "death") this.save.character.mp = null;
     this.persist();
     // 傳送畫面（淡出＋文字），頁面切換期間不能再操作
     try {

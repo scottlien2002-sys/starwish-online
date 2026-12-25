@@ -7,6 +7,7 @@ import { newSave as newPetSave, parseSave as parsePetSave, type PetSave } from "
 import { newWallet, parseWallet, type WalletState } from "../economy/wallet.ts";
 
 import { sanitizeProgress } from "./progression.ts";
+import { parseSavedMp } from "./skillRules.ts";
 import type { EquipState } from "../economy/equipment.ts";
 export const GAME_SAVE_KEY = "starwish.stage7.save.v1";
 /** Stage 8.8：三地圖連續世界（星芽村 ↔ 星芽原野 ↔ 星廢垃圾場） */
@@ -82,6 +83,8 @@ export interface GameSave {
     gender: Gender;
     /** null = 滿血 */
     hp: number | null;
+    /** Stage 9.5：魔力（null＝滿的；舊存檔沒有這個欄位 → 滿的）。上限只看等級（core/skillRules.ts 的 manaMax） */
+    mp: number | null;
     map: MapId;
     x: number | null;
     z: number | null;
@@ -120,7 +123,7 @@ export function newGameSave(gender: Gender, startingGold: number, now = Date.now
     version: 1,
     createdAt: now,
     updatedAt: now,
-    character: { gender, hp: null, map: "village", x: null, z: null, yaw: null, deaths: 0, level: 1, exp: 0, appearance: defaultAppearance(), name: null, job: "novice", cooldowns: {}, potionReadyAt: 0 },
+    character: { gender, hp: null, mp: null, map: "village", x: null, z: null, yaw: null, deaths: 0, level: 1, exp: 0, appearance: defaultAppearance(), name: null, job: "novice", cooldowns: {}, potionReadyAt: 0 },
     equipment: Object.fromEntries(EQUIP_SLOTS.map((s) => [s, null])) as Record<EquipSlot, string | null>,
     equip: { affixRev: 2, bag: [], worn: Object.fromEntries(EQUIP_SLOTS.map((s) => [s, null])) as EquipState["worn"], nextUid: 1, dropLog: [], appraisalLog: [], enhanceLog: [] },
     wallet: newWallet(startingGold),
@@ -146,6 +149,7 @@ export function parseGameSave(json: string | null): GameSave | null {
       character: {
         gender: base.character.gender,
         hp: typeof c.hp === "number" && c.hp > 0 ? c.hp : null,
+        mp: parseSavedMp(c.mp),
         map,
         x: typeof c.x === "number" ? c.x : null,
         z: typeof c.z === "number" ? c.z : null,

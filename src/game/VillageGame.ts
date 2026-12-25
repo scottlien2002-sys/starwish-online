@@ -360,11 +360,14 @@ class VillageGame {
   }
   /** 村莊的生命在存檔裡（null＝滿血） */
   private updateRest(dt: number): void {
+    // Stage 9.5：單機的魔力自然回復（村莊也會回；坐下開始回復之後另外加成）。多人模式的魔力在伺服器
+    if (this.w.manaActive) this.w.tickMana(dt, this.rest.recovering);
     const hp = this.hp();
-    if (!this.rest.sitting || hp === null) return;
+    if (!this.rest.sitting) return;
     const max = combatTuningFromStats(this.w.pets.characterStats(this.w.statsBeforePets())).maxHp;
-    const n = this.rest.update(dt, hp, max);
-    if (n > 0) this.w.save.character.hp = hp + n >= max ? null : hp + n;
+    // 滿血（null）也要推進坐下的時間（魔力的坐下加成看這個）；這時候不會回血
+    const n = this.rest.update(dt, hp ?? max, max);
+    if (hp !== null && n > 0) this.w.save.character.hp = hp + n >= max ? null : hp + n;
   }
 
   private hp(): number | null {
@@ -471,7 +474,7 @@ class VillageGame {
       const vMp = levelStats(this.w.progress.level).maxMp;
       // Stage 9.4c：伺服器有坐下功能時，村莊的生命條顯示伺服器的生命（坐下回血在伺服器結算）；其他情況和原本一樣
       const srv = this.w.mp?.restSupported ? this.w.mp.client.self : null;
-      this.hud.setBars({ hp: srv ? srv.hp : (this.hp() ?? vMaxHp), maxHp: srv ? srv.maxHp : vMaxHp, mp: vMp, maxMp: vMp, exp: this.w.progress.exp, expToNext: this.w.progress.expToNext });
+      this.hud.setBars({ hp: srv ? srv.hp : (this.hp() ?? vMaxHp), maxHp: srv ? srv.maxHp : vMaxHp, mp: this.w.manaActive ? Math.floor(this.w.mana) : vMp, maxMp: vMp, exp: this.w.progress.exp, expToNext: this.w.progress.expToNext });
       this.hud.setLevel(this.w.progress.level);
       this.panel.refresh();
     }
@@ -493,6 +496,7 @@ class VillageGame {
         pos: [self.pos.x, self.pos.y, self.pos.z],
         gold: self.w.gold,
         hp: self.hp(),
+        mana: { active: self.w.manaActive, mp: self.w.mana, maxMp: self.w.maxMana, saved: self.w.save.character.mp, ...self.w.manaStats, barText: document.querySelector(".bar-mp .bar-text")?.textContent ?? null, resting: self.rest.recovering },
         rest: { sitting: self.w.mp ? self.w.mp.resting : self.rest.sitting, healed: self.rest.healed, weight: self.avatar.sitWeight, headY: self.avatar.headAnchor().y - self.pos.y },
         items: { ...self.w.pets.save.items },
         bag: self.w.pets.bag().map((b) => ({ id: b.id, kind: b.kind, affixes: b.affixes, locked: !!b.locked })),

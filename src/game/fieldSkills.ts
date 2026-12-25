@@ -85,6 +85,12 @@ export interface SkillHost {
    * Stage 7.6 指定目標：施放前驗證（TargetLock）。通過時回傳作用目標（怪物 id，可為 null＝不需要目標的技能）。
    * 沒有提供＝舊行為（測試用）：不檢查目標。
    */
+  /**
+   * Stage 9.5（選用）：魔力。canPay＝夠不夠；pay＝扣除（目標驗證通過、確定施放之後才呼叫）。
+   * 沒有提供＝不用魔力（舊預覽頁、測試）。順序和多人伺服器相同：冷卻 → 目標 → 魔力。
+   */
+  canPay?(def: SkillDef): boolean;
+  pay?(def: SkillDef): void;
   /** 地面高度（流星落點；沒有就用 0） */
   groundY?(x: number, z: number): number;
   validate?(def: SkillDef): { ok: true; targetId: string | null } | { ok: false; error: TargetError };
@@ -109,7 +115,7 @@ interface Proj {
   castId: number;
 }
 
-export type CastResult = { ok: true; skill: string; targetId: string | null; rate: number } | { ok: false; reason: "busy" | "cooldown" | "down" | "unknown" | TargetError };
+export type CastResult = { ok: true; skill: string; targetId: string | null; rate: number } | { ok: false; reason: "busy" | "cooldown" | "down" | "unknown" | "no_mp" | TargetError };
 
 interface Active {
   def: SkillDef;
@@ -178,6 +184,12 @@ export class FieldSkills {
       }
       targetId = v.targetId;
     }
+    // Stage 9.5：魔力不足 → 不施放（不進入冷卻、不播放動作）
+    if (this.host.canPay && !this.host.canPay(def)) {
+      this.stats.rejected.no_mp = (this.stats.rejected.no_mp ?? 0) + 1;
+      return { ok: false, reason: "no_mp" };
+    }
+    this.host.pay?.(def);
     const best = targetId ? (this.host.targets().find((t) => t.id === targetId) ?? null) : null;
     let yaw = p.yaw;
     if (best && (def.faceTarget || this.host.validate)) {

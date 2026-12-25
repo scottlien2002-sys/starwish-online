@@ -63,6 +63,7 @@ import { diffNames, isMonsterTempMaterial } from "./sceneDiff.ts";
 import { WorldPanel } from "../ui/WorldPanel.ts";
 import { MODEL_LOD_LABEL, pickModelLod } from "./modelLod.ts";
 import { expToNext, gainExp, levelStats } from "../core/progression.ts";
+import { skillMpCost } from "../core/skillRules.ts";
 import { FieldCombatFx } from "./fieldCombatFx.ts";
 import { MpBossSync } from "./bossSyncBridge.ts";
 import { skillById, type SkillDef } from "../combat-vfx/core/skills.ts";
@@ -205,7 +206,7 @@ export interface PlayApi {
   bench(seconds: number): Promise<BenchReport>;
   perf: { session(): ReturnType<PerfOverlay["session"]>; reset(): void };
   /** Stage 7（?play=world）才有 */
-  world?: { info(): Record<string, unknown>; toVillage(): void; setHp(hp: number): void; skyPeek(on: boolean): void; potions(): Record<string, unknown>; usePotion(id?: string): Record<string, unknown>; dropEquip(def: string, dx?: number, dz?: number): boolean; equipCmd(cmd: string, arg: string): { ok: boolean; fail: string | null } | null | Promise<{ ok: boolean; fail: string | null }>; mpEquip(): Record<string, unknown> | null; rest(): Record<string, unknown>; combat(force?: "hit" | "miss" | "crit" | "block" | null): Record<string, unknown> };
+  world?: { info(): Record<string, unknown>; toVillage(): void; setHp(hp: number): void; mana(): Record<string, unknown>; setMp(mp: number): void; skyPeek(on: boolean): void; potions(): Record<string, unknown>; usePotion(id?: string): Record<string, unknown>; dropEquip(def: string, dx?: number, dz?: number): boolean; equipCmd(cmd: string, arg: string): { ok: boolean; fail: string | null } | null | Promise<{ ok: boolean; fail: string | null }>; mpEquip(): Record<string, unknown> | null; rest(): Record<string, unknown>; combat(force?: "hit" | "miss" | "crit" | "block" | null): Record<string, unknown> };
 }
 
 interface BenchReport {
@@ -855,6 +856,8 @@ class StarsproutGame {
     if (down || speed01 > 0.05 || this.skills?.busy) this.standUp();
     this.updateRest(dt);
     this.syncMpRest();
+    // Stage 9.5：單機的魔力自然回復（倒地時不回；坐下開始回復之後另外加成）
+    if (this.ws?.manaActive && !down) this.ws.tickMana(dt, this.rest.recovering);
     const casting = !!this.skills?.busy || !!this.mpCast;
     const attacking = this.avatar.state === "Attack" || casting;
     this.curSpeed = 0;
@@ -1144,7 +1147,8 @@ class StarsproutGame {
     this.updateLockRing(dt);
     const pg = this.ws ? this.ws.progress : { ...this.localProgress, expToNext: expToNext(this.localProgress.level) };
     const lvMp = levelStats(pg.level).maxMp;
-    this.hud.setBars({ hp: this.combat.hp, maxHp: this.combat.tuning.maxHp, mp: lvMp, maxMp: lvMp, exp: pg.exp, expToNext: pg.expToNext });
+    // Stage 9.5：單機世界模式顯示真正的魔力（無條件捨去，和多人伺服器送來的值一樣；顯示 5 的時候放不出要 6 的技能）；舊預覽頁沒有魔力 → 滿的
+    this.hud.setBars({ hp: this.combat.hp, maxHp: this.combat.tuning.maxHp, mp: this.ws?.manaActive ? Math.floor(this.ws.mana) : lvMp, maxMp: lvMp, exp: pg.exp, expToNext: pg.expToNext });
     this.hud.setLevel(pg.level);
   }
 
@@ -1742,6 +1746,8 @@ class StarsproutGame {
         return v.ok ? { ok: true, targetId: v.target?.kind === "enemy" ? v.target.id : null } : v;
       },
       groundY: (x, z) => this.terrain.surface(x, z),
+      // Stage 9.5：單機世界模式的技能要花魔力（舊預覽頁沒有存檔 → 不用魔力；多人模式不走 FieldSkills.cast）
+      ...(this.ws?.manaActive ? { canPay: (def: { id: string }) => this.ws!.canPayMana(def.id), pay: (def: { id: string }) => void this.ws!.payMana(def.id) } : {}),
       focus: () => {
         const f = this.testWeapon?.focus;
         if (!f) return null;
@@ -2099,6 +2105,7 @@ class StarsproutGame {
     const r = this.skills.cast(id);
     if (r.ok) this.attackTargetId = r.targetId;
     else if (r.reason in TARGET_ERROR_TEXT) this.rejectCast(id, r.reason as TargetError, true);
+    else if (r.reason === "no_mp") this.hud.toast(`魔力不足（需要 ${skillMpCost(id)}）`, 1400);
     this.skillLog.push({ skill: id, ok: r.ok, reason: r.ok ? undefined : r.reason, t: this.now });
     if (this.skillLog.length > 50) this.skillLog.shift();
     return r;
@@ -2111,7 +2118,7 @@ class StarsproutGame {
     FieldSkills.list().forEach((d, k) => {
       const el = document.createElement("button");
       el.dataset.skill = d.id;
-      el.title = `${d.label}（展示技能，數值未定案）`;
+      el.title = `${d.label}（展示技能，數值未定案；魔力 ${skillMpCost(d.id)}）`;
       el.style.cssText = `position:relative;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,246,220,.85);background:radial-gradient(circle at 35% 30%,#fff7 0,#0000 45%),${d.weapon === "staff" ? "#3f5fb8" : "#a8742e"};color:#fffbe9;font:700 11px -apple-system,'PingFang TC',sans-serif;text-shadow:0 1px 2px #0008;pointer-events:auto;touch-action:manipulation;overflow:hidden;padding:0`;
       el.innerHTML = `<span style="position:relative;z-index:2">${d.short}</span><small style="position:absolute;right:6px;bottom:2px;z-index:2;font-size:9px;opacity:.8">${k + 1}</small>`;
       const cd = document.createElement("div");
@@ -2134,11 +2141,11 @@ class StarsproutGame {
   }
 
   /** 技能列狀態（測試用）：每格的冷卻遮罩比例與剩餘秒數 */
-  skillBarState(): { id: string; mask: number; left: number; total: number }[] {
+  skillBarState(): { id: string; noMp: boolean; mask: number; left: number; total: number }[] {
     return this.skillBtns.map((b) => {
       const m = /scaleY\(([\d.]+)\)/.exec(b.cd.style.transform);
       const sc = this.mpField ? this.mpField.cooldown(b.id) : null;
-      return { id: b.id, mask: m ? Number(m[1]) : 0, left: Math.round((this.mpField ? sc?.left ?? 0 : this.skills?.cooldownLeft(b.id) ?? 0) * 100) / 100, total: this.mpField ? sc?.total ?? 0 : FieldSkills.list().find((d) => d.id === b.id)?.cooldown ?? 0 };
+      return { id: b.id, noMp: b.el.dataset.nomp === "1", mask: m ? Number(m[1]) : 0, left: Math.round((this.mpField ? sc?.left ?? 0 : this.skills?.cooldownLeft(b.id) ?? 0) * 100) / 100, total: this.mpField ? sc?.total ?? 0 : FieldSkills.list().find((d) => d.id === b.id)?.cooldown ?? 0 };
     });
   }
 
@@ -2153,11 +2160,15 @@ class StarsproutGame {
       const sc = mpf ? mpf.cooldown(b.id) : null;
       const left = mpf ? (sc?.left ?? 0) : this.skills!.cooldownLeft(b.id);
       const total = mpf ? (sc?.total ?? 0) : def.cooldown;
-      const v = `${busy ? 1 : 0}|${Math.ceil(left * 10)}`;
+      // Stage 9.5：單機魔力不足 → 技能鍵變灰（多人模式的魔力不足由伺服器回覆，這裡不預先判斷）
+      const noMp = !mpf && !!this.ws?.manaActive && !this.ws.canPayMana(b.id);
+      const v = `${busy ? 1 : 0}|${Math.ceil(left * 10)}|${noMp ? 1 : 0}`;
       if (v === b.last) continue;
       b.last = v;
       b.cd.style.transform = `scaleY(${total > 0 ? Math.min(1, left / total) : 0})`;
-      b.el.style.opacity = busy ? "0.7" : "1";
+      b.el.style.opacity = noMp ? "0.45" : busy ? "0.7" : "1";
+      b.el.style.filter = noMp ? "grayscale(1)" : "";
+      b.el.dataset.nomp = noMp ? "1" : "0";
     }
   }
 
@@ -2871,6 +2882,9 @@ class StarsproutGame {
             setHp: (hp: number) => {
               self.combat.hp = Math.max(0, Math.min(self.combat.tuning.maxHp, hp));
             },
+            // Stage 9.5（自動測試）：魔力狀態與設定
+            mana: () => ({ active: self.ws!.manaActive, mp: self.ws!.mana, maxMp: self.ws!.maxMana, saved: self.ws!.save.character.mp, ...self.ws!.manaStats, barText: self.hudRoot.querySelector(".bar-mp .bar-text")?.textContent ?? null, resting: self.rest.recovering, gameTime: self.now, skillBar: self.skillBarState().map((b) => ({ id: b.id, noMp: b.noMp, cost: skillMpCost(b.id) })) }),
+            setMp: (mp: number) => self.ws!.setMana(mp),
             // Stage 9.3（自動測試）：藥水狀態與使用（和按藥水鍵走同一條路）
             potions: () => ({ bag: { ...self.potionBag() }, cooldownLeft: self.ws!.mp ? self.ws!.mp.potionCooldownLeft() : self.ws!.potionCooldownLeft(), hp: self.combat.hp, maxHp: self.combat.tuning.maxHp, button: !!self.hudRoot.querySelector(".skill-potion"), buttonCount: self.hudRoot.querySelector(".skill-potion .potion-count")?.textContent ?? null }),
             usePotion: (id?: string) => self.usePotionQuick(id),

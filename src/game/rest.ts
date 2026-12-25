@@ -19,6 +19,8 @@ export class RestState {
   /** 這次坐下累計回復的生命 */
   healed = 0;
   private wait = 0;
+  /** 這次坐下已經過了幾秒（update 累計） */
+  private sat = 0;
   private lastCombatAt = -Infinity;
 
   /** 打到怪物或被怪物打到 */
@@ -33,7 +35,13 @@ export class RestState {
     this.sitting = true;
     this.healed = 0;
     this.wait = REST.delay;
+    this.sat = 0;
     return null;
+  }
+
+  /** Stage 9.5：坐下已經超過開始回復的時間（2 秒）＝回復中（魔力的坐下加成用同一個節奏） */
+  get recovering(): boolean {
+    return this.sitting && this.sat >= REST.delay;
   }
 
   /** 換地圖（多人：換房間後時鐘不同）：站起來並清掉戰鬥時間 */
@@ -54,6 +62,7 @@ export class RestState {
   /** 每幀：回傳這一幀要加的生命（0＝沒有；不會超過最大生命） */
   update(dt: number, hp: number, maxHp: number): number {
     if (!this.sitting || hp <= 0) return 0;
+    this.sat += dt;
     this.wait -= dt;
     let n = 0;
     while (this.wait <= 1e-9) {

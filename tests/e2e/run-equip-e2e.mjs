@@ -256,6 +256,75 @@ for (const name of browsers) {
         if (b1.blocks > b0.blocks) break;
       }
       const hpB1 = api.info().hp;
+      // Stage 9.5（2026-12-26）：技能扣魔力。趁這隻怪物還在戰鬥中做（打完之後由下面的收尾把牠打倒，不另外惹一隻）。
+      // 只有男性（Chromium 這一組）有技能動作；女性記成 skipped。這一段出錯不影響前後的檢查（自己記錄 error）
+      let mpCast = { skipped: "這個角色沒有技能（技能只接在男性 n75）" };
+      try {
+        if (api.skillState().enabled && typeof w.mana === "function") {
+          const ready = async (fn, ms) => {
+            const t = performance.now();
+            let r = fn();
+            while (!r.ok && ["attack", "busy", "cooldown"].includes(r.reason) && performance.now() - t < ms) {
+              w.setHp(api.info().maxHp);
+              await sleep(150);
+              r = fn();
+            }
+            return r;
+          };
+          const m = mon();
+          api.setMonsterHp?.(pick.id, m?.maxHp ?? 240);
+          w.setHp(api.info().maxHp);
+          const i = api.info();
+          if (m && Math.hypot(m.x - i.pos[0], m.z - i.pos[2]) > 2.0) api.teleport(m.x + 1.0, m.z);
+          api.lockTarget(pick.id);
+          const a = w.mana();
+          const st0 = api.skillState();
+          // 每次嘗試前都設成 20：施放成功的那一刻魔力剛好是 20（等待普通攻擊收招的時候會自然回復）
+          const r1 = await ready(() => (w.setMp(20), api.skill("triple_slash")), 60000);
+          const b = w.mana();
+          const tBusy = performance.now();
+          while (api.skillState().busy && performance.now() - tBusy < 120000) {
+            w.setHp(api.info().maxHp);
+            await sleep(150);
+          }
+          // 魔力不足：設成 1（所有技能都放不出來）；目標還鎖著、在範圍內
+          api.setMonsterHp?.(pick.id, mon()?.maxHp ?? 240);
+          const i2 = api.info();
+          const m2 = mon();
+          if (m2 && Math.hypot(m2.x - i2.pos[0], m2.z - i2.pos[2]) > 2.0) api.teleport(m2.x + 1.0, m2.z);
+          api.lockTarget(pick.id);
+          w.setMp(1);
+          const st1 = api.skillState();
+          const c = w.mana();
+          const r2 = await ready(() => (w.setMp(1), api.skill("triple_slash")), 60000);
+          const toast = document.querySelector(".hud-toast")?.textContent ?? null;
+          const st2 = api.skillState();
+          const d = w.mana();
+          // 技能鍵每 4 格更新一次：等到變灰（最多 30 秒）
+          const tBar = performance.now();
+          let bar = w.mana().skillBar;
+          while (!bar.every((x) => x.noMp) && performance.now() - tBar < 30000) {
+            w.setMp(1);
+            w.setHp(api.info().maxHp);
+            await sleep(200);
+            bar = w.mana().skillBar;
+          }
+          const dim = [...document.querySelectorAll(".sw-skillbar button")].map((e) => ({ id: e.dataset.skill, nomp: e.dataset.nomp, opacity: e.style.opacity, filter: e.style.filter }));
+          // 補到剛好夠最便宜的（魔法彈 2）：只有它恢復
+          w.setMp(3);
+          const tBar2 = performance.now();
+          let bar2 = w.mana().skillBar;
+          while (bar2.find((x) => x.id === "staff_cast")?.noMp && performance.now() - tBar2 < 30000) {
+            w.setMp(3);
+            w.setHp(api.info().maxHp);
+            await sleep(200);
+            bar2 = w.mana().skillBar;
+          }
+          mpCast = { r1, before: { mp: 20, spent: a.spent }, after: { mp: b.mp, spent: b.spent }, casts: [st0.stats.casts, st1.stats.casts, st2.stats.casts], r2, toast, mpNoCast: [c.mp, d.mp], spentNoCast: [c.spent, d.spent], cdAfterReject: st2.cooldowns.triple_slash, busyAfterReject: st2.busy, rejected: st2.stats.rejected, bar, dim, bar2 };
+        }
+      } catch (err) {
+        mpCast = { error: String(err?.stack ?? err) };
+      }
       // 收尾（2026-12-24，run 51527575950 的第一次結果：這一段把怪物打成會反擊，接下來的「坐下」檢查就被牠一直打——
       // WebKit 坐不下去、Chromium 角色被打倒回村）：把這隻怪物打倒，再等遊戲時間過 4 秒（戰鬥後 3 秒內不能坐），讓後面的檢查從沒有戰鬥的狀態開始
       api.setMonsterHp?.(pick.id, 1);
@@ -273,7 +342,7 @@ for (const name of browsers) {
       }
       w.setHp(api.info().maxHp);
       const after = { killed: (mon()?.hp ?? 0) <= 0 || mon()?.state === "death" || mon()?.state === "respawn", finish, calmGameSeconds: +(api.info().gameTime - Math.max(calm.at, g0)).toFixed(1), waitMs: Math.round(performance.now() - tCalm) };
-      return { c0, miss, crit, hit, after, block: { blocks: b1.blocks - b0.blocks, hitsTaken: b1.hitsTaken - b0.hitsTaken, blockText: (b1.texts.block ?? 0) - (b0.texts.block ?? 0), hp: [hpB0, hpB1], ms: Math.round(performance.now() - t0) }, forcedAfter: end.forced, monster: pick.id };
+      return { c0, miss, crit, hit, after, mpCast, block: { blocks: b1.blocks - b0.blocks, hitsTaken: b1.hitsTaken - b0.hitsTaken, blockText: (b1.texts.block ?? 0) - (b0.texts.block ?? 0), hp: [hpB0, hpB1], ms: Math.round(performance.now() - t0) }, forcedAfter: end.forced, monster: pick.id };
     });
     // 預期的機率：基礎 95%／10%／0%＋身上裝備的詞條（從裝備說明文字讀）
     const wornTexts = f0.worn.filter((x) => x.item).map((x) => x.item.text);
@@ -289,6 +358,36 @@ for (const name of browsers) {
     check("9.4b-2 收尾：打倒這隻怪物、遊戲時間 4 秒內沒有再受傷（後面的坐下檢查從沒有戰鬥的狀態開始）", !cb.error && cb.after?.killed === true && cb.after.calmGameSeconds >= 4, cb.after);
     await shot("04b_field_combat");
 
+    // ---------- 8c. Stage 9.5：技能扣魔力（男性）、魔力不足、自然回復（遊戲時間每秒 2）、MP 條 ----------
+    const mc = cb.mpCast ?? { error: "沒有結果" };
+    run.results.mpCast = mc;
+    if (mc.skipped) run.results.mpCastSkipped = mc.skipped;
+    else {
+      check("9.5 施放技能扣魔力：三連斬扣 6（只扣一次）、施放次數 +1", !mc.error && mc.r1?.ok === true && mc.after.spent - mc.before.spent === 6 && mc.after.mp === 14 && mc.casts[1] - mc.casts[0] === 1, { error: mc.error, r1: mc.r1, before: mc.before, after: mc.after, casts: mc.casts });
+      check("9.5 魔力不足：技能不施放（no_mp）、不扣魔力、不進入冷卻、提示「魔力不足」", !mc.error && mc.r2?.ok === false && mc.r2.reason === "no_mp" && mc.casts[2] === mc.casts[1] && mc.spentNoCast[1] === mc.spentNoCast[0] && mc.cdAfterReject === 0 && mc.busyAfterReject === false && /魔力不足/.test(mc.toast ?? ""), { error: mc.error, r2: mc.r2, casts: mc.casts, spent: mc.spentNoCast, mp: mc.mpNoCast, cd: mc.cdAfterReject, toast: mc.toast, rejected: mc.rejected });
+      check("9.5 技能鍵：魔力 1 時六個都變灰；補到 3 時只有魔法彈（消耗 2）恢復", !mc.error && mc.bar?.length === 6 && mc.bar.every((x) => x.noMp) && mc.dim.every((x) => x.nomp === "1" && x.filter.includes("grayscale")) && mc.bar2.every((x) => x.noMp === x.cost > 3) && mc.bar2.filter((x) => !x.noMp).map((x) => x.id).join() === "staff_cast", { error: mc.error, bar: mc.bar, dim: mc.dim, bar2: mc.bar2 });
+    }
+    const regen = await V(async () => {
+      const w = window.__starwishPlay.world;
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      w.setMp(1);
+      await sleep(300);
+      const a = w.mana();
+      const t0 = performance.now();
+      let b = a;
+      // CI 的遊戲時鐘比真實時間慢 → 等魔力真的多 5 點（遊戲時間約 2.5 秒），最多等 240 秒
+      while (b.mp < a.mp + 5 && performance.now() - t0 < 240000) {
+        await sleep(250);
+        b = w.mana();
+      }
+      const pick = (m) => ({ mp: m.mp, maxMp: m.maxMp, saved: m.saved, regen: m.regen, restRegen: m.restRegen, barText: m.barText, gameTime: m.gameTime, active: m.active });
+      return { level: w.info().level, a: pick(a), b: pick(b), rate: (b.mp - a.mp) / Math.max(1e-6, b.gameTime - a.gameTime), ms: Math.round(performance.now() - t0) };
+    });
+    run.results.mpRegen = regen;
+    const barNow = /^(\d+)\/(\d+)$/.exec(regen.b.barText ?? "");
+    check("9.5 魔力自然回復：遊戲時間每秒 2（沒有坐下加成）；上限＝40＋5×(等級−1)", regen.a.active === true && regen.b.mp >= regen.a.mp + 5 && regen.rate > 1.6 && regen.rate < 2.4 && regen.b.restRegen === regen.a.restRegen && regen.b.maxMp === 40 + 5 * (regen.level - 1), regen);
+    check("9.5 MP 條顯示目前的魔力（無條件捨去）與上限", !!barNow && Number(barNow[2]) === regen.b.maxMp && Number(barNow[1]) <= Math.floor(regen.b.mp) + 1 && Number(barNow[1]) >= Math.floor(regen.b.mp) - 1, { barText: regen.b.barText, mp: regen.b.mp });
+
     // ---------- 9. 坐下休息：按鈕、坐姿、回血、站起來；回到村莊也可以坐 ----------
     const stand = await V(() => (window.__starwishPlay.world.setHp(50), window.__starwishPlay.world.rest()));
     const layout = await V(() => {
@@ -296,6 +395,8 @@ for (const name of browsers) {
       const others = [...document.querySelectorAll(".skill-btn, .sw-skillbar button")].filter((e) => !e.classList.contains("skill-3")).map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0);
       return { size: [b.width, b.height], inside: b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight, overlaps: others.filter((r) => !(r.right <= b.left || b.right <= r.left || r.bottom <= b.top || b.bottom <= r.top)).length };
     });
+    // Stage 9.5：坐下之前把魔力設成 0，看坐下加成
+    const manaSit0 = await V(() => (window.__starwishPlay.world.setMp(0), window.__starwishPlay.world.mana()));
     await page.click(".skill-3");
     await page.waitForFunction(() => window.__starwishPlay.world.rest().weight >= 1, null, { timeout: 60000 }).catch(() => {});
     await wait(500);
@@ -303,6 +404,9 @@ for (const name of browsers) {
     await shot("05_field_sit");
     await page.waitForFunction(() => window.__starwishPlay.world.rest().healed >= 10, null, { timeout: 120000 }).catch(() => {});
     const healed = await V(() => window.__starwishPlay.world.rest());
+    const manaSit1 = await V(() => window.__starwishPlay.world.mana());
+    run.results.mpRest = { before: { mp: manaSit0.mp, restRegen: manaSit0.restRegen }, after: { mp: manaSit1.mp, restRegen: manaSit1.restRegen, resting: manaSit1.resting, maxMp: manaSit1.maxMp } };
+    check("9.5 坐下休息：開始回復之後魔力另外多回（每秒上限的 3%）", manaSit1.resting === true && manaSit1.restRegen > manaSit0.restRegen && manaSit1.mp > manaSit0.mp, run.results.mpRest);
     await page.click(".skill-3");
     await page.waitForFunction(() => window.__starwishPlay.world.rest().weight <= 0, null, { timeout: 60000 }).catch(() => {});
     await wait(500);
@@ -313,11 +417,16 @@ for (const name of browsers) {
     check("原野坐下：生命自然回復（實際增加量＝累計回復量）", healed.healed >= 10 && healed.hp === stand.hp + healed.healed, healed);
     check("再按一次站起來：姿勢還原、按鈕還原", up2.sitting === false && up2.weight === 0 && Math.abs(up2.headY - stand.headY) < 0.08 && up2.button === "坐下", up2);
     await V(() => window.__starwishPlay.world.setHp(60));
+    // Stage 9.5：帶著沒滿的魔力回村（存檔 → 換頁 → 村莊讀到同一個值，之後在村莊繼續回復）
+    const manaLeave = await V(() => (window.__starwishPlay.world.setMp(5), window.__starwishPlay.world.mana().mp));
     const nav2 = page.waitForNavigation({ timeout: 120000 }).catch(() => null);
     await V(() => window.__starwishPlay.world.toVillage());
     await nav2;
     await waitVillage();
     const v0 = await V(() => window.__starwishWorld.info().hp);
+    const vm0 = await V(() => window.__starwishWorld.info().mana);
+    // 村莊讀到的值＝目前的魔力 − 這個頁面到現在回復的量
+    const vmLoaded = vm0 ? vm0.mp - vm0.regen : null;
     await page.click(".skill-3");
     await page.waitForFunction(() => window.__starwishWorld.info().rest.healed >= 10, null, { timeout: 180000 }).catch(() => {});
     const v1 = await V(() => ({ hp: window.__starwishWorld.info().hp, rest: window.__starwishWorld.info().rest }));
@@ -327,6 +436,10 @@ for (const name of browsers) {
     await V(() => window.__starwishWorld.setMove(0, 0));
     const v2 = await V(() => window.__starwishWorld.info().rest);
     run.results.restVillage = { v0, v1, v2 };
+    const vm1 = await V(() => window.__starwishWorld.info().mana);
+    run.results.mpVillage = { manaLeave, vm0, vmLoaded, vm1 };
+    check("9.5 換地圖保留魔力：回村時讀到的值＝離開原野時的值（容許離開前幾格的回復 3 點）", vm0?.active === true && vmLoaded !== null && vmLoaded >= manaLeave - 0.01 && vmLoaded <= manaLeave + 3, { manaLeave, vmLoaded, vm0 });
+    check("9.5 星芽村：魔力也會自然回復，坐下時另外多回", !!vm1 && vm1.regen > vm0.regen && vm1.restRegen > 0, { vm0, vm1 });
     check("星芽村坐下：生命回復；移動就站起來", v1.rest.sitting && v1.rest.healed >= 10 && v1.hp > v0 && v2.sitting === false, run.results.restVillage);
     check("過程中沒有頁面錯誤", run.errors.length === 0, run.errors.slice(0, 5));
   } catch (err) {
