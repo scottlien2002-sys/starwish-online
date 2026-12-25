@@ -1,0 +1,1808 @@
+{
+  "startedAt": "2026-12-25T08:33:54.499Z",
+  "note": "CI 軟體繪製（不是 iPhone 實機）",
+  "runs": [
+    {
+      "browser": "chromium",
+      "gender": "male",
+      "checks": {
+        "新存檔：裝備背包是空的、身上 7 格都沒穿、鐵匠鋪有 28 種商品（4 階 × 武器＋6 件）": {
+          "ok": true,
+          "detail": {
+            "active": true,
+            "bag": 0,
+            "offers": 28,
+            "legacy": {
+              "weapon": null,
+              "headwear": null,
+              "clothes": null,
+              "pants": null,
+              "shoes": null,
+              "earrings": null,
+              "back": null
+            },
+            "stats": {
+              "attack": 100,
+              "attackSpeed": 100,
+              "defense": 50,
+              "maxHp": 100
+            },
+            "gold": 100
+          }
+        },
+        "鐵匠：走到巴爾克旁邊出現互動按鈕，按下去開啟鐵匠鋪（購買分頁）": {
+          "ok": true,
+          "detail": {
+            "target": "npc:smith",
+            "btnText": "💬 鐵匠",
+            "sm": {
+              "open": true,
+              "tab": "buy",
+              "closeBtn": {
+                "w": 44,
+                "h": 44,
+                "inView": true
+              },
+              "hScroll": 0
+            }
+          }
+        },
+        "鐵匠鋪視窗（直向 393×852）：關閉鍵在畫面內、至少 44 px、畫面沒有橫向捲動": {
+          "ok": true,
+          "detail": {
+            "w": 44,
+            "h": 44,
+            "inView": true
+          }
+        },
+        "鐵匠鋪開著的時候角色不能移動（和其他視窗相同）": {
+          "ok": true,
+          "detail": true
+        },
+        "購買：起始 100 金幣買不起武器（150）→ 按鈕不能按；有錢之後按按鈕買到未鑑定的武器（150）與上衣（80）": {
+          "ok": true,
+          "detail": {
+            "poor": {
+              "a": "buy:t1_weapon_sword",
+              "disabled": true
+            },
+            "gold0": 1100,
+            "afterClick": {
+              "gold": 870,
+              "bag": [
+                [
+                  "t1_weapon_sword",
+                  false
+                ],
+                [
+                  "t1_clothes",
+                  false
+                ]
+              ]
+            },
+            "goldAfterBack": 770,
+            "bag": [
+              "t1_weapon_sword",
+              "t1_clothes",
+              "t1_back"
+            ],
+            "dropLog": 3
+          }
+        },
+        "購買：重送同一個請求只扣一次款、只給一件（披風 100）": {
+          "ok": true,
+          "detail": {
+            "gold": 770,
+            "bag": 3
+          }
+        },
+        "鑑定：扣 20 金幣、得到一條防具詞條（種類與數值在已定案的表內）、鑑定後不再列在鑑定清單": {
+          "ok": true,
+          "detail": {
+            "text": "星芽上衣　Lv.5　防禦 +4　攻速 +4",
+            "gold": 750,
+            "stillListed": false,
+            "again": {
+              "ok": false,
+              "fail": "already_appraised"
+            },
+            "goldAgain": 750,
+            "logs": {
+              "drop": 3,
+              "appraisal": 1,
+              "enhance": 0
+            },
+            "msg": "鑑定結果：星芽上衣　Lv.5　防禦 +4　攻速 +4（永久固定）"
+          }
+        },
+        "鑑定：已鑑定的不能再鑑定（不扣款、詞條不變）；掉落／鑑定／強化紀錄分開（3／1／0）": {
+          "ok": true,
+          "detail": {
+            "again": {
+              "action": "appraise",
+              "uid": "e2",
+              "ok": false,
+              "fail": "already_appraised",
+              "message": "這件裝備已經鑑定過了，詞條不能更改。"
+            },
+            "logs": {
+              "drop": 3,
+              "appraisal": 1,
+              "enhance": 0
+            }
+          }
+        },
+        "出售：披風（商店價 100）賣 30 金幣，從裝備背包移除": {
+          "ok": true,
+          "detail": {
+            "gold": 780,
+            "bag": [
+              "t1_weapon_sword",
+              "t1_clothes"
+            ],
+            "msg": "賣出，得到 30 金幣"
+          }
+        },
+        "鐵匠鋪：按 × 關閉後可以再移動": {
+          "ok": true,
+          "detail": {
+            "sm": false,
+            "busy": false
+          }
+        },
+        "背包選單：Lv.1 時 Lv.5 裝備的「穿上」不能按（顯示 Lv.5 才能穿），直接送出也被拒絕（等級不足）": {
+          "ok": true,
+          "detail": {
+            "panel": "bag",
+            "hasBtn": true,
+            "disabled": true,
+            "cmd": {
+              "ok": false,
+              "fail": "level_low"
+            },
+            "text": "裝備背包　2／40星芽之劍　Lv.5　攻擊 +12　未鑑定　Lv.5 才能穿穿上星芽上衣　Lv.5　防禦 +4　攻速 +4　Lv.5 才能穿穿上"
+          }
+        },
+        "背包選單：升到 Lv.5 後「穿上」可以按；穿上武器與上衣 → 身上顯示、裝備背包清空、舊欄位對照同步": {
+          "ok": true,
+          "detail": {
+            "low": {
+              "panel": "bag",
+              "hasBtn": true,
+              "disabled": true,
+              "cmd": {
+                "ok": false,
+                "fail": "level_low"
+              },
+              "text": "裝備背包　2／40星芽之劍　Lv.5　攻擊 +12　未鑑定　Lv.5 才能穿穿上星芽上衣　Lv.5　防禦 +4　攻速 +4　Lv.5 才能穿穿上"
+            },
+            "up": {
+              "disabled": false,
+              "level": 5
+            },
+            "worn": [
+              [
+                "weapon",
+                "星芽之劍　Lv.5　攻擊 +12　未鑑定"
+              ],
+              [
+                "clothes",
+                "星芽上衣　Lv.5　防禦 +4　攻速 +4"
+              ]
+            ],
+            "legacy": {
+              "weapon": "t1_weapon_sword",
+              "headwear": null,
+              "clothes": "t1_clothes",
+              "pants": null,
+              "shoes": null,
+              "earrings": null,
+              "back": null
+            },
+            "stats": {
+              "attack": 144,
+              "attackSpeed": 104,
+              "defense": 66,
+              "maxHp": 180
+            },
+            "bag": 0
+          }
+        },
+        "角色能力：穿上後 攻擊 +12、防禦 +4（再乘防禦詞條）、生命／攻速依詞條；脫下後回到等級基礎": {
+          "ok": true,
+          "detail": {
+            "stats0": {
+              "attack": 100,
+              "attackSpeed": 100,
+              "defense": 50,
+              "maxHp": 100
+            },
+            "bare": {
+              "attack": 132,
+              "attackSpeed": 100,
+              "defense": 62,
+              "maxHp": 180
+            },
+            "on": {
+              "attack": 144,
+              "attackSpeed": 104,
+              "defense": 66,
+              "maxHp": 180
+            },
+            "expect": {
+              "attack": 144,
+              "defense": 66,
+              "maxHp": 180,
+              "attackSpeed": 104
+            },
+            "affix": [
+              "attackSpeed",
+              4
+            ],
+            "base5": {
+              "attack": 144,
+              "attackSpeed": 104,
+              "defense": 66,
+              "maxHp": 180
+            }
+          }
+        },
+        "重新整理：裝備背包、穿著、詞條、金幣、紀錄、能力都和重新整理前相同": {
+          "ok": true,
+          "detail": {
+            "same": true,
+            "worn": [
+              "星芽之劍　Lv.5　攻擊 +12　未鑑定",
+              "星芽上衣　Lv.5　防禦 +4　攻速 +4"
+            ]
+          }
+        },
+        "星芽原野：換地圖後穿著保留；戰鬥數值用含裝備的能力（每下傷害＝20 × 攻擊／100、生命上限、受傷倍率 50／防禦）": {
+          "ok": true,
+          "detail": {
+            "stats": {
+              "attack": 144,
+              "attackSpeed": 104,
+              "defense": 66,
+              "maxHp": 180
+            },
+            "tuning": {
+              "maxHp": 180,
+              "attackDamage": 29,
+              "attackInterval": 0.4807692307692307,
+              "damageTakenMul": 0.7575757575757576
+            },
+            "dmgExpect": 29,
+            "worn": [
+              "t1_weapon_sword",
+              "t1_clothes"
+            ]
+          }
+        },
+        "掉落的裝備：在撿取範圍外時留在地上；走過去自動撿起（未鑑定）進裝備背包，地上不再有": {
+          "ok": true,
+          "detail": {
+            "ok": true,
+            "onGround": 1,
+            "listed": [
+              "t1_shoes"
+            ],
+            "after": {
+              "onGround": 0,
+              "picked": 1,
+              "dropped": 1,
+              "bag": [
+                [
+                  "t1_shoes",
+                  false
+                ]
+              ]
+            }
+          }
+        },
+        "原野：脫下武器 → 每下傷害回到等級基礎；再穿上 → 恢復": {
+          "ok": true,
+          "detail": {
+            "r": {
+              "ok": true,
+              "fail": null
+            },
+            "t1": {
+              "maxHp": 180,
+              "attackDamage": 26,
+              "attackInterval": 0.4807692307692307,
+              "damageTakenMul": 0.7575757575757576
+            },
+            "r2": {
+              "ok": true,
+              "fail": null
+            },
+            "t2": {
+              "maxHp": 180,
+              "attackDamage": 29,
+              "attackInterval": 0.4807692307692307,
+              "damageTakenMul": 0.7575757575757576
+            },
+            "bareDamage": 26
+          }
+        },
+        "9.4b-2 機率：命中／暴擊／格擋＝基礎 95%／10%／0%＋身上裝備的詞條": {
+          "ok": true,
+          "detail": {
+            "rates": {
+              "hit": 0.95,
+              "crit": 0.1,
+              "block": 0
+            },
+            "rateExpect": {
+              "hit": 0.95,
+              "crit": 0.1,
+              "block": 0
+            },
+            "text": "命中 95%｜暴擊 10%（傷害 ×1.5）｜格擋 0%"
+          }
+        },
+        "9.4b-2 未命中：怪物不扣血、不算命中、顯示「未命中」": {
+          "ok": true,
+          "detail": {
+            "force": "miss",
+            "hpDrop": 0,
+            "hits": 0,
+            "misses": 1,
+            "crits": 0,
+            "missText": 1,
+            "ms": 724
+          }
+        },
+        "9.4b-2 暴擊：怪物扣的血＝每下傷害 × 1.5（四捨五入）": {
+          "ok": true,
+          "detail": {
+            "force": "crit",
+            "hpDrop": 44,
+            "hits": 1,
+            "misses": 0,
+            "crits": 1,
+            "missText": 0,
+            "ms": 1986,
+            "critDamage": 44
+          }
+        },
+        "9.4b-2 一般命中：怪物扣的血＝每下傷害（沒有暴擊）": {
+          "ok": true,
+          "detail": {
+            "force": "hit",
+            "hpDrop": 29,
+            "hits": 1,
+            "misses": 0,
+            "crits": 0,
+            "missText": 0,
+            "ms": 1724,
+            "attackDamage": 29
+          }
+        },
+        "9.4b-2 格擋：怪物打到時不扣血、不算受擊、顯示「格擋」；測試結束後恢復照機率判定": {
+          "ok": true,
+          "detail": {
+            "blocks": 1,
+            "hitsTaken": 0,
+            "blockText": 1,
+            "hp": [
+              180,
+              180
+            ],
+            "ms": 17807
+          }
+        },
+        "9.4b-2 收尾：打倒這隻怪物、遊戲時間 4 秒內沒有再受傷（後面的坐下檢查從沒有戰鬥的狀態開始）": {
+          "ok": true,
+          "detail": {
+            "killed": true,
+            "finish": {
+              "force": "hit",
+              "hpDrop": 1,
+              "hits": 1,
+              "misses": 0,
+              "crits": 0,
+              "missText": 0,
+              "ms": 1118
+            },
+            "calmGameSeconds": 4.2,
+            "waitMs": 11587
+          }
+        },
+        "坐下鍵：直向在畫面內、至少 44 px、不和其他技能鍵重疊；平常顯示「坐下」": {
+          "ok": true,
+          "detail": {
+            "size": [
+              49.125,
+              49.125
+            ],
+            "inside": true,
+            "overlaps": 0
+          }
+        },
+        "原野坐下：角色真的坐低（頭頂降低超過 0.1 m）、按鈕變成「站起」": {
+          "ok": true,
+          "detail": {
+            "stand": {
+              "sitting": false,
+              "mpButton": null,
+              "healed": 0,
+              "weight": 0,
+              "headY": 1.5342987876312066,
+              "hp": 50,
+              "maxHp": 180,
+              "state": "Idle",
+              "button": "坐下"
+            },
+            "seated": {
+              "sitting": true,
+              "mpButton": null,
+              "healed": 0,
+              "weight": 1,
+              "headY": 1.1190546851531793,
+              "hp": 50,
+              "maxHp": 180,
+              "state": "Idle",
+              "button": "站起"
+            }
+          }
+        },
+        "原野坐下：生命自然回復（實際增加量＝累計回復量）": {
+          "ok": true,
+          "detail": {
+            "sitting": true,
+            "mpButton": null,
+            "healed": 10,
+            "weight": 1,
+            "headY": 1.1213234763519098,
+            "hp": 60,
+            "maxHp": 180,
+            "state": "Idle",
+            "button": "站起"
+          }
+        },
+        "再按一次站起來：姿勢還原、按鈕還原": {
+          "ok": true,
+          "detail": {
+            "sitting": false,
+            "mpButton": null,
+            "healed": 10,
+            "weight": 0,
+            "headY": 1.5332487922088434,
+            "hp": 60,
+            "maxHp": 180,
+            "state": "Idle",
+            "button": "坐下"
+          }
+        },
+        "星芽村坐下：生命回復；移動就站起來": {
+          "ok": true,
+          "detail": {
+            "v0": 60,
+            "v1": {
+              "hp": 70,
+              "rest": {
+                "sitting": true,
+                "healed": 10,
+                "weight": 1,
+                "headY": 1.1211970925331116
+              }
+            },
+            "v2": {
+              "sitting": false,
+              "healed": 15,
+              "weight": 0,
+              "headY": 1.515688705444336
+            }
+          }
+        },
+        "過程中沒有頁面錯誤": {
+          "ok": true,
+          "detail": []
+        }
+      },
+      "errors": [],
+      "screenshots": [
+        "chromium_01_smith_buy.png",
+        "chromium_02_smith_appraise.png",
+        "chromium_03_panel_equip.png",
+        "chromium_04_field.png",
+        "chromium_04b_field_combat.png",
+        "chromium_05_field_sit.png",
+        "chromium_06_village_sit.png"
+      ],
+      "results": {
+        "start": {
+          "active": true,
+          "bag": 0,
+          "offers": 28,
+          "legacy": {
+            "weapon": null,
+            "headwear": null,
+            "clothes": null,
+            "pants": null,
+            "shoes": null,
+            "earrings": null,
+            "back": null
+          },
+          "stats": {
+            "attack": 100,
+            "attackSpeed": 100,
+            "defense": 50,
+            "maxHp": 100
+          },
+          "gold": 100
+        },
+        "smithOpen": {
+          "target": "npc:smith",
+          "btnText": "💬 鐵匠",
+          "sm": {
+            "open": true,
+            "tab": "buy",
+            "closeBtn": {
+              "w": 44,
+              "h": 44,
+              "inView": true
+            },
+            "hScroll": 0
+          }
+        },
+        "buy": {
+          "poor": {
+            "a": "buy:t1_weapon_sword",
+            "disabled": true
+          },
+          "gold0": 1100,
+          "afterClick": {
+            "gold": 870,
+            "bag": [
+              [
+                "t1_weapon_sword",
+                false
+              ],
+              [
+                "t1_clothes",
+                false
+              ]
+            ]
+          },
+          "goldAfterBack": 770,
+          "bag": [
+            "t1_weapon_sword",
+            "t1_clothes",
+            "t1_back"
+          ],
+          "dropLog": 3
+        },
+        "appraise": {
+          "text": "星芽上衣　Lv.5　防禦 +4　攻速 +4",
+          "gold": 750,
+          "stillListed": false,
+          "again": {
+            "ok": false,
+            "fail": "already_appraised"
+          },
+          "goldAgain": 750,
+          "logs": {
+            "drop": 3,
+            "appraisal": 1,
+            "enhance": 0
+          },
+          "msg": "鑑定結果：星芽上衣　Lv.5　防禦 +4　攻速 +4（永久固定）"
+        },
+        "sell": {
+          "gold": 780,
+          "bag": [
+            "t1_weapon_sword",
+            "t1_clothes"
+          ],
+          "msg": "賣出，得到 30 金幣"
+        },
+        "wear": {
+          "low": {
+            "panel": "bag",
+            "hasBtn": true,
+            "disabled": true,
+            "cmd": {
+              "ok": false,
+              "fail": "level_low"
+            },
+            "text": "裝備背包　2／40星芽之劍　Lv.5　攻擊 +12　未鑑定　Lv.5 才能穿穿上星芽上衣　Lv.5　防禦 +4　攻速 +4　Lv.5 才能穿穿上"
+          },
+          "up": {
+            "disabled": false,
+            "level": 5
+          },
+          "worn": [
+            [
+              "weapon",
+              "星芽之劍　Lv.5　攻擊 +12　未鑑定"
+            ],
+            [
+              "clothes",
+              "星芽上衣　Lv.5　防禦 +4　攻速 +4"
+            ]
+          ],
+          "legacy": {
+            "weapon": "t1_weapon_sword",
+            "headwear": null,
+            "clothes": "t1_clothes",
+            "pants": null,
+            "shoes": null,
+            "earrings": null,
+            "back": null
+          },
+          "stats": {
+            "attack": 144,
+            "attackSpeed": 104,
+            "defense": 66,
+            "maxHp": 180
+          },
+          "bag": 0
+        },
+        "stats": {
+          "stats0": {
+            "attack": 100,
+            "attackSpeed": 100,
+            "defense": 50,
+            "maxHp": 100
+          },
+          "bare": {
+            "attack": 132,
+            "attackSpeed": 100,
+            "defense": 62,
+            "maxHp": 180
+          },
+          "on": {
+            "attack": 144,
+            "attackSpeed": 104,
+            "defense": 66,
+            "maxHp": 180
+          },
+          "expect": {
+            "attack": 144,
+            "defense": 66,
+            "maxHp": 180,
+            "attackSpeed": 104
+          },
+          "affix": [
+            "attackSpeed",
+            4
+          ],
+          "base5": {
+            "attack": 144,
+            "attackSpeed": 104,
+            "defense": 66,
+            "maxHp": 180
+          }
+        },
+        "reload": {
+          "same": true,
+          "worn": [
+            "星芽之劍　Lv.5　攻擊 +12　未鑑定",
+            "星芽上衣　Lv.5　防禦 +4　攻速 +4"
+          ]
+        },
+        "field": {
+          "stats": {
+            "attack": 144,
+            "attackSpeed": 104,
+            "defense": 66,
+            "maxHp": 180
+          },
+          "tuning": {
+            "maxHp": 180,
+            "attackDamage": 29,
+            "attackInterval": 0.4807692307692307,
+            "damageTakenMul": 0.7575757575757576
+          },
+          "dmgExpect": 29,
+          "worn": [
+            "t1_weapon_sword",
+            "t1_clothes"
+          ]
+        },
+        "drop": {
+          "ok": true,
+          "onGround": 1,
+          "listed": [
+            "t1_shoes"
+          ],
+          "after": {
+            "onGround": 0,
+            "picked": 1,
+            "dropped": 1,
+            "bag": [
+              [
+                "t1_shoes",
+                false
+              ]
+            ]
+          }
+        },
+        "takeOff": {
+          "r": {
+            "ok": true,
+            "fail": null
+          },
+          "t1": {
+            "maxHp": 180,
+            "attackDamage": 26,
+            "attackInterval": 0.4807692307692307,
+            "damageTakenMul": 0.7575757575757576
+          },
+          "r2": {
+            "ok": true,
+            "fail": null
+          },
+          "t2": {
+            "maxHp": 180,
+            "attackDamage": 29,
+            "attackInterval": 0.4807692307692307,
+            "damageTakenMul": 0.7575757575757576
+          },
+          "bareDamage": 26
+        },
+        "combatRolls": {
+          "c0": {
+            "rates": {
+              "hit": 0.95,
+              "crit": 0.1,
+              "block": 0
+            },
+            "text": "命中 95%｜暴擊 10%（傷害 ×1.5）｜格擋 0%",
+            "forced": null,
+            "crits": 0,
+            "misses": 0,
+            "blocks": 0,
+            "skillMisses": 0,
+            "skillMissLog": [],
+            "hits": 0,
+            "hitsTaken": 0,
+            "attackDamage": 29,
+            "critDamage": 44,
+            "texts": {}
+          },
+          "miss": {
+            "force": "miss",
+            "hpDrop": 0,
+            "hits": 0,
+            "misses": 1,
+            "crits": 0,
+            "missText": 1,
+            "ms": 724
+          },
+          "crit": {
+            "force": "crit",
+            "hpDrop": 44,
+            "hits": 1,
+            "misses": 0,
+            "crits": 1,
+            "missText": 0,
+            "ms": 1986
+          },
+          "hit": {
+            "force": "hit",
+            "hpDrop": 29,
+            "hits": 1,
+            "misses": 0,
+            "crits": 0,
+            "missText": 0,
+            "ms": 1724
+          },
+          "after": {
+            "killed": true,
+            "finish": {
+              "force": "hit",
+              "hpDrop": 1,
+              "hits": 1,
+              "misses": 0,
+              "crits": 0,
+              "missText": 0,
+              "ms": 1118
+            },
+            "calmGameSeconds": 4.2,
+            "waitMs": 11587
+          },
+          "block": {
+            "blocks": 1,
+            "hitsTaken": 0,
+            "blockText": 1,
+            "hp": [
+              180,
+              180
+            ],
+            "ms": 17807
+          },
+          "forcedAfter": null,
+          "monster": "star_dew_bobo#4",
+          "rateExpect": {
+            "hit": 0.95,
+            "crit": 0.1,
+            "block": 0
+          },
+          "wornTexts": [
+            "星芽之劍　Lv.5　攻擊 +12　未鑑定",
+            "星芽上衣　Lv.5　防禦 +4　攻速 +4"
+          ]
+        },
+        "rest": {
+          "stand": {
+            "sitting": false,
+            "mpButton": null,
+            "healed": 0,
+            "weight": 0,
+            "headY": 1.5342987876312066,
+            "hp": 50,
+            "maxHp": 180,
+            "state": "Idle",
+            "button": "坐下"
+          },
+          "layout": {
+            "size": [
+              49.125,
+              49.125
+            ],
+            "inside": true,
+            "overlaps": 0
+          },
+          "seated": {
+            "sitting": true,
+            "mpButton": null,
+            "healed": 0,
+            "weight": 1,
+            "headY": 1.1190546851531793,
+            "hp": 50,
+            "maxHp": 180,
+            "state": "Idle",
+            "button": "站起"
+          },
+          "healed": {
+            "sitting": true,
+            "mpButton": null,
+            "healed": 10,
+            "weight": 1,
+            "headY": 1.1213234763519098,
+            "hp": 60,
+            "maxHp": 180,
+            "state": "Idle",
+            "button": "站起"
+          },
+          "up2": {
+            "sitting": false,
+            "mpButton": null,
+            "healed": 10,
+            "weight": 0,
+            "headY": 1.5332487922088434,
+            "hp": 60,
+            "maxHp": 180,
+            "state": "Idle",
+            "button": "坐下"
+          }
+        },
+        "restVillage": {
+          "v0": 60,
+          "v1": {
+            "hp": 70,
+            "rest": {
+              "sitting": true,
+              "healed": 10,
+              "weight": 1,
+              "headY": 1.1211970925331116
+            }
+          },
+          "v2": {
+            "sitting": false,
+            "healed": 15,
+            "weight": 0,
+            "headY": 1.515688705444336
+          }
+        }
+      },
+      "ok": true
+    },
+    {
+      "browser": "webkit",
+      "gender": "female",
+      "checks": {
+        "新存檔：裝備背包是空的、身上 7 格都沒穿、鐵匠鋪有 28 種商品（4 階 × 武器＋6 件）": {
+          "ok": true,
+          "detail": {
+            "active": true,
+            "bag": 0,
+            "offers": 28,
+            "legacy": {
+              "weapon": null,
+              "headwear": null,
+              "clothes": null,
+              "pants": null,
+              "shoes": null,
+              "earrings": null,
+              "back": null
+            },
+            "stats": {
+              "attack": 100,
+              "attackSpeed": 100,
+              "defense": 50,
+              "maxHp": 100
+            },
+            "gold": 100
+          }
+        },
+        "鐵匠：走到巴爾克旁邊出現互動按鈕，按下去開啟鐵匠鋪（購買分頁）": {
+          "ok": true,
+          "detail": {
+            "target": "npc:smith",
+            "btnText": "💬 鐵匠",
+            "sm": {
+              "open": true,
+              "tab": "buy",
+              "closeBtn": {
+                "w": 44,
+                "h": 44,
+                "inView": true
+              },
+              "hScroll": 0
+            }
+          }
+        },
+        "鐵匠鋪視窗（直向 393×852）：關閉鍵在畫面內、至少 44 px、畫面沒有橫向捲動": {
+          "ok": true,
+          "detail": {
+            "w": 44,
+            "h": 44,
+            "inView": true
+          }
+        },
+        "鐵匠鋪開著的時候角色不能移動（和其他視窗相同）": {
+          "ok": true,
+          "detail": true
+        },
+        "購買：起始 100 金幣買不起武器（150）→ 按鈕不能按；有錢之後按按鈕買到未鑑定的武器（150）與上衣（80）": {
+          "ok": true,
+          "detail": {
+            "poor": {
+              "a": "buy:t1_weapon_sword",
+              "disabled": true
+            },
+            "gold0": 1100,
+            "afterClick": {
+              "gold": 870,
+              "bag": [
+                [
+                  "t1_weapon_sword",
+                  false
+                ],
+                [
+                  "t1_clothes",
+                  false
+                ]
+              ]
+            },
+            "goldAfterBack": 770,
+            "bag": [
+              "t1_weapon_sword",
+              "t1_clothes",
+              "t1_back"
+            ],
+            "dropLog": 3
+          }
+        },
+        "購買：重送同一個請求只扣一次款、只給一件（披風 100）": {
+          "ok": true,
+          "detail": {
+            "gold": 770,
+            "bag": 3
+          }
+        },
+        "鑑定：扣 20 金幣、得到一條防具詞條（種類與數值在已定案的表內）、鑑定後不再列在鑑定清單": {
+          "ok": true,
+          "detail": {
+            "text": "星芽上衣　Lv.5　防禦 +4　攻速 +6",
+            "gold": 750,
+            "stillListed": false,
+            "again": {
+              "ok": false,
+              "fail": "already_appraised"
+            },
+            "goldAgain": 750,
+            "logs": {
+              "drop": 3,
+              "appraisal": 1,
+              "enhance": 0
+            },
+            "msg": "鑑定結果：星芽上衣　Lv.5　防禦 +4　攻速 +6（永久固定）"
+          }
+        },
+        "鑑定：已鑑定的不能再鑑定（不扣款、詞條不變）；掉落／鑑定／強化紀錄分開（3／1／0）": {
+          "ok": true,
+          "detail": {
+            "again": {
+              "action": "appraise",
+              "uid": "e2",
+              "ok": false,
+              "fail": "already_appraised",
+              "message": "這件裝備已經鑑定過了，詞條不能更改。"
+            },
+            "logs": {
+              "drop": 3,
+              "appraisal": 1,
+              "enhance": 0
+            }
+          }
+        },
+        "出售：披風（商店價 100）賣 30 金幣，從裝備背包移除": {
+          "ok": true,
+          "detail": {
+            "gold": 780,
+            "bag": [
+              "t1_weapon_sword",
+              "t1_clothes"
+            ],
+            "msg": "賣出，得到 30 金幣"
+          }
+        },
+        "鐵匠鋪：按 × 關閉後可以再移動": {
+          "ok": true,
+          "detail": {
+            "sm": false,
+            "busy": false
+          }
+        },
+        "背包選單：Lv.1 時 Lv.5 裝備的「穿上」不能按（顯示 Lv.5 才能穿），直接送出也被拒絕（等級不足）": {
+          "ok": true,
+          "detail": {
+            "panel": "bag",
+            "hasBtn": true,
+            "disabled": true,
+            "cmd": {
+              "ok": false,
+              "fail": "level_low"
+            },
+            "text": "裝備背包　2／40星芽之劍　Lv.5　攻擊 +12　未鑑定　Lv.5 才能穿穿上星芽上衣　Lv.5　防禦 +4　攻速 +6　Lv.5 才能穿穿上"
+          }
+        },
+        "背包選單：升到 Lv.5 後「穿上」可以按；穿上武器與上衣 → 身上顯示、裝備背包清空、舊欄位對照同步": {
+          "ok": true,
+          "detail": {
+            "low": {
+              "panel": "bag",
+              "hasBtn": true,
+              "disabled": true,
+              "cmd": {
+                "ok": false,
+                "fail": "level_low"
+              },
+              "text": "裝備背包　2／40星芽之劍　Lv.5　攻擊 +12　未鑑定　Lv.5 才能穿穿上星芽上衣　Lv.5　防禦 +4　攻速 +6　Lv.5 才能穿穿上"
+            },
+            "up": {
+              "disabled": false,
+              "level": 5
+            },
+            "worn": [
+              [
+                "weapon",
+                "星芽之劍　Lv.5　攻擊 +12　未鑑定"
+              ],
+              [
+                "clothes",
+                "星芽上衣　Lv.5　防禦 +4　攻速 +6"
+              ]
+            ],
+            "legacy": {
+              "weapon": "t1_weapon_sword",
+              "headwear": null,
+              "clothes": "t1_clothes",
+              "pants": null,
+              "shoes": null,
+              "earrings": null,
+              "back": null
+            },
+            "stats": {
+              "attack": 144,
+              "attackSpeed": 106,
+              "defense": 66,
+              "maxHp": 180
+            },
+            "bag": 0
+          }
+        },
+        "角色能力：穿上後 攻擊 +12、防禦 +4（再乘防禦詞條）、生命／攻速依詞條；脫下後回到等級基礎": {
+          "ok": true,
+          "detail": {
+            "stats0": {
+              "attack": 100,
+              "attackSpeed": 100,
+              "defense": 50,
+              "maxHp": 100
+            },
+            "bare": {
+              "attack": 132,
+              "attackSpeed": 100,
+              "defense": 62,
+              "maxHp": 180
+            },
+            "on": {
+              "attack": 144,
+              "attackSpeed": 106,
+              "defense": 66,
+              "maxHp": 180
+            },
+            "expect": {
+              "attack": 144,
+              "defense": 66,
+              "maxHp": 180,
+              "attackSpeed": 106
+            },
+            "affix": [
+              "attackSpeed",
+              6
+            ],
+            "base5": {
+              "attack": 144,
+              "attackSpeed": 106,
+              "defense": 66,
+              "maxHp": 180
+            }
+          }
+        },
+        "重新整理：裝備背包、穿著、詞條、金幣、紀錄、能力都和重新整理前相同": {
+          "ok": true,
+          "detail": {
+            "same": true,
+            "worn": [
+              "星芽之劍　Lv.5　攻擊 +12　未鑑定",
+              "星芽上衣　Lv.5　防禦 +4　攻速 +6"
+            ]
+          }
+        },
+        "星芽原野：換地圖後穿著保留；戰鬥數值用含裝備的能力（每下傷害＝20 × 攻擊／100、生命上限、受傷倍率 50／防禦）": {
+          "ok": true,
+          "detail": {
+            "stats": {
+              "attack": 144,
+              "attackSpeed": 106,
+              "defense": 66,
+              "maxHp": 180
+            },
+            "tuning": {
+              "maxHp": 180,
+              "attackDamage": 29,
+              "attackInterval": 0.4716981132075471,
+              "damageTakenMul": 0.7575757575757576
+            },
+            "dmgExpect": 29,
+            "worn": [
+              "t1_weapon_sword",
+              "t1_clothes"
+            ]
+          }
+        },
+        "掉落的裝備：在撿取範圍外時留在地上；走過去自動撿起（未鑑定）進裝備背包，地上不再有": {
+          "ok": true,
+          "detail": {
+            "ok": true,
+            "onGround": 1,
+            "listed": [
+              "t1_shoes"
+            ],
+            "after": {
+              "onGround": 0,
+              "picked": 1,
+              "dropped": 1,
+              "bag": [
+                [
+                  "t1_shoes",
+                  false
+                ]
+              ]
+            }
+          }
+        },
+        "原野：脫下武器 → 每下傷害回到等級基礎；再穿上 → 恢復": {
+          "ok": true,
+          "detail": {
+            "r": {
+              "ok": true,
+              "fail": null
+            },
+            "t1": {
+              "maxHp": 180,
+              "attackDamage": 26,
+              "attackInterval": 0.4716981132075471,
+              "damageTakenMul": 0.7575757575757576
+            },
+            "r2": {
+              "ok": true,
+              "fail": null
+            },
+            "t2": {
+              "maxHp": 180,
+              "attackDamage": 29,
+              "attackInterval": 0.4716981132075471,
+              "damageTakenMul": 0.7575757575757576
+            },
+            "bareDamage": 26
+          }
+        },
+        "9.4b-2 機率：命中／暴擊／格擋＝基礎 95%／10%／0%＋身上裝備的詞條": {
+          "ok": true,
+          "detail": {
+            "rates": {
+              "hit": 0.95,
+              "crit": 0.1,
+              "block": 0
+            },
+            "rateExpect": {
+              "hit": 0.95,
+              "crit": 0.1,
+              "block": 0
+            },
+            "text": "命中 95%｜暴擊 10%（傷害 ×1.5）｜格擋 0%"
+          }
+        },
+        "9.4b-2 未命中：怪物不扣血、不算命中、顯示「未命中」": {
+          "ok": true,
+          "detail": {
+            "force": "miss",
+            "hpDrop": 0,
+            "hits": 0,
+            "misses": 1,
+            "crits": 0,
+            "missText": 1,
+            "ms": 1786
+          }
+        },
+        "9.4b-2 暴擊：怪物扣的血＝每下傷害 × 1.5（四捨五入）": {
+          "ok": true,
+          "detail": {
+            "force": "crit",
+            "hpDrop": 44,
+            "hits": 1,
+            "misses": 0,
+            "crits": 1,
+            "missText": 0,
+            "ms": 5385,
+            "critDamage": 44
+          }
+        },
+        "9.4b-2 一般命中：怪物扣的血＝每下傷害（沒有暴擊）": {
+          "ok": true,
+          "detail": {
+            "force": "hit",
+            "hpDrop": 29,
+            "hits": 1,
+            "misses": 0,
+            "crits": 0,
+            "missText": 0,
+            "ms": 5387,
+            "attackDamage": 29
+          }
+        },
+        "9.4b-2 格擋：怪物打到時不扣血、不算受擊、顯示「格擋」；測試結束後恢復照機率判定": {
+          "ok": true,
+          "detail": {
+            "blocks": 1,
+            "hitsTaken": 0,
+            "blockText": 1,
+            "hp": [
+              180,
+              180
+            ],
+            "ms": 55506
+          }
+        },
+        "9.4b-2 收尾：打倒這隻怪物、遊戲時間 4 秒內沒有再受傷（後面的坐下檢查從沒有戰鬥的狀態開始）": {
+          "ok": true,
+          "detail": {
+            "killed": true,
+            "finish": {
+              "force": "hit",
+              "hpDrop": 1,
+              "hits": 1,
+              "misses": 0,
+              "crits": 0,
+              "missText": 0,
+              "ms": 4432
+            },
+            "calmGameSeconds": 4.1,
+            "waitMs": 35105
+          }
+        },
+        "坐下鍵：直向在畫面內、至少 44 px、不和其他技能鍵重疊；平常顯示「坐下」": {
+          "ok": true,
+          "detail": {
+            "size": [
+              49.125,
+              49.125
+            ],
+            "inside": true,
+            "overlaps": 0
+          }
+        },
+        "原野坐下：角色真的坐低（頭頂降低超過 0.1 m）、按鈕變成「站起」": {
+          "ok": true,
+          "detail": {
+            "stand": {
+              "sitting": false,
+              "mpButton": null,
+              "healed": 0,
+              "weight": 0,
+              "headY": 1.2401939510345459,
+              "hp": 50,
+              "maxHp": 180,
+              "state": "Idle",
+              "button": "坐下"
+            },
+            "seated": {
+              "sitting": true,
+              "mpButton": null,
+              "healed": 0,
+              "weight": 1,
+              "headY": 1.0778614162445068,
+              "hp": 50,
+              "maxHp": 180,
+              "state": "Idle",
+              "button": "站起"
+            }
+          }
+        },
+        "原野坐下：生命自然回復（實際增加量＝累計回復量）": {
+          "ok": true,
+          "detail": {
+            "sitting": true,
+            "mpButton": null,
+            "healed": 10,
+            "weight": 1,
+            "headY": 1.0778270839691162,
+            "hp": 60,
+            "maxHp": 180,
+            "state": "Idle",
+            "button": "站起"
+          }
+        },
+        "再按一次站起來：姿勢還原、按鈕還原": {
+          "ok": true,
+          "detail": {
+            "sitting": false,
+            "mpButton": null,
+            "healed": 10,
+            "weight": 0,
+            "headY": 1.2390020965576172,
+            "hp": 60,
+            "maxHp": 180,
+            "state": "Idle",
+            "button": "坐下"
+          }
+        },
+        "星芽村坐下：生命回復；移動就站起來": {
+          "ok": true,
+          "detail": {
+            "v0": 60,
+            "v1": {
+              "hp": 70,
+              "rest": {
+                "sitting": true,
+                "healed": 10,
+                "weight": 1,
+                "headY": 1.0779043912887574
+              }
+            },
+            "v2": {
+              "sitting": false,
+              "healed": 10,
+              "weight": 0.5454545454545454,
+              "headY": 1.1486133813858033
+            }
+          }
+        },
+        "過程中沒有頁面錯誤": {
+          "ok": true,
+          "detail": []
+        }
+      },
+      "errors": [],
+      "screenshots": [
+        "webkit_01_smith_buy.png",
+        "webkit_02_smith_appraise.png",
+        "webkit_03_panel_equip.png",
+        "webkit_04_field.png",
+        "webkit_04b_field_combat.png",
+        "webkit_05_field_sit.png",
+        "webkit_06_village_sit.png"
+      ],
+      "results": {
+        "start": {
+          "active": true,
+          "bag": 0,
+          "offers": 28,
+          "legacy": {
+            "weapon": null,
+            "headwear": null,
+            "clothes": null,
+            "pants": null,
+            "shoes": null,
+            "earrings": null,
+            "back": null
+          },
+          "stats": {
+            "attack": 100,
+            "attackSpeed": 100,
+            "defense": 50,
+            "maxHp": 100
+          },
+          "gold": 100
+        },
+        "smithOpen": {
+          "target": "npc:smith",
+          "btnText": "💬 鐵匠",
+          "sm": {
+            "open": true,
+            "tab": "buy",
+            "closeBtn": {
+              "w": 44,
+              "h": 44,
+              "inView": true
+            },
+            "hScroll": 0
+          }
+        },
+        "buy": {
+          "poor": {
+            "a": "buy:t1_weapon_sword",
+            "disabled": true
+          },
+          "gold0": 1100,
+          "afterClick": {
+            "gold": 870,
+            "bag": [
+              [
+                "t1_weapon_sword",
+                false
+              ],
+              [
+                "t1_clothes",
+                false
+              ]
+            ]
+          },
+          "goldAfterBack": 770,
+          "bag": [
+            "t1_weapon_sword",
+            "t1_clothes",
+            "t1_back"
+          ],
+          "dropLog": 3
+        },
+        "appraise": {
+          "text": "星芽上衣　Lv.5　防禦 +4　攻速 +6",
+          "gold": 750,
+          "stillListed": false,
+          "again": {
+            "ok": false,
+            "fail": "already_appraised"
+          },
+          "goldAgain": 750,
+          "logs": {
+            "drop": 3,
+            "appraisal": 1,
+            "enhance": 0
+          },
+          "msg": "鑑定結果：星芽上衣　Lv.5　防禦 +4　攻速 +6（永久固定）"
+        },
+        "sell": {
+          "gold": 780,
+          "bag": [
+            "t1_weapon_sword",
+            "t1_clothes"
+          ],
+          "msg": "賣出，得到 30 金幣"
+        },
+        "wear": {
+          "low": {
+            "panel": "bag",
+            "hasBtn": true,
+            "disabled": true,
+            "cmd": {
+              "ok": false,
+              "fail": "level_low"
+            },
+            "text": "裝備背包　2／40星芽之劍　Lv.5　攻擊 +12　未鑑定　Lv.5 才能穿穿上星芽上衣　Lv.5　防禦 +4　攻速 +6　Lv.5 才能穿穿上"
+          },
+          "up": {
+            "disabled": false,
+            "level": 5
+          },
+          "worn": [
+            [
+              "weapon",
+              "星芽之劍　Lv.5　攻擊 +12　未鑑定"
+            ],
+            [
+              "clothes",
+              "星芽上衣　Lv.5　防禦 +4　攻速 +6"
+            ]
+          ],
+          "legacy": {
+            "weapon": "t1_weapon_sword",
+            "headwear": null,
+            "clothes": "t1_clothes",
+            "pants": null,
+            "shoes": null,
+            "earrings": null,
+            "back": null
+          },
+          "stats": {
+            "attack": 144,
+            "attackSpeed": 106,
+            "defense": 66,
+            "maxHp": 180
+          },
+          "bag": 0
+        },
+        "stats": {
+          "stats0": {
+            "attack": 100,
+            "attackSpeed": 100,
+            "defense": 50,
+            "maxHp": 100
+          },
+          "bare": {
+            "attack": 132,
+            "attackSpeed": 100,
+            "defense": 62,
+            "maxHp": 180
+          },
+          "on": {
+            "attack": 144,
+            "attackSpeed": 106,
+            "defense": 66,
+            "maxHp": 180
+          },
+          "expect": {
+            "attack": 144,
+            "defense": 66,
+            "maxHp": 180,
+            "attackSpeed": 106
+          },
+          "affix": [
+            "attackSpeed",
+            6
+          ],
+          "base5": {
+            "attack": 144,
+            "attackSpeed": 106,
+            "defense": 66,
+            "maxHp": 180
+          }
+        },
+        "reload": {
+          "same": true,
+          "worn": [
+            "星芽之劍　Lv.5　攻擊 +12　未鑑定",
+            "星芽上衣　Lv.5　防禦 +4　攻速 +6"
+          ]
+        },
+        "field": {
+          "stats": {
+            "attack": 144,
+            "attackSpeed": 106,
+            "defense": 66,
+            "maxHp": 180
+          },
+          "tuning": {
+            "maxHp": 180,
+            "attackDamage": 29,
+            "attackInterval": 0.4716981132075471,
+            "damageTakenMul": 0.7575757575757576
+          },
+          "dmgExpect": 29,
+          "worn": [
+            "t1_weapon_sword",
+            "t1_clothes"
+          ]
+        },
+        "drop": {
+          "ok": true,
+          "onGround": 1,
+          "listed": [
+            "t1_shoes"
+          ],
+          "after": {
+            "onGround": 0,
+            "picked": 1,
+            "dropped": 1,
+            "bag": [
+              [
+                "t1_shoes",
+                false
+              ]
+            ]
+          }
+        },
+        "takeOff": {
+          "r": {
+            "ok": true,
+            "fail": null
+          },
+          "t1": {
+            "maxHp": 180,
+            "attackDamage": 26,
+            "attackInterval": 0.4716981132075471,
+            "damageTakenMul": 0.7575757575757576
+          },
+          "r2": {
+            "ok": true,
+            "fail": null
+          },
+          "t2": {
+            "maxHp": 180,
+            "attackDamage": 29,
+            "attackInterval": 0.4716981132075471,
+            "damageTakenMul": 0.7575757575757576
+          },
+          "bareDamage": 26
+        },
+        "combatRolls": {
+          "c0": {
+            "rates": {
+              "hit": 0.95,
+              "crit": 0.1,
+              "block": 0
+            },
+            "text": "命中 95%｜暴擊 10%（傷害 ×1.5）｜格擋 0%",
+            "forced": null,
+            "crits": 0,
+            "misses": 0,
+            "blocks": 0,
+            "skillMisses": 0,
+            "skillMissLog": [],
+            "hits": 0,
+            "hitsTaken": 0,
+            "attackDamage": 29,
+            "critDamage": 44,
+            "texts": {}
+          },
+          "miss": {
+            "force": "miss",
+            "hpDrop": 0,
+            "hits": 0,
+            "misses": 1,
+            "crits": 0,
+            "missText": 1,
+            "ms": 1786
+          },
+          "crit": {
+            "force": "crit",
+            "hpDrop": 44,
+            "hits": 1,
+            "misses": 0,
+            "crits": 1,
+            "missText": 0,
+            "ms": 5385
+          },
+          "hit": {
+            "force": "hit",
+            "hpDrop": 29,
+            "hits": 1,
+            "misses": 0,
+            "crits": 0,
+            "missText": 0,
+            "ms": 5387
+          },
+          "after": {
+            "killed": true,
+            "finish": {
+              "force": "hit",
+              "hpDrop": 1,
+              "hits": 1,
+              "misses": 0,
+              "crits": 0,
+              "missText": 0,
+              "ms": 4432
+            },
+            "calmGameSeconds": 4.1,
+            "waitMs": 35105
+          },
+          "block": {
+            "blocks": 1,
+            "hitsTaken": 0,
+            "blockText": 1,
+            "hp": [
+              180,
+              180
+            ],
+            "ms": 55506
+          },
+          "forcedAfter": null,
+          "monster": "star_dew_bobo#4",
+          "rateExpect": {
+            "hit": 0.95,
+            "crit": 0.1,
+            "block": 0
+          },
+          "wornTexts": [
+            "星芽之劍　Lv.5　攻擊 +12　未鑑定",
+            "星芽上衣　Lv.5　防禦 +4　攻速 +6"
+          ]
+        },
+        "rest": {
+          "stand": {
+            "sitting": false,
+            "mpButton": null,
+            "healed": 0,
+            "weight": 0,
+            "headY": 1.2401939510345459,
+            "hp": 50,
+            "maxHp": 180,
+            "state": "Idle",
+            "button": "坐下"
+          },
+          "layout": {
+            "size": [
+              49.125,
+              49.125
+            ],
+            "inside": true,
+            "overlaps": 0
+          },
+          "seated": {
+            "sitting": true,
+            "mpButton": null,
+            "healed": 0,
+            "weight": 1,
+            "headY": 1.0778614162445068,
+            "hp": 50,
+            "maxHp": 180,
+            "state": "Idle",
+            "button": "站起"
+          },
+          "healed": {
+            "sitting": true,
+            "mpButton": null,
+            "healed": 10,
+            "weight": 1,
+            "headY": 1.0778270839691162,
+            "hp": 60,
+            "maxHp": 180,
+            "state": "Idle",
+            "button": "站起"
+          },
+          "up2": {
+            "sitting": false,
+            "mpButton": null,
+            "healed": 10,
+            "weight": 0,
+            "headY": 1.2390020965576172,
+            "hp": 60,
+            "maxHp": 180,
+            "state": "Idle",
+            "button": "坐下"
+          }
+        },
+        "restVillage": {
+          "v0": 60,
+          "v1": {
+            "hp": 70,
+            "rest": {
+              "sitting": true,
+              "healed": 10,
+              "weight": 1,
+              "headY": 1.0779043912887574
+            }
+          },
+          "v2": {
+            "sitting": false,
+            "healed": 10,
+            "weight": 0.5454545454545454,
+            "headY": 1.1486133813858033
+          }
+        }
+      },
+      "ok": true
+    }
+  ],
+  "finishedAt": "2026-12-25T08:45:59.235Z",
+  "ok": true
+}
