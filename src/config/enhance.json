@@ -14,5 +14,21 @@
     { "to": 8, "successRate": null, "materials": null, "onFail": null, "bonus": null },
     { "to": 9, "successRate": null, "materials": null, "onFail": null, "bonus": null },
     { "to": 10, "successRate": null, "materials": null, "onFail": null, "bonus": null }
-  ]
+  ],
+  "test": {
+    "note": "整合測試設定（非正式數值；2026-12-25 製作端設計的草案，只有規則層與模擬器，還沒有接到遊戲畫面、存檔與伺服器）。「平衡型」的解讀（待使用者確認）：失敗不會損壞、不會消失、不會歸零；+1～+3 必定成功，+4～+6 失敗維持原本的強化值，+7～+10 失敗退一級。材料：這一版只收金幣（強化材料需要新的掉落物，待決定）。理由見 docs/autonomous/GAME_DESIGN_DOCUMENT.md §強化。",
+    "bonusPerPlusPct": 5,
+    "levels": [
+      { "to": 1, "successRate": 100, "onFail": "keep", "costPctOfPrice": 4 },
+      { "to": 2, "successRate": 100, "onFail": "keep", "costPctOfPrice": 4 },
+      { "to": 3, "successRate": 100, "onFail": "keep", "costPctOfPrice": 4 },
+      { "to": 4, "successRate": 80, "onFail": "keep", "costPctOfPrice": 6 },
+      { "to": 5, "successRate": 70, "onFail": "keep", "costPctOfPrice": 6 },
+      { "to": 6, "successRate": 60, "onFail": "keep", "costPctOfPrice": 6 },
+      { "to": 7, "successRate": 50, "onFail": "down", "costPctOfPrice": 8 },
+      { "to": 8, "successRate": 40, "onFail": "down", "costPctOfPrice": 8 },
+      { "to": 9, "successRate": 30, "onFail": "down", "costPctOfPrice": 10 },
+      { "to": 10, "successRate": 20, "onFail": "down", "costPctOfPrice": 10 }
+    ]
+  }
 }
