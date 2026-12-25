@@ -18,7 +18,7 @@
   - 新步驟的結果（兩個瀏覽器相同，除非另外寫）：4c 遠距離模型的坐姿 2 項通過（B 離 A 17 m、`lod: far`、坐姿權重 1、名牌「休息中」）；5b 掉落物出現、走近撿起 2 項通過；6c 鑑定、再鑑定被拒、穿著的不能賣、出售 4 項通過；合作目標必掉——兩人的畫面都出現（通過），chromium 由 A 撿起、背包 0 → 1（通過），webkit 歸屬的 A 已經倒地、沒有撿（記為沒有驗證）。
   - **5b「背包滿了」兩個瀏覽器都記成「沒有驗證」**：我把頭飾的裝備代號寫錯（`t1_head`；正確是 `t1_headwear`），掛鉤回 `bad_def`，測試卻把它當成「走不到掉落物旁邊」。這是我這一輪新加的步驟的錯，遊戲沒有問題。修正（`e5e0c5c`）：代號改對；掛鉤本身失敗改成算不合格，不再記成沒有驗證。
   - **webkit 不合格的那一項**「垃圾場倒地 → 伺服器送回星芽村」：預期經驗 0、實際 55。資料：合作結束時 A 已經被 M008 打倒（生命 0、`down: true`），經驗 55（倒地時經驗是 0，懲罰扣不到；之後 B 打倒目標，A 在範圍內照規則拿到 55）。走到第 6 步時 A 的頁面還在垃圾場等復活，測試只看「地圖是不是垃圾場」就把 A 當成還站著，送掛鉤 `dev_down`（伺服器回 `already_down`），判定多算一次死亡懲罰。伺服器的結果是對的。這個漏洞是原本就有的（不是這一輪的新步驟造成），這次第一次碰到。修正（`e5e0c5c`，只改測試）：已經倒地就等牠回村，照「合作時已經被打倒」的路徑判定；門檻與懲罰的算法沒有改。
-- **第一次結果是「取消」1 個**：Multiplayer Stage 8（51740464747）。`pages-c-migration`、`game`、兩個 stability 工作通過；`server` 工作到 70 分鐘的時間上限被取消——卡在「Install browsers」那一步 22 分鐘（07:22～07:44 UTC），前面的伺服器測試步驟全部通過（包含新的 `equip-hooks.test.ts`、`equip`、`rest`、`equip-client`），後面的 WSS、PostgreSQL、2D 雙人瀏覽器測試沒有跑到。安裝瀏覽器偶爾很慢是已知的（2026-12-24 記錄過 38 分鐘）。沒有重跑這個工作：下一次 CI（`e5e0c5c`，伺服器程式相同）的 Multiplayer 整個通過（見 D）。
+- **第一次結果是「取消」1 個**：Multiplayer Stage 8（51740464747）。`pages-c-migration`、`game`、兩個 stability 工作通過；`server` 工作到 70 分鐘的時間上限被取消——卡在「Install browsers」那一步 22 分鐘（07:22～07:44 UTC），前面的伺服器測試步驟全部通過（包含新的 `equip-hooks.test.ts`、`equip`、`rest`、`equip-client`、WSS、PostgreSQL），後面的 2D 雙人測試頁（Chromium、WebKit）與推結果分支沒有跑到。安裝瀏覽器偶爾很慢是已知的（2026-12-24 記錄過 38 分鐘）。沒有重跑這個工作：下一次 CI（`e5e0c5c`，伺服器程式相同）的 Multiplayer 整個通過（見 D）。
 
 ### D. 第二次 CI `integration/stage9-eqtest2`（`e5e0c5c`）——保留
 - 通過 4 個：Chunk retry gate（51746864001）、P3 compat＋login（51746864095）、Stage 7.5 CombatFx（51746864107）、Multiplayer Stage 8（51746863931；`server` 工作這次跑完，含 PostgreSQL 與 `equip-hooks`）。
