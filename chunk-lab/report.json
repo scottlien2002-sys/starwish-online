@@ -1,0 +1,2339 @@
+{
+ "note": "CI Playwright WebKit（iPhone 13 參數模擬），不是 iPhone 實機",
+ "results": [
+  {
+   "id": "gate-webkit-nosw-503x1",
+   "steps": [
+    {
+     "arm": {
+      "match": "StarsproutVegetation",
+      "times": 1
+     }
+    },
+    {
+     "goto": "?play=world&quality=high&g=male"
+    },
+    {
+     "waited": 7,
+     "outcome": {
+      "create": false,
+      "play": true,
+      "main": true,
+      "boot": "載入中…",
+      "reloadBtn": false,
+      "sw": "none",
+      "retry": "{\"n\":1,\"at\":1798183472389}",
+      "href": "?play=world&quality=high&g=male"
+     },
+     "entered": true
+    }
+   ],
+   "console": [
+    "warning: Service Worker registration blocked by Playwright",
+    "error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "warning: [import-retry] 1 Importing a module script failed.",
+    "warning: [import-retry] refreshed 322 chunks in 328 ms",
+    "warning: [import-retry] 2 Importing a module script failed.",
+    "warning: [import-retry] refreshed 322 chunks in 248 ms",
+    "warning: The resource http://127.0.0.1:33265/assets/layout-gXLTsu8i.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+    "error: TypeError: Importing a module script failed.",
+    "warning: [load-retry] 1 星願物語載入失敗：Importing a module script failed.",
+    "warning: [load-retry] revalidated 696 chunks in 532 ms",
+    "warning: Service Worker registration blocked by Playwright",
+    "log: BJS - [07:24:34]: Babylon.js v9.40.0 - WebGL2 - Parallel shader compilation"
+   ],
+   "requestsSeenByPage": [
+    {
+     "t": 1798183468127,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183468160,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183468164,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183468164,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183468865,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183469128,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183469141,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183469142,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183470070,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183470076,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183470079,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183472471,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183472592,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183472765,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183472771,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183472772,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183472879,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183472879,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183473912,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183473930,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183473937,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183473938,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183474428,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    }
+   ],
+   "docLoads": 2,
+   "server": [
+    {
+     "t": 0,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    },
+    {
+     "t": 3726,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 200,
+     "sw": null,
+     "cacheCtl": "max-age=0",
+     "inm": null
+    },
+    {
+     "t": 5561,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 200,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    }
+   ],
+   "final": {
+    "create": false,
+    "play": true,
+    "main": true,
+    "boot": "載入中…",
+    "reloadBtn": false,
+    "sw": "none",
+    "retry": "{\"n\":1,\"at\":1798183472389}",
+    "href": "?play=world&quality=high&g=male"
+   },
+   "pass": true
+  },
+  {
+   "id": "gate-webkit-nosw-503x3",
+   "steps": [
+    {
+     "arm": {
+      "match": "StarsproutVegetation",
+      "times": 3
+     }
+    },
+    {
+     "goto": "?play=world&quality=high&g=male"
+    },
+    {
+     "waited": 14,
+     "outcome": {
+      "create": false,
+      "play": true,
+      "main": true,
+      "boot": "載入中…",
+      "reloadBtn": false,
+      "sw": "none",
+      "retry": "{\"n\":2,\"at\":1798183486706}",
+      "href": "?play=world&quality=high&g=male"
+     },
+     "entered": true
+    }
+   ],
+   "console": [
+    "warning: Service Worker registration blocked by Playwright",
+    "error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "warning: [import-retry] 1 Importing a module script failed.",
+    "warning: [import-retry] refreshed 322 chunks in 313 ms",
+    "warning: [import-retry] 2 Importing a module script failed.",
+    "warning: [import-retry] refreshed 322 chunks in 233 ms",
+    "warning: The resource http://127.0.0.1:33265/assets/layout-gXLTsu8i.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+    "error: TypeError: Importing a module script failed.",
+    "warning: [load-retry] 1 星願物語載入失敗：Importing a module script failed.",
+    "error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "warning: [load-retry] revalidated 696 chunks in 523 ms",
+    "warning: Service Worker registration blocked by Playwright",
+    "error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "warning: [import-retry] 1 Importing a module script failed.",
+    "warning: [import-retry] refreshed 322 chunks in 277 ms",
+    "warning: [import-retry] 2 Importing a module script failed.",
+    "warning: [import-retry] refreshed 322 chunks in 231 ms",
+    "warning: The resource http://127.0.0.1:33265/assets/layout-gXLTsu8i.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+    "error: TypeError: Importing a module script failed.",
+    "warning: [load-retry] 2 星願物語載入失敗：Importing a module script failed.",
+    "warning: [load-retry] revalidated 696 chunks in 505 ms",
+    "warning: Service Worker registration blocked by Playwright",
+    "log: BJS - [07:24:51]: Babylon.js v9.40.0 - WebGL2 - Parallel shader compilation"
+   ],
+   "requestsSeenByPage": [
+    {
+     "t": 1798183476791,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183476825,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183476830,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183476830,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183477637,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183477877,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183477889,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183477889,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183478822,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183478828,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183478828,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183481234,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183481336,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183481524,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183481531,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183481531,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183481635,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183481637,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183482677,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183482698,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183482701,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183482701,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183483190,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183483413,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183483424,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183483424,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183484377,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183484388,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183484388,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183486782,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183486876,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183487062,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183487068,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183487068,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183487169,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183487174,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183490727,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183490750,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183490755,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183490755,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183491237,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    }
+   ],
+   "docLoads": 3,
+   "server": [
+    {
+     "t": 0,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    },
+    {
+     "t": 3700,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": "max-age=0",
+     "inm": null
+    },
+    {
+     "t": 5553,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    },
+    {
+     "t": 9241,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 200,
+     "sw": null,
+     "cacheCtl": "max-age=0",
+     "inm": null
+    },
+    {
+     "t": 13600,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 200,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    }
+   ],
+   "final": {
+    "create": false,
+    "play": true,
+    "main": true,
+    "boot": "載入中…",
+    "reloadBtn": false,
+    "sw": "none",
+    "retry": "{\"n\":2,\"at\":1798183486706}",
+    "href": "?play=world&quality=high&g=male"
+   },
+   "pass": true
+  },
+  {
+   "id": "gate-webkit-sw-503x5",
+   "steps": [
+    {
+     "arm": {
+      "match": "StarsproutVegetation",
+      "times": 5
+     }
+    },
+    {
+     "goto": "?play=world&quality=high&g=male"
+    },
+    {
+     "waited": 10,
+     "outcome": {
+      "create": false,
+      "play": true,
+      "main": true,
+      "boot": "載入中…",
+      "reloadBtn": false,
+      "sw": "controlled",
+      "retry": "{\"n\":1,\"at\":1798183501640}",
+      "href": "?play=world&quality=high&g=male"
+     },
+     "entered": true
+    }
+   ],
+   "console": [
+    "warning: The resource http://127.0.0.1:33265/assets/layout-gXLTsu8i.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+    "error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "warning: [import-retry] 1 Importing a module script failed.",
+    "warning: [import-retry] refreshed 322 chunks in 293 ms",
+    "warning: [import-retry] 2 Importing a module script failed.",
+    "warning: [import-retry] refreshed 322 chunks in 273 ms",
+    "error: TypeError: Importing a module script failed.",
+    "warning: [load-retry] 1 星願物語載入失敗：Importing a module script failed.",
+    "warning: [load-retry] revalidated 696 chunks in 637 ms",
+    "log: BJS - [07:25:03]: Babylon.js v9.40.0 - WebGL2 - Parallel shader compilation"
+   ],
+   "requestsSeenByPage": [
+    {
+     "t": 1798183493000,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183493048,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183493051,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183493051,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183494324,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183498355,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183498364,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183498366,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183499343,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183499348,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183499351,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183501735,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183501846,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183502049,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183502057,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183502059,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183502232,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183502232,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183503162,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183503183,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183503187,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183503188,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183503749,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    }
+   ],
+   "docLoads": 2,
+   "server": [
+    {
+     "t": 0,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    },
+    {
+     "t": 302,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": "no-cache",
+     "inm": null
+    },
+    {
+     "t": 1304,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": "no-cache",
+     "inm": null
+    },
+    {
+     "t": 3805,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": "no-cache",
+     "inm": null
+    },
+    {
+     "t": 7520,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": "max-age=0",
+     "inm": null
+    },
+    {
+     "t": 7821,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 200,
+     "sw": null,
+     "cacheCtl": "no-cache",
+     "inm": null
+    },
+    {
+     "t": 9424,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 200,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    }
+   ],
+   "final": {
+    "create": false,
+    "play": true,
+    "main": true,
+    "boot": "載入中…",
+    "reloadBtn": false,
+    "sw": "controlled",
+    "retry": "{\"n\":1,\"at\":1798183501640}",
+    "href": "?play=world&quality=high&g=male"
+   },
+   "pass": true
+  },
+  {
+   "id": "gate-webkit-nosw-shader-503x1",
+   "steps": [
+    {
+     "arm": {
+      "match": "default.fragment",
+      "times": 1
+     }
+    },
+    {
+     "goto": "?play=world&quality=high&g=male"
+    },
+    {
+     "waited": 7,
+     "outcome": {
+      "create": false,
+      "play": true,
+      "main": true,
+      "boot": "載入中…",
+      "reloadBtn": false,
+      "sw": "none",
+      "retry": "{\"n\":2,\"at\":1798183509803}",
+      "href": "?play=world&quality=high&g=male"
+     },
+     "entered": true
+    }
+   ],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "warning: Service Worker registration blocked by Playwright",
+    "warning: [boot-guard] entry module failed; retry 1",
+    "warning: Service Worker registration blocked by Playwright",
+    "warning: [boot-guard] entry module failed; retry 2",
+    "warning: The resource http://127.0.0.1:33265/assets/fresnelFunction-CQ5uLSEp.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+    "warning: Service Worker registration blocked by Playwright",
+    "log: BJS - [07:25:14]: Babylon.js v9.40.0 - WebGL2 - Parallel shader compilation"
+   ],
+   "requestsSeenByPage": [
+    {
+     "t": 1798183507411,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183507460,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183507470,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183507470,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183508094,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183509494,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183509538,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183509555,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183509865,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183509892,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183509893,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183513840,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183513892,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183513896,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183513896,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183514378,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    }
+   ],
+   "docLoads": 3,
+   "server": [
+    {
+     "t": 0,
+     "path": "/assets/default.fragment-ezu_gKha.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    },
+    {
+     "t": 2,
+     "path": "/assets/default.fragment-Bp7EvJ97.js",
+     "status": 200,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    },
+    {
+     "t": 2174,
+     "path": "/assets/default.fragment-ezu_gKha.js",
+     "status": 200,
+     "sw": null,
+     "cacheCtl": "max-age=0",
+     "inm": null
+    },
+    {
+     "t": 2175,
+     "path": "/assets/default.fragment-Bp7EvJ97.js",
+     "status": 200,
+     "sw": null,
+     "cacheCtl": "max-age=0",
+     "inm": null
+    },
+    {
+     "t": 6244,
+     "path": "/assets/default.fragment-ezu_gKha.js",
+     "status": 200,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    },
+    {
+     "t": 6245,
+     "path": "/assets/default.fragment-Bp7EvJ97.js",
+     "status": 200,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    }
+   ],
+   "final": {
+    "create": false,
+    "play": true,
+    "main": true,
+    "boot": "載入中…",
+    "reloadBtn": false,
+    "sw": "none",
+    "retry": "{\"n\":2,\"at\":1798183509803}",
+    "href": "?play=world&quality=high&g=male"
+   },
+   "pass": true
+  },
+  {
+   "id": "gate-webkit-nosw-decal-503x1",
+   "steps": [
+    {
+     "arm": {
+      "match": "decalFragment",
+      "times": 1
+     }
+    },
+    {
+     "goto": "?play=world&quality=high&g=male"
+    },
+    {
+     "waited": 3,
+     "outcome": {
+      "create": false,
+      "play": true,
+      "main": true,
+      "boot": "載入中…",
+      "reloadBtn": false,
+      "sw": "none",
+      "retry": "{\"n\":1,\"at\":1798183516404}",
+      "href": "?play=world&quality=high&g=male"
+     },
+     "entered": true
+    }
+   ],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "warning: Service Worker registration blocked by Playwright",
+    "warning: [boot-guard] entry module failed; retry 1",
+    "warning: Service Worker registration blocked by Playwright",
+    "log: BJS - [07:25:18]: Babylon.js v9.40.0 - WebGL2 - Parallel shader compilation"
+   ],
+   "requestsSeenByPage": [
+    {
+     "t": 1798183515938,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183515965,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183515967,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183515967,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183516515,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183517926,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183517977,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183517995,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183517997,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183518424,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    }
+   ],
+   "docLoads": 2,
+   "server": [
+    {
+     "t": 0,
+     "path": "/assets/decalFragment-D7T1T87x.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    },
+    {
+     "t": 103,
+     "path": "/assets/decalFragment-cuTSid_X.js",
+     "status": 200,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    },
+    {
+     "t": 467,
+     "path": "/assets/decalFragment-D7T1T87x.js",
+     "status": 200,
+     "sw": null,
+     "cacheCtl": "max-age=0",
+     "inm": null
+    },
+    {
+     "t": 1934,
+     "path": "/assets/decalFragment-D7T1T87x.js",
+     "status": 200,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    }
+   ],
+   "final": {
+    "create": false,
+    "play": true,
+    "main": true,
+    "boot": "載入中…",
+    "reloadBtn": false,
+    "sw": "none",
+    "retry": "{\"n\":1,\"at\":1798183516404}",
+    "href": "?play=world&quality=high&g=male"
+   },
+   "pass": true
+  },
+  {
+   "id": "gate-webkit-nosw-permanent-503",
+   "steps": [
+    {
+     "arm": {
+      "match": "StarsproutVegetation",
+      "times": 999
+     }
+    },
+    {
+     "goto": "?play=world&quality=high&g=male"
+    },
+    {
+     "waited": 18,
+     "outcome": {
+      "create": false,
+      "play": false,
+      "main": true,
+      "boot": "星願物語載入失敗：Importing a module script failed.",
+      "reloadBtn": true,
+      "sw": "none",
+      "retry": "{\"n\":2,\"at\":1798183530236}",
+      "href": "?play=world&quality=high&g=male"
+     },
+     "entered": false
+    }
+   ],
+   "console": [
+    "warning: Service Worker registration blocked by Playwright",
+    "error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "warning: [import-retry] 1 Importing a module script failed.",
+    "warning: [import-retry] refreshed 322 chunks in 245 ms",
+    "warning: [import-retry] 2 Importing a module script failed.",
+    "warning: [import-retry] refreshed 322 chunks in 224 ms",
+    "warning: The resource http://127.0.0.1:33265/assets/layout-gXLTsu8i.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+    "error: TypeError: Importing a module script failed.",
+    "warning: [load-retry] 1 星願物語載入失敗：Importing a module script failed.",
+    "error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "warning: [load-retry] revalidated 696 chunks in 499 ms",
+    "warning: Service Worker registration blocked by Playwright",
+    "error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "warning: [import-retry] 1 Importing a module script failed.",
+    "warning: [import-retry] refreshed 322 chunks in 237 ms",
+    "warning: [import-retry] 2 Importing a module script failed.",
+    "warning: [import-retry] refreshed 322 chunks in 225 ms",
+    "warning: The resource http://127.0.0.1:33265/assets/layout-gXLTsu8i.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+    "error: TypeError: Importing a module script failed.",
+    "warning: [load-retry] 2 星願物語載入失敗：Importing a module script failed.",
+    "error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "warning: [load-retry] revalidated 696 chunks in 540 ms",
+    "warning: Service Worker registration blocked by Playwright",
+    "error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "warning: [import-retry] 1 Importing a module script failed.",
+    "warning: [import-retry] refreshed 322 chunks in 237 ms",
+    "warning: [import-retry] 2 Importing a module script failed.",
+    "warning: [import-retry] refreshed 322 chunks in 230 ms",
+    "warning: The resource http://127.0.0.1:33265/assets/layout-gXLTsu8i.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+    "error: TypeError: Importing a module script failed."
+   ],
+   "requestsSeenByPage": [
+    {
+     "t": 1798183520311,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183520341,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183520348,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183520348,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183521165,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183521360,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183521364,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183521369,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183522345,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183522354,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183522354,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183524757,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183524853,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183525029,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183525034,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183525037,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183525139,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183525139,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183526204,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183526232,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183526234,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183526234,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183526723,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183526908,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183526913,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183526917,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183527902,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183527911,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183527911,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183530318,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183530446,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183530624,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183530629,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183530629,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183530734,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183530734,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183534258,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183534278,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183534282,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183534282,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183534776,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183534965,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183534971,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183534972,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183535958,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183535967,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183535967,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    }
+   ],
+   "docLoads": 3,
+   "server": [
+    {
+     "t": 0,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    },
+    {
+     "t": 3689,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": "max-age=0",
+     "inm": null
+    },
+    {
+     "t": 5558,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    },
+    {
+     "t": 9282,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": "max-age=0",
+     "inm": null
+    },
+    {
+     "t": 13612,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    }
+   ],
+   "final": {
+    "create": false,
+    "play": false,
+    "main": true,
+    "boot": "星願物語載入失敗：Importing a module script failed.",
+    "reloadBtn": true,
+    "sw": "none",
+    "retry": "{\"n\":2,\"at\":1798183530236}",
+    "href": "?play=world&quality=high&g=male"
+   },
+   "pass": true
+  },
+  {
+   "id": "gate-webkit-nosw-button-after-outage",
+   "steps": [
+    {
+     "arm": {
+      "match": "StarsproutVegetation",
+      "times": 999
+     }
+    },
+    {
+     "goto": "?play=world&quality=high&g=male"
+    },
+    {
+     "waited": 18,
+     "outcome": {
+      "create": false,
+      "play": false,
+      "main": true,
+      "boot": "星願物語載入失敗：Importing a module script failed.",
+      "reloadBtn": true,
+      "sw": "none",
+      "retry": "{\"n\":2,\"at\":1798183568864}",
+      "href": "?play=world&quality=high&g=male"
+     },
+     "entered": false
+    },
+    {
+     "arm": {
+      "match": "StarsproutVegetation",
+      "times": 0
+     }
+    },
+    {
+     "click": "#boot-reload"
+    },
+    {
+     "waited": 2,
+     "outcome": {
+      "create": false,
+      "play": true,
+      "main": true,
+      "boot": "載入中…",
+      "reloadBtn": false,
+      "sw": "none",
+      "retry": "{\"n\":0,\"at\":1798183577447}",
+      "href": "?play=world&quality=high&g=male"
+     },
+     "entered": true
+    }
+   ],
+   "console": [
+    "warning: Service Worker registration blocked by Playwright",
+    "error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "warning: [import-retry] 1 Importing a module script failed.",
+    "warning: [import-retry] refreshed 322 chunks in 293 ms",
+    "warning: [import-retry] 2 Importing a module script failed.",
+    "warning: [import-retry] refreshed 322 chunks in 246 ms",
+    "warning: The resource http://127.0.0.1:33265/assets/layout-gXLTsu8i.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+    "error: TypeError: Importing a module script failed.",
+    "warning: [load-retry] 1 星願物語載入失敗：Importing a module script failed.",
+    "error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "warning: [load-retry] revalidated 696 chunks in 521 ms",
+    "warning: Service Worker registration blocked by Playwright",
+    "error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "warning: [import-retry] 1 Importing a module script failed.",
+    "warning: [import-retry] refreshed 322 chunks in 235 ms",
+    "warning: [import-retry] 2 Importing a module script failed.",
+    "warning: [import-retry] refreshed 322 chunks in 231 ms",
+    "warning: The resource http://127.0.0.1:33265/assets/layout-gXLTsu8i.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+    "error: TypeError: Importing a module script failed.",
+    "warning: [load-retry] 2 星願物語載入失敗：Importing a module script failed.",
+    "error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "warning: [load-retry] revalidated 696 chunks in 555 ms",
+    "warning: Service Worker registration blocked by Playwright",
+    "error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "warning: [import-retry] 1 Importing a module script failed.",
+    "warning: [import-retry] refreshed 322 chunks in 253 ms",
+    "warning: [import-retry] 2 Importing a module script failed.",
+    "warning: [import-retry] refreshed 322 chunks in 228 ms",
+    "warning: The resource http://127.0.0.1:33265/assets/layout-gXLTsu8i.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+    "error: TypeError: Importing a module script failed.",
+    "warning: Service Worker registration blocked by Playwright",
+    "log: BJS - [07:26:18]: Babylon.js v9.40.0 - WebGL2 - Parallel shader compilation"
+   ],
+   "requestsSeenByPage": [
+    {
+     "t": 1798183559094,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183559124,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183559127,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183559127,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183559769,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183560011,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183560018,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183560018,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183560974,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183560979,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183560982,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183563368,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183563482,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183563661,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183563662,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183563666,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183563766,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183563771,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183564808,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183564830,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183564834,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183564835,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183565348,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183565539,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183565544,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183565545,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183566537,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183566542,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183566542,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183568955,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183569048,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183569224,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183569229,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183569229,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183569339,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183569344,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183572886,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183572904,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183572912,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183572912,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183573410,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183573620,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183573625,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183573625,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183574590,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183574599,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183574600,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183577537,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183577634,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183577855,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183577864,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183577866,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183577969,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183577973,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183578031,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183578059,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183578061,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183578061,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183578552,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    }
+   ],
+   "docLoads": 4,
+   "server": [
+    {
+     "t": 0,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    },
+    {
+     "t": 3713,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": "max-age=0",
+     "inm": null
+    },
+    {
+     "t": 5579,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    },
+    {
+     "t": 9279,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": "max-age=0",
+     "inm": null
+    },
+    {
+     "t": 13639,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    },
+    {
+     "t": 17866,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 200,
+     "sw": null,
+     "cacheCtl": "max-age=0",
+     "inm": null
+    },
+    {
+     "t": 18783,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 200,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    }
+   ],
+   "final": {
+    "create": false,
+    "play": true,
+    "main": true,
+    "boot": "載入中…",
+    "reloadBtn": false,
+    "sw": "none",
+    "retry": "{\"n\":0,\"at\":1798183577447}",
+    "href": "?play=world&quality=high&g=male"
+   },
+   "pass": true
+  },
+  {
+   "id": "gate-webkit-nosw-save-kept",
+   "steps": [
+    {
+     "goto": "?play=world&quality=high&g=male&newgame=1"
+    },
+    {
+     "waited": 1,
+     "outcome": {
+      "create": false,
+      "play": true,
+      "main": true,
+      "boot": "載入中…",
+      "reloadBtn": false,
+      "sw": "none",
+      "retry": null,
+      "href": "?play=world&quality=high&g=male&newgame=1"
+     },
+     "entered": true
+    },
+    {
+     "goto": "?play=world&quality=high"
+    },
+    {
+     "waited": 1,
+     "outcome": {
+      "create": false,
+      "play": true,
+      "main": true,
+      "boot": "載入中…",
+      "reloadBtn": false,
+      "sw": "none",
+      "retry": null,
+      "href": "?play=world&quality=high"
+     },
+     "entered": true
+    },
+    {
+     "save": "before",
+     "value": {
+      "createdAt": 1798183580787,
+      "gender": "male",
+      "map": "village",
+      "x": 0,
+      "z": -12.5
+     }
+    },
+    {
+     "newContext": true,
+     "origins": 1
+    },
+    {
+     "arm": {
+      "match": "StarsproutVegetation",
+      "times": 3
+     }
+    },
+    {
+     "goto": "?play=world&quality=high"
+    },
+    {
+     "waited": 14,
+     "outcome": {
+      "create": false,
+      "play": true,
+      "main": true,
+      "boot": "載入中…",
+      "reloadBtn": false,
+      "sw": "none",
+      "retry": "{\"n\":2,\"at\":1798183592816}",
+      "href": "?play=world&quality=high"
+     },
+     "entered": true
+    },
+    {
+     "save": "after",
+     "value": {
+      "createdAt": 1798183580787,
+      "gender": "male",
+      "map": "village",
+      "x": 0,
+      "z": -12.5
+     }
+    }
+   ],
+   "console": [
+    "warning: Service Worker registration blocked by Playwright",
+    "log: BJS - [07:26:20]: Babylon.js v9.40.0 - WebGL2 - Parallel shader compilation",
+    "warning: Service Worker registration blocked by Playwright",
+    "log: BJS - [07:26:21]: Babylon.js v9.40.0 - WebGL2 - Parallel shader compilation",
+    "warning: Service Worker registration blocked by Playwright",
+    "error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "warning: [import-retry] 1 Importing a module script failed.",
+    "warning: [import-retry] refreshed 322 chunks in 257 ms",
+    "warning: [import-retry] 2 Importing a module script failed.",
+    "warning: [import-retry] refreshed 322 chunks in 230 ms",
+    "warning: The resource http://127.0.0.1:33265/assets/layout-gXLTsu8i.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+    "error: TypeError: Importing a module script failed.",
+    "warning: [load-retry] 1 星願物語載入失敗：Importing a module script failed.",
+    "error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "warning: [load-retry] revalidated 696 chunks in 532 ms",
+    "warning: Service Worker registration blocked by Playwright",
+    "error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "warning: [import-retry] 1 Importing a module script failed.",
+    "warning: [import-retry] refreshed 322 chunks in 238 ms",
+    "warning: [import-retry] 2 Importing a module script failed.",
+    "warning: [import-retry] refreshed 322 chunks in 233 ms",
+    "warning: The resource http://127.0.0.1:33265/assets/layout-gXLTsu8i.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+    "error: TypeError: Importing a module script failed.",
+    "warning: [load-retry] 2 星願物語載入失敗：Importing a module script failed.",
+    "warning: [load-retry] revalidated 696 chunks in 535 ms",
+    "warning: Service Worker registration blocked by Playwright",
+    "log: BJS - [07:26:37]: Babylon.js v9.40.0 - WebGL2 - Parallel shader compilation"
+   ],
+   "requestsSeenByPage": [
+    {
+     "t": 1798183580145,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183580165,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183580170,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183580170,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183580793,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183581487,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183581571,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183581582,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183581582,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183581835,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183583040,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183583055,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183583063,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183583063,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183583732,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183583939,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183583944,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183583945,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183584912,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183584921,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183584922,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183587344,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183587444,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183587620,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183587627,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183587627,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183587733,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183587733,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183588768,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183588785,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183588786,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183588787,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183589299,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183589488,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183589499,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183589499,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183590485,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183590494,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183590498,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183592900,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183592993,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183593205,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183593213,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183593213,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183593315,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183593315,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183596838,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183596859,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183596865,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183596867,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183597373,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    }
+   ],
+   "docLoads": 5,
+   "server": [
+    {
+     "t": 0,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    },
+    {
+     "t": 3709,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": "max-age=0",
+     "inm": null
+    },
+    {
+     "t": 5568,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    },
+    {
+     "t": 9262,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 200,
+     "sw": null,
+     "cacheCtl": "max-age=0",
+     "inm": null
+    },
+    {
+     "t": 13638,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 200,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    }
+   ],
+   "final": {
+    "create": false,
+    "play": true,
+    "main": true,
+    "boot": "載入中…",
+    "reloadBtn": false,
+    "sw": "none",
+    "retry": "{\"n\":2,\"at\":1798183592816}",
+    "href": "?play=world&quality=high"
+   },
+   "pass": true
+  },
+  {
+   "id": "gate-chromium-nosw-503x3",
+   "steps": [
+    {
+     "arm": {
+      "match": "StarsproutVegetation",
+      "times": 3
+     }
+    },
+    {
+     "goto": "?play=world&quality=high&g=male"
+    },
+    {
+     "waited": 6,
+     "outcome": {
+      "create": false,
+      "play": true,
+      "main": true,
+      "boot": "載入中…",
+      "reloadBtn": false,
+      "sw": "none",
+      "retry": "{\"n\":1,\"at\":1798183603058}",
+      "href": "?play=world&quality=high&g=male"
+     },
+     "entered": true
+    }
+   ],
+   "console": [
+    "warning: Service Worker registration blocked by Playwright",
+    "error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "warning: [import-retry] 1 Failed to fetch dynamically imported module: http://127.0.0.1:33265/assets/VillageGame-B5y3hATc.js",
+    "error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "warning: [import-retry] refreshed 1 chunks in 12 ms",
+    "warning: [import-retry] 2 Failed to fetch dynamically imported module: http://127.0.0.1:33265/assets/VillageGame-B5y3hATc.js",
+    "error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "warning: [import-retry] refreshed 1 chunks in 4 ms",
+    "error: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:33265/assets/VillageGame-B5y3hATc.js",
+    "warning: [load-retry] 1 星願物語載入失敗：Failed to fetch dynamically imported module: http://127.0.0.1:33265/assets/VillageGame-B5y3hATc.js",
+    "warning: [load-retry] revalidated 83 chunks in 65 ms",
+    "warning: Service Worker registration blocked by Playwright",
+    "log: BJS - [07:26:44]: Babylon.js v9.40.0 - WebGL2",
+    "warning: [.WebGL-0x108402037200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x108402037200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x108402037200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x108402037200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+   ],
+   "requestsSeenByPage": [
+    {
+     "t": 1798183598889,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183598914,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183598917,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183598917,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183599542,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183599559,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183600555,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183603082,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183604619,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183604660,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183604663,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183604664,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183604759,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    }
+   ],
+   "docLoads": 2,
+   "server": [
+    {
+     "t": 0,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    },
+    {
+     "t": 17,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": "max-age=0",
+     "inm": null
+    },
+    {
+     "t": 1013,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": "max-age=0",
+     "inm": null
+    },
+    {
+     "t": 3544,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 200,
+     "sw": null,
+     "cacheCtl": "max-age=0",
+     "inm": null
+    }
+   ],
+   "final": {
+    "create": false,
+    "play": true,
+    "main": true,
+    "boot": null,
+    "reloadBtn": false,
+    "sw": "none",
+    "retry": "{\"n\":1,\"at\":1798183603058}",
+    "href": "?play=world&quality=high&g=male"
+   },
+   "pass": true
+  },
+  {
+   "id": "gate-chromium-sw-503x5",
+   "steps": [
+    {
+     "arm": {
+      "match": "StarsproutVegetation",
+      "times": 5
+     }
+    },
+    {
+     "goto": "?play=world&quality=high&g=male"
+    },
+    {
+     "waited": 10,
+     "outcome": {
+      "create": false,
+      "play": true,
+      "main": true,
+      "boot": "載入中…",
+      "reloadBtn": false,
+      "sw": "controlled",
+      "retry": "{\"n\":1,\"at\":1798183615944}",
+      "href": "?play=world&quality=high&g=male"
+     },
+     "entered": true
+    }
+   ],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "warning: [import-retry] 1 Failed to fetch dynamically imported module: http://127.0.0.1:33265/assets/VillageGame-B5y3hATc.js",
+    "warning: [import-retry] refreshed 1 chunks in 310 ms",
+    "warning: [import-retry] 2 Failed to fetch dynamically imported module: http://127.0.0.1:33265/assets/VillageGame-B5y3hATc.js",
+    "warning: [import-retry] refreshed 1 chunks in 4 ms",
+    "error: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:33265/assets/VillageGame-B5y3hATc.js",
+    "warning: [load-retry] 1 星願物語載入失敗：Failed to fetch dynamically imported module: http://127.0.0.1:33265/assets/VillageGame-B5y3hATc.js",
+    "warning: [load-retry] revalidated 83 chunks in 77 ms",
+    "warning: A preload for 'http://127.0.0.1:33265/assets/rolldown-runtime-P3Pd_6ND.js' is found, but is not used because it is a cross-world service worker resource mismatch.",
+    "warning: A preload for 'http://127.0.0.1:33265/assets/observable.pure-H-M_hi7F.js' is found, but is not used because it is a cross-world service worker resource mismatch.",
+    "warning: A preload for 'http://127.0.0.1:33265/assets/performanceConfigurator-UtxC_Odd.js' is found, but is not used because it is a cross-world service worker resource mismatch.",
+    "warning: A preload for 'http://127.0.0.1:33265/assets/engineStore-B_7KzytD.js' is found, but is not used because it is a cross-world service worker resource mismatch.",
+    "log: BJS - [07:26:58]: Babylon.js v9.40.0 - WebGL2"
+   ],
+   "requestsSeenByPage": [
+    {
+     "t": 1798183607736,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183607761,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183607764,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183607764,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183608626,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183612440,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183613441,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183615977,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    },
+    {
+     "t": 1798183617540,
+     "url": "/assets/decalFragment-D7T1T87x.js"
+    },
+    {
+     "t": 1798183617563,
+     "url": "/assets/decalFragment-cuTSid_X.js"
+    },
+    {
+     "t": 1798183617566,
+     "url": "/assets/default.fragment-ezu_gKha.js"
+    },
+    {
+     "t": 1798183617566,
+     "url": "/assets/default.fragment-Bp7EvJ97.js"
+    },
+    {
+     "t": 1798183618024,
+     "url": "/assets/StarsproutVegetation-EaWXf7_O.js"
+    }
+   ],
+   "docLoads": 2,
+   "server": [
+    {
+     "t": 0,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": null,
+     "inm": null
+    },
+    {
+     "t": 303,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": "no-cache",
+     "inm": null
+    },
+    {
+     "t": 1304,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": "no-cache",
+     "inm": null
+    },
+    {
+     "t": 3806,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": "no-cache",
+     "inm": null
+    },
+    {
+     "t": 3815,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 503,
+     "sw": null,
+     "cacheCtl": "max-age=0",
+     "inm": null
+    },
+    {
+     "t": 4117,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 200,
+     "sw": null,
+     "cacheCtl": "no-cache",
+     "inm": null
+    },
+    {
+     "t": 4816,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 200,
+     "sw": null,
+     "cacheCtl": "max-age=0",
+     "inm": "\"1798183429684.494-17313\""
+    },
+    {
+     "t": 7351,
+     "path": "/assets/StarsproutVegetation-EaWXf7_O.js",
+     "status": 200,
+     "sw": null,
+     "cacheCtl": "max-age=0",
+     "inm": "\"1798183429684.494-17313\""
+    }
+   ],
+   "final": {
+    "create": false,
+    "play": true,
+    "main": true,
+    "boot": "載入中…",
+    "reloadBtn": false,
+    "sw": "controlled",
+    "retry": "{\"n\":1,\"at\":1798183615944}",
+    "href": "?play=world&quality=high&g=male"
+   },
+   "pass": true
+  }
+ ]
+}
