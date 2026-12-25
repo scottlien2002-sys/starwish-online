@@ -1,32 +1,31 @@
 # 續跑狀態（每輪結束更新；新工作階段先讀這份）
 
-更新：2026-12-25 17:45（台北）｜第 8 輪結束：9.4c 補測做完（三次 CI，第三次 mp-threemap 兩個瀏覽器全部通過）；強化草案與 9.5 規則層（都還沒接進遊戲）；**這一輪沒有部署**
+更新：2026-12-26 【時間】（台北）｜第 9 輪結束：9.5 第 2 段（單機技能扣魔力）做完、五個 integration 工作流程第一次就通過、**預覽已更新到 `03e9028`**；9.5 第 3 段（伺服器）程式寫完但還沒跑 CI
 
 ## 基準
 - 實機驗收基準：`a634e5df`（`/preview-stage88-p2r2/`），不可覆蓋。
 - 多人穩定性候選：`77c008a2`（`/preview-stage88-p3/`）。
-- **Stage 9 預覽**：`/preview-stage9/`＝**`14df252`**（和上一輪相同：9.1＋9.2＋9.3＋9.4b＋坐下休息＋9.4b-2＋9.4c 前端）；`feature/render-stage9`＝`14df252`；gh-pages `c117914`。**這一輪沒有動**。
-- **目前開發線**：分支 `auto/stage9`。`14df252` 之後：文件、設計用的模擬器、`ci-deploy.yml` 的時間上限（200 分鐘，還沒有實際用過）、伺服器的測試掛鉤 `dev_eq`（正式設定無效）、測試、`src/economy/enhance.ts` 與 `src/core/skillRules.ts`（遊戲還沒有引用，不會進打包檔）。**遊戲前端的程式和 `14df252` 相同**，所以沒有重新部署。
-- 備份：`backup/auto-stage9-base-77c008a2`、`backup/gh-pages-stage9-pre-2`～`-pre-8`。下一次部署前建 `backup/gh-pages-stage9-pre-9`（現在的 gh-pages 是 `c117914`；這一輪沒有建，因為沒有部署）。
-- Render：最後已知是 `4895f1ad`（2026-12-05）。這個環境連不到 Render。**建議更新到 `14df252`**（沒有變）。`auto/stage9` 上比較新的伺服器程式只多了測試掛鉤，不需要為它再更新。
+- **Stage 9 預覽**：`/preview-stage9/`＝**`03e9028`**（9.1＋9.2＋9.3＋9.4b＋坐下休息＋9.4b-2＋9.4c 前端＋**9.5 第 2 段 單機技能魔力**）；`feature/render-stage9`＝`03e9028`；gh-pages `0a8a1f8`（2026-12-26 04:27 台北）。和部署前備份（`backup/gh-pages-stage9-pre-9`＝`c117914`）比對：只有 `preview-stage9/` 的 34 個檔案與 `shared-assets/index.json` 不同。
+- **目前開發線**：分支 `auto/stage9`。`03e9028` 之後：`70eeb8b`（9.5 第 3 段：伺服器的技能魔力＋前端「有 `skillMp` 旗標時技能鍵變灰」＋工作流程多兩個測試步驟）與文件。**`70eeb8b` 還沒有跑 integration CI、不在預覽裡**。
+- 備份：`backup/auto-stage9-base-77c008a2`、`backup/gh-pages-stage9-pre-2`～`-pre-9`。下一次部署前建 `backup/gh-pages-stage9-pre-10`（現在的 gh-pages 是 `0a8a1f8`）。
+- Render：最後已知是 `4895f1ad`（2026-12-05）。這個環境連不到 Render。**建議更新到 `feature/render-stage9` 的 `03e9028`**（伺服器規則和 `14df252` 相同，只多了正式設定無效的測試掛鉤；`14df252` 也可以）。多人的技能魔力（第 3 段）通過 CI 之後會再建議一次。
 
-## CI 狀態（第 8 輪）
-- `integration/stage9-eqtest`（`d28f037`）：3 通過、three-map playthrough 不合格（webkit 43/44）、Multiplayer 的 `server` 工作卡在安裝瀏覽器被時間上限取消。
-- `integration/stage9-eqtest2`（`e5e0c5c`）：4 通過、three-map playthrough 不合格（webkit 41/43、chromium 41/42；都是新步驟 5b 的測試流程）。
-- `integration/stage9-eqtest3`（`3c92eb8`）：**五個工作流程全部通過**（51751820411、51751820404、51751820438、51751820490、51751820573）；mp-threemap webkit 47/47、chromium 40/40。
-- 三次的第一次結果、根因、修正都在 QA_REPORT 第 8 輪。
+## CI 狀態（第 9 輪）
+- `integration/stage9-mp1`（`03e9028`）：**五個工作流程第一次就全部通過**（51830251052、51830250975、51830251015、51830251029、51830250998）；裝備 E2E chromium 37/37、webkit 34/34；mp-threemap webkit 47/47、chromium 42/42。細節在 QA_REPORT 第 9 輪。
+- CI & Deploy（`feature/render-stage9`＝`03e9028`）：run 51839085573。【部署結果】
 
 ## 本輪做了什麼
-- 9.4c 補測：伺服器 E2E 掛鉤 `dev_eq`（`gold`／`drop`／`fill`／`force`）＋`multiplayer/tests/equip-hooks.test.ts`；三地圖多人 E2E 的 4c（遠距離模型坐姿）、5b（地上的裝備、背包滿）、合作目標必掉、6c（鑑定、出售）；6b 的起點改成相對值；第 6 步「已倒地還在垃圾場」的處理。
-- 強化 +1～+10：設計草案（GDD §強化）＋規則層＋模擬器＋單元測試。**沒有接進遊戲，等使用者確認「平衡型」的解讀**。
-- 9.5 第 1 段：`src/core/skillRules.ts`（消耗表、回復）＋單元測試。
+- 9.5 第 2 段（單機）：技能扣魔力、每秒回 2、坐下 +3%、MP 條、技能鍵變灰、「魔力不足」提示、存檔 `character.mp`、升級與倒地復活回滿。單元測試 8 項、裝備 E2E 8 項。
+- 9.5 第 3 段（伺服器；`70eeb8b`）：消耗改用同一份表、回復移到 `Room.step`（村莊也回）、坐下加成、功能旗標 `skillMp`、前端變灰與 `no_mp` 提示；`multiplayer/tests/skill-mp.test.ts` 3 項。本機伺服器測試 17 個檔案通過（清單在 QA_REPORT）。
+- 文件：GDD §技能與魔力、計畫（第 4 段魔力藥水的設計）。
 
 ## 下一步
-1. 沒有待看的 CI 或部署（`integration/stage9-eqtest3` 五個都通過；這一輪沒有部署）。
-2. TASK_QUEUE 由上往下：**9.5 第 2 段**（單機：技能扣魔力、每秒回復、坐下回魔、HUD 的 MP 條、魔力不足時技能鍵變灰與提示、魔力存進角色存檔；規則用 `src/core/skillRules.ts`）。這一段會改遊戲畫面 → 做完跑五個 integration 工作流程 → 部署 `/preview-stage9/`（先建 `backup/gh-pages-stage9-pre-9`）。風險：世界 E2E、裝備 E2E、三地圖 E2E 裡施放技能的步驟要確認魔力夠（Lv.1 只有 40）。
-3. 強化：使用者確認之後才接進遊戲。沒有回覆就繼續做 9.5、9.3x（多人藥水的瀏覽器 E2E）、9.2x-3（冷卻還原 Chromium）。
-4. 追蹤：第 6 步的修正實際用到 1 次並合格（再觀察）；合作戰鬥這一輪六組只有 3 組打倒目標；Multiplayer `server` 工作的時間上限；pages-c-migration「洛恩巡邏差 0.52 m」。
-5. 等使用者：**Render 更新到 `14df252`**、iPhone 實機、**強化的設計確認**、命中詞條三個數值效果相同要不要調整、已鑑定裝備能不能交易、GDD「已定案」區塊的生命詞條文字要不要同步。
+1. 【部署待看】
+2. **9.5 第 3 段的 CI**：把 `auto/stage9` 推到 `integration/stage9-mp2`（五個工作流程）。要特別看：`run-mp-e2e.mjs` 第 822 行附近連續放技能的迴圈、`load-stage85.ts` 的機器人（一直放技能，Lv.1 魔力 40）、P3 compat 與 pages-c-migration 的舊前端 × 新伺服器組合、三地圖多人 E2E 的蓄力爆發（6）。不合格時先分清楚是「測試假設技能一定放得出來」還是伺服器的錯；不可以為了過關把消耗改回 0 或放寬判定——測試需要連續施放時，用 `dev_level` 或在測試裡等回復。通過後部署預覽（先建 `backup/gh-pages-stage9-pre-10`）。
+3. 第 4 段魔力藥水（設計在 `PLAN_9_5_SKILLS_MP.md`）；之後 9.3x（多人藥水的瀏覽器 E2E）、9.2x-3、9.6 任務。
+4. 強化：使用者確認之後才接進遊戲。
+5. 追蹤：三地圖多人 E2E 的合作戰鬥（這一輪 webkit 驗證到、chromium 有人被打倒）；第 6 步修正；Multiplayer `server` 工作的時間上限；pages-c-migration「洛恩巡邏差 0.52 m」。
+6. 等使用者：**Render 更新**、iPhone 實機（含這一輪的技能魔力）、**強化的設計確認**、技能魔力的數值、命中詞條、已鑑定裝備的交易、GDD「已定案」區塊的生命詞條文字。
 
 ## 環境注意
 - **2026-12-24 發現：本機可以跑多人伺服器測試**。`/opt/npm-tools/node_modules/ws` 已經裝在機器上（不是新安裝）：`mkdir -p multiplayer/node_modules && ln -sfn /opt/npm-tools/node_modules/ws multiplayer/node_modules/ws`（`node_modules` 不進版控），然後 `cd multiplayer && node --test --test-concurrency=1 tests/equip.test.ts`。需要 `postgres` 套件的（`pg.test.ts`、`replaced-session.test.ts`）本機仍然不能跑。每個檔案 10～100 秒，一次跑太多會超過指令時間上限 → 分批。
@@ -60,3 +59,9 @@
 - 2026-12-25：伺服器 E2E 掛鉤（只有 `MP_E2E_HOOKS=1` 且測試資料區）：`dev_down`、`dev_level { lv }`、`dev_eq { op: gold|drop|fill|force, … }`。頁面裡用 `window.__mpWorld.client.request("dev_eq", {...})`（回傳 Promise）。
 - 2026-12-25：這一輪三組 integration CI 有部分重疊（等關鍵工作 mp-threemap 與 pages-c-migration 跑完才推下一組）；沒有出現上一輪那種舊測試取樣不合格。mp-threemap 在重疊時要 25～35 分鐘（平常 7～16 分鐘）。
 - 2026-12-25：`tsc --noEmit` 本機的基準是 447 個缺套件的錯誤（上一輪記 446）。比對方式：修改前後各跑一次、去掉行號後 `diff`。
+- 2026-12-26（第 9 輪）：`tsc --noEmit` 本機的行數是 450（去掉行號、排序後；和之前記的 447 是算法不同）。一樣用修改前後 `diff` 比對。
+- 2026-12-26：單機的魔力在 `WorldSession`（`mana`、`tickMana`、`payMana`、`setMana`、`manaStats`）；測試掛鉤 `__starwishPlay.world.mana()`（含 `skillBar`、`barText`、`gameTime`）、`world.setMp(n)`；村莊 `__starwishWorld.info().mana`。村莊的測試資訊裡 `mp` 這個名稱是多人連線，不要重複用。
+- 2026-12-26：女性模型（WebKit 那一組）沒有技能動作 → 技能相關的 E2E 只有 Chromium 男性驗證得到。
+- 2026-12-26：伺服器測試的機器人預設拿劍；放杖的技能會回 `wrong_weapon`。
+- 2026-12-26：這一輪 integration 約 73 分鐘；CI & Deploy 推上去 37 分鐘後預覽就更新了（上一次 63 分鐘）。
+- 2026-12-26：`git fetch --depth 1 origin gh-pages` 會顯示 forced update——那是本機的淺層追蹤參照被換掉，不是遠端被強制推送。

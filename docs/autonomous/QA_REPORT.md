@@ -1,5 +1,32 @@
 # QA 報告（每輪附加在最上面）
 
+## 2026-12-26 02:21～（台北）｜第 9 輪：9.5 第 2 段（單機技能扣魔力）；一次 CI 全部通過；第 3 段（伺服器）只有本機測試
+
+### A. 開始時
+- 上一輪沒有待看的 CI 或部署（`integration/stage9-eqtest3` 五個通過；沒有部署）。`gh` 列出的最近執行和 RESUME_STATE 一致，沒有需要修的失敗。
+
+### B. 本機
+- 新增單元測試 8 項（`tests/unit/stage95-skill-rules.test.ts`，共 12 項）：存檔上的魔力（扣、回復、上限、0 會留著、舊存檔＝滿的）、坐下加成的節奏（2 秒後）、`FieldSkills` 的順序（目標 → 魔力；不夠時不扣、不播放、不進冷卻；沒有提供魔力的宿主照常施放）。第一次執行 2 項不通過——是我寫的測試用了假的動作檔資料（`SkillTimeline` 讀不到時間標記），改成讀真正的 `novice_combat_male.json` 後通過；程式沒有改。
+- 整包單元測試分兩批：404＋340 通過（不含本機一定不通過的 `starwish-toon-class`）。
+- `tsc --noEmit`：修改前後逐行比對。第一次比對多 1 個錯誤（我在村莊的測試資訊裡加了重複的欄位名稱 `mp`，那個名稱已經給多人連線用）→ 改名後和修改前相同。
+- `WorldSession` 用機器上的 esbuild 打包後在 Node 裡跑過一次（假的 localStorage）：扣魔力、不夠不扣、坐下加成的統計、升級回滿、存檔再讀回來＝3。不是遊戲畫面。
+- 伺服器測試（第 3 段；機器上已有的 `ws`）：`targeting` 9＋`rest` 2、`combat` 19、`combat-sync` 2、`cooldown-down` 3、`cooldown-sync` 3、`displacement` 5、`displacement-n75` 3、`height-combat` 4、`crossmap` 6、`equip` 5、`shop` 3、`unit` 18、`reach` 6、`integration` 12、`authority` 4、`junkyard` 11、新的 `skill-mp` 3，都通過。`skill-mp` 第一次 1 項不通過：我讓拿劍的機器人放魔法彈（伺服器回 `wrong_weapon`）→ 測試改用劍的技能；伺服器程式沒有改。需要 `postgres` 套件的（`pg`、`replaced-session`）與 `reconnect-visibility`、`load-stage85` 本機沒有跑。
+- 裝備 E2E 的新步驟本機不能跑（沒有建置環境），只做了語法檢查 → 靠 CI。
+
+### C. CI `integration/stage9-mp1`（`03e9028`；第 2 段。第 3 段的 `70eeb8b` 不在這一次裡）——第一次結果，沒有重跑
+- **五個工作流程全部通過**：Chunk retry gate（51830251052）、P3 compat＋login（51830250975；compat 30 分、login 4 分）、three-map playthrough（51830251015）、Multiplayer Stage 8（51830251029；`server` 49 分、`game` 64 分、`pages-c-migration` 36 分、兩個 stability）、Stage 7.5 CombatFx（51830250998；test 49 分、village 36 分、maps 73 分）。從推上去到最後一個跑完約 73 分鐘。
+- 裝備 E2E（playthrough 工作裡；CI 軟體繪製，不是 iPhone）：**Chromium 37/37、WebKit 34/34**（原本各 29）。新的 9.5 檢查：
+  - Chromium（男性，有技能）8 項：三連斬扣 6、只扣一次、魔力 20 → 14；魔力 1 時回 `no_mp`、不扣、不進冷卻、提示「魔力不足」；六個技能鍵變灰，補到 3 時只有魔法彈恢復；自然回復每秒 2（遊戲時間）；MP 條文字；坐下加成；回村保留；村莊回復。
+  - WebKit（女性，沒有技能動作）5 項：自然回復、MP 條、坐下加成、回村保留、村莊回復。**施放、魔力不足、技能鍵變灰 3 項在 WebKit 沒有驗證**（結果檔記 `mpCastSkipped`）。
+- 單機三地圖：chromium 30/30、webkit 30/30（原有的「未驗證」兩項不變：男性髮色、重新整理後的冷卻還原）。既有 E2E 裡施放技能的步驟（世界 E2E 連放六個、三地圖放蓄力爆發）沒有因為魔力而不合格。
+- 三地圖多人：webkit 47/47（略過 1）、chromium 42/42（略過 4）。chromium 這一次合作戰鬥有人被打倒（合作經驗、實際打怪掉裝備、斷線重連的冷卻還原記為沒有驗證）；webkit 驗證到合作經驗。這一輪沒有改多人的程式。
+
+### D. 沒有驗證的項目
+- **iPhone 實機**：這一輪全部是 CI（Chromium 與 WebKit 的 iPhone 尺寸模擬）。技能鍵變灰的樣子、「魔力不足」提示、MP 條的可讀性要實機確認。
+- WebKit 沒有驗證技能扣魔力（女性模型沒有技能）；男性 n75 在 WebKit 的施放由世界 E2E 的技能步驟涵蓋（那些步驟不檢查魔力）。
+- 9.5 第 3 段（伺服器）：只有本機的伺服器測試；五個 integration 工作流程、瀏覽器、PostgreSQL 版都還沒跑。多人 E2E 連續放技能的步驟、壓力測試機器人、舊前端 × 新伺服器的組合在魔力用完之後會不會不合格，要等下一輪的 CI。
+- 魔力在「倒地 → 回村」之後回滿：只用打包後的 `WorldSession` 在 Node 裡跑過（一般傳送保留 7、倒地回村後是滿的）；瀏覽器 E2E 沒有專門的檢查。
+
 ## 2026-12-25 14:20～（台北）｜第 8 輪：9.4c 補測（多人裝備在瀏覽器裡的檢查）；三次 CI 的第一次結果與修正；強化草案、9.5 規則層
 
 ### A. 開始時
