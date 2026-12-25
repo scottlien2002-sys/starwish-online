@@ -9,13 +9,13 @@
   - 程式：`src/core/skillRules.ts`（存檔上的魔力：`manaNow`／`manaTick`／`manaPay`…）、`WorldSession`（`mana`、`tickMana`、`payMana`）、`FieldSkills`（宿主選填的 `canPay`／`pay`）、`RestState.recovering`、`StarsproutGame`、`VillageGame`。
   - 不受影響：舊的預覽頁（沒有存檔的 `?play`、怪物實驗頁等）技能不花魔力；多人模式的魔力仍然由伺服器決定（線上的伺服器六個技能消耗是 0）。怪物數值、技能倍率與冷卻、畫質與美術沒有改。
   - 測試：單元 8 項（`tests/unit/stage95-skill-rules.test.ts` 共 12 項）；裝備 E2E 加 8 項（Chromium 男性 8 項、WebKit 女性 5 項——女性模型沒有技能動作，施放相關的 3 項只在 Chromium）。
-- **9.5 第 3 段：多人伺服器的技能魔力（`70eeb8b`；程式寫完、本機伺服器測試通過；integration CI 還沒跑、沒有部署、不在預覽裡）**
+- **9.5 第 3 段：多人伺服器的技能魔力（`70eeb8b`；`integration/stage9-mp2` 五個工作流程通過；沒有部署、不在預覽裡）**
   - 伺服器六個展示技能的消耗改用同一份表（原本是 0）；魔力回復從戰鬥系統移到房間（原本星芽村不會回復魔力）；坐下加成；功能旗標 `skillMp`。
   - 前端：伺服器有 `skillMp` 時技能鍵依伺服器的魔力變灰；`no_mp` 顯示「魔力不足」。
   - 測試：`multiplayer/tests/skill-mp.test.ts`（3 項；已加進 Multiplayer 工作流程）；`stage95-skill-rules.test.ts` 加進 playthrough 工作流程的單元測試步驟。
 - 文件：GDD §技能與魔力；`PLAN_9_5_SKILLS_MP.md`（第 2、3 段的狀態、第 4 段魔力藥水的設計）。
 - 沒有改的：`docs/CORE_RULES.md`、GDD「已定案」區塊、畫質與美術、已驗收的預覽、Render。
-- CI：`integration/stage9-mp1`（`03e9028`）五個工作流程第一次就全部通過（QA_REPORT 第 9 輪）。
+- CI：`integration/stage9-mp1`（`03e9028`）與 `integration/stage9-mp2`（`0079fff`，含第 3 段）各五個工作流程，都是第一次就全部通過。部署 `03e9028` 的工作結果是不合格：公開網址閘門 4/5，一小時後第二次檢查也是 4/5，兩次原因不同、都在主機端（GitHub Pages 的一次 503；Render 冷啟動 90 秒），功能檢查都通過（QA_REPORT 第 9 輪 D 段）。預覽本身已更新。
 
 ## 第 8 輪（2026-12-25 下午；**遊戲畫面與規則沒有變，預覽沒有更新**——`/preview-stage9/` 仍然是 `14df252`）
 - **9.4c 補測（多人裝備在瀏覽器裡的檢查；`d28f037`、`e5e0c5c`）**

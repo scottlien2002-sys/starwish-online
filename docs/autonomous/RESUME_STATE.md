@@ -1,18 +1,20 @@
 # 續跑狀態（每輪結束更新；新工作階段先讀這份）
 
-更新：2026-12-26 【時間】（台北）｜第 9 輪結束：9.5 第 2 段（單機技能扣魔力）做完、五個 integration 工作流程第一次就通過、**預覽已更新到 `03e9028`**；9.5 第 3 段（伺服器）程式寫完但還沒跑 CI
+更新：2026-12-26 06:20（台北）｜第 9 輪結束：9.5 第 2 段（單機技能扣魔力）做完、**預覽已更新到 `03e9028`**；9.5 第 3 段（伺服器）也通過 integration CI、**還沒部署**；部署工作的公開網址閘門 4/5（主機端的原因，功能都通過）
 
 ## 基準
 - 實機驗收基準：`a634e5df`（`/preview-stage88-p2r2/`），不可覆蓋。
 - 多人穩定性候選：`77c008a2`（`/preview-stage88-p3/`）。
 - **Stage 9 預覽**：`/preview-stage9/`＝**`03e9028`**（9.1＋9.2＋9.3＋9.4b＋坐下休息＋9.4b-2＋9.4c 前端＋**9.5 第 2 段 單機技能魔力**）；`feature/render-stage9`＝`03e9028`；gh-pages `0a8a1f8`（2026-12-26 04:27 台北）。和部署前備份（`backup/gh-pages-stage9-pre-9`＝`c117914`）比對：只有 `preview-stage9/` 的 34 個檔案與 `shared-assets/index.json` 不同。
-- **目前開發線**：分支 `auto/stage9`。`03e9028` 之後：`70eeb8b`（9.5 第 3 段：伺服器的技能魔力＋前端「有 `skillMp` 旗標時技能鍵變灰」＋工作流程多兩個測試步驟）與文件。**`70eeb8b` 還沒有跑 integration CI、不在預覽裡**。
+- **目前開發線**：分支 `auto/stage9`。`03e9028` 之後：`70eeb8b`（9.5 第 3 段：伺服器的技能魔力＋前端「有 `skillMp` 旗標時技能鍵變灰」＋工作流程多兩個測試步驟）與文件。**`70eeb8b` 已通過 integration CI（`integration/stage9-mp2`＝`0079fff`），不在預覽裡**。
 - 備份：`backup/auto-stage9-base-77c008a2`、`backup/gh-pages-stage9-pre-2`～`-pre-9`。下一次部署前建 `backup/gh-pages-stage9-pre-10`（現在的 gh-pages 是 `0a8a1f8`）。
 - Render：最後已知是 `4895f1ad`（2026-12-05）。這個環境連不到 Render。**建議更新到 `feature/render-stage9` 的 `03e9028`**（伺服器規則和 `14df252` 相同，只多了正式設定無效的測試掛鉤；`14df252` 也可以）。多人的技能魔力（第 3 段）通過 CI 之後會再建議一次。
 
 ## CI 狀態（第 9 輪）
 - `integration/stage9-mp1`（`03e9028`）：**五個工作流程第一次就全部通過**（51830251052、51830250975、51830251015、51830251029、51830250998）；裝備 E2E chromium 37/37、webkit 34/34；mp-threemap webkit 47/47、chromium 42/42。細節在 QA_REPORT 第 9 輪。
-- CI & Deploy（`feature/render-stage9`＝`03e9028`）：run 51839085573。【部署結果】
+- `integration/stage9-mp2`（`0079fff`＝第 3 段＋文件）：**五個工作流程第一次就全部通過**（51845345971、51845345912、51845345953、51845345908、51845346011）。
+- CI & Deploy（`feature/render-stage9`＝`03e9028`）：run 51839085573，**工作結果不合格**——預覽有更新、HUD／E2E／地圖 E2E 通過，**公開網址閘門 4/5**（`mp-high-iphone-land`：GitHub Pages 對一個沒有變的分塊回了一次 503，發佈完 46 秒；遊戲自動重新載入後進入）。
+- 第二次公開網址檢查：`verify/public-entry-stage9-r9`（run 51851061133）也是 4/5，同一組、原因不同（Render 冷啟動 90.6 秒 → 前端放棄 `/auth/config` 那一次請求被算成失敗的請求）。兩次的功能檢查五組都通過。沒有再重跑、沒有改判定。
 
 ## 本輪做了什麼
 - 9.5 第 2 段（單機）：技能扣魔力、每秒回 2、坐下 +3%、MP 條、技能鍵變灰、「魔力不足」提示、存檔 `character.mp`、升級與倒地復活回滿。單元測試 8 項、裝備 E2E 8 項。
@@ -20,8 +22,8 @@
 - 文件：GDD §技能與魔力、計畫（第 4 段魔力藥水的設計）。
 
 ## 下一步
-1. 【部署待看】
-2. **9.5 第 3 段的 CI**：把 `auto/stage9` 推到 `integration/stage9-mp2`（五個工作流程）。要特別看：`run-mp-e2e.mjs` 第 822 行附近連續放技能的迴圈、`load-stage85.ts` 的機器人（一直放技能，Lv.1 魔力 40）、P3 compat 與 pages-c-migration 的舊前端 × 新伺服器組合、三地圖多人 E2E 的蓄力爆發（6）。不合格時先分清楚是「測試假設技能一定放得出來」還是伺服器的錯；不可以為了過關把消耗改回 0 或放寬判定——測試需要連續施放時，用 `dev_level` 或在測試裡等回復。通過後部署預覽（先建 `backup/gh-pages-stage9-pre-10`）。
+1. 沒有待看的 CI。**公開網址閘門先處理**（TASK_QUEUE「公開網址閘門」）：`tests/e2e/run-public-entry-diag.mjs` 開始前先喚醒 Render、冷啟動另外列一項；這支程式 P3 compat 也用到 → 改完推 `integration/stage9-*` 跑五個工作流程。
+2. **部署第 3 段**：上一步通過後把那個 commit 推 `feature/render-stage9`（先建 `backup/gh-pages-stage9-pre-10`；現在的 gh-pages 是 `0a8a1f8`）。順便加多人模式「技能鍵依伺服器的魔力變灰、`no_mp` 提示」的瀏覽器 E2E（三地圖多人 E2E 裡用 `dev_level` 之外，直接等伺服器的魔力變化）。部署後 Render 的建議版本改成那個 commit（一次帶上多人的技能魔力）。
 3. 第 4 段魔力藥水（設計在 `PLAN_9_5_SKILLS_MP.md`）；之後 9.3x（多人藥水的瀏覽器 E2E）、9.2x-3、9.6 任務。
 4. 強化：使用者確認之後才接進遊戲。
 5. 追蹤：三地圖多人 E2E 的合作戰鬥（這一輪 webkit 驗證到、chromium 有人被打倒）；第 6 步修正；Multiplayer `server` 工作的時間上限；pages-c-migration「洛恩巡邏差 0.52 m」。
@@ -65,3 +67,6 @@
 - 2026-12-26：伺服器測試的機器人預設拿劍；放杖的技能會回 `wrong_weapon`。
 - 2026-12-26：這一輪 integration 約 73 分鐘；CI & Deploy 推上去 37 分鐘後預覽就更新了（上一次 63 分鐘）。
 - 2026-12-26：`git fetch --depth 1 origin gh-pages` 會顯示 forced update——那是本機的淺層追蹤參照被換掉，不是遠端被強制推送。
+- 2026-12-26：公開網址檢查可以單獨跑：開一個 `verify/public-entry-*` 分支，根目錄放 `public-entry-cases.json`（五組的內容在 `ci-deploy.yml` 的閘門步驟裡），推上去就會跑 Public entry verify（約 12 分鐘）。Render 的免費主機閒置後會休眠，第一個多人組會遇到冷啟動（這一輪 55 秒與 90.6 秒）。
+- 2026-12-26：部署工作的閘門不合格時整個工作會是 failure，但預覽在那之前就已經更新；要看 `summary.json` 的四個欄位與記錄裡的 `PASS／FAIL n/5 組`。
+- 2026-12-26：integration 和部署工作／公開網址檢查重疊時，Multiplayer 的 `game` 工作 85 分鐘（平常 64 分鐘），沒有不合格。
