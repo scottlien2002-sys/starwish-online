@@ -1,33 +1,33 @@
 # 續跑狀態（每輪結束更新；新工作階段先讀這份）
 
-更新：2026-12-26 06:20（台北）｜第 9 輪結束：9.5 第 2 段（單機技能扣魔力）做完、**預覽已更新到 `03e9028`**；9.5 第 3 段（伺服器）也通過 integration CI、**還沒部署**；部署工作的公開網址閘門 4/5（主機端的原因，功能都通過）
+更新：2026-12-26 18:10（台北）｜第 10 輪結束：公開網址閘門先喚醒伺服器（做完）；多人技能魔力的瀏覽器 E2E（做完）；**9.5 第 4 段魔力藥水做完**；**預覽已更新到 `cf44af8`，部署工作 success、公開網址閘門 5/5**
 
 ## 基準
 - 實機驗收基準：`a634e5df`（`/preview-stage88-p2r2/`），不可覆蓋。
 - 多人穩定性候選：`77c008a2`（`/preview-stage88-p3/`）。
-- **Stage 9 預覽**：`/preview-stage9/`＝**`03e9028`**（9.1＋9.2＋9.3＋9.4b＋坐下休息＋9.4b-2＋9.4c 前端＋**9.5 第 2 段 單機技能魔力**）；`feature/render-stage9`＝`03e9028`；gh-pages `0a8a1f8`（2026-12-26 04:27 台北）。和部署前備份（`backup/gh-pages-stage9-pre-9`＝`c117914`）比對：只有 `preview-stage9/` 的 34 個檔案與 `shared-assets/index.json` 不同。
-- **目前開發線**：分支 `auto/stage9`。`03e9028` 之後：`70eeb8b`（9.5 第 3 段：伺服器的技能魔力＋前端「有 `skillMp` 旗標時技能鍵變灰」＋工作流程多兩個測試步驟）與文件。**`70eeb8b` 已通過 integration CI（`integration/stage9-mp2`＝`0079fff`），不在預覽裡**。
-- 備份：`backup/auto-stage9-base-77c008a2`、`backup/gh-pages-stage9-pre-2`～`-pre-9`。下一次部署前建 `backup/gh-pages-stage9-pre-10`（現在的 gh-pages 是 `0a8a1f8`）。
-- Render：最後已知是 `4895f1ad`（2026-12-05）。這個環境連不到 Render。**建議更新到 `feature/render-stage9` 的 `03e9028`**（伺服器規則和 `14df252` 相同，只多了正式設定無效的測試掛鉤；`14df252` 也可以）。多人的技能魔力（第 3 段）通過 CI 之後會再建議一次。
+- **Stage 9 預覽**：`/preview-stage9/`＝**`cf44af8`**（9.1＋9.2＋9.3＋9.4b＋坐下休息＋9.4b-2＋9.4c 前端＋9.5 第 2 段＋**第 3 段的前端（多人技能魔力）＋第 4 段魔力藥水**）；`feature/render-stage9`＝`cf44af8`；gh-pages `189fe06`（2026-12-26 16:58 台北）。和部署前備份（`backup/gh-pages-stage9-pre-10`＝`0a8a1f8`）比對：只有 `preview-stage9/` 的 34 個檔案與 `shared-assets/index.json` 不同。
+- **目前開發線**：分支 `auto/stage9`。`cf44af8` 之後：`e53a0f0`（只改測試：多人 E2E 血量比對的取樣）與文件。`e53a0f0` 已通過 integration CI（`integration/stage9-hpsync1`），不在 `feature/render-stage9`（下次部署一起帶上）。
+- 備份：`backup/auto-stage9-base-77c008a2`、`backup/gh-pages-stage9-pre-2`～`-pre-10`。下一次部署前建 `backup/gh-pages-stage9-pre-11`（現在的 gh-pages 是 `189fe06`）。
+- Render：最後已知是 `4895f1ad`（2026-12-05）。這個環境連不到 Render。**建議更新到 `feature/render-stage9` 的 `cf44af8`**（一次帶上 9.1～9.4c、多人技能魔力、魔力藥水）。
 
-## CI 狀態（第 9 輪）
-- `integration/stage9-mp1`（`03e9028`）：**五個工作流程第一次就全部通過**（51830251052、51830250975、51830251015、51830251029、51830250998）；裝備 E2E chromium 37/37、webkit 34/34；mp-threemap webkit 47/47、chromium 42/42。細節在 QA_REPORT 第 9 輪。
-- `integration/stage9-mp2`（`0079fff`＝第 3 段＋文件）：**五個工作流程第一次就全部通過**（51845345971、51845345912、51845345953、51845345908、51845346011）。
-- CI & Deploy（`feature/render-stage9`＝`03e9028`）：run 51839085573，**工作結果不合格**——預覽有更新、HUD／E2E／地圖 E2E 通過，**公開網址閘門 4/5**（`mp-high-iphone-land`：GitHub Pages 對一個沒有變的分塊回了一次 503，發佈完 46 秒；遊戲自動重新載入後進入）。
-- 第二次公開網址檢查：`verify/public-entry-stage9-r9`（run 51851061133）也是 4/5，同一組、原因不同（Render 冷啟動 90.6 秒 → 前端放棄 `/auth/config` 那一次請求被算成失敗的請求）。兩次的功能檢查五組都通過。沒有再重跑、沒有改判定。
+## CI 狀態（第 10 輪；細節在 QA_REPORT）
+- `integration/stage9-gate1`（`f8720cb`）：四個通過；**Multiplayer（51909200404）1 項不合格**——n75 WebKit「兩邊看到兩隻怪物的血量差距在一次傷害內」`[152,122,166,166]`（第一次結果保留，沒有重跑）。判斷是測試取樣（連段打到一半分別讀兩個頁面），沒有直接證據。
+- `integration/stage9-mpotion1`（`cf44af8`）：**五個工作流程第一次就全部通過**（51913435589、51913435758、51913435612、51913435851、51913435591）。裝備 E2E chromium 40/40、webkit 37/37；三地圖多人 chromium 48/48、webkit 50/50。
+- `integration/stage9-hpsync1`（`e53a0f0`）：**五個第一次就全部通過**（51920546744、51920546719、51920546712、51920546725、51920546747）。血量比對的修正沒有實際用到（第一次讀就一致）。
+- CI & Deploy（`feature/render-stage9`＝`cf44af8`）：run 51920527971 **success**；公開網址閘門 `PASS 5/5 組`、`PASS 多人伺服器喚醒 1/1 台`（Render 冷啟動 57.1 秒，由喚醒那一步吸收）；HUD／E2E／地圖 E2E success；整個工作 103 分鐘。
 
 ## 本輪做了什麼
-- 9.5 第 2 段（單機）：技能扣魔力、每秒回 2、坐下 +3%、MP 條、技能鍵變灰、「魔力不足」提示、存檔 `character.mp`、升級與倒地復活回滿。單元測試 8 項、裝備 E2E 8 項。
-- 9.5 第 3 段（伺服器；`70eeb8b`）：消耗改用同一份表、回復移到 `Room.step`（村莊也回）、坐下加成、功能旗標 `skillMp`、前端變灰與 `no_mp` 提示；`multiplayer/tests/skill-mp.test.ts` 3 項。本機伺服器測試 17 個檔案通過（清單在 QA_REPORT）。
-- 文件：GDD §技能與魔力、計畫（第 4 段魔力藥水的設計）。
+- 公開網址閘門：`tests/e2e/server-wake.ts`＋`run-public-entry-diag.mjs` 開頭先喚醒；單元測試 7 項。
+- 多人技能魔力的瀏覽器 E2E（三地圖多人 E2E 第 4b-2 步，3 項）；伺服器 E2E 掛鉤 `dev_mp`。
+- 9.5 第 4 段魔力藥水（單機＋伺服器＋單元 11 項＋伺服器測試 1 項＋裝備 E2E 3 項）；GDD §技能與魔力「魔力藥水」。
+- 測試修正 `e53a0f0`（多人 E2E 血量比對）。
 
 ## 下一步
-1. 沒有待看的 CI。**公開網址閘門先處理**（TASK_QUEUE「公開網址閘門」）：`tests/e2e/run-public-entry-diag.mjs` 開始前先喚醒 Render、冷啟動另外列一項；這支程式 P3 compat 也用到 → 改完推 `integration/stage9-*` 跑五個工作流程。
-2. **部署第 3 段**：上一步通過後把那個 commit 推 `feature/render-stage9`（先建 `backup/gh-pages-stage9-pre-10`；現在的 gh-pages 是 `0a8a1f8`）。順便加多人模式「技能鍵依伺服器的魔力變灰、`no_mp` 提示」的瀏覽器 E2E（三地圖多人 E2E 裡用 `dev_level` 之外，直接等伺服器的魔力變化）。部署後 Render 的建議版本改成那個 commit（一次帶上多人的技能魔力）。
-3. 第 4 段魔力藥水（設計在 `PLAN_9_5_SKILLS_MP.md`）；之後 9.3x（多人藥水的瀏覽器 E2E）、9.2x-3、9.6 任務。
-4. 強化：使用者確認之後才接進遊戲。
-5. 追蹤：三地圖多人 E2E 的合作戰鬥（這一輪 webkit 驗證到、chromium 有人被打倒）；第 6 步修正；Multiplayer `server` 工作的時間上限；pages-c-migration「洛恩巡邏差 0.52 m」。
-6. 等使用者：**Render 更新**、iPhone 實機（含這一輪的技能魔力）、**強化的設計確認**、技能魔力的數值、命中詞條、已鑑定裝備的交易、GDD「已定案」區塊的生命詞條文字。
+1. 沒有待看的 CI、沒有待部署的遊戲程式（`e53a0f0` 只改測試）。
+2. 依 TASK_QUEUE 往下：**9.3x 多人模式藥水的瀏覽器 E2E**（連魔力藥水一起：村莊走到掌櫃 → 買 → 垃圾場使用；順便測多人模式「魔力不足」提示）；9.5 的 E2E 補測（倒地回村後魔力回滿；WebKit 用男性跑一組技能扣魔力）；9.5 第 5 段等級解鎖（可選——會改變現在「六個技能都能用」的體驗，先寫設計、列進「等使用者」再決定要不要做）；之後 9.6 任務系統（先寫 `PLAN_9_6_QUESTS.md`）。
+3. 強化：使用者確認之後才接進遊戲。
+4. 追蹤：多人 E2E 血量比對（`vFirstSame: false` 時看修正）；GitHub Pages 剛發佈完的 503；三地圖多人 E2E 的合作戰鬥（這一輪三次六組，3 組驗證到）；第 6 步修正；Multiplayer `server` 工作的時間上限；pages-c-migration「洛恩巡邏差 0.52 m」。
+5. 等使用者：**Render 更新到 `cf44af8`**、iPhone 實機（技能魔力、魔力藥水）、**強化的設計確認**、技能魔力與魔力藥水的數值、命中詞條、已鑑定裝備的交易、GDD「已定案」區塊的生命詞條文字。
 
 ## 環境注意
 - **2026-12-24 發現：本機可以跑多人伺服器測試**。`/opt/npm-tools/node_modules/ws` 已經裝在機器上（不是新安裝）：`mkdir -p multiplayer/node_modules && ln -sfn /opt/npm-tools/node_modules/ws multiplayer/node_modules/ws`（`node_modules` 不進版控），然後 `cd multiplayer && node --test --test-concurrency=1 tests/equip.test.ts`。需要 `postgres` 套件的（`pg.test.ts`、`replaced-session.test.ts`）本機仍然不能跑。每個檔案 10～100 秒，一次跑太多會超過指令時間上限 → 分批。
@@ -70,3 +70,11 @@
 - 2026-12-26：公開網址檢查可以單獨跑：開一個 `verify/public-entry-*` 分支，根目錄放 `public-entry-cases.json`（五組的內容在 `ci-deploy.yml` 的閘門步驟裡），推上去就會跑 Public entry verify（約 12 分鐘）。Render 的免費主機閒置後會休眠，第一個多人組會遇到冷啟動（這一輪 55 秒與 90.6 秒）。
 - 2026-12-26：部署工作的閘門不合格時整個工作會是 failure，但預覽在那之前就已經更新；要看 `summary.json` 的四個欄位與記錄裡的 `PASS／FAIL n/5 組`。
 - 2026-12-26：integration 和部署工作／公開網址檢查重疊時，Multiplayer 的 `game` 工作 85 分鐘（平常 64 分鐘），沒有不合格。
+- 2026-12-26（第 10 輪）：這個環境的 `date` 是對的（UTC）；一輪從開始到部署工作結束約 3 小時 40 分（三組 integration 各約 66～80 分鐘，部分重疊；部署 103 分鐘）。
+- 2026-12-26：部署工作跑完之前讀不到記錄，但可以用 `gh api repos/…/branches/gh-pages` 看預覽有沒有更新（這一輪推上去 42 分鐘後更新），用 `gh api repos/…/compare/backup/gh-pages-stage9-pre-N...gh-pages` 比對部署前後（不用抓 gh-pages）。閘門那一步約 9 分鐘；之後的舊版 E2E 還要 50 分鐘以上。
+- 2026-12-26：加新的藥水品項時，`tests/unit/stage93-consumables.test.ts` 與 `multiplayer/tests/shop.test.ts` 有寫死品項清單的檢查，要一起改（治療藥水的檢查內容不要動）。多人模式前端的藥水清單來自**前端自己的設定檔**（不是伺服器的目錄）→ 新品項要用功能旗標擋住舊伺服器（`manaPotion` 的做法：`WorldSession.potionCfg`、`MpShopPort.manaPotionSupported`）。
+- 2026-12-26：伺服器 E2E 掛鉤多一個 `dev_mp { mp }`（0～上限）。伺服器每秒回 2 魔力，要讓技能鍵變灰得在頁面裡每 0.4 秒重設一次（CI 的指令往返慢，一次可能 1～2 秒）。
+- 2026-12-26：伺服器的技能檢查順序是 冷卻 → 目標 → 魔力；沒有目標時不會回 `no_mp`，瀏覽器要測「魔力不足」提示得在戰鬥裡。
+- 2026-12-26：多人 E2E（`run-mp-e2e.mjs`）的 n75 WebKit 那一組有時只有 50 項（平常 56）：有些步驟在那一組沒有走到，不是不合格。
+- 2026-12-26：第一組 integration 的關鍵工作（mp-threemap、pages-c-migration、compat）跑完就推第二組，這一輪兩次這樣做都沒有出現舊測試取樣不合格。
+
