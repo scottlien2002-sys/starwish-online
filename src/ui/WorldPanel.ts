@@ -372,7 +372,7 @@ export class WorldPanel {
             b.dataset.a = `equip-off:${s.slot}`;
           }
         }
-        const bagBox = line(`<b>裝備背包</b>　${eq.bagCount}／${eq.cfg.bagSize}${eq.bagCount ? "" : "　<small>還沒有裝備：打倒怪物有機會掉落，鐵匠鋪也有賣</small>"}`);
+        const bagBox = line(`<b>裝備背包</b>　<span class="wp-bag-cap" data-full="${eq.bagCount >= eq.cfg.bagSize ? 1 : 0}"${eq.bagCount >= eq.cfg.bagSize ? ' style="color:#d6453d;font-weight:700"' : ""}>${eq.bagCount}／${eq.cfg.bagSize}${eq.bagCount >= eq.cfg.bagSize ? "（已滿）" : ""}</span>${eq.bagCount ? "" : "　<small>還沒有裝備：打倒怪物有機會掉落，鐵匠鋪也有賣</small>"}`);
         bagBox.className = "wp-card";
         bagBox.dataset.sec = "equip-bag";
         for (const it of eq.bag()) {

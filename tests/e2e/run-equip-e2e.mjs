@@ -320,7 +320,24 @@ for (const name of browsers) {
             await sleep(200);
             bar2 = w.mana().skillBar;
           }
-          mpCast = { r1, before: { mp: 20, spent: a.spent }, after: { mp: b.mp, spent: b.spent }, casts: [st0.stats.casts, st1.stats.casts, st2.stats.casts], r2, toast, mpNoCast: [c.mp, d.mp], spentNoCast: [c.spent, d.spent], cdAfterReject: st2.cooldowns.triple_slash, busyAfterReject: st2.busy, rejected: st2.stats.rejected, bar, dim, bar2 };
+          // UI 研究 H1：冷卻秒數。蓄力爆發（打同一隻鎖定的怪，不會惹到別隻；冷卻 4 秒）：施放後技能鍵中間出現 4～1 的數字，冷卻結束後消失
+          api.setMonsterHp?.(pick.id, mon()?.maxHp ?? 240);
+          api.lockTarget(pick.id);
+          const rW = await ready(() => (w.setMp(20), w.setHp(api.info().maxHp), api.skill("charge_burst")), 60000);
+          const seen = [];
+          const tW = performance.now();
+          let cleared = false;
+          while (performance.now() - tW < 120000) {
+            const x = w.mana().skillBar.find((q) => q.id === "charge_burst");
+            w.setHp(api.info().maxHp);
+            if (x.cdText && seen.at(-1) !== x.cdText) seen.push(x.cdText);
+            if (seen.length && !x.cdText && x.left < 1) { cleared = true; break; }
+            if (!seen.length && x.left <= 0 && performance.now() - tW > 30000) break;
+            await sleep(100);
+          }
+          const others = w.mana().skillBar.filter((q) => q.id !== "charge_burst" && q.cdText).map((q) => q.id);
+          const cdNum = { rW, seen, cleared, others };
+          mpCast = { cdNum, marks: bar.map((x) => x.mpMark), marks2: bar2.map((x) => ({ id: x.id, noMp: x.noMp, mpMark: x.mpMark })), r1, before: { mp: 20, spent: a.spent }, after: { mp: b.mp, spent: b.spent }, casts: [st0.stats.casts, st1.stats.casts, st2.stats.casts], r2, toast, mpNoCast: [c.mp, d.mp], spentNoCast: [c.spent, d.spent], cdAfterReject: st2.cooldowns.triple_slash, busyAfterReject: st2.busy, rejected: st2.stats.rejected, bar, dim, bar2 };
         }
       } catch (err) {
         mpCast = { error: String(err?.stack ?? err) };
@@ -366,6 +383,10 @@ for (const name of browsers) {
       check("9.5 施放技能扣魔力：三連斬扣 6（只扣一次）、施放次數 +1", !mc.error && mc.r1?.ok === true && mc.after.spent - mc.before.spent === 6 && mc.after.mp === 14 && mc.casts[1] - mc.casts[0] === 1, { error: mc.error, r1: mc.r1, before: mc.before, after: mc.after, casts: mc.casts });
       check("9.5 魔力不足：技能不施放（no_mp）、不扣魔力、不進入冷卻、提示「魔力不足」", !mc.error && mc.r2?.ok === false && mc.r2.reason === "no_mp" && mc.casts[2] === mc.casts[1] && mc.spentNoCast[1] === mc.spentNoCast[0] && mc.cdAfterReject === 0 && mc.busyAfterReject === false && /魔力不足/.test(mc.toast ?? ""), { error: mc.error, r2: mc.r2, casts: mc.casts, spent: mc.spentNoCast, mp: mc.mpNoCast, cd: mc.cdAfterReject, toast: mc.toast, rejected: mc.rejected });
       check("9.5 技能鍵：魔力 1 時六個都變灰；補到 3 時只有魔法彈（消耗 2）恢復", !mc.error && mc.bar?.length === 6 && mc.bar.every((x) => x.noMp) && mc.dim.every((x) => x.nomp === "1" && x.filter.includes("grayscale")) && mc.bar2.every((x) => x.noMp === x.cost > 3) && mc.bar2.filter((x) => !x.noMp).map((x) => x.id).join() === "staff_cast", { error: mc.error, bar: mc.bar, dim: mc.dim, bar2: mc.bar2 });
+    }
+    if (!mc.skipped) {
+      check("UI：魔力不足的技能鍵有藍色水滴記號（六個都有）；補到 3 之後只有還不夠的才有", !mc.error && mc.marks?.length === 6 && mc.marks.every((x) => x === true) && mc.marks2?.every((x) => x.mpMark === x.noMp) && mc.marks2.some((x) => !x.mpMark), { error: mc.error, marks: mc.marks, marks2: mc.marks2 });
+      check("UI：技能冷卻顯示剩餘秒數（蓄力爆發 4 秒：出現 4～1 的數字而且只會變小，結束後消失；其他技能鍵沒有數字）", !mc.error && mc.cdNum?.rW?.ok === true && mc.cdNum.seen.length >= 1 && mc.cdNum.seen.every((x, k, a) => ["4", "3", "2", "1"].includes(x) && (k === 0 || Number(x) < Number(a[k - 1]))) && mc.cdNum.cleared === true && mc.cdNum.others.length === 0, { error: mc.error, cdNum: mc.cdNum });
     }
     const regen = await V(async () => {
       const w = window.__starwishPlay.world;

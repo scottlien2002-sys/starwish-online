@@ -1652,7 +1652,7 @@ class StarsproutGame {
   private skills: FieldSkills | null = null;
   /** 預熱花費（毫秒；&prewarm=0 時為 null） */
   prewarmMs: number | null = null;
-  private skillBtns: { id: string; el: HTMLButtonElement; cd: HTMLElement; last: string }[] = [];
+  private skillBtns: { id: string; el: HTMLButtonElement; cd: HTMLElement; cdNum: HTMLElement; mpMark: HTMLElement; last: string }[] = [];
   private skillBarT = 0;
   readonly skillLog: { skill: string; ok: boolean; reason?: string; t: number }[] = [];
 
@@ -2130,6 +2130,16 @@ class StarsproutGame {
       const cd = document.createElement("div");
       cd.style.cssText = "position:absolute;inset:0;background:rgba(10,14,40,.62);z-index:1;transform-origin:bottom;transform:scaleY(0)";
       el.appendChild(cd);
+      // UI 研究 H1（2026-12-26）：冷卻剩 1 秒以上時在中間顯示剩餘秒數（同類型遊戲的共同做法）；位置、大小不變
+      const cdNum = document.createElement("b");
+      cdNum.className = "sk-cd-num";
+      cdNum.style.cssText = "position:absolute;inset:0;z-index:3;display:none;align-items:center;justify-content:center;font:800 19px -apple-system,'PingFang TC',sans-serif;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000;pointer-events:none";
+      el.appendChild(cdNum);
+      // UI 研究 H6：魔力不足的記號（藍色水滴）——不只靠灰階，和「冷卻中」分得開
+      const mpMark = document.createElement("i");
+      mpMark.className = "sk-nomp-mark";
+      mpMark.style.cssText = "position:absolute;left:-3px;top:-3px;z-index:4;display:none;width:13px;height:13px;border-radius:0 50% 50% 50%;transform:rotate(45deg);background:#4aa8ff;border:1.5px solid #fff;box-shadow:0 1px 2px #0008;pointer-events:none";
+      el.appendChild(mpMark);
       const press = (e: Event): void => {
         e.preventDefault();
         e.stopPropagation();
@@ -2137,7 +2147,7 @@ class StarsproutGame {
       };
       el.addEventListener("pointerdown", press);
       bar.appendChild(el);
-      this.skillBtns.push({ id: d.id, el, cd, last: "" });
+      this.skillBtns.push({ id: d.id, el, cd, cdNum, mpMark, last: "" });
     });
     this.hudRoot.appendChild(bar);
     window.addEventListener("keydown", (e) => {
@@ -2147,11 +2157,11 @@ class StarsproutGame {
   }
 
   /** 技能列狀態（測試用）：每格的冷卻遮罩比例與剩餘秒數 */
-  skillBarState(): { id: string; noMp: boolean; mask: number; left: number; total: number }[] {
+  skillBarState(): { id: string; noMp: boolean; mask: number; left: number; total: number; cdText: string; mpMark: boolean }[] {
     return this.skillBtns.map((b) => {
       const m = /scaleY\(([\d.]+)\)/.exec(b.cd.style.transform);
       const sc = this.mpField ? this.mpField.cooldown(b.id) : null;
-      return { id: b.id, noMp: b.el.dataset.nomp === "1", mask: m ? Number(m[1]) : 0, left: Math.round((this.mpField ? sc?.left ?? 0 : this.skills?.cooldownLeft(b.id) ?? 0) * 100) / 100, total: this.mpField ? sc?.total ?? 0 : FieldSkills.list().find((d) => d.id === b.id)?.cooldown ?? 0 };
+      return { id: b.id, noMp: b.el.dataset.nomp === "1", mask: m ? Number(m[1]) : 0, left: Math.round((this.mpField ? sc?.left ?? 0 : this.skills?.cooldownLeft(b.id) ?? 0) * 100) / 100, total: this.mpField ? sc?.total ?? 0 : FieldSkills.list().find((d) => d.id === b.id)?.cooldown ?? 0, cdText: b.cdNum.style.display === "none" ? "" : (b.cdNum.textContent ?? ""), mpMark: b.mpMark.style.display !== "none" };
     });
   }
 
@@ -2172,6 +2182,11 @@ class StarsproutGame {
       const v = `${busy ? 1 : 0}|${Math.ceil(left * 10)}|${noMp ? 1 : 0}`;
       if (v === b.last) continue;
       b.last = v;
+      // 剩 1 秒以上才顯示秒數（無條件進位）；短冷卻（三連斬 0.2 秒、魔法彈 0.4 秒）不會閃數字
+      const secs = left >= 1 ? String(Math.ceil(left)) : "";
+      b.cdNum.textContent = secs;
+      b.cdNum.style.display = secs ? "flex" : "none";
+      b.mpMark.style.display = noMp ? "block" : "none";
       b.cd.style.transform = `scaleY(${total > 0 ? Math.min(1, left / total) : 0})`;
       b.el.style.opacity = noMp ? "0.45" : busy ? "0.7" : "1";
       b.el.style.filter = noMp ? "grayscale(1)" : "";
@@ -2890,7 +2905,7 @@ class StarsproutGame {
               self.combat.hp = Math.max(0, Math.min(self.combat.tuning.maxHp, hp));
             },
             // Stage 9.5（自動測試）：魔力狀態與設定
-            mana: () => ({ active: self.ws!.manaActive, mp: self.ws!.mana, maxMp: self.ws!.maxMana, saved: self.ws!.save.character.mp, ...self.ws!.manaStats, barText: self.hudRoot.querySelector(".bar-mp .bar-text")?.textContent ?? null, resting: self.rest.recovering, gameTime: self.now, skillBar: self.skillBarState().map((b) => ({ id: b.id, noMp: b.noMp, cost: skillMpCost(b.id) })) }),
+            mana: () => ({ active: self.ws!.manaActive, mp: self.ws!.mana, maxMp: self.ws!.maxMana, saved: self.ws!.save.character.mp, ...self.ws!.manaStats, barText: self.hudRoot.querySelector(".bar-mp .bar-text")?.textContent ?? null, resting: self.rest.recovering, gameTime: self.now, skillBar: self.skillBarState().map((b) => ({ id: b.id, noMp: b.noMp, cost: skillMpCost(b.id), mpMark: b.mpMark, cdText: b.cdText, left: b.left })) }),
             setMp: (mp: number) => self.ws!.setMana(mp),
             // Stage 9.3（自動測試）：藥水狀態與使用（和按藥水鍵走同一條路）
             potions: () => ({ bag: { ...self.potionBag() }, cooldownLeft: self.ws!.mp ? self.ws!.mp.potionCooldownLeft() : self.ws!.potionCooldownLeft(), hp: self.combat.hp, maxHp: self.combat.tuning.maxHp, button: !!self.hudRoot.querySelector(".skill-potion"), buttonCount: self.hudRoot.querySelector(".skill-potion .potion-count")?.textContent ?? null }),
