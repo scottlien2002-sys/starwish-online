@@ -400,6 +400,8 @@ for (const name of browsers) {
     await waitField();
     await page.waitForFunction(() => window.__starwishPlay.info().monsters.length > 0, null, { timeout: 180000 }).catch(() => {});
     const beforeDeath = await fieldInfo();
+    // Stage 9.5 補測（2026-12-27）：倒地之前把魔力設成 3（上限 40 以上）→ 復活後應該回滿（一般傳送是保留，裝備 E2E 有測）
+    const manaBeforeDeath = await V(() => { const w = window.__starwishPlay.world; w.setMp(3); const m = w.mana(); return { active: m.active, mp: m.mp, maxMp: m.maxMp }; }).catch(() => null);
     const navD = page.waitForNavigation({ timeout: 240000 }).catch(() => null);
     const death = await V(
       () =>
@@ -434,6 +436,13 @@ for (const name of browsers) {
     run.results.respawn = { death, f3, pos: vi.pos, deaths: vi.deaths, map: vi.map, level: vi.level, exp: vi.exp, gold: vi.gold, name: vi.name };
     check("垃圾場戰死 → 星芽村星願之泉復活（死亡次數 +1）", f3 && death.seen && vi.map === "village" && vi.deaths === beforeDeath.deaths + 1 && Math.hypot(vi.pos[0], vi.pos[2]) < 20, run.results.respawn);
     check("復活後：名稱、外觀、等級、經驗、金幣、背包保留（Stage 9.2c：這個角色低於 Lv.5，新手保護沒有死亡懲罰）", vi.name === "小星" && vi.appearance?.hairColor === "#e08bb5" && vi.level === beforeDeath.level && vi.exp === beforeDeath.exp && vi.gold === beforeDeath.gold && vi.bag.length === beforeDeath.bag, { vi: { level: vi.level, exp: vi.exp, gold: vi.gold, bag: vi.bag.length }, before: { level: beforeDeath.level, exp: beforeDeath.exp, gold: beforeDeath.gold, bag: beforeDeath.bag } });
+    // Stage 9.5 補測：村莊讀到的魔力＝目前的值 − 這個頁面到現在自然回復的量（回滿的話回復量是 0）
+    {
+      const vm = vi.mana ?? null;
+      const loaded = vm ? vm.mp - vm.regen : null;
+      run.results.respawnMana = { before: manaBeforeDeath, village: vm, loaded };
+      check("9.5 倒地復活後魔力回滿（倒地前是 3；村莊讀到的值＝上限，不是靠自然回復補上來的）", manaBeforeDeath?.active === true && manaBeforeDeath.mp <= 3.5 && manaBeforeDeath.maxMp >= 40 && vm?.active === true && vm.maxMp === manaBeforeDeath.maxMp && loaded !== null && loaded >= vm.maxMp - 0.01 && vm.mp === vm.maxMp, run.results.respawnMana);
+    }
     // Stage 8.8-P3：死亡回村可以獨立量測（效能報告標記「倒地回村」，有載入時間與階段）
     const ph = await V(() => window.__starwishWorld.diag?.()?.phases ?? null).catch(() => null);
     if (ph !== null) {

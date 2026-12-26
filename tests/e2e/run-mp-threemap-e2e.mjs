@@ -12,6 +12,9 @@
 //      → B 的畫面出現 → 走近自動撿起 → 裝備背包塞滿（40 件）撿不起來、留在地上並提示 → 騰出空位後撿得起來；
 //      2 的合作目標用掛鉤設成「這一隻必掉裝備」（實際打倒怪物 → 掉落事件 → 兩人的畫面）；6c 多人的鑑定與出售（鐵匠鋪視窗）。
 //      dev_eq 只在 MP_E2E_HOOKS=1 的測試伺服器有效（multiplayer/tests/equip-hooks.test.ts）。
+//  6d. Stage 9.3x 多人模式的藥水（2026-12-27；在 7 之後執行）：A 在星願商會買小治療藥水、小魔力藥水（伺服器扣金幣）→ 走南門到原野 →
+//      生命不滿時按藥水鍵喝治療藥水、冷卻中不能用、冷卻後魔力不足時喝魔力藥水；多人模式魔力是 0 時放技能 → 提示「魔力不足」。
+//      用到伺服器 E2E 掛鉤 dev_hp、dev_mp、dev_eq（只有測試伺服器有效）。
 //  7. 重複登入：同一個角色在新分頁登入 → 舊分頁被伺服器中斷（WebKit 舊分頁顯示問題仍追蹤中）
 // 傳送都是「走進傳送陣」（伺服器權威移動＋伺服器判定傳送），沒有任何直接換地圖的呼叫。
 // 用法：node tests/e2e/run-mp-threemap-e2e.mjs dist chromium|webkit [往返次數]
@@ -973,6 +976,146 @@ try {
   results.samples.oldTabState = oldState;
   if (oldState === "online") results.knownIssue = "舊分頁 10 秒內仍顯示 online（追蹤中：WebKit 舊分頁顯示）";
   check("重複登入：舊分頁 10 秒內離線（追蹤項目；失敗時不阻擋遊玩，伺服器端已確認舊連線無法操作）", oldState !== "online", { oldState });
+
+  // ---------- 6d. Stage 9.3x：多人模式的藥水（星願商會購買 → 原野使用；伺服器權威）＋多人模式「魔力不足」提示 ----------
+  // A 在星芽村的鐵匠旁（Lv.11）。金幣用伺服器 E2E 掛鉤補到夠買；商會視窗的「購買道具」和玩家按的是同一條路（guild 指令 shopBuy）。
+  // 買完走南門到星芽原野（營地，沒有主動攻擊的怪物）：生命、魔力用伺服器 E2E 掛鉤 dev_hp／dev_mp 設定（只有測試伺服器有效），
+  // 藥水鍵走的是和玩家按鍵相同的函式（usePotionQuick）。這一步自己包一層：出錯只算這一步不合格，不影響前面的結果。
+  // 放在重複登入之後：不改變前面各步驟的時間。
+  try {
+    const GUILD = NPC_SPOTS.find((n) => n.id === "guild");
+    const feat = (await stR(A))?.build?.features ?? [];
+    const inVillage = (await st(A))?.map === "village";
+    if (!inVillage || !feat.includes("shop")) skip(`多人藥水：A 不在村莊或伺服器沒有 shop 功能（地圖 ${(await st(A))?.map}；${feat.join(",")}）→ 沒有驗證`);
+    else {
+      const bagOf = (P) => E(P, () => ({ ...window.__mpWorld.itemCounts() })).catch(() => null);
+      const goldOf = (P) => E(P, () => window.__mpWorld.client.inventory?.gold ?? window.__mpWorld.client.self?.gold ?? null).catch(() => null);
+      const g00 = await goldOf(A);
+      const give = await devEq(A, { op: "gold", n: 100 });
+      await A.page.waitForFunction((g) => window.__mpWorld.client.inventory?.gold === g, g00 + 100, { timeout: 20000 }).catch(() => null);
+      const g0 = await goldOf(A);
+      const bag0 = await bagOf(A);
+      // 離掌櫃太遠（A 在鐵匠旁，兩個 NPC 相距 30 m 以上）→ 伺服器拒絕，不扣金幣
+      const p0 = await st(A);
+      const d0 = Math.hypot(p0.x - GUILD.x, p0.z - GUILD.z);
+      await E(A, () => window.__starwishWorld.guild("open"));
+      const shop0 = await E(A, () => window.__starwishWorld.guild("go:shop"));
+      const offer = (id) => shop0.offers?.find((o) => o.id === id) ?? null;
+      check(
+        "多人藥水：商會的「購買道具」列出伺服器販售的四種藥水（小／中治療 10／25、小／中魔力 10／25 金幣；伺服器有 shop、manaPotion 功能旗標）",
+        give.ok === true && g0 === g00 + 100 && feat.includes("manaPotion") && offer("shop:hp_potion_s")?.price === 10 && offer("shop:hp_potion_m")?.price === 25 && offer("shop:mp_potion_s")?.price === 10 && offer("shop:mp_potion_m")?.price === 25,
+        { give, gold: [g00, g0], feat, offers: shop0.offers?.map((o) => [o.id, o.price]) },
+      );
+      if (d0 > 7.5) {
+        const far = await E(A, () => window.__starwishWorld.guild("shopBuy:shop:hp_potion_s"));
+        check("多人藥水：離商會掌櫃太遠 → 伺服器拒絕（提示走近一點），金幣與藥水數量不變", far.last?.action === "buyShop" && far.last.ok === false && /太遠/.test(far.msg ?? "") && (await goldOf(A)) === g0 && ((await bagOf(A))?.hp_potion_s ?? 0) === (bag0?.hp_potion_s ?? 0), { d0, last: far.last, msg: far.msg });
+      } else skip(`多人藥水：A 離商會掌櫃只有 ${d0.toFixed(1)} m →「太遠不能買」沒有驗證（伺服器測試 shop.test.ts 有）`);
+      await E(A, () => window.__starwishWorld.guild("close"));
+      await walkTo(A, GUILD.x, GUILD.z, { r: 3.5, ms: 300000 });
+      const at = await st(A);
+      results.samples.guildWalk = { to: [GUILD.x, GUILD.z], at: [at.x, at.z], d: Math.hypot(at.x - GUILD.x, at.z - GUILD.z) };
+      await E(A, () => window.__starwishWorld.guild("open"));
+      await E(A, () => window.__starwishWorld.guild("go:shop"));
+      const buyH = await E(A, () => window.__starwishWorld.guild("shopBuy:shop:hp_potion_s*2"));
+      await A.page.waitForFunction((n) => (window.__mpWorld.itemCounts().hp_potion_s ?? 0) === n, (bag0?.hp_potion_s ?? 0) + 2, { timeout: 20000 }).catch(() => null);
+      const g1 = await goldOf(A);
+      const bag1 = await bagOf(A);
+      check("多人藥水：走到掌櫃 → 買 2 瓶小治療藥水（伺服器扣 20 金幣、伺服器的背包多 2 瓶）", buyH.last?.action === "buyShop" && buyH.last.ok === true && g1 === g0 - 20 && (bag1?.hp_potion_s ?? 0) === (bag0?.hp_potion_s ?? 0) + 2, { last: buyH.last, msg: buyH.msg, gold: [g0, g1], bag: [bag0, bag1], walk: results.samples.guildWalk });
+      const buyM = await E(A, () => window.__starwishWorld.guild("shopBuy:shop:mp_potion_s*2"));
+      await A.page.waitForFunction((n) => (window.__mpWorld.itemCounts().mp_potion_s ?? 0) === n, (bag0?.mp_potion_s ?? 0) + 2, { timeout: 20000 }).catch(() => null);
+      const g2 = await goldOf(A);
+      const bag2 = await bagOf(A);
+      check("多人藥水：買 2 瓶小魔力藥水（伺服器扣 20 金幣、伺服器的背包多 2 瓶；治療藥水數量不變）", buyM.last?.action === "buyShop" && buyM.last.ok === true && g2 === g1 - 20 && (bag2?.mp_potion_s ?? 0) === (bag0?.mp_potion_s ?? 0) + 2 && bag2?.hp_potion_s === bag1?.hp_potion_s, { last: buyM.last, msg: buyM.msg, gold: [g1, g2], bag: bag2 });
+      await E(A, () => window.__starwishWorld.guild("close"));
+      const bought = bag2?.hp_potion_s >= 1 && bag2?.mp_potion_s >= 1;
+      if (!bought) skip("多人藥水：沒有買到藥水 → 原野的使用沒有驗證");
+      else {
+        // 走南門到星芽原野（伺服器判定傳送）
+        await through(A, { x: 0, z: -44.5 }, "starsprout");
+        await sleep(2000);
+        await watchToasts(A);
+        const pot = () => E(A, () => { const q = window.__starwishPlay.world.potions(); const s = window.__mpWorld.client.self; return { bag: q.bag, cd: +q.cooldownLeft.toFixed(2), button: q.button, count: q.buttonCount, hp: s?.hp ?? null, maxHp: s?.maxHp ?? null, mp: s?.mp ?? null, maxMp: s?.maxMp ?? null, toasts: (window.__e2eToasts ?? []).slice(-6) }; });
+        await A.page.waitForFunction(() => window.__starwishPlay.world.potions().button === true, null, { timeout: 60000 }).catch(() => null);
+        const f0 = await pot();
+        const total = Object.values(bag2).reduce((s, n) => s + n, 0);
+        check("多人藥水：到原野後右下角有藥水鍵，數量＝伺服器背包裡的藥水（換地圖後還在）", f0.button === true && f0.bag.hp_potion_s === bag2.hp_potion_s && f0.bag.mp_potion_s === bag2.mp_potion_s && f0.count === String(total), { f0, total });
+        // --- 治療藥水：生命少 100（掛鉤），魔力是滿的 → 藥水鍵選小治療藥水 ---
+        const hpTarget = f0.maxHp - 100;
+        const setHp = await E(A, (v) => window.__mpWorld.client.request("dev_hp", { hp: v }).then((r) => ({ ok: r.ok, err: r.err ?? null })), hpTarget).catch((e) => ({ ok: false, err: String(e).slice(0, 120) }));
+        await A.page.waitForFunction((v) => window.__mpWorld.client.self?.hp === v, hpTarget, { timeout: 20000 }).catch(() => null);
+        const f1 = await pot();
+        const use1 = await E(A, () => window.__starwishPlay.world.usePotion());
+        await A.page.waitForFunction((n) => (window.__mpWorld.itemCounts().hp_potion_s ?? 0) === n && window.__starwishPlay.world.potions().cooldownLeft > 0, f0.bag.hp_potion_s - 1, { timeout: 30000 }).catch(() => null);
+        await A.page.waitForFunction((v) => window.__mpWorld.client.self?.hp === v, hpTarget + 60, { timeout: 20000 }).catch(() => null);
+        const f2 = await pot();
+        check(
+          "多人藥水：生命少 100 → 按藥水鍵喝小治療藥水：伺服器補 60 生命、扣 1 瓶、進入 20 秒冷卻、提示「生命 +60」；魔力藥水沒有動",
+          setHp.ok === true && f1.hp === hpTarget && use1.ok === true && use1.pending === true && f2.hp === hpTarget + 60 && f2.bag.hp_potion_s === f0.bag.hp_potion_s - 1 && f2.bag.mp_potion_s === f0.bag.mp_potion_s && f2.cd > 0 && f2.cd <= 20 && f2.toasts.some((t) => /小治療藥水：生命 \+60/.test(t)),
+          { setHp, use1, before: f1, after: f2 },
+        );
+        // 冷卻中再按：前端就擋下（不送指令、不扣瓶）
+        if (f2.cd > 3) {
+          const use2 = await E(A, () => window.__starwishPlay.world.usePotion());
+          await sleep(1200);
+          const f3 = await pot();
+          check("多人藥水：冷卻中再按藥水鍵 → 不能用（不扣瓶、生命不變）", use2.ok === false && use2.reason === "cooldown" && f3.bag.hp_potion_s === f2.bag.hp_potion_s && f3.bag.mp_potion_s === f2.bag.mp_potion_s && f3.hp === f2.hp, { use2, f3 });
+        } else skip(`多人藥水：讀到結果時冷卻只剩 ${f2.cd} 秒 →「冷卻中不能用」沒有驗證（伺服器測試 shop.test.ts 有）`);
+        // --- 多人模式「魔力不足」提示：魔力設成 0 之後立刻放旋風斬（以自己為中心、不需要目標；伺服器的檢查順序 冷卻 → 目標 → 魔力）---
+        const noMp = await E(A, async () => {
+          const c = window.__mpWorld.client;
+          const api = window.__starwishPlay;
+          const f = () => api.info().mp.field;
+          const before = { skillsSent: f().skillsSent, skillsOk: f().skillsOk, casts: c.cooldownStats.fromCast };
+          const set = await c.request("dev_mp", { mp: 0 }).then((r) => ({ ok: r.ok, err: r.err ?? null })).catch((e) => ({ ok: false, err: String(e).slice(0, 120) }));
+          const r = api.skill("whirlwind");
+          const t0 = Date.now();
+          while (Date.now() - t0 < 15000 && !(window.__e2eToasts ?? []).some((t) => t.includes("魔力不足")) && f().skillsOk === before.skillsOk) await new Promise((ok) => setTimeout(ok, 100));
+          // 多等一下：如果伺服器其實讓它施放了，cast 事件會到
+          await new Promise((ok) => setTimeout(ok, 800));
+          return { set, r, before, after: { skillsSent: f().skillsSent, skillsOk: f().skillsOk, casts: c.cooldownStats.fromCast, lastReject: f().lastReject ?? null }, cdLeft: (api.info().mp.skillBar.find((b) => b.id === "whirlwind") ?? {}).left ?? null, mp: c.self?.mp ?? null, toasts: (window.__e2eToasts ?? []).slice(-6) };
+        }).catch((e) => ({ error: String(e).slice(0, 300) }));
+        results.samples.mpNoMpToast = noMp;
+        check(
+          "多人技能魔力：伺服器的魔力是 0 時放旋風斬 → 伺服器拒絕（no_mp）、畫面提示「魔力不足」、沒有施放、不進入冷卻",
+          noMp.set?.ok === true && noMp.r?.ok === true && noMp.after?.skillsSent === noMp.before.skillsSent + 1 && noMp.after.skillsOk === noMp.before.skillsOk && noMp.after.casts === noMp.before.casts && noMp.after.lastReject === "sk:no_mp" && noMp.toasts.some((t) => t.includes("魔力不足")) && !(noMp.cdLeft > 0),
+          noMp,
+        );
+        // --- 魔力藥水：等共用冷卻結束；生命補滿、魔力壓在 0（掛鉤；伺服器每秒回 2）→ 藥水鍵選小魔力藥水 ---
+        const cdDone = await A.page.waitForFunction(() => window.__starwishPlay.world.potions().cooldownLeft <= 0, null, { timeout: 90000 }).then(() => true).catch(() => false);
+        const prep = await E(A, async () => {
+          const c = window.__mpWorld.client;
+          const hp = await c.request("dev_hp", { hp: c.self.maxHp }).then((r) => ({ ok: r.ok, err: r.err ?? null })).catch((e) => ({ ok: false, err: String(e).slice(0, 120) }));
+          const t0 = Date.now();
+          let mp = null;
+          while (Date.now() - t0 < 60000) {
+            mp = await c.request("dev_mp", { mp: 0 }).then((r) => ({ ok: r.ok, err: r.err ?? null })).catch((e) => ({ ok: false, err: String(e).slice(0, 120) }));
+            if (!mp.ok && mp.err !== "timeout") break;
+            await new Promise((ok) => setTimeout(ok, 300));
+            // 前端看到的生命是滿的、魔力少於 10（回復中）→ 這時按藥水鍵會選魔力藥水
+            if (c.self.hp === c.self.maxHp && c.self.mp < 10) {
+              const before = { hp: c.self.hp, mp: c.self.mp, at: c.serverNow() };
+              return { ok: true, hp, mp, before, use: window.__starwishPlay.world.usePotion() };
+            }
+          }
+          return { ok: false, hp, mp, self: { hp: c.self.hp, maxHp: c.self.maxHp, mp: c.self.mp } };
+        }).catch((e) => ({ ok: false, error: String(e).slice(0, 300) }));
+        await A.page.waitForFunction((n) => (window.__mpWorld.itemCounts().mp_potion_s ?? 0) === n && window.__starwishPlay.world.potions().cooldownLeft > 0, f0.bag.mp_potion_s - 1, { timeout: 30000 }).catch(() => null);
+        await A.page.waitForFunction(() => (window.__e2eToasts ?? []).some((t) => t.includes("小魔力藥水：魔力 +")), null, { timeout: 20000 }).catch(() => null);
+        const f4 = await pot();
+        results.samples.mpManaPotion = { cdDone, prep, after: f4 };
+        // 補的量由伺服器決定：魔力上限 90、使用時不到 10 → 一定補滿 30（提示的數字是伺服器回覆的 restored）；之後的魔力＝30＋期間自然回復的量
+        check(
+          "多人魔力藥水：生命是滿的、魔力接近 0 → 按藥水鍵喝小魔力藥水：伺服器補 30 魔力（生命不變）、扣 1 瓶、和治療藥水共用冷卻、提示「魔力 +30」",
+          cdDone && prep.ok === true && prep.use?.ok === true && prep.use.pending === true && f4.bag.mp_potion_s === f0.bag.mp_potion_s - 1 && f4.bag.hp_potion_s === f0.bag.hp_potion_s - 1 && f4.hp === f4.maxHp && f4.mp >= 30 && f4.cd > 0 && f4.cd <= 20 && f4.toasts.some((t) => /小魔力藥水：魔力 \+30/.test(t)),
+          { cdDone, prep, after: f4 },
+        );
+      }
+    }
+  } catch (e) {
+    results.samples.step6dError = String(e?.stack ?? e).slice(0, 800);
+    check("多人藥水（6d）：流程沒有例外", false, results.samples.step6dError.slice(0, 500));
+    await A?.page.screenshot({ path: join(outDir, `${browserName}_error_6d_A.png`) }).catch(() => {});
+  }
 } catch (e) {
   results.error = String(e?.stack ?? e);
   check("流程沒有例外", false, results.error.slice(0, 500));

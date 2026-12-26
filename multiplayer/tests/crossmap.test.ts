@@ -497,6 +497,10 @@ test("Stage 8.8 E2E 倒地掛鉤：沒有 MP_E2E_HOOKS 時無效；開啟時立�
     const rm = await cmd(a, "dev_mp", { mp: 0 });
     assert.deepEqual([rm.ok, rm.err], [false, "unknown_cmd"], "正式設定沒有 dev_mp");
     assert.equal(sp(off, a).cs.mp, sp(off, a).cs.maxMp);
+    // Stage 9.3x：生命掛鉤也一樣，正式設定無效（生命不變）
+    const rh = await cmd(a, "dev_hp", { hp: 1 });
+    assert.deepEqual([rh.ok, rh.err], [false, "unknown_cmd"], "正式設定沒有 dev_hp");
+    assert.equal(sp(off, a).cs.hp, sp(off, a).cs.maxHp);
   } finally {
     a.stop();
     await off.stop();
@@ -517,10 +521,19 @@ test("Stage 8.8 E2E 倒地掛鉤：沒有 MP_E2E_HOOKS 時無效；開啟時立�
     assert.equal(rm.ok, true, `dev_mp ${rm.err}`);
     await untilT(() => (b.c.self?.mp ?? 99) <= 2, 2000, "client sees mp ~0");
     assert.ok(sp(on, b).cs.mp < 3, `設成 0 之後只有回復的量：${sp(on, b).cs.mp}`);
+    // Stage 9.3x：生命掛鉤：設成比上限少 100 → 客戶端看得到；0、超過上限、不是整數被拒絕
+    for (const bad of [0, -5, sp(on, b).cs.maxHp + 1, 1.5, "x"]) assert.equal((await cmd(b, "dev_hp", { hp: bad })).err, "bad_amount", `dev_hp ${bad}`);
+    const rh = await cmd(b, "dev_hp", { hp: 200 });
+    assert.deepEqual([rh.ok, (rh.data as { hp?: number } | undefined)?.hp], [true, 200], `dev_hp ${rh.err}`);
+    assert.equal(sp(on, b).cs.hp, 200);
+    await untilT(() => b.c.self?.hp === 200, 2000, "client sees hp 200");
     const r = await cmd(b, "dev_down");
     assert.equal(r.ok, true, `dev_down ${r.err}`);
     assert.equal(sp(on, b).down, true);
     await untilT(() => b.ev.some((e) => e.k === "down" && e.p === b.c.pid), 2000, "down event");
+    // 倒地中不能用生命掛鉤（不是復活的方法）
+    assert.equal((await cmd(b, "dev_hp", { hp: 50 })).err, "down", "倒地中 dev_hp 被拒絕");
+    assert.equal(sp(on, b).down, true);
     // 遊戲畫面倒地 3 秒後送 respawn（與一般被怪物打倒相同的流程）；伺服器另外有 30 秒的自動復活
     await sleep(500);
     const rs = await cmd(b, "respawn");

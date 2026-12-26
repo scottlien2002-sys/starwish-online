@@ -331,13 +331,22 @@ export class VillageInteract {
       const l = st.mine.find((x) => x.status === "active");
       if (l) simulateDemoSale(guildMarketService(), l.listingId);
     } else if (cmd === "claim") await g.claim();
-    else if (cmd === "close") g.close();
+    else if (cmd.startsWith("shopBuy:")) {
+      // Stage 9.3x（自動測試）：商店畫面買一項——和按「購買」鍵走同一條路（數量先設好）。格式 shopBuy:<商品代號>[*數量]
+      const [offerId, n] = cmd.slice(8).split("*");
+      if (offerId) {
+        const q = Number(n ?? 1);
+        if (Number.isInteger(q) && q >= 1 && q <= 99) st.qty[offerId] = q;
+        await g.buyOffer(offerId);
+      }
+    } else if (cmd === "close") g.close();
     const s = g.state;
     return {
       open: g.isOpen,
       screen: s.screen,
       cat: s.cat,
       gold: s.gold,
+      offers: s.offers.map((o) => ({ id: o.offerId, name: o.name, price: o.price, desc: o.description ?? null })),
       listings: s.listings.map((l) => ({ id: l.listingId, cat: l.item.category, price: l.price, eq: l.item.equipment ? { level: l.item.equipment.level, enhance: l.item.equipment.enhance, affixes: l.item.equipment.affixes.length } : null, pet: l.item.pet ? { stage: l.item.pet.stage, breed: l.item.pet.breedLevel, appraised: l.item.pet.appraised, affixes: l.item.pet.affixes.map((a) => a.polarity) } : null })),
       inv: s.inv.map((i) => ({ uid: i.uid, locked: i.locked, frozen: i.pet?.frozen ?? null })),
       mine: s.mine.map((l) => ({ id: l.listingId, status: l.status, uid: l.item.uid })),

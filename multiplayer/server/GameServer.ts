@@ -533,6 +533,17 @@ export class GameServer {
             p.cs.statsDirty = true;
             return { ok: true, data: { mp: Math.floor(p.cs.mp), maxMp: p.cs.maxMp } };
           }
+          // Stage 9.3x：E2E 測試掛鉤（同樣只有 MP_E2E_HOOKS=1 且資料區是 test）：把自己的生命設成指定值（1～上限的整數），
+          // 讓瀏覽器 E2E 測得到「生命不滿時喝治療藥水」（不用真的去挨打）。倒地中不能用（不是復活的方法）
+          if (m.k === "dev_hp") {
+            if (!this.opts.e2eHooks || this.store.realm !== "test") return { ok: false, err: "unknown_cmd" };
+            const v = Number((m.p as { hp?: unknown } | null | undefined)?.hp);
+            if (!Number.isInteger(v) || v < 1 || v > p.cs.maxHp) return { ok: false, err: "bad_amount" };
+            if (p.down) return { ok: false, err: "down" };
+            p.cs.hp = v;
+            p.cs.statsDirty = true;
+            return { ok: true, data: { hp: p.cs.hp, maxHp: p.cs.maxHp } };
+          }
           if (m.k === "appearance") return this.changeAppearance(p, live, m.p);
           if (m.k === "atk" || m.k === "sk") return this.combatCmd(p, live, m.k, m.p);
           if (!sys?.onCommand) return { ok: false, err: "unknown_cmd" };
