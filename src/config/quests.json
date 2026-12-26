@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "description": "任務（Stage 9.6）。正式的任務內容尚未定案 → quests 是空的（正式模式沒有任務）。test 區塊是製作端設計的整合測試內容。",
+  "status": "pending",
+  "quests": [],
+  "test": {
+    "note": "整合測試內容（非正式；2026-12-27 製作端設計，見 docs/autonomous/PLAN_9_6_QUESTS.md）。主線照順序開放；任務名稱與說明文字是暫時的（沒有劇情設定）。任務經驗約占升級所需的三成、金幣約比只打怪多三成。怪物與 NPC 用代號（src/config/monsters.ts、economy.json 的 goldDrops、村莊的 NPC_SPOTS）。",
+    "quests": [
+      {"id": "m01", "line": "main", "chapter": 1, "title": "星願商會的招呼", "text": "星芽村南邊的星願商會賣冒險用的藥水。去和商會掌櫃打聲招呼。", "minLevel": 1, "objectives": [{"type": "talk", "npc": "guild"}], "reward": {"exp": 20, "items": [{"id": "hp_potion_s", "n": 3}]}},
+      {"id": "m02", "line": "main", "chapter": 1, "title": "第一場戰鬥", "text": "走南方傳送門到星芽原野，打倒營地附近的星露啵啵。點一下怪物可以鎖定目標。", "minLevel": 1, "objectives": [{"type": "kill", "monster": "star_dew_bobo", "count": 5}], "reward": {"exp": 40, "gold": 30}},
+      {"id": "m03", "line": "main", "chapter": 1, "title": "有備無患", "text": "回星芽村，在星願商會買一瓶藥水（治療或魔力都可以）。戰鬥地圖右下角的藥水鍵可以直接喝。", "minLevel": 1, "objectives": [{"type": "buy", "count": 1}], "reward": {"exp": 20, "items": [{"id": "mp_potion_s", "n": 2}]}},
+      {"id": "m04", "line": "main", "chapter": 1, "title": "苔角獸出沒", "text": "原野深一點的地方有苔角獸。牠比星露啵啵耐打，生命太低時坐下休息或喝藥水。", "minLevel": 2, "objectives": [{"type": "kill", "monster": "moss_horn_beast", "count": 6}], "reward": {"exp": 80, "gold": 50}},
+      {"id": "m05", "line": "main", "chapter": 1, "title": "鐵匠的考驗", "text": "Lv.5 可以穿第一階的裝備了。去找星芽村的鐵匠巴爾克。", "minLevel": 5, "objectives": [{"type": "talk", "npc": "smith"}], "reward": {"exp": 40, "equip": ["t1_clothes"]}},
+      {"id": "m06", "line": "main", "chapter": 1, "title": "穿上它", "text": "打開選單的「背包」，把裝備穿上。鐵匠鋪可以鑑定出一條詞條（只能鑑定一次）。", "minLevel": 5, "objectives": [{"type": "wear", "count": 1}], "reward": {"exp": 40, "gold": 40}},
+      {"id": "m07", "line": "main", "chapter": 1, "title": "雲端的羽毛", "text": "雲絨鳥會主動攻擊靠近的人。小心不要一次引來太多隻。", "minLevel": 5, "objectives": [{"type": "kill", "monster": "cloud_fluff_bird", "count": 8}], "reward": {"exp": 150, "gold": 80}},
+      {"id": "m08", "line": "main", "chapter": 1, "title": "風與羊", "text": "風羽狐和星雲咩咩在原野的更深處。", "minLevel": 7, "objectives": [{"type": "kill", "monster": "windfeather_fox", "count": 6}, {"type": "kill", "monster": "nebula_sheep", "count": 6}], "reward": {"exp": 250, "gold": 120, "items": [{"id": "hp_potion_s", "n": 5}]}},
+      {"id": "m09", "line": "main", "chapter": 1, "title": "胡蘿蔔大王", "text": "精英怪物胡蘿蔔大王的生命是一般怪物的好幾倍。帶夠藥水再去。", "minLevel": 8, "objectives": [{"type": "kill", "monster": "carrot_king", "count": 1}], "reward": {"exp": 200, "gold": 150}},
+      {"id": "m10", "line": "main", "chapter": 1, "title": "王冠重錘兔", "text": "星芽原野北邊的 Boss。站著硬打會倒，要走位閃開牠的攻擊。", "minLevel": 9, "objectives": [{"type": "kill", "monster": "crown_hammer_rabbit", "count": 1}], "reward": {"exp": 400, "gold": 300, "equip": ["t2_back"]}},
+      {"id": "m11", "line": "main", "chapter": 2, "title": "前往星廢垃圾場", "text": "原野北端的傳送門通往星廢垃圾場（Lv.11～20）。", "minLevel": 10, "objectives": [{"type": "reach", "map": "junkyard"}], "reward": {"exp": 100}},
+      {"id": "m12", "line": "main", "chapter": 2, "title": "會動的垃圾", "text": "垃圾場入口附近的垃圾史萊姆會主動攻擊。", "minLevel": 11, "objectives": [{"type": "kill", "monster": "junk_slime", "count": 10}], "reward": {"exp": 500, "gold": 150}},
+      {"id": "m13", "line": "main", "chapter": 2, "title": "鐵罐巡邏隊", "text": "鐵罐機兵在廠房之間巡邏。", "minLevel": 13, "objectives": [{"type": "kill", "monster": "tin_soldier", "count": 10}], "reward": {"exp": 700, "gold": 200}},
+      {"id": "m14", "line": "main", "chapter": 2, "title": "獵犬與無人機", "text": "廢材獵犬跑得快，回收無人機從遠處攻擊。", "minLevel": 15, "objectives": [{"type": "kill", "monster": "scrap_hound", "count": 10}, {"type": "kill", "monster": "recycle_drone", "count": 10}], "reward": {"exp": 1500, "gold": 300}},
+      {"id": "m15", "line": "main", "chapter": 2, "title": "垃圾堆巨人", "text": "垃圾堆巨人的攻擊很重，生命不夠就先退開。", "minLevel": 17, "objectives": [{"type": "kill", "monster": "junk_giant", "count": 8}], "reward": {"exp": 1500, "gold": 300}},
+      {"id": "m16", "line": "main", "chapter": 2, "title": "廢鐵鐮螂", "text": "精英怪物廢鐵鐮螂。", "minLevel": 19, "objectives": [{"type": "kill", "monster": "scrap_mantis", "count": 1}], "reward": {"exp": 1200, "gold": 400}},
+      {"id": "m17", "line": "main", "chapter": 2, "title": "廢棄機甲王", "text": "星廢垃圾場的 Boss。", "minLevel": 20, "objectives": [{"type": "kill", "monster": "scrap_mech_king", "count": 1}], "reward": {"exp": 3000, "gold": 1000}}
+    ]
+  }
+}
