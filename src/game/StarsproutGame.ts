@@ -378,6 +378,8 @@ class StarsproutGame {
   private panelMsg = "";
   /** Stage 9.6：這一次打倒怪物帶來的任務進度文字（接在擊敗提示後面） */
   private questNote = "";
+  /** 剛剛的任務進度（給緊接著的「撿到…」提示帶上） */
+  private questNoteCarry: { text: string; at: number } | null = null;
   private benchRun: { dts: number[]; draws: number[]; t: number; dur: number; kills0: number; resolve: (r: BenchReport) => void } | null = null;
   private autoFight = false;
   private lastBench: BenchReport | null = null;
@@ -1069,6 +1071,8 @@ class StarsproutGame {
         }
       }
       const questMsg = this.questNote ? `｜${this.questNote}` : "";
+      // 站在掉落物旁邊時「撿到…」的提示會馬上蓋掉這一則 → 記下來，2.5 秒內的撿取提示後面也帶上任務進度
+      this.questNoteCarry = this.questNote ? { text: this.questNote, at: performance.now() } : null;
       this.questNote = "";
       this.hud.toast((items.length || gold ? `擊敗${i.definition.name}！掉落：${[...(gold ? [`${gold} 金幣`] : []), ...items.map((k) => ITEM_LABEL[k])].join("、")}` : `擊敗${i.definition.name}！`) + expMsg + questMsg, questMsg ? 2200 : 1400);
     } else if (!this.fx) {
@@ -1423,7 +1427,12 @@ class StarsproutGame {
         } else this.pets.giveItem(d.item, 1);
         names.push(ITEM_LABEL[d.item]);
       }
-      if (names.length) this.hud.toast(`撿到 ${names.join("、")}`, 1100);
+      if (names.length) {
+        // Stage 9.6：剛剛打倒怪物帶來的任務進度（擊敗的提示被這一則蓋掉時，接在後面）
+        const carry = this.questNoteCarry && performance.now() - this.questNoteCarry.at < 2500 ? `｜${this.questNoteCarry.text}` : "";
+        this.questNoteCarry = null;
+        this.hud.toast(`撿到 ${names.join("、")}${carry}`, carry ? 2200 : 1100);
+      }
       this.wpanel?.refresh();
     }
     for (const d of expired) {

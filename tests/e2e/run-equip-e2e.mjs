@@ -558,33 +558,42 @@ for (const name of browsers) {
         const here = () => api.info();
         const pick = here().monsters.filter((m) => m.kind === "star_dew_bobo" && m.hp > 0 && m.state !== "death").sort((a, b) => Math.hypot(a.x - here().pos[0], a.z - here().pos[2]) - Math.hypot(b.x - here().pos[0], b.z - here().pos[2]))[0];
         if (!pick) return { error: "附近沒有星露啵啵", before };
+        // 2026-12-27（run 51994717561，第一次結果保留在 QA_REPORT）：原本每 120 ms 讀一次提示文字、等看到「擊敗」才停——
+        // 角色站在掉落物旁邊，「擊敗…」那一則同一格就被「撿到…」蓋掉，一直讀不到 → 迴圈沒有停，怪物重生後又被打倒
+        // （Chromium 5 隻、WebKit 2 隻；任務進度照實際打倒的數量增加，遊戲是對的）。
+        // 改成：用 MutationObserver 記下每一則提示（被蓋掉的也記得到）；目標第一次倒下就停手。
         const toasts = [];
+        const el = document.querySelector(".hud-toast");
+        const obs = new MutationObserver((recs) => {
+          for (const r of recs) for (const n of r.addedNodes) if (n.textContent) toasts.push(n.textContent);
+        });
+        if (el) obs.observe(el, { childList: true });
+        const kills0 = here().kills ?? null;
         w.combat("hit");
         api.setMonsterHp?.(pick.id, 1);
         const t0 = performance.now();
         let dead = false;
-        while (performance.now() - t0 < 150000) {
+        while (performance.now() - t0 < 150000 && !dead) {
           const m = here().monsters.find((x) => x.id === pick.id);
-          const t = document.querySelector(".hud-toast")?.textContent ?? "";
-          if (t && toasts.at(-1) !== t) toasts.push(t);
-          if (!m || m.hp <= 0 || m.state === "death") {
-            dead = true;
-            if (toasts.some((x) => x.includes("擊敗")) || performance.now() - t0 > 140000) break;
-          } else {
+          if (!m || m.hp <= 0 || m.state === "death" || m.state === "dead") dead = true;
+          else {
             const i = here();
             w.setHp(i.maxHp);
             if (Math.hypot(m.x - i.pos[0], m.z - i.pos[2]) > 2.0) api.teleport(m.x + 1.0, m.z);
             api.lockTarget(m.id);
             api.press("attack");
+            await sleep(120);
           }
-          await sleep(120);
         }
         w.combat(null);
-        return { dead, kind: pick.kind, before: { active: before?.active, stats: before?.stats }, after: w.quests(), toasts: toasts.slice(-6), ms: Math.round(performance.now() - t0) };
+        // 擊敗與撿取的提示都是打倒的那一格之後幾格內出現；等 1.5 秒收齊
+        await sleep(1500);
+        obs.disconnect();
+        return { dead, kind: pick.kind, before: { active: before?.active, stats: before?.stats }, after: w.quests(), toasts: toasts.slice(-8), kills: [kills0, here().kills ?? null], ms: Math.round(performance.now() - t0) };
       });
       run.results.questKill = qk;
       await shot("09b_quest_kill");
-      check("9.6 打怪進度：打倒 1 隻星露啵啵 → m02 變成 1/5；擊敗的提示後面帶「任務 星露啵啵 1/5」", !qk.error && qk.dead === true && qk.before.active?.[0]?.id === "m02" && qk.before.active[0].objectives[0].now === 0 && qk.after.active[0]?.id === "m02" && qk.after.active[0].objectives[0].now === 1 && qk.after.active[0].claimable === false && qk.toasts.some((t) => /擊敗星露啵啵/.test(t) && /任務 星露啵啵 1\/5/.test(t)), qk);
+      check("9.6 打怪進度：打倒 1 隻星露啵啵 → m02 變成 1/5；擊敗的提示後面帶「任務 星露啵啵 1/5」", !qk.error && qk.dead === true && qk.before.active?.[0]?.id === "m02" && qk.before.active[0].objectives[0].now === 0 && qk.after.active[0]?.id === "m02" && qk.after.active[0].objectives[0].now === 1 && qk.after.active[0].claimable === false && qk.after.stats.progress === 1 && qk.toasts.some((t) => /擊敗星露啵啵/.test(t) && /任務 星露啵啵 1\/5/.test(t)), qk);
     }
     check("過程中沒有頁面錯誤", run.errors.length === 0, run.errors.slice(0, 5));
   } catch (err) {
