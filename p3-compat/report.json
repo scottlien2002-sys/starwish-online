@@ -1,0 +1,3300 @@
+{
+  "startedAt": "2026-12-26T08:39:43.062Z",
+  "base": "http://127.0.0.1:18900",
+  "server": "wss://starwish-mp-test.onrender.com/ws",
+  "note": "CI 的 Chromium／WebKit；iPhone 是 Playwright 裝置模擬（WebKit），不是 iPhone 實機",
+  "cases": [
+    {
+      "id": "fe-new_srv-new_webkit",
+      "path": "p3",
+      "quality": "high",
+      "mp": true,
+      "browser": "webkit",
+      "device": "iphone-land",
+      "save": "new+existing",
+      "travel": true,
+      "server": "ws://127.0.0.1:18911/ws",
+      "url": "http://127.0.0.1:18900/p3/?play=world&quality=high&lod=hq&mp=1&server=ws://127.0.0.1:18911/ws",
+      "steps": [
+        {
+          "name": "[new] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 2378,
+            "loadTotalMs": 3357,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 1,
+                "room": "village-1",
+                "pos": [
+                  6.2,
+                  0,
+                  10.8
+                ],
+                "art": "載入 pet_merchant_v2_lite.glb"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物坐下歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多人",
+              "bootTimeline": [
+                {
+                  "ms": 63,
+                  "text": "載入中…"
+                },
+                {
+                  "ms": 1275,
+                  "text": "連線多人伺服器…"
+                },
+                {
+                  "ms": 2378,
+                  "text": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[new] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 63,
+                "text": "載入中…"
+              },
+              {
+                "ms": 1275,
+                "text": "連線多人伺服器…"
+              },
+              {
+                "ms": 2378,
+                "text": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "[new] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  6.2,
+                  0,
+                  10.8
+                ],
+                "to": [
+                  6,
+                  0,
+                  10.4
+                ],
+                "moved": 0.45
+              },
+              {
+                "dir": [
+                  0,
+                  -1
+                ],
+                "from": [
+                  6,
+                  0,
+                  10.4
+                ],
+                "to": [
+                  9.2,
+                  0.2,
+                  16
+                ],
+                "moved": 6.45
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 1427,
+            "loadTotalMs": 2358,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 1,
+                "room": "village-1",
+                "pos": [
+                  9.2,
+                  0.2,
+                  16
+                ],
+                "art": "載入 env_hq.glb"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物坐下回到星芽村（100 金幣）（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多人 線上｜同場 0 人｜延遲 0 ms｜FPS 0",
+              "bootTimeline": [
+                {
+                  "ms": 79,
+                  "text": "確認多人伺服器登入設定…"
+                },
+                {
+                  "ms": 1427,
+                  "text": "連線多人伺服器…"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[existing] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 79,
+                "text": "確認多人伺服器登入設定…"
+              },
+              {
+                "ms": 1427,
+                "text": "連線多人伺服器…"
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  9.2,
+                  0.2,
+                  16
+                ],
+                "to": [
+                  13.5,
+                  2,
+                  23.1
+                ],
+                "moved": 8.3
+              }
+            ]
+          }
+        },
+        {
+          "name": "多人：村莊 → 原野（走進南門）",
+          "ok": true,
+          "detail": {
+            "walkMs": 27377,
+            "s": {
+              "state": "online",
+              "map": "starsprout",
+              "x": -56,
+              "z": -64
+            },
+            "route": {
+              "from": [
+                13.48,
+                23.13
+              ],
+              "to": [
+                0,
+                -44.5
+              ],
+              "log": {
+                "plans": 1,
+                "sidesteps": 0,
+                "noRoute": 0,
+                "last": {
+                  "from": [
+                    13.48,
+                    23.13
+                  ],
+                  "waypoints": [
+                    [
+                      9,
+                      13
+                    ],
+                    [
+                      9,
+                      -3.5
+                    ],
+                    [
+                      0,
+                      -34.5
+                    ],
+                    [
+                      0,
+                      -44.5
+                    ]
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "多人：在原野以本組畫質（high）重新整理 → 直接進原野",
+          "ok": true,
+          "detail": {
+            "state": "online",
+            "map": "starsprout",
+            "x": -56,
+            "z": -64
+          }
+        },
+        {
+          "name": "原野：移動（仍在原野）",
+          "ok": true,
+          "detail": {
+            "from": [
+              -56,
+              -64
+            ],
+            "to": [
+              -56,
+              -61.5
+            ],
+            "map": "starsprout",
+            "nearestPortal": {
+              "id": "field-camp",
+              "d": 4
+            }
+          }
+        },
+        {
+          "name": "原野：攻擊（送出、沒有例外）",
+          "ok": true,
+          "detail": {
+            "locked": "\"star_dew_bobo#4\"",
+            "target": {
+              "kind": "enemy",
+              "id": "star_dew_bobo#4"
+            },
+            "rejects": [
+              {
+                "what": "attack",
+                "error": "out_of_range",
+                "t": 2.1000000000000005
+              }
+            ],
+            "field": "{\"attacksSent\":0,\"attacksOk\":0,\"attacksRejected\":0,\"skillsSent\":0,\"skillsOk\":0,\"hitsShown\":0,\"castsShown\":0,\"remoteCastsShown\":0,\"picksSent\":0,\"picksOk\":0,\"picksRejected\":0,\"monsterHitsTaken\":0,\"damag"
+          }
+        },
+        {
+          "name": "沒有未捕捉例外、未處理 Promise、WebGL context lost",
+          "ok": true,
+          "detail": {
+            "pageErrors": [],
+            "rejections": [],
+            "contextLost": 0
+          }
+        },
+        {
+          "name": "資源沒有 4xx／5xx、沒有失敗的請求",
+          "ok": true,
+          "detail": {
+            "bad": [],
+            "failed": []
+          }
+        }
+      ],
+      "ok": true,
+      "final": {
+        "v": {
+          "api": "play",
+          "map": "starsprout",
+          "mp": "online",
+          "pid": 1,
+          "room": "starsprout-1",
+          "pos": [
+            -56,
+            2,
+            -61.5
+          ],
+          "gameTime": 3.5000000000000018,
+          "hp": 100
+        },
+        "create": false,
+        "overlays": [],
+        "diag": {
+          "rejections": [],
+          "contextLost": 0,
+          "contextRestored": 0,
+          "errors": []
+        },
+        "title": "星願物語 Starwish Online",
+        "text": "Lv.1 初心者 HP100/100 MP40/40 EXP0.0% 3 FPS Stage 8.8 星芽原野 男・HQ・測試設定 攻擊背包寵物技能坐下藥水0目標距離過遠 FPS 4｜平均 4 Draw 109｜378k 1x｜模型 HQ 畫質：高 選單 三連斬1 魔法彈2 跳斬3 旋風4 星隕5 蓄力6 ✕ 取消鎖定"
+      },
+      "log": {
+        "console": [],
+        "pageErrors": [],
+        "requestFailed": [],
+        "badResponses": [],
+        "ws": [
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":1,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":false,\"rg\":1,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1001\",\"re",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":1,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"rg\":2,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1001\",\"rea",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":1,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"rg\":3,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1001\",\"rea",
+          "← {\"t\":\"map\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"e\":1,\"ack\":1005,\"me\":[-5600,-6400,727,1],\"cds\":{}}",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":1,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"rg\":4,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1001",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":1,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"rg\":5,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1001"
+        ],
+        "wsClosed": [
+          1798274398154,
+          1798274408965,
+          1798274437636,
+          1798274450254
+        ]
+      }
+    },
+    {
+      "id": "fe-new_srv-new_chromium",
+      "path": "p3",
+      "quality": "high",
+      "mp": true,
+      "browser": "chromium",
+      "device": "mobile-land",
+      "save": "new+existing",
+      "travel": true,
+      "server": "ws://127.0.0.1:18911/ws",
+      "url": "http://127.0.0.1:18900/p3/?play=world&quality=high&lod=hq&mp=1&server=ws://127.0.0.1:18911/ws",
+      "steps": [
+        {
+          "name": "[new] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 1906,
+            "loadTotalMs": 3026,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 2,
+                "room": "village-1",
+                "pos": [
+                  10.8,
+                  0,
+                  6.3
+                ],
+                "art": "loading"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊 背包 寵物 坐下 歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… \ud83d",
+              "bootTimeline": [
+                {
+                  "ms": 65,
+                  "text": "載入中…"
+                },
+                {
+                  "ms": 1906,
+                  "text": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[new] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 65,
+                "text": "載入中…"
+              },
+              {
+                "ms": 1906,
+                "text": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "[new] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  10.8,
+                  0,
+                  6.3
+                ],
+                "to": [
+                  6.3,
+                  0,
+                  3.7
+                ],
+                "moved": 5.2
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 1905,
+            "loadTotalMs": 4281,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 2,
+                "room": "village-1",
+                "pos": [
+                  6.3,
+                  0,
+                  3.7
+                ],
+                "art": "loading"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊 背包 寵物 坐下 回到星芽村（100 金幣）（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多人 線上｜同場 1 人｜延遲 0 ms｜FPS",
+              "bootTimeline": [
+                {
+                  "ms": 108,
+                  "text": "確認多人伺服器登入設定…"
+                },
+                {
+                  "ms": 1905,
+                  "text": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[existing] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 108,
+                "text": "確認多人伺服器登入設定…"
+              },
+              {
+                "ms": 1905,
+                "text": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  6.3,
+                  0,
+                  3.7
+                ],
+                "to": [
+                  6.3,
+                  0,
+                  3.7
+                ],
+                "moved": 0
+              },
+              {
+                "dir": [
+                  0,
+                  -1
+                ],
+                "from": [
+                  6.3,
+                  0,
+                  3.7
+                ],
+                "to": [
+                  11.5,
+                  0,
+                  6.7
+                ],
+                "moved": 6
+              }
+            ]
+          }
+        },
+        {
+          "name": "多人：村莊 → 原野（走進南門）",
+          "ok": true,
+          "detail": {
+            "walkMs": 35294,
+            "s": {
+              "state": "online",
+              "map": "starsprout",
+              "x": -56,
+              "z": -64
+            },
+            "route": {
+              "from": [
+                11.46,
+                6.69
+              ],
+              "to": [
+                0,
+                -44.5
+              ],
+              "log": {
+                "plans": 1,
+                "sidesteps": 0,
+                "noRoute": 0,
+                "last": {
+                  "from": [
+                    11.46,
+                    6.69
+                  ],
+                  "waypoints": [
+                    [
+                      9,
+                      -3.5
+                    ],
+                    [
+                      0,
+                      -34.5
+                    ],
+                    [
+                      0,
+                      -44.5
+                    ]
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "多人：在原野以本組畫質（high）重新整理 → 直接進原野",
+          "ok": true,
+          "detail": {
+            "state": "online",
+            "map": "starsprout",
+            "x": -56,
+            "z": -64
+          }
+        },
+        {
+          "name": "原野：移動（仍在原野）",
+          "ok": true,
+          "detail": {
+            "from": [
+              -56,
+              -64
+            ],
+            "to": [
+              -56,
+              -60
+            ],
+            "map": "starsprout",
+            "nearestPortal": {
+              "id": "field-camp",
+              "d": 4
+            }
+          }
+        },
+        {
+          "name": "原野：攻擊（送出、沒有例外）",
+          "ok": true,
+          "detail": {
+            "locked": "\"star_dew_bobo#4\"",
+            "target": {
+              "kind": "enemy",
+              "id": "star_dew_bobo#4"
+            },
+            "rejects": [
+              {
+                "what": "attack",
+                "error": "out_of_range",
+                "t": 4.6
+              }
+            ],
+            "field": "{\"attacksSent\":0,\"attacksOk\":0,\"attacksRejected\":0,\"skillsSent\":0,\"skillsOk\":0,\"hitsShown\":0,\"castsShown\":0,\"remoteCastsShown\":0,\"picksSent\":0,\"picksOk\":0,\"picksRejected\":0,\"monsterHitsTaken\":0,\"damag"
+          }
+        },
+        {
+          "name": "沒有未捕捉例外、未處理 Promise、WebGL context lost",
+          "ok": true,
+          "detail": {
+            "pageErrors": [],
+            "rejections": [],
+            "contextLost": 0
+          }
+        },
+        {
+          "name": "資源沒有 4xx／5xx、沒有失敗的請求",
+          "ok": true,
+          "detail": {
+            "bad": [],
+            "failed": []
+          }
+        }
+      ],
+      "ok": true,
+      "final": {
+        "v": {
+          "api": "play",
+          "map": "starsprout",
+          "mp": "online",
+          "pid": 2,
+          "room": "starsprout-1",
+          "pos": [
+            -56,
+            2,
+            -60
+          ],
+          "gameTime": 6.499999999999993,
+          "hp": 100
+        },
+        "create": false,
+        "overlays": [],
+        "diag": {
+          "rejections": [],
+          "contextLost": 0,
+          "contextRestored": 0,
+          "errors": []
+        },
+        "title": "星願物語 Starwish Online",
+        "text": "Lv.1 初心者 HP 100/100 MP 40/40 EXP 0.0% 2 FPS Stage 8.8 星芽原野 男・HQ・測試設定 攻擊 背包 寵物 技能 坐下 藥水 0 目標距離過遠 FPS 2｜平均 2 Draw 110｜386k 1x｜模型 HQ 畫質：高 選單 三連斬 1 魔法彈 2 跳斬 3 旋風 4 "
+      },
+      "log": {
+        "console": [
+          "warning: [.WebGL-0x359c02062000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "warning: [.WebGL-0x359c02062000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "warning: [.WebGL-0x359c02062000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "warning: [.WebGL-0x359c02062000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+          "warning: A preload for 'http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js' is found, but is not used because it is a cross-world service worker resource mismatch.",
+          "warning: A preload for 'http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js' is found, but is not used because it is a cross-world service worker resource mismatch.",
+          "warning: A preload for 'http://127.0.0.1:18900/p3/assets/performanceConfigurator-UtxC_Odd.js' is found, but is not used because it is a cross-world service worker resource mismatch.",
+          "warning: A preload for 'http://127.0.0.1:18900/p3/assets/engineStore-B_7KzytD.js' is found, but is not used because it is a cross-world service worker resource mismatch.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally."
+        ],
+        "pageErrors": [],
+        "requestFailed": [],
+        "badResponses": [],
+        "ws": [
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":2,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":false,\"rg\":1,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1002\",\"re",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":2,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"rg\":2,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1002\",\"rea",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":2,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"rg\":3,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1002\",\"rea",
+          "← {\"t\":\"map\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"e\":1,\"ack\":813,\"me\":[-5600,-6400,727,1],\"cds\":{}}",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":2,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"rg\":4,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1002",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":2,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"rg\":5,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1002"
+        ],
+        "wsClosed": []
+      }
+    },
+    {
+      "id": "fe-new_srv-old_webkit",
+      "path": "p3",
+      "quality": "high",
+      "mp": true,
+      "browser": "webkit",
+      "device": "iphone-land",
+      "save": "new+existing",
+      "travel": true,
+      "server": "ws://127.0.0.1:18912/ws",
+      "url": "http://127.0.0.1:18900/p3/?play=world&quality=high&lod=hq&mp=1&server=ws://127.0.0.1:18912/ws",
+      "steps": [
+        {
+          "name": "[new] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 955,
+            "loadTotalMs": 1946,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 1,
+                "room": "village-1",
+                "pos": [
+                  6.2,
+                  0,
+                  10.8
+                ],
+                "art": "loading"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多人 線",
+              "bootTimeline": [
+                {
+                  "ms": 71,
+                  "text": "載入中…"
+                },
+                {
+                  "ms": 955,
+                  "text": "連線多人伺服器…"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[new] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 71,
+                "text": "載入中…"
+              },
+              {
+                "ms": 955,
+                "text": "連線多人伺服器…"
+              }
+            ]
+          }
+        },
+        {
+          "name": "[new] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  6.2,
+                  0,
+                  10.8
+                ],
+                "to": [
+                  3.6,
+                  0,
+                  6.3
+                ],
+                "moved": 5.2
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 1903,
+            "loadTotalMs": 2796,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 1,
+                "room": "village-1",
+                "pos": [
+                  3.7,
+                  0,
+                  6.5
+                ],
+                "art": "載入 fountain_hq.glb"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物回到星芽村（100 金幣）（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多人 線上｜同場 0 人｜延遲 0 ms｜FPS 0",
+              "bootTimeline": [
+                {
+                  "ms": 61,
+                  "text": "確認多人伺服器登入設定…"
+                },
+                {
+                  "ms": 1903,
+                  "text": "連線多人伺服器…"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[existing] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 61,
+                "text": "確認多人伺服器登入設定…"
+              },
+              {
+                "ms": 1903,
+                "text": "連線多人伺服器…"
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  3.7,
+                  0,
+                  6.5
+                ],
+                "to": [
+                  3.6,
+                  0,
+                  6.3
+                ],
+                "moved": 0.22
+              },
+              {
+                "dir": [
+                  0,
+                  -1
+                ],
+                "from": [
+                  3.6,
+                  0,
+                  6.3
+                ],
+                "to": [
+                  7.9,
+                  0,
+                  13.7
+                ],
+                "moved": 8.56
+              }
+            ]
+          }
+        },
+        {
+          "name": "多人：村莊 → 原野（走進南門）",
+          "ok": true,
+          "detail": {
+            "walkMs": 22356,
+            "s": {
+              "state": "online",
+              "map": "starsprout",
+              "x": -56,
+              "z": -64
+            },
+            "route": {
+              "from": [
+                7.87,
+                13.67
+              ],
+              "to": [
+                0,
+                -44.5
+              ],
+              "log": {
+                "plans": 1,
+                "sidesteps": 0,
+                "noRoute": 0,
+                "last": {
+                  "from": [
+                    7.87,
+                    13.67
+                  ],
+                  "waypoints": [
+                    [
+                      9,
+                      3.5
+                    ],
+                    [
+                      9,
+                      -3.5
+                    ],
+                    [
+                      0,
+                      -34.5
+                    ],
+                    [
+                      0,
+                      -44.5
+                    ]
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "多人：在原野以本組畫質（high）重新整理 → 直接進原野",
+          "ok": true,
+          "detail": {
+            "state": "online",
+            "map": "starsprout",
+            "x": -56,
+            "z": -64
+          }
+        },
+        {
+          "name": "原野：移動（仍在原野）",
+          "ok": true,
+          "detail": {
+            "from": [
+              -56,
+              -64
+            ],
+            "to": [
+              -56,
+              -61
+            ],
+            "map": "starsprout",
+            "nearestPortal": {
+              "id": "field-camp",
+              "d": 4
+            }
+          }
+        },
+        {
+          "name": "原野：攻擊（送出、沒有例外）",
+          "ok": true,
+          "detail": {
+            "locked": "\"star_dew_bobo#4\"",
+            "target": {
+              "kind": "enemy",
+              "id": "star_dew_bobo#4"
+            },
+            "rejects": [
+              {
+                "what": "attack",
+                "error": "out_of_range",
+                "t": 5.799999999999995
+              }
+            ],
+            "field": "{\"attacksSent\":0,\"attacksOk\":0,\"attacksRejected\":0,\"skillsSent\":0,\"skillsOk\":0,\"hitsShown\":0,\"castsShown\":0,\"remoteCastsShown\":0,\"picksSent\":0,\"picksOk\":0,\"picksRejected\":0,\"monsterHitsTaken\":0,\"damag"
+          }
+        },
+        {
+          "name": "沒有未捕捉例外、未處理 Promise、WebGL context lost",
+          "ok": true,
+          "detail": {
+            "pageErrors": [],
+            "rejections": [],
+            "contextLost": 0
+          }
+        },
+        {
+          "name": "資源沒有 4xx／5xx、沒有失敗的請求",
+          "ok": true,
+          "detail": {
+            "bad": [],
+            "failed": []
+          }
+        }
+      ],
+      "ok": true,
+      "final": {
+        "v": {
+          "api": "play",
+          "map": "starsprout",
+          "mp": "online",
+          "pid": 1,
+          "room": "starsprout-1",
+          "pos": [
+            -56,
+            2,
+            -61
+          ],
+          "gameTime": 7.39999999999999,
+          "hp": 100
+        },
+        "create": false,
+        "overlays": [],
+        "diag": {
+          "rejections": [],
+          "contextLost": 0,
+          "contextRestored": 0,
+          "errors": []
+        },
+        "title": "星願物語 Starwish Online",
+        "text": "Lv.1 初心者 HP100/100 MP40/40 EXP0.0% 6 FPS Stage 8.8 星芽原野 男・HQ・測試設定 攻擊背包寵物技能目標距離過遠 FPS 6｜平均 6 Draw 107｜377k 1x｜模型 HQ 畫質：高 選單 三連斬1 魔法彈2 跳斬3 旋風4 星隕5 蓄力6 ✕ 取消鎖定🟢 多人"
+      },
+      "log": {
+        "console": [],
+        "pageErrors": [],
+        "requestFailed": [],
+        "badResponses": [],
+        "ws": [
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":1,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":false,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1001\",\"realm\":\"t",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":1,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1001\",\"realm\":\"te",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":1,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1001\",\"realm\":\"te",
+          "← {\"t\":\"map\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"e\":1,\"ack\":965,\"me\":[-5600,-6400,727,1],\"cds\":{}}",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":1,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1001\",\"real",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":1,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1001\",\"real"
+        ],
+        "wsClosed": [
+          1798274808023,
+          1798274826375,
+          1798274850057,
+          1798274857759
+        ]
+      }
+    },
+    {
+      "id": "fe-new_srv-old_chromium",
+      "path": "p3",
+      "quality": "high",
+      "mp": true,
+      "browser": "chromium",
+      "device": "mobile-land",
+      "save": "new+existing",
+      "travel": true,
+      "server": "ws://127.0.0.1:18912/ws",
+      "url": "http://127.0.0.1:18900/p3/?play=world&quality=high&lod=hq&mp=1&server=ws://127.0.0.1:18912/ws",
+      "steps": [
+        {
+          "name": "[new] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 1805,
+            "loadTotalMs": 2975,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 2,
+                "room": "village-1",
+                "pos": [
+                  10.8,
+                  0,
+                  6.3
+                ],
+                "art": "loading"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊 背包 寵物 歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多",
+              "bootTimeline": [
+                {
+                  "ms": 70,
+                  "text": "載入中…"
+                },
+                {
+                  "ms": 1805,
+                  "text": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[new] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 70,
+                "text": "載入中…"
+              },
+              {
+                "ms": 1805,
+                "text": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "[new] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  10.8,
+                  0,
+                  6.3
+                ],
+                "to": [
+                  6.3,
+                  0,
+                  3.7
+                ],
+                "moved": 5.2
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 1969,
+            "loadTotalMs": 4304,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 2,
+                "room": "village-1",
+                "pos": [
+                  6.3,
+                  0,
+                  3.7
+                ],
+                "art": "loading"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊 背包 寵物 回到星芽村（100 金幣）（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多人 線上｜同場 0 人｜延遲 0 ms｜FPS 0",
+              "bootTimeline": [
+                {
+                  "ms": 70,
+                  "text": "確認多人伺服器登入設定…"
+                },
+                {
+                  "ms": 1969,
+                  "text": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[existing] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 70,
+                "text": "確認多人伺服器登入設定…"
+              },
+              {
+                "ms": 1969,
+                "text": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  6.3,
+                  0,
+                  3.7
+                ],
+                "to": [
+                  6.3,
+                  0,
+                  3.7
+                ],
+                "moved": 0
+              },
+              {
+                "dir": [
+                  0,
+                  -1
+                ],
+                "from": [
+                  6.3,
+                  0,
+                  3.7
+                ],
+                "to": [
+                  11.5,
+                  0,
+                  6.7
+                ],
+                "moved": 6
+              }
+            ]
+          }
+        },
+        {
+          "name": "多人：村莊 → 原野（走進南門）",
+          "ok": true,
+          "detail": {
+            "walkMs": 35971,
+            "s": {
+              "state": "online",
+              "map": "starsprout",
+              "x": -56,
+              "z": -64
+            },
+            "route": {
+              "from": [
+                11.46,
+                6.69
+              ],
+              "to": [
+                0,
+                -44.5
+              ],
+              "log": {
+                "plans": 1,
+                "sidesteps": 0,
+                "noRoute": 0,
+                "last": {
+                  "from": [
+                    11.46,
+                    6.69
+                  ],
+                  "waypoints": [
+                    [
+                      9,
+                      -3.5
+                    ],
+                    [
+                      0,
+                      -34.5
+                    ],
+                    [
+                      0,
+                      -44.5
+                    ]
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "多人：在原野以本組畫質（high）重新整理 → 直接進原野",
+          "ok": true,
+          "detail": {
+            "state": "online",
+            "map": "starsprout",
+            "x": -56,
+            "z": -64
+          }
+        },
+        {
+          "name": "原野：移動（仍在原野）",
+          "ok": true,
+          "detail": {
+            "from": [
+              -56,
+              -64
+            ],
+            "to": [
+              -56,
+              -60
+            ],
+            "map": "starsprout",
+            "nearestPortal": {
+              "id": "field-camp",
+              "d": 4
+            }
+          }
+        },
+        {
+          "name": "原野：攻擊（送出、沒有例外）",
+          "ok": true,
+          "detail": {
+            "locked": "\"star_dew_bobo#4\"",
+            "target": {
+              "kind": "enemy",
+              "id": "star_dew_bobo#4"
+            },
+            "rejects": [
+              {
+                "what": "attack",
+                "error": "out_of_range",
+                "t": 4.5
+              }
+            ],
+            "field": "{\"attacksSent\":0,\"attacksOk\":0,\"attacksRejected\":0,\"skillsSent\":0,\"skillsOk\":0,\"hitsShown\":0,\"castsShown\":0,\"remoteCastsShown\":0,\"picksSent\":0,\"picksOk\":0,\"picksRejected\":0,\"monsterHitsTaken\":0,\"damag"
+          }
+        },
+        {
+          "name": "沒有未捕捉例外、未處理 Promise、WebGL context lost",
+          "ok": true,
+          "detail": {
+            "pageErrors": [],
+            "rejections": [],
+            "contextLost": 0
+          }
+        },
+        {
+          "name": "資源沒有 4xx／5xx、沒有失敗的請求",
+          "ok": true,
+          "detail": {
+            "bad": [],
+            "failed": []
+          }
+        }
+      ],
+      "ok": true,
+      "final": {
+        "v": {
+          "api": "play",
+          "map": "starsprout",
+          "mp": "online",
+          "pid": 2,
+          "room": "starsprout-1",
+          "pos": [
+            -56,
+            2,
+            -60
+          ],
+          "gameTime": 6.399999999999993,
+          "hp": 100
+        },
+        "create": false,
+        "overlays": [],
+        "diag": {
+          "rejections": [],
+          "contextLost": 0,
+          "contextRestored": 0,
+          "errors": []
+        },
+        "title": "星願物語 Starwish Online",
+        "text": "Lv.1 初心者 HP 100/100 MP 40/40 EXP 0.0% 2 FPS Stage 8.8 星芽原野 男・HQ・測試設定 攻擊 背包 寵物 技能 目標距離過遠 FPS 2｜平均 2 Draw 110｜386k 1x｜模型 HQ 畫質：高 選單 三連斬 1 魔法彈 2 跳斬 3 旋風 4 星隕 5 蓄力 "
+      },
+      "log": {
+        "console": [
+          "warning: [.WebGL-0x157c01da1600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "warning: [.WebGL-0x157c01da1600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "warning: [.WebGL-0x157c01da1600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "warning: [.WebGL-0x157c01da1600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+          "warning: A preload for 'http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js' is found, but is not used because it is a cross-world service worker resource mismatch.",
+          "warning: A preload for 'http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js' is found, but is not used because it is a cross-world service worker resource mismatch.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/p3/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally."
+        ],
+        "pageErrors": [],
+        "requestFailed": [],
+        "badResponses": [],
+        "ws": [
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":2,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":false,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1002\",\"realm\":\"t",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":2,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1002\",\"realm\":\"te",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":2,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1002\",\"realm\":\"te",
+          "← {\"t\":\"map\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"e\":1,\"ack\":813,\"me\":[-5600,-6400,727,1],\"cds\":{}}",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":2,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1002\",\"real",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":2,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1002\",\"real"
+        ],
+        "wsClosed": []
+      }
+    },
+    {
+      "id": "fe-old_srv-new_webkit",
+      "path": "accepted",
+      "quality": "high",
+      "mp": true,
+      "browser": "webkit",
+      "device": "iphone-land",
+      "save": "new+existing",
+      "travel": true,
+      "server": "ws://127.0.0.1:18911/ws",
+      "url": "http://127.0.0.1:18900/accepted/?play=world&quality=high&lod=hq&mp=1&server=ws://127.0.0.1:18911/ws",
+      "steps": [
+        {
+          "name": "[new] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 1044,
+            "loadTotalMs": 1992,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 3,
+                "room": "village-1",
+                "pos": [
+                  12.5,
+                  0,
+                  0
+                ],
+                "art": "loading"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多人 線",
+              "bootTimeline": [
+                {
+                  "ms": 73,
+                  "text": "載入中…"
+                },
+                {
+                  "ms": 1044,
+                  "text": "連線多人伺服器…"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[new] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 73,
+                "text": "載入中…"
+              },
+              {
+                "ms": 1044,
+                "text": "連線多人伺服器…"
+              }
+            ]
+          }
+        },
+        {
+          "name": "[new] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  12.5,
+                  0,
+                  0
+                ],
+                "to": [
+                  7.3,
+                  0,
+                  0
+                ],
+                "moved": 5.2
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 848,
+            "loadTotalMs": 1767,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 3,
+                "room": "village-1",
+                "pos": [
+                  7.3,
+                  0,
+                  0
+                ],
+                "art": "loading"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物回到星芽村（100 金幣）（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多人 線上｜同場 1 人｜延遲 0 ms｜FPS 0",
+              "bootTimeline": [
+                {
+                  "ms": 57,
+                  "text": "載入中…"
+                },
+                {
+                  "ms": 848,
+                  "text": "連線多人伺服器…"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[existing] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 57,
+                "text": "載入中…"
+              },
+              {
+                "ms": 848,
+                "text": "連線多人伺服器…"
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  7.3,
+                  0,
+                  0
+                ],
+                "to": [
+                  7.3,
+                  0,
+                  0
+                ],
+                "moved": 0
+              },
+              {
+                "dir": [
+                  0,
+                  -1
+                ],
+                "from": [
+                  7.3,
+                  0,
+                  0
+                ],
+                "to": [
+                  15.8,
+                  0,
+                  0
+                ],
+                "moved": 8.5
+              }
+            ]
+          }
+        },
+        {
+          "name": "多人：村莊 → 原野（走進南門）",
+          "ok": true,
+          "detail": {
+            "walkMs": 14819,
+            "s": {
+              "state": "online",
+              "map": "starsprout",
+              "x": -56,
+              "z": -64
+            },
+            "route": {
+              "from": [
+                15.8,
+                0
+              ],
+              "to": [
+                0,
+                -44.5
+              ],
+              "log": {
+                "plans": 1,
+                "sidesteps": 0,
+                "noRoute": 0,
+                "last": {
+                  "from": [
+                    15.8,
+                    0
+                  ],
+                  "waypoints": [
+                    [
+                      0,
+                      -25.5
+                    ],
+                    [
+                      0,
+                      -44.5
+                    ]
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "多人：在原野以本組畫質（high）重新整理 → 直接進原野",
+          "ok": true,
+          "detail": {
+            "state": "online",
+            "map": "starsprout",
+            "x": -56,
+            "z": -64
+          }
+        },
+        {
+          "name": "原野：移動（仍在原野）",
+          "ok": true,
+          "detail": {
+            "from": [
+              -56,
+              -64
+            ],
+            "to": [
+              -56,
+              -61
+            ],
+            "map": "starsprout",
+            "nearestPortal": {
+              "id": "field-camp",
+              "d": 4
+            }
+          }
+        },
+        {
+          "name": "原野：攻擊（送出、沒有例外）",
+          "ok": true,
+          "detail": {
+            "locked": "\"star_dew_bobo#4\"",
+            "target": {
+              "kind": "enemy",
+              "id": "star_dew_bobo#4"
+            },
+            "rejects": [
+              {
+                "what": "attack",
+                "error": "out_of_range",
+                "t": 5.799999999999995
+              }
+            ],
+            "field": "{\"attacksSent\":0,\"attacksOk\":0,\"attacksRejected\":0,\"skillsSent\":0,\"skillsOk\":0,\"hitsShown\":0,\"castsShown\":0,\"remoteCastsShown\":0,\"picksSent\":0,\"picksOk\":0,\"picksRejected\":0,\"monsterHitsTaken\":0,\"damag"
+          }
+        },
+        {
+          "name": "沒有未捕捉例外、未處理 Promise、WebGL context lost",
+          "ok": true,
+          "detail": {
+            "pageErrors": [],
+            "rejections": [],
+            "contextLost": 0
+          }
+        },
+        {
+          "name": "資源沒有 4xx／5xx、沒有失敗的請求",
+          "ok": true,
+          "detail": {
+            "bad": [],
+            "failed": []
+          }
+        }
+      ],
+      "ok": true,
+      "final": {
+        "v": {
+          "api": "play",
+          "map": "starsprout",
+          "mp": "online",
+          "pid": 3,
+          "room": "starsprout-1",
+          "pos": [
+            -56,
+            2,
+            -61
+          ],
+          "gameTime": 7.29999999999999,
+          "hp": 100
+        },
+        "create": false,
+        "overlays": [],
+        "diag": {
+          "rejections": [],
+          "contextLost": 0,
+          "contextRestored": 0,
+          "errors": []
+        },
+        "title": "星願物語 Starwish Online",
+        "text": "Lv.1 初心者 HP100/100 MP40/40 EXP0.0% 5 FPS Stage 8.8 星芽原野 男・HQ・測試設定 攻擊背包寵物技能目標距離過遠 FPS 5｜平均 5 Draw 109｜378k 1x｜模型 HQ 畫質：高 選單 三連斬1 魔法彈2 跳斬3 旋風4 星隕5 蓄力6 ✕ 取消鎖定🟢 多人"
+      },
+      "log": {
+        "console": [],
+        "pageErrors": [],
+        "requestFailed": [],
+        "badResponses": [],
+        "ws": [
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":3,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":false,\"rg\":1,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1003\",\"re",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":3,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"rg\":2,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1003\",\"rea",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":3,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"rg\":3,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1003\",\"rea",
+          "← {\"t\":\"map\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"e\":1,\"ack\":830,\"me\":[-5600,-6400,727,1],\"cds\":{}}",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":3,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"rg\":4,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1003",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":3,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"rg\":5,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1003"
+        ],
+        "wsClosed": [
+          1798275218018,
+          1798275234894,
+          1798275250949,
+          1798275258630
+        ]
+      }
+    },
+    {
+      "id": "fe-old_srv-new_chromium",
+      "path": "accepted",
+      "quality": "high",
+      "mp": true,
+      "browser": "chromium",
+      "device": "mobile-land",
+      "save": "new+existing",
+      "travel": true,
+      "server": "ws://127.0.0.1:18911/ws",
+      "url": "http://127.0.0.1:18900/accepted/?play=world&quality=high&lod=hq&mp=1&server=ws://127.0.0.1:18911/ws",
+      "steps": [
+        {
+          "name": "[new] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 1932,
+            "loadTotalMs": 3081,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 4,
+                "room": "village-1",
+                "pos": [
+                  10.8,
+                  0,
+                  -6.2
+                ],
+                "art": "loading"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊 背包 寵物 歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多",
+              "bootTimeline": [
+                {
+                  "ms": 77,
+                  "text": "載入中…"
+                },
+                {
+                  "ms": 1932,
+                  "text": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[new] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 77,
+                "text": "載入中…"
+              },
+              {
+                "ms": 1932,
+                "text": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "[new] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  10.8,
+                  0,
+                  -6.2
+                ],
+                "to": [
+                  6.3,
+                  0,
+                  -3.6
+                ],
+                "moved": 5.2
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 1939,
+            "loadTotalMs": 4281,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 4,
+                "room": "village-1",
+                "pos": [
+                  6.4,
+                  0,
+                  -3.6
+                ],
+                "art": "loading"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊 背包 寵物 回到星芽村（100 金幣）（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多人 線上｜同場 1 人｜延遲 0 ms｜FPS 0",
+              "bootTimeline": [
+                {
+                  "ms": 62,
+                  "text": "確認多人伺服器登入設定…"
+                },
+                {
+                  "ms": 1939,
+                  "text": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[existing] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 62,
+                "text": "確認多人伺服器登入設定…"
+              },
+              {
+                "ms": 1939,
+                "text": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  6.4,
+                  0,
+                  -3.6
+                ],
+                "to": [
+                  6.3,
+                  0,
+                  -3.6
+                ],
+                "moved": 0.1
+              },
+              {
+                "dir": [
+                  0,
+                  -1
+                ],
+                "from": [
+                  6.3,
+                  0,
+                  -3.6
+                ],
+                "to": [
+                  11.5,
+                  0,
+                  -6.6
+                ],
+                "moved": 6
+              }
+            ]
+          }
+        },
+        {
+          "name": "多人：村莊 → 原野（走進南門）",
+          "ok": true,
+          "detail": {
+            "walkMs": 20783,
+            "s": {
+              "state": "online",
+              "map": "starsprout",
+              "x": -56,
+              "z": -64
+            },
+            "route": {
+              "from": [
+                11.51,
+                -6.61
+              ],
+              "to": [
+                0,
+                -44.5
+              ],
+              "log": {
+                "plans": 1,
+                "sidesteps": 0,
+                "noRoute": 0,
+                "last": {
+                  "from": [
+                    11.51,
+                    -6.61
+                  ],
+                  "waypoints": [
+                    [
+                      0,
+                      -26
+                    ],
+                    [
+                      0,
+                      -44.5
+                    ]
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "多人：在原野以本組畫質（high）重新整理 → 直接進原野",
+          "ok": true,
+          "detail": {
+            "state": "online",
+            "map": "starsprout",
+            "x": -56,
+            "z": -64
+          }
+        },
+        {
+          "name": "原野：移動（仍在原野）",
+          "ok": true,
+          "detail": {
+            "from": [
+              -56,
+              -64
+            ],
+            "to": [
+              -56,
+              -60
+            ],
+            "map": "starsprout",
+            "nearestPortal": {
+              "id": "field-camp",
+              "d": 4
+            }
+          }
+        },
+        {
+          "name": "原野：攻擊（送出、沒有例外）",
+          "ok": true,
+          "detail": {
+            "locked": "\"moss_horn_beast#4\"",
+            "target": {
+              "kind": "enemy",
+              "id": "moss_horn_beast#4"
+            },
+            "rejects": [
+              {
+                "what": "attack",
+                "error": "out_of_range",
+                "t": 4.6
+              }
+            ],
+            "field": "{\"attacksSent\":0,\"attacksOk\":0,\"attacksRejected\":0,\"skillsSent\":0,\"skillsOk\":0,\"hitsShown\":0,\"castsShown\":0,\"remoteCastsShown\":0,\"picksSent\":0,\"picksOk\":0,\"picksRejected\":0,\"monsterHitsTaken\":0,\"damag"
+          }
+        },
+        {
+          "name": "沒有未捕捉例外、未處理 Promise、WebGL context lost",
+          "ok": true,
+          "detail": {
+            "pageErrors": [],
+            "rejections": [],
+            "contextLost": 0
+          }
+        },
+        {
+          "name": "資源沒有 4xx／5xx、沒有失敗的請求",
+          "ok": true,
+          "detail": {
+            "bad": [],
+            "failed": []
+          }
+        }
+      ],
+      "ok": true,
+      "final": {
+        "v": {
+          "api": "play",
+          "map": "starsprout",
+          "mp": "online",
+          "pid": 4,
+          "room": "starsprout-1",
+          "pos": [
+            -56,
+            2,
+            -60
+          ],
+          "gameTime": 6.499999999999993,
+          "hp": 100
+        },
+        "create": false,
+        "overlays": [],
+        "diag": {
+          "rejections": [],
+          "contextLost": 0,
+          "contextRestored": 0,
+          "errors": []
+        },
+        "title": "星願物語 Starwish Online",
+        "text": "Lv.1 初心者 HP 100/100 MP 40/40 EXP 0.0% 2 FPS Stage 8.8 星芽原野 男・HQ・測試設定 攻擊 背包 寵物 技能 目標距離過遠 FPS 2｜平均 2 Draw 110｜392k 1x｜模型 HQ 畫質：高 選單 三連斬 1 魔法彈 2 跳斬 3 旋風 4 星隕 5 蓄力 "
+      },
+      "log": {
+        "console": [
+          "warning: [.WebGL-0x158c022ab600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "warning: [.WebGL-0x158c022ab600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "warning: [.WebGL-0x158c022ab600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "warning: [.WebGL-0x158c022ab600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+          "warning: A preload for 'http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js' is found, but is not used because it is a cross-world service worker resource mismatch.",
+          "warning: A preload for 'http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js' is found, but is not used because it is a cross-world service worker resource mismatch.",
+          "warning: A preload for 'http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js' is found, but is not used because it is a cross-world service worker resource mismatch.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally."
+        ],
+        "pageErrors": [],
+        "requestFailed": [],
+        "badResponses": [],
+        "ws": [
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":4,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":false,\"rg\":1,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1004\",\"re",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":4,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"rg\":2,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1004\",\"rea",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":4,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"rg\":3,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1004\",\"rea",
+          "← {\"t\":\"map\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"e\":1,\"ack\":674,\"me\":[-5600,-6400,727,1],\"cds\":{}}",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":4,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"rg\":4,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1004",
+          "open ws://127.0.0.1:18911/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":4,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"rg\":5,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1004"
+        ],
+        "wsClosed": []
+      }
+    },
+    {
+      "id": "fe-old_srv-old_webkit",
+      "path": "accepted",
+      "quality": "high",
+      "mp": true,
+      "browser": "webkit",
+      "device": "iphone-land",
+      "save": "new+existing",
+      "travel": true,
+      "server": "ws://127.0.0.1:18912/ws",
+      "url": "http://127.0.0.1:18900/accepted/?play=world&quality=high&lod=hq&mp=1&server=ws://127.0.0.1:18912/ws",
+      "steps": [
+        {
+          "name": "[new] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 1061,
+            "loadTotalMs": 2136,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 3,
+                "room": "village-1",
+                "pos": [
+                  12.5,
+                  0,
+                  0
+                ],
+                "art": "loading"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多人 線",
+              "bootTimeline": [
+                {
+                  "ms": 70,
+                  "text": "載入中…"
+                },
+                {
+                  "ms": 1061,
+                  "text": "連線多人伺服器…"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[new] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 70,
+                "text": "載入中…"
+              },
+              {
+                "ms": 1061,
+                "text": "連線多人伺服器…"
+              }
+            ]
+          }
+        },
+        {
+          "name": "[new] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  12.5,
+                  0,
+                  0
+                ],
+                "to": [
+                  7.3,
+                  0,
+                  0
+                ],
+                "moved": 5.2
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 2219,
+            "loadTotalMs": 3127,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 3,
+                "room": "village-1",
+                "pos": [
+                  7.3,
+                  0,
+                  0
+                ],
+                "art": "載入 fountain_hq.glb"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊背包寵物回到星芽村（100 金幣）（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多人 線上｜同場 0 人｜延遲 0 ms｜FPS 0",
+              "bootTimeline": [
+                {
+                  "ms": 57,
+                  "text": "載入中…"
+                },
+                {
+                  "ms": 2219,
+                  "text": "連線多人伺服器…"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[existing] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 57,
+                "text": "載入中…"
+              },
+              {
+                "ms": 2219,
+                "text": "連線多人伺服器…"
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  7.3,
+                  0,
+                  0
+                ],
+                "to": [
+                  7.3,
+                  0,
+                  0
+                ],
+                "moved": 0
+              },
+              {
+                "dir": [
+                  0,
+                  -1
+                ],
+                "from": [
+                  7.3,
+                  0,
+                  0
+                ],
+                "to": [
+                  15.8,
+                  0,
+                  0
+                ],
+                "moved": 8.5
+              }
+            ]
+          }
+        },
+        {
+          "name": "多人：村莊 → 原野（走進南門）",
+          "ok": true,
+          "detail": {
+            "walkMs": 14803,
+            "s": {
+              "state": "online",
+              "map": "starsprout",
+              "x": -56,
+              "z": -64
+            },
+            "route": {
+              "from": [
+                15.8,
+                0
+              ],
+              "to": [
+                0,
+                -44.5
+              ],
+              "log": {
+                "plans": 1,
+                "sidesteps": 0,
+                "noRoute": 0,
+                "last": {
+                  "from": [
+                    15.8,
+                    0
+                  ],
+                  "waypoints": [
+                    [
+                      0,
+                      -25.5
+                    ],
+                    [
+                      0,
+                      -44.5
+                    ]
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "多人：在原野以本組畫質（high）重新整理 → 直接進原野",
+          "ok": true,
+          "detail": {
+            "state": "online",
+            "map": "starsprout",
+            "x": -56,
+            "z": -64
+          }
+        },
+        {
+          "name": "原野：移動（仍在原野）",
+          "ok": true,
+          "detail": {
+            "from": [
+              -56,
+              -64
+            ],
+            "to": [
+              -56,
+              -61
+            ],
+            "map": "starsprout",
+            "nearestPortal": {
+              "id": "field-camp",
+              "d": 4
+            }
+          }
+        },
+        {
+          "name": "原野：攻擊（送出、沒有例外）",
+          "ok": true,
+          "detail": {
+            "locked": "\"moss_horn_beast#4\"",
+            "target": {
+              "kind": "enemy",
+              "id": "moss_horn_beast#4"
+            },
+            "rejects": [
+              {
+                "what": "attack",
+                "error": "out_of_range",
+                "t": 5.999999999999995
+              }
+            ],
+            "field": "{\"attacksSent\":0,\"attacksOk\":0,\"attacksRejected\":0,\"skillsSent\":0,\"skillsOk\":0,\"hitsShown\":0,\"castsShown\":0,\"remoteCastsShown\":0,\"picksSent\":0,\"picksOk\":0,\"picksRejected\":0,\"monsterHitsTaken\":0,\"damag"
+          }
+        },
+        {
+          "name": "沒有未捕捉例外、未處理 Promise、WebGL context lost",
+          "ok": true,
+          "detail": {
+            "pageErrors": [],
+            "rejections": [],
+            "contextLost": 0
+          }
+        },
+        {
+          "name": "資源沒有 4xx／5xx、沒有失敗的請求",
+          "ok": true,
+          "detail": {
+            "bad": [],
+            "failed": []
+          }
+        }
+      ],
+      "ok": true,
+      "final": {
+        "v": {
+          "api": "play",
+          "map": "starsprout",
+          "mp": "online",
+          "pid": 3,
+          "room": "starsprout-1",
+          "pos": [
+            -56,
+            2,
+            -61
+          ],
+          "gameTime": 7.499999999999989,
+          "hp": 100
+        },
+        "create": false,
+        "overlays": [],
+        "diag": {
+          "rejections": [],
+          "contextLost": 0,
+          "contextRestored": 0,
+          "errors": []
+        },
+        "title": "星願物語 Starwish Online",
+        "text": "Lv.1 初心者 HP100/100 MP40/40 EXP0.0% 3 FPS Stage 8.8 星芽原野 男・HQ・測試設定 攻擊背包寵物技能目標距離過遠 FPS 5｜平均 5 Draw 109｜384k 1x｜模型 HQ 畫質：高 選單 三連斬1 魔法彈2 跳斬3 旋風4 星隕5 蓄力6 ✕ 取消鎖定🟢 多人"
+      },
+      "log": {
+        "console": [],
+        "pageErrors": [],
+        "requestFailed": [],
+        "badResponses": [],
+        "ws": [
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":3,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":false,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1003\",\"realm\":\"t",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":3,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1003\",\"realm\":\"te",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":3,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1003\",\"realm\":\"te",
+          "← {\"t\":\"map\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"e\":1,\"ack\":825,\"me\":[-5600,-6400,727,1],\"cds\":{}}",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":3,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1003\",\"real",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":3,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1003\",\"real"
+        ],
+        "wsClosed": [
+          1798275599778,
+          1798275617595,
+          1798275633783,
+          1798275641355
+        ]
+      }
+    },
+    {
+      "id": "fe-old_srv-old_chromium",
+      "path": "accepted",
+      "quality": "high",
+      "mp": true,
+      "browser": "chromium",
+      "device": "mobile-land",
+      "save": "new+existing",
+      "travel": true,
+      "server": "ws://127.0.0.1:18912/ws",
+      "url": "http://127.0.0.1:18900/accepted/?play=world&quality=high&lod=hq&mp=1&server=ws://127.0.0.1:18912/ws",
+      "steps": [
+        {
+          "name": "[new] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 2007,
+            "loadTotalMs": 3146,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 4,
+                "room": "village-1",
+                "pos": [
+                  10.8,
+                  0,
+                  -6.2
+                ],
+                "art": "loading"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊 背包 寵物 歡迎！來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多",
+              "bootTimeline": [
+                {
+                  "ms": 59,
+                  "text": "載入中…"
+                },
+                {
+                  "ms": 2007,
+                  "text": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[new] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 59,
+                "text": "載入中…"
+              },
+              {
+                "ms": 2007,
+                "text": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "[new] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  10.8,
+                  0,
+                  -6.2
+                ],
+                "to": [
+                  6.3,
+                  0,
+                  -3.6
+                ],
+                "moved": 5.2
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 進入可操作狀態（多人 online）",
+          "ok": true,
+          "detail": {
+            "ms": 1957,
+            "loadTotalMs": 4272,
+            "snap": {
+              "v": {
+                "api": "world",
+                "map": "village",
+                "mp": "online",
+                "pid": 4,
+                "room": "village-1",
+                "pos": [
+                  6.4,
+                  0,
+                  -3.6
+                ],
+                "art": "loading"
+              },
+              "create": false,
+              "overlays": [
+                "DIV.boot-title#:星願物語",
+                "DIV.boot-sub#:Starwish Online · W1 測試版",
+                "DIV.boot-status#boot-status:連線多人伺服器…"
+              ],
+              "diag": {
+                "rejections": [],
+                "contextLost": 0,
+                "contextRestored": 0,
+                "errors": []
+              },
+              "title": "星願物語 Starwish Online",
+              "text": "Lv.1 初心者 HP MP EXP -- FPS Stage 7 星芽村 男・HQ・測試設定 攻擊 背包 寵物 回到星芽村（100 金幣）（測試設定・非正式數值） 畫質：高 選單 星願物語 Starwish Online · W1 測試版 連線多人伺服器… 🟢 多人 線上｜同場 1 人｜延遲 0 ms｜FPS 0",
+              "bootTimeline": [
+                {
+                  "ms": 91,
+                  "text": "確認多人伺服器登入設定…"
+                },
+                {
+                  "ms": 1957,
+                  "text": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[existing] 開機訊息沒有超過 8 秒不動",
+          "ok": true,
+          "detail": {
+            "frozen": [],
+            "timeline": [
+              {
+                "ms": 91,
+                "text": "確認多人伺服器登入設定…"
+              },
+              {
+                "ms": 1957,
+                "text": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "[existing] 移動",
+          "ok": true,
+          "detail": {
+            "tried": [
+              {
+                "dir": [
+                  0,
+                  1
+                ],
+                "from": [
+                  6.4,
+                  0,
+                  -3.6
+                ],
+                "to": [
+                  6.3,
+                  0,
+                  -3.6
+                ],
+                "moved": 0.1
+              },
+              {
+                "dir": [
+                  0,
+                  -1
+                ],
+                "from": [
+                  6.3,
+                  0,
+                  -3.6
+                ],
+                "to": [
+                  11.5,
+                  0,
+                  -6.6
+                ],
+                "moved": 6
+              }
+            ]
+          }
+        },
+        {
+          "name": "多人：村莊 → 原野（走進南門）",
+          "ok": true,
+          "detail": {
+            "walkMs": 20615,
+            "s": {
+              "state": "online",
+              "map": "starsprout",
+              "x": -56,
+              "z": -64
+            },
+            "route": {
+              "from": [
+                11.51,
+                -6.61
+              ],
+              "to": [
+                0,
+                -44.5
+              ],
+              "log": {
+                "plans": 1,
+                "sidesteps": 0,
+                "noRoute": 0,
+                "last": {
+                  "from": [
+                    11.51,
+                    -6.61
+                  ],
+                  "waypoints": [
+                    [
+                      0,
+                      -26
+                    ],
+                    [
+                      0,
+                      -44.5
+                    ]
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "多人：在原野以本組畫質（high）重新整理 → 直接進原野",
+          "ok": true,
+          "detail": {
+            "state": "online",
+            "map": "starsprout",
+            "x": -56,
+            "z": -64
+          }
+        },
+        {
+          "name": "原野：移動（仍在原野）",
+          "ok": true,
+          "detail": {
+            "from": [
+              -56,
+              -64
+            ],
+            "to": [
+              -56,
+              -60
+            ],
+            "map": "starsprout",
+            "nearestPortal": {
+              "id": "field-camp",
+              "d": 4
+            }
+          }
+        },
+        {
+          "name": "原野：攻擊（送出、沒有例外）",
+          "ok": true,
+          "detail": {
+            "locked": "\"moss_horn_beast#5\"",
+            "target": {
+              "kind": "enemy",
+              "id": "moss_horn_beast#5"
+            },
+            "rejects": [
+              {
+                "what": "attack",
+                "error": "out_of_range",
+                "t": 4.5
+              }
+            ],
+            "field": "{\"attacksSent\":0,\"attacksOk\":0,\"attacksRejected\":0,\"skillsSent\":0,\"skillsOk\":0,\"hitsShown\":0,\"castsShown\":0,\"remoteCastsShown\":0,\"picksSent\":0,\"picksOk\":0,\"picksRejected\":0,\"monsterHitsTaken\":0,\"damag"
+          }
+        },
+        {
+          "name": "沒有未捕捉例外、未處理 Promise、WebGL context lost",
+          "ok": true,
+          "detail": {
+            "pageErrors": [],
+            "rejections": [],
+            "contextLost": 0
+          }
+        },
+        {
+          "name": "資源沒有 4xx／5xx、沒有失敗的請求",
+          "ok": true,
+          "detail": {
+            "bad": [],
+            "failed": []
+          }
+        }
+      ],
+      "ok": true,
+      "final": {
+        "v": {
+          "api": "play",
+          "map": "starsprout",
+          "mp": "online",
+          "pid": 4,
+          "room": "starsprout-1",
+          "pos": [
+            -56,
+            2,
+            -60
+          ],
+          "gameTime": 6.399999999999993,
+          "hp": 100
+        },
+        "create": false,
+        "overlays": [],
+        "diag": {
+          "rejections": [],
+          "contextLost": 0,
+          "contextRestored": 0,
+          "errors": []
+        },
+        "title": "星願物語 Starwish Online",
+        "text": "Lv.1 初心者 HP 100/100 MP 40/40 EXP 0.0% 2 FPS Stage 8.8 星芽原野 男・HQ・測試設定 攻擊 背包 寵物 技能 目標距離過遠 FPS 2｜平均 2 Draw 110｜386k 1x｜模型 HQ 畫質：高 選單 三連斬 1 魔法彈 2 跳斬 3 旋風 4 星隕 5 蓄力 "
+      },
+      "log": {
+        "console": [
+          "warning: [.WebGL-0x2a14001aae00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "warning: [.WebGL-0x2a14001aae00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "warning: [.WebGL-0x2a14001aae00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "warning: [.WebGL-0x2a14001aae00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+          "warning: A preload for 'http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js' is found, but is not used because it is a cross-world service worker resource mismatch.",
+          "warning: A preload for 'http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js' is found, but is not used because it is a cross-world service worker resource mismatch.",
+          "warning: A preload for 'http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js' is found, but is not used because it is a cross-world service worker resource mismatch.",
+          "warning: A preload for 'http://127.0.0.1:18900/accepted/assets/engineStore-B_7KzytD.js' is found, but is not used because it is a cross-world service worker resource mismatch.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/engineStore-B_7KzytD.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: The resource http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "warning: A preload for 'http://127.0.0.1:18900/accepted/assets/rolldown-runtime-P3Pd_6ND.js' is found, but is not used because it is a cross-world service worker resource mismatch.",
+          "warning: A preload for 'http://127.0.0.1:18900/accepted/assets/observable.pure-H-M_hi7F.js' is found, but is not used because it is a cross-world service worker resource mismatch.",
+          "warning: A preload for 'http://127.0.0.1:18900/accepted/assets/performanceConfigurator-UtxC_Odd.js' is found, but is not used because it is a cross-world service worker resource mismatch.",
+          "warning: A preload for 'http://127.0.0.1:18900/accepted/assets/engineStore-B_7KzytD.js' is found, but is not used because it is a cross-world service worker resource mismatch."
+        ],
+        "pageErrors": [],
+        "requestFailed": [],
+        "badResponses": [],
+        "ws": [
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":4,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":false,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1004\",\"realm\":\"t",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":4,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1004\",\"realm\":\"te",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":4,\"cid\":\"***\",\"token\":\"***\",\"map\":\"village\",\"room\":\"village-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1004\",\"realm\":\"te",
+          "← {\"t\":\"map\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"e\":1,\"ack\":674,\"me\":[-5600,-6400,727,1],\"cds\":{}}",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":4,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1004\",\"real",
+          "open ws://127.0.0.1:18912/ws",
+          "→ {\"t\":\"hello\",\"v\":3,\"gender\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"resume\":\"***\",\"cf\":[\"junkyard\"]}",
+          "← {\"t\":\"welcome\",\"v\":3,\"pid\":4,\"cid\":\"***\",\"token\":\"***\",\"map\":\"starsprout\",\"room\":\"starsprout-1\",\"resumed\":true,\"g\":\"male\",\"ap\":{\"hair\":\"hair01\",\"hairColor\":null,\"weapon\":\"sword\"},\"name\":\"旅人1004\",\"real"
+        ],
+        "wsClosed": []
+      }
+    }
+  ],
+  "serverWake": [
+    {
+      "origin": "http://127.0.0.1:18911",
+      "ok": true,
+      "wakeMs": 23,
+      "attempts": 1,
+      "status": 200,
+      "lastError": null,
+      "coldStart": false,
+      "timeline": [
+        {
+          "atMs": 23,
+          "status": 200,
+          "error": null
+        }
+      ]
+    },
+    {
+      "origin": "http://127.0.0.1:18912",
+      "ok": true,
+      "wakeMs": 4,
+      "attempts": 1,
+      "status": 200,
+      "lastError": null,
+      "coldStart": false,
+      "timeline": [
+        {
+          "atMs": 4,
+          "status": 200,
+          "error": null
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-12-26T09:06:07.142Z"
+}
