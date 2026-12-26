@@ -6,6 +6,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { loadPlaywright } from "./static-server.mjs";
 import { VillageRouteFollower } from "./village-route.ts";
+import { serverOrigins, wakeServer } from "./server-wake.ts";
 
 const outDir = (process.argv[2] ?? "test-results/public-entry").replace(/\/?$/, "/");
 mkdirSync(outDir, { recursive: true });
@@ -246,6 +247,18 @@ async function mpTravel(page, c, step, url) {
 const report = { startedAt: new Date().toISOString(), base: BASE, server: MP_SERVER, note: "CI 的 Chromium／WebKit；iPhone 是 Playwright 裝置模擬（WebKit），不是 iPhone 實機", cases: [] };
 let fail = 0;
 
+// 2026-12-26：開始前先喚醒這一批情境會連到的多人伺服器（Render 免費主機閒置後休眠）。冷啟動是主機端的狀況，
+// 獨立成一項檢查：300 秒內有回應＝合格，並記下喚醒秒數；沒有回應＝這一項不合格（整個閘門不合格）。
+// 各組「資源沒有 4xx／5xx、沒有失敗的請求」的判定沒有改。
+report.serverWake = [];
+let wakeFail = 0;
+for (const origin of serverOrigins(CASES, MP_SERVER)) {
+  const w = await wakeServer(origin, { limitMs: Number(process.env.WAKE_LIMIT_MS ?? 300000) });
+  report.serverWake.push(w);
+  if (!w.ok) wakeFail++;
+  console.log(`${w.ok ? "PASS" : "FAIL"} 多人伺服器喚醒 ${origin}：${w.ok ? `${(w.wakeMs / 1000).toFixed(1)} 秒有回應（HTTP ${w.status}，${w.attempts} 次請求${w.coldStart ? "；冷啟動" : ""}）` : `${(w.wakeMs / 1000).toFixed(0)} 秒內沒有回應（最後：${w.status ?? w.lastError}）`}`);
+}
+
 for (const c of CASES) {
   const browser = await pw[c.browser].launch();
   const ctx = await browser.newContext({ ...contextOptions(c), ...(c.sw === "block" ? { serviceWorkers: "block" } : {}) });
@@ -404,4 +417,5 @@ for (const c of CASES) {
 report.finishedAt = new Date().toISOString();
 writeFileSync(`${outDir}report.json`, JSON.stringify(report, null, 2));
 console.log(fail ? `FAIL ${fail}/${CASES.length} 組` : `PASS ${CASES.length}/${CASES.length} 組`);
-process.exit(fail ? 1 : 0);
+if (report.serverWake.length) console.log(wakeFail ? `FAIL 多人伺服器喚醒 ${wakeFail}/${report.serverWake.length} 台沒有回應` : `PASS 多人伺服器喚醒 ${report.serverWake.length}/${report.serverWake.length} 台`);
+process.exit(fail || wakeFail ? 1 : 0);

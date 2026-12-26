@@ -493,6 +493,10 @@ test("Stage 8.8 E2E 倒地掛鉤：沒有 MP_E2E_HOOKS 時無效；開啟時立�
     const rl = await cmd(a, "dev_level", { lv: 11 });
     assert.deepEqual([rl.ok, rl.err], [false, "unknown_cmd"], "正式設定沒有 dev_level");
     assert.equal(sp(off, a).cs.level, 1);
+    // Stage 9.5：魔力掛鉤也一樣，正式設定無效（魔力不變）
+    const rm = await cmd(a, "dev_mp", { mp: 0 });
+    assert.deepEqual([rm.ok, rm.err], [false, "unknown_cmd"], "正式設定沒有 dev_mp");
+    assert.equal(sp(off, a).cs.mp, sp(off, a).cs.maxMp);
   } finally {
     a.stop();
     await off.stop();
@@ -507,6 +511,12 @@ test("Stage 8.8 E2E 倒地掛鉤：沒有 MP_E2E_HOOKS 時無效；開啟時立�
     assert.equal(rl.ok, true, `dev_level ${rl.err}`);
     assert.deepEqual([sp(on, b).cs.level, sp(on, b).cs.exp, sp(on, b).cs.maxHp, sp(on, b).cs.hp], [11, 0, 300, 300], "Lv.11：生命 300、回滿、經驗 0");
     await untilT(() => b.c.self?.level === 11 && b.c.self?.maxHp === 300, 2000, "client sees Lv.11");
+    // Stage 9.5：魔力掛鉤：設成 0 → 客戶端看得到；超出範圍被拒絕
+    for (const bad of [-1, sp(on, b).cs.maxMp + 1, "x"]) assert.equal((await cmd(b, "dev_mp", { mp: bad })).err, "bad_amount", `dev_mp ${bad}`);
+    const rm = await cmd(b, "dev_mp", { mp: 0 });
+    assert.equal(rm.ok, true, `dev_mp ${rm.err}`);
+    await untilT(() => (b.c.self?.mp ?? 99) <= 2, 2000, "client sees mp ~0");
+    assert.ok(sp(on, b).cs.mp < 3, `設成 0 之後只有回復的量：${sp(on, b).cs.mp}`);
     const r = await cmd(b, "dev_down");
     assert.equal(r.ok, true, `dev_down ${r.err}`);
     assert.equal(sp(on, b).down, true);

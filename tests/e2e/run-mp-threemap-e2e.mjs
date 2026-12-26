@@ -288,6 +288,57 @@ try {
     }
   }
 
+  // ---------- 4b-2. Stage 9.5 第 3 段：多人技能魔力（伺服器的魔力不夠 → 技能鍵變灰；回復後恢復）----------
+  // 技能冷卻比回復慢，正常施放耗不完 → 用伺服器 E2E 掛鉤 dev_mp 把 A 的魔力壓在 0（每 0.4 秒設一次；伺服器每秒回 2），
+  // 讀畫面上技能鍵的狀態（data-nomp、灰階、透明度）。放開之後由伺服器的回復讓技能鍵恢復。
+  // 還沒有驗證：魔力不足時按技能出現「魔力不足」提示（伺服器先檢查目標再檢查魔力，要在戰鬥裡才測得到；伺服器的回覆在 multiplayer/tests/skill-mp.test.ts）。
+  {
+    const feat = a.build?.features ?? [];
+    const readBar = () =>
+      E(A, () => {
+        const c = window.__mpWorld.client;
+        return {
+          mp: c.self?.mp ?? null,
+          maxMp: c.self?.maxMp ?? null,
+          bar: window.__starwishPlay.info().mp.skillBar.map((x) => ({ id: x.id, noMp: x.noMp })),
+          dom: [...document.querySelectorAll(".sw-skillbar [data-skill]")].map((el) => ({ id: el.dataset.skill, nomp: el.dataset.nomp ?? null, filter: el.style.filter, opacity: el.style.opacity })),
+        };
+      }).catch((e) => ({ error: String(e).slice(0, 200) }));
+    await A.page.waitForFunction(() => { const s = window.__mpWorld.client.self; return !!s && s.maxMp > 0 && s.mp >= s.maxMp; }, null, { timeout: 60000 }).catch(() => null);
+    const full = await readBar();
+    check("多人技能魔力：伺服器有 skillMp 功能旗標；魔力滿的時候六個技能鍵都不是灰的", feat.includes("skillMp") && full.maxMp > 0 && full.mp === full.maxMp && full.bar?.length === 6 && full.bar.every((x) => !x.noMp), { feat, full });
+    const low = await E(A, async () => {
+      const c = window.__mpWorld.client;
+      const t0 = Date.now();
+      let sets = 0;
+      let lastRes = null;
+      while (Date.now() - t0 < 120000) {
+        lastRes = await c.request("dev_mp", { mp: 0 }).then((r) => ({ ok: r.ok, err: r.err ?? null })).catch((e) => ({ ok: false, err: String(e).slice(0, 120) }));
+        sets++;
+        if (!lastRes.ok && lastRes.err !== "timeout") break;
+        await new Promise((r) => setTimeout(r, 400));
+        const bar = window.__starwishPlay.info().mp.skillBar;
+        if ((c.self?.mp ?? 99) < 2 && bar.length === 6 && bar.every((x) => x.noMp)) {
+          const dom = [...document.querySelectorAll(".sw-skillbar [data-skill]")].map((el) => ({ id: el.dataset.skill, nomp: el.dataset.nomp ?? null, filter: el.style.filter, opacity: el.style.opacity }));
+          return { ok: true, ms: Date.now() - t0, sets, mp: c.self.mp, dom };
+        }
+      }
+      return { ok: false, ms: Date.now() - t0, sets, lastRes, mp: c.self?.mp ?? null, bar: window.__starwishPlay.info().mp.skillBar.map((x) => ({ id: x.id, noMp: x.noMp })) };
+    }).catch((e) => ({ ok: false, error: String(e).slice(0, 200) }));
+    results.samples.skillMpGrey = { full, low };
+    check("多人技能魔力：伺服器的魔力是 0 → 六個技能鍵都變灰（灰階＋透明度 0.45）", low.ok === true && low.dom.length === 6 && low.dom.every((x) => x.nomp === "1" && x.filter === "grayscale(1)" && x.opacity === "0.45"), low);
+    if (low.ok) {
+      // 放開：伺服器每秒回 2。魔法彈（2）最先恢復、星隕術（8）最後
+      const back = await A.page.waitForFunction(() => { const c = window.__mpWorld.client; const bar = window.__starwishPlay.info().mp.skillBar; return (c.self?.mp ?? 0) >= 8 && bar.every((x) => !x.noMp); }, null, { timeout: 120000 }).then(() => true).catch(() => false);
+      const after = await readBar();
+      results.samples.skillMpGrey.after = after;
+      check("多人技能魔力：伺服器回復到 8 以上 → 六個技能鍵都恢復（不灰）", back && after.dom?.every((x) => x.nomp === "0" && x.filter === "" && x.opacity !== "0.45"), after);
+    }
+    // 還原：魔力設回上限（後面的合作戰鬥會用到技能）
+    const mx = full.maxMp ?? 40;
+    await E(A, (v) => window.__mpWorld.client.request("dev_mp", { mp: v }).then((r) => r.ok), mx).catch(() => null);
+  }
+
   // ---------- 4c. Stage 9.4c 補測：其他玩家在 14 m 以外（遠距離模型）坐下 ----------
   // 遠近切換看的是鏡頭距離（14 m；只換畫面）。B 往旁邊走開（最近的怪物出生點離入口 45 m 以上），A 再坐下一次。
   // 走不到 14 m 以外、或伺服器不讓 A 坐下 → 記為沒有驗證（不算通過）。

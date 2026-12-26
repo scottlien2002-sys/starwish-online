@@ -523,6 +523,16 @@ export class GameServer {
             p.cs.statsDirty = true;
             return { ok: true, data: { level: lv, maxHp: p.cs.maxHp } };
           }
+          // Stage 9.5：E2E 測試掛鉤（同樣只有 MP_E2E_HOOKS=1 且資料區是 test）：把自己的魔力設成指定值（0～上限），
+          // 讓瀏覽器 E2E 測得到「伺服器的魔力不夠時技能鍵變灰」（技能冷卻比回復慢，正常施放耗不完）
+          if (m.k === "dev_mp") {
+            if (!this.opts.e2eHooks || this.store.realm !== "test") return { ok: false, err: "unknown_cmd" };
+            const v = Number((m.p as { mp?: unknown } | null | undefined)?.mp);
+            if (!Number.isFinite(v) || v < 0 || v > p.cs.maxMp) return { ok: false, err: "bad_amount" };
+            p.cs.mp = v;
+            p.cs.statsDirty = true;
+            return { ok: true, data: { mp: Math.floor(p.cs.mp), maxMp: p.cs.maxMp } };
+          }
           if (m.k === "appearance") return this.changeAppearance(p, live, m.p);
           if (m.k === "atk" || m.k === "sk") return this.combatCmd(p, live, m.k, m.p);
           if (!sys?.onCommand) return { ok: false, err: "unknown_cmd" };
