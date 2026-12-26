@@ -4,6 +4,7 @@
  * ⚠ 正式多人遊戲的金幣、物品所有權、交易必須由伺服器保管；這份本機存檔只用於單機測試版。
  */
 import { newSave as newPetSave, parseSave as parsePetSave, type PetSave } from "../pets/petSystem.ts";
+import type { QuestState } from "../quests/questRules.ts";
 import { newWallet, parseWallet, type WalletState } from "../economy/wallet.ts";
 
 import { sanitizeProgress } from "./progression.ts";
@@ -116,6 +117,8 @@ export interface GameSave {
   /** 已撿取的地上掉落物 uid（最近 300 個；防止重複領取） */
   lootClaimed: string[];
   lootSeq: number;
+  /** Stage 9.6：任務（進行中的進度、已經領完獎勵的）。舊存檔沒有這個欄位 → 空的。內容由 WorldSession 依目前設定整理（parseQuestState） */
+  quests: QuestState;
 }
 
 export function newGameSave(gender: Gender, startingGold: number, now = Date.now()): GameSave {
@@ -132,6 +135,7 @@ export function newGameSave(gender: Gender, startingGold: number, now = Date.now
     consumables: {},
     lootClaimed: [],
     lootSeq: 0,
+    quests: { active: {}, done: [] },
   };
 }
 
@@ -171,6 +175,8 @@ export function parseGameSave(json: string | null): GameSave | null {
       consumables: parseCounts(v.consumables),
       lootClaimed: Array.isArray(v.lootClaimed) ? v.lootClaimed.slice(-300) : [],
       lootSeq: Math.max(0, Math.floor(Number(v.lootSeq) || 0)),
+      // 內容在這裡不驗證（需要任務設定）；WorldSession 建立時用 parseQuestState 整理
+      quests: v.quests && typeof v.quests === "object" ? (v.quests as QuestState) : base.quests,
     };
   } catch {
     return null;

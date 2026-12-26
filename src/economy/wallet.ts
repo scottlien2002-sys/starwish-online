@@ -15,6 +15,7 @@ export type LedgerKind =
   | "petService" // 寵物服務（靈魂復活等）
   | "marketBuy" // 交易所購買（需要伺服器）
   | "marketClaim" // 領取交易所收益（需要伺服器）
+  | "questReward" // 任務獎勵（Stage 9.6）
   | "test"; // 測試給予
 
 export interface LedgerEntry {

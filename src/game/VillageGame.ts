@@ -195,6 +195,17 @@ class VillageGame {
     }
     this.perf.setLabels({ model: MODEL_LOD_LABEL[this.lod], map: "星芽村" });
     this.follower = new PetFollower(scene, w.pets.cfg.visual?.stageSize);
+    if (w.quests) {
+      // Stage 9.6：任務提示（單機）；任務獎勵升級 → 生命回滿（村莊的生命在存檔裡，null＝滿的）
+      w.quests.on((n) => {
+        if (n.kind === "progress") this.hud.toast(`任務 ${n.text}${n.completed ? "（完成！打開選單領取獎勵）" : ""}`, 2400);
+        else if (n.kind === "accepted") window.setTimeout(() => this.hud.toast(`新任務：${n.title}（選單 → 任務）`, 2600), 2600);
+      });
+      w.onQuestLevelUp = () => {
+        w.save.character.hp = null;
+        window.setTimeout(() => this.hud.toast(`升級！Lv.${w.progress.level}　生命、攻擊、防禦提升`, 1800), 1500);
+      };
+    }
     this.panel = new WorldPanel(hudRoot, w, {
       clock: () => Date.now(),
       changed: () => this.afterChange(),
@@ -289,6 +300,8 @@ class VillageGame {
           // Stage 9.3：多人模式的藥水由伺服器販售（金幣與數量在伺服器）；其餘商會功能不變
           guild: w.mp ? (await import("../economy/mpGuildService.ts")).createMpGuildService(w.guild, w.economy.consumables, { get shopSupported() { return w.mp!.shopSupported; }, get manaPotionSupported() { return w.mp!.manaPotionSupported; }, serverGold: () => w.mp!.client.inventory?.gold ?? w.mp!.client.self?.gold ?? null, itemCounts: () => w.mp!.itemCounts(), buyFromShop: (o, n, rid) => w.mp!.buyFromShop(o, n, rid) }) : w.guild,
           onChange: () => this.afterChange(),
+          // Stage 9.6：任務「和某人說話」
+          onNpcTalk: (id) => w.quests?.talk(id),
           smith: this.smith ?? undefined,
           autoPortals: true,
         });
@@ -322,6 +335,9 @@ class VillageGame {
     const first = this.w.isNew ? `歡迎${this.w.save.character.name ? `，${this.w.save.character.name}` : ""}！` + "來到星芽村！從南門前往星芽原野打怪；洛恩可以鑑定寵物、星願商會可以買賣。" : `回到星芽村（${this.w.gold} 金幣）`;
     this.hud.toast(first + (this.w.mode === "test" ? "（測試設定・非正式數值）" : ""), 4000);
     if (c.deaths > 0 && this.params.get("respawned") === "1") this.hud.toast("你在星願之泉復活了", 2500);
+    // Stage 9.6：進村時提示目前的任務（任務追蹤的 HUD 還沒做；接在開場提示後面。單機才有）
+    const curQuest = this.w.quests?.tracker(1)[0];
+    if (curQuest) window.setTimeout(() => this.hud.toast(`目前的任務：${curQuest.title}｜${curQuest.text}（選單 → 任務）`, 3200), 4300);
   }
 
   private alphaBehind(yaw: number): number {
@@ -540,6 +556,8 @@ class VillageGame {
       guild: (cmd: string) => self.interact?.guildCmd(cmd) ?? Promise.resolve(null),
       appraisal: () => self.w.appraisal,
       guildService: () => self.w.guild,
+      // Stage 9.6（自動測試）：任務狀態（單機；多人模式是 null）
+      quests: () => self.w.quests?.debug() ?? null,
       // Stage 9.4b（自動測試）：裝備狀態；鐵匠鋪操作（和視窗按鈕走同一條路）；穿、脫
       equip: () => ({ active: self.w.equipActive, remote: self.w.equipUi.remote, bag: self.w.equipUi.bag(), worn: self.w.equipUi.worn().map((x) => ({ slot: x.slot, item: x.item })), offers: self.w.equipUi.offers(), legacy: { ...self.w.save.equipment }, logs: { drop: self.w.save.equip.dropLog.length, appraisal: self.w.save.equip.appraisalLog.length, enhance: self.w.save.equip.enhanceLog.length }, stats: self.w.pets.characterStats(self.w.statsBeforePets()), smith: self.smith?.state() ?? null }),
       smith: (cmd: string, arg = "", rid?: string) => {

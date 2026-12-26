@@ -206,7 +206,7 @@ export interface PlayApi {
   bench(seconds: number): Promise<BenchReport>;
   perf: { session(): ReturnType<PerfOverlay["session"]>; reset(): void };
   /** Stage 7（?play=world）才有 */
-  world?: { info(): Record<string, unknown>; toVillage(): void; setHp(hp: number): void; mana(): Record<string, unknown>; setMp(mp: number): void; skyPeek(on: boolean): void; potions(): Record<string, unknown>; usePotion(id?: string): Record<string, unknown>; givePotion(id: string, n: number): boolean; dropEquip(def: string, dx?: number, dz?: number): boolean; equipCmd(cmd: string, arg: string): { ok: boolean; fail: string | null } | null | Promise<{ ok: boolean; fail: string | null }>; mpEquip(): Record<string, unknown> | null; rest(): Record<string, unknown>; combat(force?: "hit" | "miss" | "crit" | "block" | null): Record<string, unknown> };
+  world?: { info(): Record<string, unknown>; toVillage(): void; setHp(hp: number): void; mana(): Record<string, unknown>; setMp(mp: number): void; skyPeek(on: boolean): void; potions(): Record<string, unknown>; usePotion(id?: string): Record<string, unknown>; givePotion(id: string, n: number): boolean; dropEquip(def: string, dx?: number, dz?: number): boolean; equipCmd(cmd: string, arg: string): { ok: boolean; fail: string | null } | null | Promise<{ ok: boolean; fail: string | null }>; mpEquip(): Record<string, unknown> | null; quests(): Record<string, unknown> | null; rest(): Record<string, unknown>; combat(force?: "hit" | "miss" | "crit" | "block" | null): Record<string, unknown> };
 }
 
 interface BenchReport {
@@ -376,6 +376,8 @@ class StarsproutGame {
   private panelBody!: HTMLDivElement;
   private panelTab: "bag" | "pet" | "perf" = "bag";
   private panelMsg = "";
+  /** Stage 9.6：這一次打倒怪物帶來的任務進度文字（接在擊敗提示後面） */
+  private questNote = "";
   private benchRun: { dts: number[]; draws: number[]; t: number; dur: number; kills0: number; resolve: (r: BenchReport) => void } | null = null;
   private autoFight = false;
   private lastBench: BenchReport | null = null;
@@ -561,6 +563,23 @@ class StarsproutGame {
       if (document.hidden) this.engine.stopRenderLoop(this.frame);
       else this.engine.runRenderLoop(this.frame);
     });
+    if (ws?.quests) {
+      // Stage 9.6：任務提示（單機）。打怪的進度接在擊敗提示後面；新任務、其他進度另外提示；任務獎勵升級 → 重新套用能力、回滿生命
+      ws.quests.on((n) => {
+        if (n.kind === "progress") {
+          this.questNote = `任務 ${n.text}${n.completed ? "（完成！打開選單領取獎勵）" : ""}`;
+          window.setTimeout(() => {
+            // 不是打怪帶來的進度（例如到達地圖、穿上裝備）→ 沒有人接走，自己提示
+            if (this.questNote) this.hud.toast(this.questNote, 2200);
+            this.questNote = "";
+          }, 0);
+        } else if (n.kind === "accepted") window.setTimeout(() => this.hud.toast(`新任務：${n.title}（選單 → 任務）`, 2600), 2400);
+      });
+      ws.onQuestLevelUp = () => {
+        this.applyStats(true);
+        window.setTimeout(() => this.hud.toast(`升級！Lv.${ws.progress.level}　生命、攻擊、防禦提升`, 1800), 1500);
+      };
+    }
     if (ws) {
       this.wpanel = new WorldPanel(hudRoot, ws, {
         clock: () => this.petClock,
@@ -1033,6 +1052,9 @@ class StarsproutGame {
         const def = this.ws.equip.rollDrop(i.definition.level, i.definition.rank ?? "normal", this.equipRng.next(), this.equipRng.next());
         if (def) this.spawnEquipDrop(def, i.currentPosition.x - 0.4, i.currentPosition.z - 0.3, i.definition.monsterId);
       }
+      // Stage 9.6：任務進度（單機；多人模式沒有 quests）。進度文字接在「擊敗…」的提示後面，不另外跳一則
+      this.questNote = "";
+      this.ws?.quests?.kill(i.definition.monsterId);
       // Stage 7.2：經驗（怪物經驗與升級表都是測試設定）
       let expMsg = "";
       const exp = i.definition.experience;
@@ -1046,7 +1068,9 @@ class StarsproutGame {
           window.setTimeout(() => this.hud.toast(`升級！Lv.${this.ws ? this.ws.progress.level : this.localProgress.level}　生命、攻擊、防禦提升`, 1800), 1500);
         }
       }
-      this.hud.toast((items.length || gold ? `擊敗${i.definition.name}！掉落：${[...(gold ? [`${gold} 金幣`] : []), ...items.map((k) => ITEM_LABEL[k])].join("、")}` : `擊敗${i.definition.name}！`) + expMsg, 1400);
+      const questMsg = this.questNote ? `｜${this.questNote}` : "";
+      this.questNote = "";
+      this.hud.toast((items.length || gold ? `擊敗${i.definition.name}！掉落：${[...(gold ? [`${gold} 金幣`] : []), ...items.map((k) => ITEM_LABEL[k])].join("、")}` : `擊敗${i.definition.name}！`) + expMsg + questMsg, questMsg ? 2200 : 1400);
     } else if (!this.fx) {
       // 有戰鬥特效時傷害數字已經顯示在怪物頭上；每下都更新提示文字會多一次版面重排（Stage 7.4）
       this.hud.toast(`${i.definition.name} -${r.damage}（HP ${i.currentHp}/${i.maxHp}）`, 800);
@@ -2941,6 +2965,8 @@ class StarsproutGame {
               return r instanceof Promise ? r.then(fin) : fin(r);
             },
             // Stage 9.4c（自動測試）：多人模式的裝備（伺服器背包）與目前的角色屬性
+            // Stage 9.6（自動測試）：任務狀態（單機；多人模式是 null）
+            quests: () => self.ws!.quests?.debug() ?? null,
             mpEquip: () => {
               const q = self.ws!.mpEquip;
               return q ? { active: self.ws!.equipActive, bag: q.bag(), worn: q.worn().map((x) => ({ slot: x.slot, item: x.item })), bonus: q.bonus(), stats: { ...self.stats }, field: self.mpField?.info() ?? null } : null;

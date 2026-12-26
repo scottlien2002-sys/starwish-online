@@ -6,6 +6,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { loadPlaywright, serve } from "./static-server.mjs";
 import { NPC_SPOTS } from "../../src/maps/village/layout.ts";
+import { EXP_TABLE } from "../../src/core/progression.ts";
 
 const distDir = process.argv[2] ?? "dist";
 const browsers = (process.argv[3] ?? "chromium").split(",");
@@ -16,6 +17,7 @@ const server = /^https?:\/\//.test(distDir) ? { url: distDir.replace(/\/$/, ""),
 const report = { startedAt: new Date().toISOString(), note: "CI 軟體繪製（不是 iPhone 實機）", runs: [] };
 let failures = 0;
 const smithSpot = NPC_SPOTS.find((n) => n.id === "smith");
+const guildSpot = NPC_SPOTS.find((n) => n.id === "guild");
 const ARMOR_AFFIX = { defense: [5, 10, 15, 20], maxHp: [25, 50, 75, 100], blockRate: [2, 4, 6, 8], attackSpeed: [4, 6, 8, 10] };
 
 for (const name of browsers) {
@@ -493,6 +495,97 @@ for (const name of browsers) {
     check("9.5 換地圖保留魔力：回村時讀到的值＝離開原野時的值（容許離開前幾格的回復 3 點）", vm0?.active === true && vmLoaded !== null && vmLoaded >= manaLeave - 0.01 && vmLoaded <= manaLeave + 3, { manaLeave, vmLoaded, vm0 });
     check("9.5 星芽村：魔力也會自然回復，坐下時另外多回", !!vm1 && vm1.regen > vm0.regen && vm1.restRegen > 0, { vm0, vm1 });
     check("星芽村坐下：生命回復；移動就站起來", v1.rest.sitting && v1.rest.healed >= 10 && v1.hp > v0 && v2.sitting === false, run.results.restVillage);
+
+    // ---------- 9. Stage 9.6 任務（單機；2026-12-27）----------
+    // 角色在星芽村。主線 m01「和商會掌櫃說話」→ 選單「任務」分頁領取（真的按視窗上的按鈕）→ 重新整理後還在 → 到原野打倒 1 隻星露啵啵算 m02 的進度。
+    // 放在最後：領到的藥水與經驗不影響前面各步驟的數字。
+    {
+      const saveNow = () => V((k) => { const v = JSON.parse(localStorage.getItem(k) ?? "null"); return v ? { level: v.character.level, exp: v.character.exp, potions: v.consumables?.hp_potion_s ?? 0, quests: v.quests ?? null, gold: v.wallet?.balance ?? null } : null; }, "starwish.stage7.save.v1");
+      const totalExp = (x) => EXP_TABLE.slice(0, x.level - 1).reduce((a, b) => a + b, 0) + x.exp;
+      const q0 = await V(() => window.__starwishWorld.quests());
+      check("9.6 任務：新角色有主線「星願商會的招呼」（進行中、還不能領；商會掌櫃是要找的 NPC）；選單有「任務」分頁", q0?.enabled === true && q0.active.length === 1 && q0.active[0].id === "m01" && q0.active[0].claimable === false && q0.done === 0 && q0.total === 17 && q0.marks.includes("guild") && (await page.$('.wp [data-tab="quest"]')) !== null, q0);
+      // 走到商會掌櫃旁邊 → 互動按鈕 → 商會視窗（這一下就是「說話」）
+      await V(([x, z, yaw]) => window.__starwishWorld.teleport(x + Math.sin(yaw) * 2, z + Math.cos(yaw) * 2, yaw + Math.PI), [guildSpot.x, guildSpot.z, guildSpot.yaw]);
+      await page.waitForFunction(() => window.__starwishWorld.info().interact?.target === "npc:guild", null, { timeout: 30000 }).catch(() => {});
+      const qTarget = await V(() => window.__starwishWorld.info().interact?.target);
+      await page.click(".vi-btn").catch(() => {});
+      await wait(400);
+      // 商會視窗要真的關掉（開著的時候會蓋住選單鍵）
+      let gOpen = true;
+      for (let k = 0; k < 10 && gOpen; k++) {
+        gOpen = (await V(() => window.__starwishWorld.guild("close")))?.open !== false;
+        if (gOpen) await wait(300);
+      }
+      const q1 = await V(() => window.__starwishWorld.quests());
+      check("9.6 任務：和商會掌櫃互動 → 目標完成、可以領取獎勵", qTarget === "npc:guild" && q1.active[0]?.id === "m01" && q1.active[0].claimable === true && q1.active[0].objectives[0].done === true && q1.claimable === 1 && q1.marks.length === 0, { qTarget, q1 });
+      const sv0 = await saveNow();
+      await page.click(".map-toggle");
+      await page.click('.wp.open [data-tab="quest"]');
+      const ui0 = await V(() => {
+        const card = document.querySelector('.wp.open [data-quest="m01"]');
+        const b = document.querySelector('.wp.open [data-a="quest-claim:m01"]');
+        const r = b?.getBoundingClientRect();
+        return { text: card?.textContent ?? null, disabled: b?.disabled ?? null, size: r ? [Math.round(r.width), Math.round(r.height)] : null, inView: !!r && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, hScroll: document.documentElement.scrollWidth - innerWidth };
+      });
+      await shot("09_quest_panel");
+      check("9.6 任務分頁（直向 393×852）：顯示任務名稱、目標、獎勵；領取鍵可以按、在畫面內、至少 40 px 高；沒有橫向捲動", !!ui0.text && /星願商會的招呼/.test(ui0.text) && /和商會掌櫃說話/.test(ui0.text) && /小治療藥水 ×3/.test(ui0.text) && ui0.disabled === false && ui0.inView && ui0.size[1] >= 40 && ui0.hScroll <= 0, ui0);
+      await page.click('.wp.open [data-a="quest-claim:m01"]');
+      await wait(300);
+      const q2 = await V(() => window.__starwishWorld.quests());
+      const sv1 = await saveNow();
+      const ui1 = await V(() => ({ body: document.querySelector(".wp.open .wp-body")?.textContent ?? null, next: !!document.querySelector('.wp.open [data-quest="m02"]'), claim2: document.querySelector('.wp.open [data-a="quest-claim:m02"]')?.disabled ?? null }));
+      check(
+        "9.6 領取獎勵：小治療藥水 +3、經驗 +20（金幣不變）；m01 完成、接到 m02「第一場戰鬥」（星露啵啵 0/5，還不能領）；存檔已更新",
+        q2.doneIds.join() === "m01" && q2.active.length === 1 && q2.active[0].id === "m02" && q2.active[0].objectives[0].now === 0 && q2.active[0].objectives[0].need === 5 && sv1.potions === sv0.potions + 3 && totalExp(sv1) === totalExp(sv0) + 20 && sv1.gold === sv0.gold && JSON.stringify(sv1.quests) === JSON.stringify({ active: { m02: [0] }, done: ["m01"] }) && /任務完成：星願商會的招呼/.test(ui1.body ?? "") && ui1.next === true && ui1.claim2 === true,
+        { q2: { doneIds: q2.doneIds, active: q2.active }, sv0, sv1, ui1: { next: ui1.next, claim2: ui1.claim2 } },
+      );
+      await page.click(".wp.open .wp-x");
+      // 重新整理：任務狀態保留
+      await page.goto(`${server.url}/?play=world&seed=21`, { waitUntil: "load" });
+      await waitVillage();
+      const q3 = await V(() => window.__starwishWorld.quests());
+      check("9.6 重新整理：任務狀態保留（m01 已完成、m02 進行中），沒有重新接任務", q3?.doneIds.join() === "m01" && q3.active.length === 1 && q3.active[0].id === "m02" && q3.stats.accepted === 0, q3);
+      // 到原野打倒 1 隻星露啵啵（固定命中；怪物生命先設成 1）→ m02 的進度 1/5，擊敗提示後面帶任務進度
+      const navQ = page.waitForNavigation({ timeout: 120000 }).catch(() => null);
+      await V(() => window.__starwishWorld.toField());
+      await navQ;
+      await waitField();
+      const qk = await V(async () => {
+        const api = window.__starwishPlay;
+        const w = api.world;
+        const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+        const before = w.quests();
+        const here = () => api.info();
+        const pick = here().monsters.filter((m) => m.kind === "star_dew_bobo" && m.hp > 0 && m.state !== "death").sort((a, b) => Math.hypot(a.x - here().pos[0], a.z - here().pos[2]) - Math.hypot(b.x - here().pos[0], b.z - here().pos[2]))[0];
+        if (!pick) return { error: "附近沒有星露啵啵", before };
+        const toasts = [];
+        w.combat("hit");
+        api.setMonsterHp?.(pick.id, 1);
+        const t0 = performance.now();
+        let dead = false;
+        while (performance.now() - t0 < 150000) {
+          const m = here().monsters.find((x) => x.id === pick.id);
+          const t = document.querySelector(".hud-toast")?.textContent ?? "";
+          if (t && toasts.at(-1) !== t) toasts.push(t);
+          if (!m || m.hp <= 0 || m.state === "death") {
+            dead = true;
+            if (toasts.some((x) => x.includes("擊敗")) || performance.now() - t0 > 140000) break;
+          } else {
+            const i = here();
+            w.setHp(i.maxHp);
+            if (Math.hypot(m.x - i.pos[0], m.z - i.pos[2]) > 2.0) api.teleport(m.x + 1.0, m.z);
+            api.lockTarget(m.id);
+            api.press("attack");
+          }
+          await sleep(120);
+        }
+        w.combat(null);
+        return { dead, kind: pick.kind, before: { active: before?.active, stats: before?.stats }, after: w.quests(), toasts: toasts.slice(-6), ms: Math.round(performance.now() - t0) };
+      });
+      run.results.questKill = qk;
+      await shot("09b_quest_kill");
+      check("9.6 打怪進度：打倒 1 隻星露啵啵 → m02 變成 1/5；擊敗的提示後面帶「任務 星露啵啵 1/5」", !qk.error && qk.dead === true && qk.before.active?.[0]?.id === "m02" && qk.before.active[0].objectives[0].now === 0 && qk.after.active[0]?.id === "m02" && qk.after.active[0].objectives[0].now === 1 && qk.after.active[0].claimable === false && qk.toasts.some((t) => /擊敗星露啵啵/.test(t) && /任務 星露啵啵 1\/5/.test(t)), qk);
+    }
     check("過程中沒有頁面錯誤", run.errors.length === 0, run.errors.slice(0, 5));
   } catch (err) {
     run.errors.push(`例外：${err.stack ?? err.message}`);

@@ -242,3 +242,171 @@ test("顯示文字：目標與獎勵", () => {
   // 追蹤最多 2 行、主線在前
   assert.ok(questTracker(cfg, parseQuestState({ active: { m01: [0] } }, cfg), names, 2).length <= 2);
 });
+
+// ---------------------------------------------------------------- 第 2 段：單機（存檔、獎勵、商會、裝備）
+import { LocalQuests, JUNKYARD_MONSTER_NAME, QUEST_NAMES, giveQuestRewardToSave, questRewardRoom, type QuestNotice } from "../../src/quests/localQuests.ts";
+import { newGameSave, parseGameSave, type GameSave } from "../../src/core/gameSave.ts";
+import { parseEquipState } from "../../src/economy/equipment.ts";
+import { LocalEquipment } from "../../src/economy/localEquipment.ts";
+import { createLocalGuildService } from "../../src/economy/localGuildService.ts";
+import { PetManager } from "../../src/pets/PetManager.ts";
+import { createRng } from "../../src/core/rng.ts";
+import type { PetConfig } from "../../src/pets/petSystem.ts";
+import { gainExp } from "../../src/core/progression.ts";
+import { SPAWNS as JY_SPAWNS } from "../../src/maps/junkyard/layout.ts";
+
+/** 和 WorldSession 相同的接法（WorldSession 需要瀏覽器，這裡用同樣的零件組起來） */
+function session(save: GameSave = newGameSave("male", 100)) {
+  save.equip = parseEquipState(save.equip, equip);
+  save.quests = parseQuestState(save.quests, cfg);
+  const notices: QuestNotice[] = [];
+  const levelUps: number[] = [];
+  const eq: LocalEquipment = new LocalEquipment(equip, save.equip, save.wallet, { level: () => save.character.level, weapon: () => save.character.appearance.weapon, rand: () => 0.5, changed: () => quests.sync() });
+  const quests: LocalQuests = new LocalQuests(cfg, save.quests, {
+    level: () => save.character.level,
+    worn: () => Object.values(eq.wornDefs()).filter((x) => !!x).length,
+    map: () => save.character.map,
+    room: (r) => questRewardRoom(r, equip.bagSize - eq.bagCount, save.consumables, eco.consumables.rules.maxStack),
+    give: (r, id) => {
+      const ups = giveQuestRewardToSave(r, id, { wallet: save.wallet, consumables: save.consumables, character: save.character, addEquip: (def, source) => void eq.pickUp(def, source) });
+      if (ups > 0) levelUps.push(ups);
+    },
+    changed: () => {},
+    itemName: (id) => eco.consumables.items.find((d) => d.id === id)?.name ?? id,
+    equipName: (id) => equip.defs.find((d) => d.id === id)?.name ?? id,
+  });
+  quests.on((n) => notices.push(n));
+  const pets = new PetManager(load<PetConfig>("pets.json"), createRng(1), "preview", JSON.stringify(save.pets));
+  const guild = createLocalGuildService({ save, pets, economy: eco, persist: () => {}, onPotionBought: (n) => quests.bought(n) });
+  quests.sync();
+  return { save, quests, eq, guild, notices, levelUps };
+}
+
+test("單機：新角色一進遊戲就接到 m01；和商會掌櫃說話 → 可領取 → 領到 3 瓶小治療藥水與經驗；接著接到 m02", () => {
+  const s = session();
+  assert.deepEqual(s.notices, [{ kind: "accepted", id: "m01", title: "星願商會的招呼" }]);
+  assert.deepEqual(s.quests.npcMarks(), ["guild"]);
+  assert.deepEqual(s.quests.tracker(), [{ id: "m01", line: "main", title: "星願商會的招呼", text: "和商會掌櫃說話", claimable: false }]);
+  s.quests.talk("smith");
+  assert.equal(s.quests.claimable, 0);
+  s.quests.talk("guild");
+  assert.deepEqual(s.notices.at(-1), { kind: "progress", id: "m01", title: "星願商會的招呼", text: "和商會掌櫃說話（完成）", completed: true });
+  assert.equal(s.quests.claimable, 1);
+  const v = s.quests.view();
+  assert.deepEqual([v.active.length, v.active[0]!.claimable, v.active[0]!.reward, v.done, v.total], [1, true, "經驗 20、小治療藥水 ×3", 0, 17]);
+  const r = s.quests.claim("m01");
+  assert.deepEqual(r, { ok: true, title: "星願商會的招呼", reward: "經驗 20、小治療藥水 ×3" });
+  assert.deepEqual([s.save.consumables.hp_potion_s, s.save.character.exp, s.save.character.level, s.save.wallet.balance], [3, 20, 1, 100]);
+  assert.deepEqual(s.notices.slice(-2).map((n) => [n.kind, n.id]), [["claimed", "m01"], ["accepted", "m02"]]);
+  assert.deepEqual(s.save.quests, { active: { m02: [0] }, done: ["m01"] }, "寫進存檔的就是這一份");
+  assert.equal(s.quests.claim("m01").ok, false);
+});
+
+test("單機：打怪進度、金幣獎勵（金幣紀錄是任務獎勵、只入帳一次）；商會買藥水算進度（同一個請求重送不重複算）；等級門檻", async () => {
+  const s = session();
+  s.quests.talk("guild");
+  s.quests.claim("m01");
+  for (let i = 0; i < 5; i++) s.quests.kill("star_dew_bobo");
+  assert.deepEqual(s.save.quests.active.m02, [5]);
+  assert.ok(s.quests.claim("m02").ok);
+  assert.equal(s.save.wallet.balance, 130);
+  const led = s.save.wallet.ledger.at(-1)!;
+  assert.deepEqual([led.kind, led.amount, led.requestId], ["questReward", 30, "quest:m02"]);
+  // 同一個任務的金幣不會入帳兩次（錢包的 requestId）
+  giveQuestRewardToSave({ gold: 30 }, "m02", { wallet: s.save.wallet, consumables: s.save.consumables, character: s.save.character, addEquip: () => {} });
+  assert.equal(s.save.wallet.balance, 130);
+  // m03：在商會買藥水（真正的本機商會服務）
+  assert.deepEqual(Object.keys(s.save.quests.active), ["m03"]);
+  const b1 = await s.guild.buyFromShop("shop:mp_potion_s", 1, "rid-quest-buy-1");
+  assert.ok(b1.ok);
+  assert.deepEqual(s.save.quests.active.m03, [1]);
+  const n0 = s.quests.stats.progress;
+  await s.guild.buyFromShop("shop:mp_potion_s", 1, "rid-quest-buy-1");
+  assert.equal(s.quests.stats.progress, n0, "重送同一個請求：沒有新的進度");
+  // 買寵物飼料不算
+  assert.ok(s.quests.claim("m03").ok);
+  assert.deepEqual([s.save.consumables.mp_potion_s, s.save.character.exp], [3, 80]);
+  // Lv.1：m04（門檻 Lv.2）還沒開放；面板顯示下一個主線的門檻
+  assert.deepEqual([Object.keys(s.save.quests.active), s.quests.view().next], [[], { title: "苔角獸出沒", minLevel: 2 }]);
+  gainExp(s.save.character, 20);
+  s.quests.sync();
+  assert.deepEqual([s.save.character.level, Object.keys(s.save.quests.active)], [2, ["m04"]]);
+});
+
+test("單機：任務經驗讓角色升級 → 通知畫面、魔力回滿，並且用新的等級接下一個任務", () => {
+  const save = newGameSave("male", 100);
+  save.quests = { active: { m03: [1] }, done: ["m01", "m02"] };
+  save.character.exp = 95;
+  save.character.mp = 7;
+  const s = session(save);
+  const r = s.quests.claim("m03");
+  assert.ok(r.ok);
+  assert.deepEqual([s.save.character.level, s.save.character.exp, s.save.character.mp, s.levelUps], [2, 15, null, [1]]);
+  assert.deepEqual(Object.keys(s.save.quests.active), ["m04"], "領獎前是 Lv.1，升到 Lv.2 之後 m04 馬上接到");
+});
+
+test("單機：裝備獎勵——背包滿了不能領（任務留在可領取）；清出空位後領到未鑑定的上衣；穿上算 m06 的進度、脫掉退回", () => {
+  const save = newGameSave("male", 100);
+  save.character.level = 5;
+  save.quests = { active: { m05: [0] }, done: ["m01", "m02", "m03", "m04"] };
+  const s = session(save);
+  for (let i = 0; i < equip.bagSize; i++) assert.ok(s.eq.pickUp("t1_shoes", "test"));
+  s.quests.talk("smith");
+  const full = s.quests.claim("m05");
+  assert.deepEqual([full.ok, !full.ok && full.fail], [false, "bag_full"]);
+  assert.deepEqual([s.save.quests.active.m05, s.save.character.exp], [[1], 0], "沒有領到任何東西");
+  s.save.equip.bag.pop();
+  const ok = s.quests.claim("m05");
+  assert.ok(ok.ok);
+  const got = s.save.equip.bag.at(-1)!;
+  assert.deepEqual([got.def, got.affix, s.save.equip.dropLog.at(-1)?.source, s.save.character.exp], ["t1_clothes", null, "quest:m05", 40]);
+  assert.deepEqual(s.save.quests.active.m06, [0]);
+  assert.ok(s.eq.wear(got.uid).ok);
+  assert.deepEqual(s.save.quests.active.m06, [1], "穿上 → LocalEquipment 的 changed → 任務同步");
+  assert.equal(s.quests.claimable, 1);
+  assert.ok(s.eq.takeOff("clothes").ok);
+  assert.deepEqual([s.save.quests.active.m06, s.quests.claimable], [[0], 0]);
+  assert.equal(s.quests.claim("m06").ok, false);
+  assert.ok(s.eq.wear(got.uid).ok);
+  assert.ok(s.quests.claim("m06").ok);
+  assert.equal(s.save.wallet.balance, 140);
+});
+
+test("單機：藥水到持有上限 → 不能領；存檔寫出去再讀回，進度還在；舊存檔沒有任務欄位 → 從 m01 開始", () => {
+  const save = newGameSave("male", 100);
+  save.consumables.hp_potion_s = 98;
+  const s = session(save);
+  s.quests.talk("guild");
+  const r = s.quests.claim("m01");
+  assert.deepEqual([r.ok, !r.ok && r.fail], [false, "stack_full"]);
+  s.save.consumables.hp_potion_s = 96;
+  assert.ok(s.quests.claim("m01").ok);
+  assert.equal(s.save.consumables.hp_potion_s, 99);
+  s.quests.kill("star_dew_bobo");
+  s.quests.kill("star_dew_bobo");
+  const back = parseGameSave(JSON.stringify(s.save))!;
+  const s2 = session(back);
+  assert.deepEqual(s2.save.quests, { active: { m02: [2] }, done: ["m01"] });
+  assert.deepEqual(s2.notices, [], "讀回來沒有重新接任務");
+  const old = JSON.parse(JSON.stringify(newGameSave("male", 100))) as Record<string, unknown>;
+  delete old.quests;
+  const s3 = session(parseGameSave(JSON.stringify(old))!);
+  assert.deepEqual(s3.save.quests, { active: { m01: [0] }, done: [] });
+});
+
+test("單機：到達地圖（m11）——存檔的地圖是垃圾場時，一進遊戲的同步就完成；名稱表和垃圾場的地圖資料一致", () => {
+  const save = newGameSave("male", 100);
+  save.character.level = 10;
+  save.character.map = "junkyard";
+  save.quests = { active: {}, done: cfg.quests.slice(0, 10).map((q) => q.id) };
+  const s = session(save);
+  assert.deepEqual(s.save.quests.active.m11, [1]);
+  assert.equal(s.quests.claimable, 1);
+  assert.deepEqual(s.quests.debug().tracker, [{ id: "m11", line: "main", title: "前往星廢垃圾場", text: "可以領取獎勵", claimable: true }]);
+  const jyNames = new Set(JY_SPAWNS.map((x) => x.name));
+  for (const n of Object.values(JUNKYARD_MONSTER_NAME)) assert.ok(jyNames.has(n), `垃圾場的地圖資料沒有「${n}」`);
+  assert.equal(Object.keys(JUNKYARD_MONSTER_NAME).length, 7);
+  // 任務裡用到的每一種怪物、NPC、地圖都有中文名稱（不會把代號顯示給玩家）
+  for (const q of cfg.quests) for (const o of q.objectives) assert.doesNotMatch(objectiveText(o, 0, QUEST_NAMES), /[a-z_]{3,}/, `${q.id}：${objectiveText(o, 0, QUEST_NAMES)}`);
+  assert.equal(QUEST_NAMES.npc("smith"), "鐵匠");
+});

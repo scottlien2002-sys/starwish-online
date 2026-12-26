@@ -27,6 +27,8 @@ export interface LocalGuildDeps {
   /** 存檔（每次異動後呼叫） */
   persist: () => void;
   now?: () => number;
+  /** Stage 9.6：買到藥水時通知（任務「在星願商會買藥水」；同一個請求重送不會再通知） */
+  onPotionBought?: (count: number) => void;
 }
 
 export function createLocalGuildService(d: LocalGuildDeps): GuildMarketService {
@@ -151,6 +153,7 @@ export function createLocalGuildService(d: LocalGuildDeps): GuildMarketService {
         if (c) {
           const b = buyLocal(e.consumables, s.wallet, s.consumables, c.id, qty, s.character.level, rid, now());
           if (!b.ok) return { ok: false, reason: b.fail === "not_enough_gold" ? "notEnoughGold" : b.fail === "price_unset" ? "priceUnset" : b.fail === "unknown_item" ? "notFound" : "error", message: b.message };
+          if (!b.repeated) d.onPotionBought?.(b.qty);
           return { ok: true, data: { gold: b.gold, received: { uid: `consumable:${c.id}`, category: "item" as const, name: c.name, icon: c.icon, qty: b.qty, locked: false } } };
         }
         const o = e.shop.find((x) => x.offerId === offerId);

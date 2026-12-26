@@ -1037,7 +1037,9 @@ try {
         const pot = () => E(A, () => { const q = window.__starwishPlay.world.potions(); const s = window.__mpWorld.client.self; return { bag: q.bag, cd: +q.cooldownLeft.toFixed(2), button: q.button, count: q.buttonCount, hp: s?.hp ?? null, maxHp: s?.maxHp ?? null, mp: s?.mp ?? null, maxMp: s?.maxMp ?? null, toasts: (window.__e2eToasts ?? []).slice(-6) }; });
         await A.page.waitForFunction(() => window.__starwishPlay.world.potions().button === true, null, { timeout: 60000 }).catch(() => null);
         const f0 = await pot();
-        const total = Object.values(bag2).reduce((s, n) => s + n, 0);
+        // 2026-12-27（run 51990381770 webkit，第一次結果保留在 QA_REPORT）：這裡原本把伺服器背包裡「所有道具」的數量加起來（含新手武器、裝備 → 8），
+        // 和藥水鍵上的數字（4）比 → 不合格。藥水鍵顯示的是藥水的總數（遊戲是對的）；改成只加四種藥水。
+        const total = ["hp_potion_s", "hp_potion_m", "mp_potion_s", "mp_potion_m"].reduce((s, k) => s + (bag2[k] ?? 0), 0);
         check("多人藥水：到原野後右下角有藥水鍵，數量＝伺服器背包裡的藥水（換地圖後還在）", f0.button === true && f0.bag.hp_potion_s === bag2.hp_potion_s && f0.bag.mp_potion_s === bag2.mp_potion_s && f0.count === String(total), { f0, total });
         // --- 治療藥水：生命少 100（掛鉤），魔力是滿的 → 藥水鍵選小治療藥水 ---
         const hpTarget = f0.maxHp - 100;
@@ -1101,6 +1103,9 @@ try {
         }).catch((e) => ({ ok: false, error: String(e).slice(0, 300) }));
         await A.page.waitForFunction((n) => (window.__mpWorld.itemCounts().mp_potion_s ?? 0) === n && window.__starwishPlay.world.potions().cooldownLeft > 0, f0.bag.mp_potion_s - 1, { timeout: 30000 }).catch(() => null);
         await A.page.waitForFunction(() => (window.__e2eToasts ?? []).some((t) => t.includes("小魔力藥水：魔力 +")), null, { timeout: 20000 }).catch(() => null);
+        // 2026-12-27（run 51990381770 webkit，第一次結果保留）：背包數量與提示先到，伺服器的魔力要等下一次狀態更新才到前端——
+        // 原本馬上讀 → 讀到使用前的 0（提示已經是「魔力 +30」）。和治療藥水那一步一樣，等前端看到伺服器的新數值再讀（等不到＝不合格）。
+        await A.page.waitForFunction(() => (window.__mpWorld.client.self?.mp ?? 0) >= 30, null, { timeout: 20000 }).catch(() => null);
         const f4 = await pot();
         results.samples.mpManaPotion = { cdDone, prep, after: f4 };
         // 補的量由伺服器決定：魔力上限 90、使用時不到 10 → 一定補滿 30（提示的數字是伺服器回覆的 restored）；之後的魔力＝30＋期間自然回復的量

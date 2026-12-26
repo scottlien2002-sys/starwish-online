@@ -13,9 +13,9 @@ import { QUALITY_LABEL, type QualityLevel } from "../render/quality.ts";
 
 export const ITEM_LABEL: Record<ItemId, string> = { seed: "星芽種子", egg: "孵化蛋", birdEgg: "鳥蛋", monsterMaterial: "怪物材料", shopFeed: "寵物飼料" };
 export const ITEM_COLOR: Record<ItemId, string> = { seed: "#7bd96a", egg: "#fff3d6", birdEgg: "#9fd3ff", monsterMaterial: "#c79bff", shopFeed: "#ffcf6b" };
-const LEDGER_LABEL: Record<string, string> = { monsterDrop: "怪物掉落", shopBuy: "商店購買", shopSell: "賣給商店", appraisal: "鑑定", petService: "寵物服務", marketBuy: "交易所購買", marketClaim: "領取收益", test: "測試" };
+const LEDGER_LABEL: Record<string, string> = { monsterDrop: "怪物掉落", shopBuy: "商店購買", shopSell: "賣給商店", appraisal: "鑑定", petService: "寵物服務", marketBuy: "交易所購買", marketClaim: "領取收益", questReward: "任務獎勵", test: "測試" };
 
-export type PanelTab = "bag" | "pet" | "gold" | "more";
+export type PanelTab = "bag" | "quest" | "pet" | "gold" | "more";
 
 export interface WorldPanelHooks {
   /** 目前時間（毫秒；寵物時間成長用） */
@@ -129,7 +129,9 @@ export class WorldPanel {
     head.className = "wp-head";
     const tabs = document.createElement("div");
     tabs.className = "wp-tabs";
-    for (const [id, label] of [["bag", "背包"], ["pet", "寵物"], ["gold", "金幣"], ["more", "設定"]] as const) {
+    // Stage 9.6：有任務內容才有「任務」分頁（單機的測試設定；多人模式與正式設定目前沒有）
+    const tabDefs: (readonly [PanelTab, string])[] = [["bag", "背包"], ...(w.quests?.enabled ? [["quest", "任務"] as const] : []), ["pet", "寵物"], ["gold", "金幣"], ["more", "設定"]];
+    for (const [id, label] of tabDefs) {
       const b = document.createElement("button");
       b.className = "map-btn";
       b.textContent = label;
@@ -251,6 +253,8 @@ export class WorldPanel {
       // Stage 9.4b：裝備（背包、穿著、詞條、等級——等級到了「穿上」按鈕要亮起來）
       this.w.equipActive ? this.w.equipUi.signature() : 0,
       this.tab === "more" ? this.hooks.stats().combat ?? "" : "",
+      // Stage 9.6：任務進度（打怪時選單開著也會更新）
+      this.tab === "quest" ? (this.w.quests?.signature() ?? "") : (this.w.quests?.claimable ?? 0),
       this.copied,
     ]);
   }
@@ -386,6 +390,29 @@ export class WorldPanel {
       line(
         `<small>角色屬性（基礎 → 含裝備與寵物）：攻擊 ${st.base.attack} → <b>${st.now.attack}</b>｜攻速 ${st.base.attackSpeed} → <b>${st.now.attackSpeed}</b>（上限 ${CORE_RULES.maxAttackSpeed}）｜防禦 ${st.base.defense} → <b>${st.now.defense}</b>｜生命 ${st.base.maxHp} → <b>${st.now.maxHp}</b></small>`,
       );
+    } else if (this.tab === "quest") {
+      // Stage 9.6：任務（單機）。主線照順序開放；目標完成後在這裡領取獎勵（不用回去找 NPC）
+      const q = w.quests;
+      const v = q?.enabled ? q.view() : null;
+      if (!q || !v) line("<small>目前沒有任務。</small>");
+      else {
+        const head = line(`<b>任務</b>　<small>已完成 ${v.done}／${v.total}｜任務內容是測試設定，之後可能調整</small>`);
+        head.dataset.sec = "quest-head";
+        for (const a of v.active) {
+          const d = line(`<small>〔${a.line === "main" ? "主線" : "支線"}〕</small> <b>${a.title}</b>${a.claimable ? "　<span class=\"wp-plus\">可以領取獎勵</span>" : ""}<br><small>${a.text}</small>`);
+          d.className = a.claimable ? "wp-card on" : "wp-card";
+          d.dataset.quest = a.id;
+          for (const o of a.objectives) line(`${o.done ? "<span class=\"wp-plus\">✔</span>" : "・"} ${o.text}`, d).dataset.sec = "quest-obj";
+          line(`<small>獎勵：${a.reward}</small>`, d).dataset.sec = "quest-reward";
+          const b = btn(row(d), "領取獎勵", () => {
+            const r = q.claim(a.id);
+            this.done(r.ok ? `任務完成：${r.title}｜${r.reward}` : r.message);
+          }, a.claimable);
+          b.dataset.a = `quest-claim:${a.id}`;
+          if (a.claimable) b.classList.add("go");
+        }
+        if (!v.active.length) line(v.next ? `<small>下一個主線「${v.next.title}」要 Lv.${v.next.minLevel} 才開放（目前 Lv.${w.progress.level}）。</small>` : "<small>目前的任務都完成了。</small>").dataset.sec = "quest-next";
+      }
     } else if (this.tab === "pet") {
       if (!p.enabled) line(`<span class="wp-warn">${p.disabledReason}</span>`);
       else {

@@ -32,6 +32,8 @@ export interface InteractOptions {
   smith?: { open(): void; close(): void; readonly isOpen: boolean };
   /** Stage 7.1：已開放的傳送陣由遊戲端「踩入自動傳送」處理，這裡不顯示互動按鈕與確認視窗 */
   autoPortals?: boolean;
+  /** Stage 9.6：和 NPC 互動時通知（任務「和某人說話」） */
+  onNpcTalk?: (npcId: string) => void;
 }
 
 const CSS = `
@@ -217,6 +219,7 @@ export class VillageInteract {
       this.talkMerchant();
       return "merchant";
     }
+    if (t.kind === "npc") this.opts.onNpcTalk?.(t.npc.id);
     if (t.kind === "npc" && t.npc.id === "board") return this.openQuestBoard();
     if (t.kind === "npc" && t.npc.id === "guild") {
       this.npcTalk = "guild";
