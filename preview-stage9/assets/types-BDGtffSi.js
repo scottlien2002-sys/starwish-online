@@ -1,0 +1,1 @@
+var e=Object.freeze({offsetY:0,offsetZ:0,shakeX:0,scaleY:1,scaleXZ:1,stretchZ:1,lean:0,opacity:1,starGlow:1,antennaSway:0,wingFlap:0,hitFlash:0,face:`normal`,ringScale:0,ringOpacity:0,bodyVisible:!0});export{e as t};
