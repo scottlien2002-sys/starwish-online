@@ -832,10 +832,25 @@ try {
         const [lA, lB] = await Promise.all([play(A, () => window.__starwishPlay.lockState()), play(B, () => window.__starwishPlay.lockState())]);
         const idsA = new Set(since(lA.log, tA0).filter((x) => x.kind === "enemy").map((x) => x.id));
         const idsB = new Set(since(lB.log, tB0).filter((x) => x.kind === "enemy").map((x) => x.id));
-        const [v1a, v1b, v2a, v2b] = await Promise.all([monOf(A, m1.id), monOf(B, m1.id), monOf(A, m2.id), monOf(B, m2.id)]);
-        mp87.diff = { h10, h20, hA, hB, idsA: [...idsA], idsB: [...idsB], v: [v1a?.hp, v1b?.hp, v2a?.hp, v2b?.hp], rejectLog, reachOf, detours: { A: progress.A?.detours ?? 0, B: progress.B?.detours ?? 0 }, ms: Date.now() - tD };
+        // 2026-12-26（run 51909200404 n75wk webkit：[152,122,166,166]，差 30）：迴圈在「兩隻都被扣血」的那一刻就離開，
+        // 這時前一步的旋風斬／三連斬還有幾下沒打完，兩個頁面又不是同一瞬間讀的（CI 約 5 FPS、一次 evaluate 可能隔 1 秒以上）→ 讀到的是打到一半的不同時間點。
+        // 改成：先記下第一次讀到的值（保留在結果裡），再每 0.5 秒讀一次，最多 20 秒，等兩邊的畫面追上同一份伺服器狀態。
+        // 門檻（一次傷害 12）沒有改；20 秒內沒有一致＝不合格（真的不同步會停在這裡）。
+        const readV = async () => (await Promise.all([monOf(A, m1.id), monOf(B, m1.id), monOf(A, m2.id), monOf(B, m2.id)])).map((x) => x?.hp ?? null);
+        const sameV = (v) => v.every((x) => x !== null) && Math.abs(v[0] - v[1]) <= 12 && Math.abs(v[2] - v[3]) <= 12;
+        const tV = Date.now();
+        const vFirst = await readV();
+        let vNow = vFirst;
+        let vReads = 1;
+        while (!sameV(vNow) && Date.now() - tV < 20000) {
+          await sleep(500);
+          vNow = await readV();
+          vReads++;
+        }
+        const [v1a, v1b, v2a, v2b] = vNow.map((hp) => (hp === null ? null : { hp }));
+        mp87.diff = { h10, h20, hA, hB, idsA: [...idsA], idsB: [...idsB], v: vNow, vFirst, vFirstSame: sameV(vFirst), vSettleMs: Date.now() - tV, vReads, rejectLog, reachOf, detours: { A: progress.A?.detours ?? 0, B: progress.B?.detours ?? 0 }, ms: Date.now() - tD };
         check("Stage 8.7：A、B 同時各打各的鎖定目標，兩隻都被伺服器扣血；目標不會自動換成別隻", !!hA && !!hB && hA.hp < h10 && hB.hp < h20 && !idsA.has(m2.id) && !idsB.has(m1.id), mp87.diff);
-        check("Stage 8.7：兩邊看到兩隻怪物的血量差距在一次傷害內（同一份伺服器狀態）", Math.abs((v1a?.hp ?? 0) - (v1b?.hp ?? -99)) <= 12 && Math.abs((v2a?.hp ?? 0) - (v2b?.hp ?? -99)) <= 12, mp87.diff.v);
+        check("Stage 8.7：兩邊看到兩隻怪物的血量差距在一次傷害內（同一份伺服器狀態）", Math.abs((v1a?.hp ?? 0) - (v1b?.hp ?? -99)) <= 12 && Math.abs((v2a?.hp ?? 0) - (v2b?.hp ?? -99)) <= 12, { v: mp87.diff.v, first: vFirst, firstSame: mp87.diff.vFirstSame, settleMs: mp87.diff.vSettleMs, reads: vReads });
       });
       // 5) 傷害數字不重複：A 畫面上自己打出的數字次數＝伺服器 hit 事件中自己的命中次數
       await step("numbers", async () => {
