@@ -21,7 +21,7 @@ import type { BuildInfo } from "../shared/protocol.ts";
  * - skillMp：六個展示技能要花魔力（9.5；和單機同一份表 src/core/skillRules.ts）、村莊也回復魔力、坐下時魔力另外多回；沒有這一項的伺服器技能不花魔力
  * - junkyard：伺服器開放正式垃圾場（只有設定 MP_JUNKYARD_OPEN 的整合環境才會列出）
  */
-export const BASE_FEATURES = ["cds", "cdUntil", "reach", "lifeDedupe", "bossSync", "shop", "equip", "rest", "skillMp"] as const;
+export const BASE_FEATURES = ["cds", "cdUntil", "reach", "lifeDedupe", "bossSync", "shop", "equip", "rest", "skillMp", "manaPotion"] as const;
 
 const COMMIT_RE = /^[0-9a-f]{7,40}$/i;
 const BRANCH_RE = /^[\w./-]{1,100}$/;

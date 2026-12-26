@@ -94,7 +94,7 @@ import { buildCampPortal, type CampPortal } from "./CampPortal.ts";
 import { RESPAWN_SLOTS } from "../maps/village/layout.ts";
 import { nextLootUid } from "../core/gameSave.ts";
 import { rollGold } from "../economy/economyConfig.ts";
-import { USE_FAIL_TEXT, findConsumable, pickQuickPotion, totalPotions, useBlocked, type UseFail } from "../economy/consumables.ts";
+import { USE_FAIL_TEXT, findConsumable, isManaPotion, pickQuickPotion, totalPotions, useBlocked, type UseFail } from "../economy/consumables.ts";
 import { FieldSkills, type SkillHost, type SkillTarget } from "./fieldSkills.ts";
 import type { ClipTiming } from "../combat-vfx/core/timeline.ts";
 import { FileTools, Matrix } from "@babylonjs/core";
@@ -206,7 +206,7 @@ export interface PlayApi {
   bench(seconds: number): Promise<BenchReport>;
   perf: { session(): ReturnType<PerfOverlay["session"]>; reset(): void };
   /** Stage 7（?play=world）才有 */
-  world?: { info(): Record<string, unknown>; toVillage(): void; setHp(hp: number): void; mana(): Record<string, unknown>; setMp(mp: number): void; skyPeek(on: boolean): void; potions(): Record<string, unknown>; usePotion(id?: string): Record<string, unknown>; dropEquip(def: string, dx?: number, dz?: number): boolean; equipCmd(cmd: string, arg: string): { ok: boolean; fail: string | null } | null | Promise<{ ok: boolean; fail: string | null }>; mpEquip(): Record<string, unknown> | null; rest(): Record<string, unknown>; combat(force?: "hit" | "miss" | "crit" | "block" | null): Record<string, unknown> };
+  world?: { info(): Record<string, unknown>; toVillage(): void; setHp(hp: number): void; mana(): Record<string, unknown>; setMp(mp: number): void; skyPeek(on: boolean): void; potions(): Record<string, unknown>; usePotion(id?: string): Record<string, unknown>; givePotion(id: string, n: number): boolean; dropEquip(def: string, dx?: number, dz?: number): boolean; equipCmd(cmd: string, arg: string): { ok: boolean; fail: string | null } | null | Promise<{ ok: boolean; fail: string | null }>; mpEquip(): Record<string, unknown> | null; rest(): Record<string, unknown>; combat(force?: "hit" | "miss" | "crit" | "block" | null): Record<string, unknown> };
 }
 
 interface BenchReport {
@@ -566,7 +566,7 @@ class StarsproutGame {
         clock: () => this.petClock,
         changed: (msg) => this.afterPetChange(msg),
         perf: () => this.perf,
-        potions: () => (ws.mp && !ws.mp.shopSupported ? [] : ws.economy.consumables.items.map((d) => ({ id: d.id, name: d.name, heal: d.heal, minLevel: d.minLevel, qty: this.potionBag()[d.id] ?? 0 }))),
+        potions: () => (ws.mp && !ws.mp.shopSupported ? [] : ws.potionCfg.items.map((d) => ({ id: d.id, name: d.name, heal: d.heal, mana: d.mana ?? 0, minLevel: d.minLevel, qty: this.potionBag()[d.id] ?? 0 }))),
         usePotion: (id) => void this.usePotionQuick(id),
         stats: () => {
           const t = this.combat.tuning;
@@ -1232,13 +1232,13 @@ class StarsproutGame {
         this.hud.addPotionButton();
       }
     }
-    this.hud.setPotion({ count: totalPotions(ws.economy.consumables, this.potionBag()), cooldownLeft: ws.mp ? ws.mp.potionCooldownLeft() : ws.potionCooldownLeft() });
+    this.hud.setPotion({ count: totalPotions(ws.potionCfg, this.potionBag()), cooldownLeft: ws.mp ? ws.mp.potionCooldownLeft() : ws.potionCooldownLeft() });
   }
   /** 按下藥水鍵：自動選一瓶（不浪費的最大瓶）。回傳結果給自動測試 */
-  usePotionQuick(id?: string): { ok: boolean; reason?: string; healed?: number; pending?: boolean } {
+  usePotionQuick(id?: string): { ok: boolean; reason?: string; healed?: number; restored?: number; item?: string; pending?: boolean } {
     const ws = this.ws;
     if (!ws) return { ok: false, reason: "no_world" };
-    const cfg = ws.economy.consumables;
+    const cfg = ws.potionCfg;
     const mpSelf = ws.mp ? (this.mpField?.client.self ?? null) : null;
     if (ws.mp && (!ws.mp.shopSupported || !mpSelf)) {
       this.hud.toast("伺服器尚未更新，還不能使用藥水。", 1600);
@@ -1247,17 +1247,23 @@ class StarsproutGame {
     const level = mpSelf ? mpSelf.level : ws.progress.level;
     const hp = mpSelf ? mpSelf.hp : this.combat.hp;
     const maxHp = mpSelf ? mpSelf.maxHp : this.combat.tuning.maxHp;
+    // Stage 9.5 第 4 段：魔力（單機＝存檔；多人＝伺服器）。一顆藥水鍵：生命不滿先用治療藥水，生命是滿的、魔力不滿才用魔力藥水
+    const mana = mpSelf ? mpSelf.mp : ws.mana;
+    const maxMana = mpSelf ? mpSelf.maxMp : ws.maxMana;
     const bag = this.potionBag();
-    const def = id ? findConsumable(cfg, id) : (pickQuickPotion(cfg, bag, level, hp, maxHp) ?? cfg.items[0]);
-    const fail = useBlocked(def, { hp, maxHp, down: this.isDownNow, level, qty: def ? (bag[def.id] ?? 0) : 0, cooldownLeft: ws.mp ? ws.mp.potionCooldownLeft() : ws.potionCooldownLeft() });
+    const def = id ? findConsumable(cfg, id) : (pickQuickPotion(cfg, bag, level, hp, maxHp, mana, maxMana) ?? cfg.items[0]);
+    const fail = useBlocked(def, { hp, maxHp, mp: mana, maxMp: maxMana, down: this.isDownNow, level, qty: def ? (bag[def.id] ?? 0) : 0, cooldownLeft: ws.mp ? ws.mp.potionCooldownLeft() : ws.potionCooldownLeft() });
     if (fail || !def) {
       const why = fail ?? "unknown_item";
       this.hud.toast(USE_FAIL_TEXT[why], 1400);
       return { ok: false, reason: why };
     }
-    const done = (healed: number, left: number): void => {
-      this.fx?.text("heal", new Vector3(this.pos.x, this.pos.y + 1.4, this.pos.z), healed);
-      this.hud.toast(`${def.name}：生命 +${healed}（剩 ${left} 瓶）`, 1400);
+    const done = (healed: number, left: number, restored = 0): void => {
+      if (isManaPotion(def)) this.hud.toast(`${def.name}：魔力 +${Math.round(restored)}（剩 ${left} 瓶）`, 1400);
+      else {
+        this.fx?.text("heal", new Vector3(this.pos.x, this.pos.y + 1.4, this.pos.z), healed);
+        this.hud.toast(`${def.name}：生命 +${healed}（剩 ${left} 瓶）`, 1400);
+      }
       this.updatePotionButton();
     };
     if (ws.mp) {
@@ -1267,7 +1273,7 @@ class StarsproutGame {
       void ws.mp
         .usePotion(def.id)
         .then((r) => {
-          if (r.ok) done(r.healed, r.left);
+          if (r.ok) done(r.healed, r.left, r.restored);
           else this.hud.toast(USE_FAIL_TEXT[r.err as UseFail] ?? (r.err === "timeout" ? "伺服器沒有回應，請再試一次。" : `不能使用（${r.err}）。`), 1400);
         })
         .finally(() => (this.potionBusy = false));
@@ -1279,8 +1285,8 @@ class StarsproutGame {
       return { ok: false, reason: r.fail };
     }
     this.combat.hp = r.hp;
-    done(r.healed, r.left);
-    return { ok: true, healed: r.healed };
+    done(r.healed, r.left, r.restored);
+    return { ok: true, healed: r.healed, restored: r.restored, item: def.id };
   }
 
   /** 多人模式：怪物、血量、經驗、金幣全部照伺服器 */
@@ -2889,6 +2895,14 @@ class StarsproutGame {
             // Stage 9.3（自動測試）：藥水狀態與使用（和按藥水鍵走同一條路）
             potions: () => ({ bag: { ...self.potionBag() }, cooldownLeft: self.ws!.mp ? self.ws!.mp.potionCooldownLeft() : self.ws!.potionCooldownLeft(), hp: self.combat.hp, maxHp: self.combat.tuning.maxHp, button: !!self.hudRoot.querySelector(".skill-potion"), buttonCount: self.hudRoot.querySelector(".skill-potion .potion-count")?.textContent ?? null }),
             usePotion: (id?: string) => self.usePotionQuick(id),
+            // Stage 9.5 第 4 段（自動測試；單機）：直接把某種藥水的數量設成 n（設定裡有的品項、0～持有上限）
+            givePotion: (id: string, n: number) => {
+              const cfg = self.ws!.economy.consumables;
+              if (self.ws!.mp || !cfg.items.some((d) => d.id === id) || !Number.isInteger(n) || n < 0 || n > cfg.rules.maxStack) return false;
+              self.ws!.save.consumables[id] = n;
+              self.updatePotionButton();
+              return true;
+            },
             // Stage 9.4b（自動測試）：在腳邊前方放一件裝備掉落物（和怪物掉落走同一條路）；穿、脫（和選單按鈕走同一條路）
             dropEquip: (def: string, dx = 2.2, dz = 0) => {
               if (!self.ws!.localEquip || !self.ws!.equip.cfg.defs.some((x) => x.id === def)) return false;

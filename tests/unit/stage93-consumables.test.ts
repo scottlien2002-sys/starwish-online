@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolveEconomy, type RawEconomy } from "../../src/economy/economyConfig.ts";
-import { buyBlocked, buyLocal, findConsumable, healAmount, parseConsumableBag, pickQuickPotion, shopOfferId, totalPotions, useBlocked, useLocal, type ConsumableBag } from "../../src/economy/consumables.ts";
+import { buyBlocked, buyLocal, findConsumable, healAmount, isManaPotion, parseConsumableBag, pickQuickPotion, shopOfferId, totalPotions, useBlocked, useLocal, type ConsumableBag } from "../../src/economy/consumables.ts";
 import { ledgerConsistent, newWallet } from "../../src/economy/wallet.ts";
 import { newGameSave, parseGameSave } from "../../src/core/gameSave.ts";
 import { createLocalGuildService } from "../../src/economy/localGuildService.ts";
@@ -27,8 +27,11 @@ const M = findConsumable(cfg, "hp_potion_m")!;
 const ap = { hair: "hair01", hairColor: null, weapon: "sword" as const };
 
 test("Stage 9.3 設定：兩種治療藥水、價格與回復量是正整數、每 1 金幣至少回復 5 生命；正式區塊價格未定案 → 不能買、列入缺項", () => {
-  assert.deepEqual(cfg.items.map((d) => d.id), ["hp_potion_s", "hp_potion_m"]);
-  for (const d of cfg.items) {
+  // Stage 9.5 第 4 段加了兩種魔力藥水（tests/unit/stage95-mana-potion.test.ts）；這裡檢查的是治療藥水
+  const heals = cfg.items.filter((d) => !isManaPotion(d));
+  assert.deepEqual(heals.map((d) => d.id), ["hp_potion_s", "hp_potion_m"]);
+  assert.deepEqual(cfg.items.map((d) => d.id), ["hp_potion_s", "hp_potion_m", "mp_potion_s", "mp_potion_m"]);
+  for (const d of heals) {
     assert.ok(Number.isInteger(d.price) && d.price! > 0 && Number.isInteger(d.heal) && d.heal > 0 && Number.isInteger(d.minLevel) && d.minLevel >= 1, d.id);
     assert.ok(d.heal / d.price! >= 5, `${d.id} 每金幣回復量`);
   }
@@ -37,7 +40,7 @@ test("Stage 9.3 設定：兩種治療藥水、價格與回復量是正整數、�
   // 小瓶一次回復不超過 Lv.1 的生命上限；中瓶不超過可使用等級（Lv.11）的生命上限
   assert.ok(S.heal <= levelStats(1).maxHp && M.heal <= levelStats(M.minLevel).maxHp);
   const off = resolveEconomy("official", raw);
-  assert.ok(off.consumables.items.length === 2 && off.consumables.items.every((d) => d.price === null));
+  assert.ok(off.consumables.items.length === 4 && off.consumables.items.every((d) => d.price === null));
   assert.ok(off.missing.includes("藥水價格"));
   assert.equal(buyLocal(off.consumables, newWallet(999), {}, "hp_potion_s", 1, 20, "official-1").ok, false);
 });
@@ -144,9 +147,9 @@ test("Stage 9.3 存檔：藥水數量與冷卻寫入／讀回；舊存檔沒有�
   const o = parseGameSave(JSON.stringify(old))!;
   assert.deepEqual([o.consumables, o.character.potionReadyAt], [{}, 0]);
   const dirty = parseGameSave(JSON.stringify({ ...s, consumables: { hp_potion_s: -5, hp_potion_m: 1e9, "<script>": 3, hacked: "9" } }))!;
-  assert.deepEqual(parseConsumableBag(dirty.consumables, cfg), { hp_potion_s: 0, hp_potion_m: 99 });
-  assert.deepEqual(parseConsumableBag({ hp_potion_s: 3.9, other: 5 }, cfg), { hp_potion_s: 3, hp_potion_m: 0 });
-  assert.deepEqual(parseConsumableBag(null, cfg), { hp_potion_s: 0, hp_potion_m: 0 });
+  assert.deepEqual(parseConsumableBag(dirty.consumables, cfg), { hp_potion_s: 0, hp_potion_m: 99, mp_potion_s: 0, mp_potion_m: 0 });
+  assert.deepEqual(parseConsumableBag({ hp_potion_s: 3.9, other: 5 }, cfg), { hp_potion_s: 3, hp_potion_m: 0, mp_potion_s: 0, mp_potion_m: 0 });
+  assert.deepEqual(parseConsumableBag(null, cfg), { hp_potion_s: 0, hp_potion_m: 0, mp_potion_s: 0, mp_potion_m: 0 });
 });
 
 function world(gold = 100) {
@@ -161,8 +164,8 @@ test("Stage 9.3 星願商會（單機）：商品清單有藥水；購買入帳�
   const w = world(100);
   const cat = await w.guild.shopCatalog();
   assert.ok(cat.ok);
-  assert.deepEqual(cat.data.map((o) => [o.offerId, o.price]), [["shop:hp_potion_s", 10], ["shop:hp_potion_m", 25], ["shop:feed", 10], ["shop:seed", 120]]);
-  assert.ok(cat.data.every((o) => o.icon === "potion_red" || o.offerId === "shop:feed" || o.offerId === "shop:seed"));
+  assert.deepEqual(cat.data.map((o) => [o.offerId, o.price]), [["shop:hp_potion_s", 10], ["shop:hp_potion_m", 25], ["shop:mp_potion_s", 10], ["shop:mp_potion_m", 25], ["shop:feed", 10], ["shop:seed", 120]]);
+  assert.ok(cat.data.every((o) => o.icon === (o.offerId.startsWith("shop:hp_") ? "potion_red" : "potion_blue") || o.offerId === "shop:feed" || o.offerId === "shop:seed"));
   const a = await w.guild.buyFromShop("shop:hp_potion_s", 4, "g-1");
   const again = await w.guild.buyFromShop("shop:hp_potion_s", 4, "g-1");
   assert.ok(a.ok && again.ok);
@@ -253,7 +256,7 @@ test("Stage 9.3 伺服器資料層 useItem：一次扣 1 個；最後 1 個用�
 
 // ---------------- 伺服器：ShopService（指令層；客戶端只送買哪個、幾個、用哪個） ----------------
 function player(cid: string, over: Partial<ShopPlayer["cs"]> = {}, at: { x: number; z: number } = SHOP_RULES.npc): ShopPlayer {
-  return { characterId: cid, x: at.x, z: at.z, down: false, cs: { hp: 100, maxHp: 100, level: 1, gold: 0, statsDirty: false, ...over } };
+  return { characterId: cid, x: at.x, z: at.z, down: false, cs: { hp: 100, maxHp: 100, mp: 40, maxMp: 40, level: 1, gold: 0, statsDirty: false, ...over } };
 }
 
 test("Stage 9.3 伺服器購買指令：只能在星芽村、站在掌櫃附近；價格由伺服器決定（客戶端送的價格被忽略）；不合法的數量與商品被拒絕", async () => {

@@ -1,7 +1,8 @@
 /**
  * Stage 9.3 消耗品（藥水）：純邏輯，單機與多人伺服器共用同一份規則與同一組函式。
  * - 定義與價格在 economy.json（test.consumables；正式區塊未定案 → 價格 null、不能購買）
- * - 使用條件：有庫存、沒有倒地、生命未滿、等級足夠、共用冷卻結束
+ * - 使用條件：有庫存、沒有倒地、生命未滿（魔力藥水：魔力未滿）、等級足夠、共用冷卻結束
+ * - Stage 9.5 第 4 段：魔力藥水（mana > 0 的品項）。和治療藥水共用同一個冷卻；快捷鍵先補生命、生命是滿的才補魔力
  * - 單機：數量存在 GameSave.consumables；購買用錢包的 transact（扣款與給物同時成功或同時不變、requestId 冪等）
  * - 多人：數量、金幣、冷卻都在伺服器（CharacterStore.buyItem／useItem），前端只送「買哪個、用哪個」
  * 設計與理由：docs/autonomous/GAME_DESIGN_DOCUMENT.md §藥水與 NPC 商店
@@ -12,8 +13,10 @@ export interface ConsumableDef {
   id: string;
   name: string;
   icon: string;
-  /** 回復的生命（固定值；超過上限的部分不計） */
+  /** 回復的生命（固定值；超過上限的部分不計）。魔力藥水是 0 */
   heal: number;
+  /** Stage 9.5：回復的魔力（固定值；超過上限的部分不計）。沒有這一項或 0＝治療藥水 */
+  mana?: number;
   /** 使用與購買的最低等級 */
   minLevel: number;
   /** null＝價格未定案（不能購買） */
@@ -59,12 +62,24 @@ export function parseConsumableBag(v: unknown, cfg: ConsumableCfg): ConsumableBa
   return out;
 }
 
-export type UseFail = "unknown_item" | "none_left" | "down" | "hp_full" | "level_low" | "cooldown";
+/** Stage 9.5：是不是魔力藥水 */
+export const isManaPotion = (d: ConsumableDef): boolean => (d.mana ?? 0) > 0;
+
+/** 商品說明用的效果文字 */
+export const potionEffectText = (d: ConsumableDef): string => (isManaPotion(d) ? `回復 ${d.mana} 魔力` : `回復 ${d.heal} 生命`);
+
+/** 拿掉魔力藥水的設定（連到沒有 manaPotion 功能的舊伺服器時用：不顯示買不到、用不了的東西） */
+export function withoutManaPotions(cfg: ConsumableCfg): ConsumableCfg {
+  return { rules: cfg.rules, items: cfg.items.filter((d) => !isManaPotion(d)) };
+}
+
+export type UseFail = "unknown_item" | "none_left" | "down" | "hp_full" | "mp_full" | "level_low" | "cooldown";
 export const USE_FAIL_TEXT: Readonly<Record<UseFail, string>> = Object.freeze({
   unknown_item: "沒有這種道具。",
   none_left: "沒有藥水了，到星芽村的星願商會購買。",
   down: "倒地中不能使用。",
   hp_full: "生命已滿。",
+  mp_full: "魔力已滿。",
   level_low: "等級不足，還不能使用。",
   cooldown: "藥水冷卻中。",
 });
@@ -78,6 +93,9 @@ export interface UseContext {
   qty: number;
   /** 冷卻還剩幾秒（≤ 0＝可以用） */
   cooldownLeft: number;
+  /** Stage 9.5：魔力（魔力藥水才需要；沒有給＝當成已滿，不能用） */
+  mp?: number;
+  maxMp?: number;
 }
 
 /** 能不能使用；可以 → null。檢查順序固定（單機與伺服器回同一個原因） */
@@ -86,7 +104,9 @@ export function useBlocked(def: ConsumableDef | undefined, c: UseContext): UseFa
   if (c.qty <= 0) return "none_left";
   if (c.down || c.hp <= 0) return "down";
   if (c.level < def.minLevel) return "level_low";
-  if (c.hp >= c.maxHp) return "hp_full";
+  if (isManaPotion(def)) {
+    if (!((c.mp ?? 0) < (c.maxMp ?? 0))) return "mp_full";
+  } else if (c.hp >= c.maxHp) return "hp_full";
   if (c.cooldownLeft > 0) return "cooldown";
   return null;
 }
@@ -94,6 +114,11 @@ export function useBlocked(def: ConsumableDef | undefined, c: UseContext): UseFa
 /** 實際回復量（不超過上限） */
 export function healAmount(def: ConsumableDef, hp: number, maxHp: number): number {
   return Math.max(0, Math.min(def.heal, Math.floor(maxHp - hp)));
+}
+
+/** Stage 9.5：實際回復的魔力（不超過上限；魔力可能帶小數 → 補到整數的上限為止） */
+export function manaAmount(def: ConsumableDef, mp: number, maxMp: number): number {
+  return Math.max(0, Math.min(def.mana ?? 0, maxMp - mp));
 }
 
 export type BuyFail = "unknown_item" | "price_unset" | "bad_qty" | "level_low" | "stack_full" | "not_enough_gold";
@@ -140,28 +165,49 @@ export function buyLocal(cfg: ConsumableCfg, wallet: WalletState, bag: Consumabl
   return { ok: true, gold: r.balance, qty, have: bag[def!.id]!, cost: chk.cost, repeated: r.repeated };
 }
 
-export type LocalUseResult = { ok: true; healed: number; hp: number; left: number; cooldownUntil: number } | { ok: false; fail: UseFail; message: string };
+export type LocalUseResult = { ok: true; healed: number; hp: number; restored: number; mp: number; left: number; cooldownUntil: number } | { ok: false; fail: UseFail; message: string };
 
 /**
- * 單機使用：檢查 → 扣 1 個 → 回傳新的生命與冷卻結束時間（clock 是遊戲時間，秒）。
+ * 單機使用：檢查 → 扣 1 個 → 回傳新的生命、魔力與冷卻結束時間（clock 是遊戲時間，秒）。
  * 失敗時不扣數量、不進冷卻。
  */
 export function useLocal(cfg: ConsumableCfg, bag: ConsumableBag, id: string, c: Omit<UseContext, "qty" | "cooldownLeft">, clock: number, cooldownUntil: number): LocalUseResult {
   const def = findConsumable(cfg, id);
   const fail = useBlocked(def, { ...c, qty: def ? (bag[def.id] ?? 0) : 0, cooldownLeft: cooldownUntil - clock });
   if (fail) return { ok: false, fail, message: USE_FAIL_TEXT[fail] };
-  const healed = healAmount(def!, c.hp, c.maxHp);
+  const mana = isManaPotion(def!);
+  const healed = mana ? 0 : healAmount(def!, c.hp, c.maxHp);
+  const restored = mana ? manaAmount(def!, c.mp ?? 0, c.maxMp ?? 0) : 0;
   bag[def!.id] = (bag[def!.id] ?? 0) - 1;
-  return { ok: true, healed, hp: c.hp + healed, left: bag[def!.id]!, cooldownUntil: clock + cfg.rules.cooldownSeconds };
+  return { ok: true, healed, hp: c.hp + healed, restored, mp: (c.mp ?? 0) + restored, left: bag[def!.id]!, cooldownUntil: clock + cfg.rules.cooldownSeconds };
 }
 
-/** 快捷鍵要用哪一瓶：等級夠用、有庫存的裡面，選「不浪費」的最大瓶（缺的生命 ≥ 回復量）；都會浪費就用最小瓶 */
-export function pickQuickPotion(cfg: ConsumableCfg, bag: ConsumableBag, level: number, hp: number, maxHp: number): ConsumableDef | null {
-  const usable = cfg.items.filter((d) => (bag[d.id] ?? 0) > 0 && level >= d.minLevel).sort((a, b) => a.heal - b.heal);
-  if (!usable.length) return null;
-  const missing = maxHp - hp;
-  const fit = usable.filter((d) => d.heal <= missing);
-  return fit.length ? fit[fit.length - 1]! : usable[0]!;
+/**
+ * 快捷鍵要用哪一瓶：等級夠用、有庫存的裡面，選「不浪費」的最大瓶（缺的量 ≥ 回復量）；都會浪費就用最小瓶。
+ * Stage 9.5：一顆藥水鍵管兩種，順序是
+ *   1. 缺的生命 ≥ 最小那瓶治療藥水回復量的一半 → 治療藥水（生命優先）
+ *   2. 魔力不滿而且有魔力藥水 → 魔力藥水（只缺一點生命時不會把藥水鍵卡在「浪費一瓶治療藥水」）
+ *   3. 生命不滿 → 治療藥水（最小瓶；和 9.3 相同）
+ *   4. 兩種都不需要 → 回傳一瓶讓呼叫端顯示原因（「生命已滿」「魔力已滿」）
+ * 沒有給 mp／maxMp＝不考慮魔力藥水（和 9.3 完全相同）。要指定哪一瓶可以從背包選單按。⚠ 製作端設計。
+ */
+export function pickQuickPotion(cfg: ConsumableCfg, bag: ConsumableBag, level: number, hp: number, maxHp: number, mp?: number, maxMp?: number): ConsumableDef | null {
+  const usable = cfg.items.filter((d) => (bag[d.id] ?? 0) > 0 && level >= d.minLevel);
+  const heals = usable.filter((d) => !isManaPotion(d)).sort((a, b) => a.heal - b.heal);
+  const manas = mp === undefined || maxMp === undefined ? [] : usable.filter(isManaPotion).sort((a, b) => a.mana! - b.mana!);
+  const pickHeal = (): ConsumableDef => {
+    const fit = heals.filter((d) => d.heal <= maxHp - hp);
+    return fit.length ? fit[fit.length - 1]! : heals[0]!;
+  };
+  if (heals.length && maxHp - hp >= heals[0]!.heal / 2) return pickHeal();
+  if (manas.length && mp! < maxMp!) {
+    const fit = manas.filter((d) => d.mana! <= maxMp! - mp!);
+    return fit.length ? fit[fit.length - 1]! : manas[0]!;
+  }
+  if (heals.length && hp < maxHp) return pickHeal();
+  // 生命不滿但沒有治療藥水（也用不到魔力藥水）→ null（呼叫端提示「沒有藥水了」）；生命是滿的 → 回一瓶讓呼叫端說明原因
+  if (hp < maxHp) return null;
+  return heals[0] ?? manas[0] ?? null;
 }
 
 export const totalPotions = (cfg: ConsumableCfg, bag: ConsumableBag): number => cfg.items.reduce((s, d) => s + (bag[d.id] ?? 0), 0);

@@ -13,7 +13,9 @@
     "rules": { "cooldownSeconds": 20, "maxStack": 99, "maxPerPurchase": 99 },
     "items": [
       { "id": "hp_potion_s", "name": "小治療藥水", "icon": "potion_red", "heal": 60, "minLevel": 1, "price": null },
-      { "id": "hp_potion_m", "name": "中治療藥水", "icon": "potion_red", "heal": 150, "minLevel": 11, "price": null }
+      { "id": "hp_potion_m", "name": "中治療藥水", "icon": "potion_red", "heal": 150, "minLevel": 11, "price": null },
+      { "id": "mp_potion_s", "name": "小魔力藥水", "icon": "potion_blue", "heal": 0, "mana": 30, "minLevel": 1, "price": null },
+      { "id": "mp_potion_m", "name": "中魔力藥水", "icon": "potion_blue", "heal": 0, "mana": 80, "minLevel": 11, "price": null }
     ]
   },
   "test": {
@@ -42,12 +44,14 @@
       { "offerId": "shop:seed", "item": "seed", "name": "星芽種子", "price": 120 }
     ],
     "market": { "feeRate": 0.05, "listingHours": 24, "maxListings": 5, "npcBuyRate": 0.3, "minPrice": 1, "maxPrice": 999999 },
-    "consumablesNote": "Stage 9.3（2026-12-22）：治療藥水（製作端設計，見 docs/autonomous/GAME_DESIGN_DOCUMENT.md §藥水與 NPC 商店）。每 1 金幣回復 6 生命；全程靠藥水補血約花掉打怪收入的 30～45%",
+    "consumablesNote": "Stage 9.3（2026-12-22）：治療藥水（製作端設計，見 docs/autonomous/GAME_DESIGN_DOCUMENT.md §藥水與 NPC 商店）。每 1 金幣回復 6 生命；全程靠藥水補血約花掉打怪收入的 30～45%。Stage 9.5 第 4 段（2026-12-26）：魔力藥水（製作端設計，GDD §技能與魔力）：每 1 金幣回復約 3 魔力；和治療藥水共用冷卻",
     "consumables": {
       "rules": { "cooldownSeconds": 20, "maxStack": 99, "maxPerPurchase": 99 },
       "items": [
         { "id": "hp_potion_s", "name": "小治療藥水", "icon": "potion_red", "heal": 60, "minLevel": 1, "price": 10 },
-        { "id": "hp_potion_m", "name": "中治療藥水", "icon": "potion_red", "heal": 150, "minLevel": 11, "price": 25 }
+        { "id": "hp_potion_m", "name": "中治療藥水", "icon": "potion_red", "heal": 150, "minLevel": 11, "price": 25 },
+        { "id": "mp_potion_s", "name": "小魔力藥水", "icon": "potion_blue", "heal": 0, "mana": 30, "minLevel": 1, "price": 10 },
+        { "id": "mp_potion_m", "name": "中魔力藥水", "icon": "potion_blue", "heal": 0, "mana": 80, "minLevel": 11, "price": 25 }
       ]
     }
   }

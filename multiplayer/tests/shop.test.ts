@@ -42,7 +42,7 @@ test("Stage 9.3：星芽村向掌櫃買藥水 → 伺服器扣金幣、背包多
     assert.equal(gold0, 100, "測試起始金幣");
     const cat = await cmd(a, "shop");
     assert.equal(cat.ok, true);
-    assert.deepEqual((cat.data as { offers: { o: string; p: number }[] }).offers.map((o) => [o.o, o.p]), [["shop:hp_potion_s", 10], ["shop:hp_potion_m", 25]]);
+    assert.deepEqual((cat.data as { offers: { o: string; p: number }[] }).offers.map((o) => [o.o, o.p]), [["shop:hp_potion_s", 10], ["shop:hp_potion_m", 25], ["shop:mp_potion_s", 10], ["shop:mp_potion_m", 25]]);
     // 出生在星願之泉，離商會掌櫃很遠
     const far = await cmd(a, "buy", { o: "shop:hp_potion_s", n: 1 });
     assert.deepEqual([far.ok, far.err], [false, "too_far"]);
@@ -121,6 +121,41 @@ test("Stage 9.3：戰鬥地圖不能購買；買來的藥水換地圖後還在�
     assert.deepEqual([ok.ok, p.cs.hp], [true, 90]);
     await a.until(() => a.c.self?.hp === 90, 3000, "client sees hp 90");
     await a.until(() => potions(a) === 1, 3000, "1 potion left");
+  } finally {
+    a.stop();
+    await srv.stop();
+  }
+});
+
+test("Stage 9.5 第 4 段：魔力藥水——向掌櫃買、使用 → 伺服器補魔力（不補生命）、客戶端看得到；魔力已滿被拒絕；和治療藥水共用冷卻；功能旗標 manaPotion", async () => {
+  const srv = await startServer();
+  const a = new Bot(srv, { name: "魔力藥水" });
+  try {
+    await a.online();
+    await a.until(() => (a.c.inventory?.items.length ?? 0) >= 2, 5000, "starter kit");
+    assert.ok(srv.build.features.includes("manaPotion") && a.c.serverBuild?.features.includes("manaPotion"), "welcome 帶 manaPotion 功能");
+    toGuild(srv, a);
+    const buy = await cmd(a, "buy", { o: "shop:mp_potion_s", n: 2, price: 0 });
+    assert.deepEqual([buy.ok, buy.data], [true, { i: "mp_potion_s", n: 2, cost: 20, gold: 80, have: 2 }]);
+    assert.equal((await cmd(a, "buy", { o: "shop:hp_potion_s", n: 1 })).ok, true);
+    assert.deepEqual([(await cmd(a, "buy", { o: "shop:mp_potion_m", n: 1 })).err], ["level_low"]);
+    await a.until(() => potions(a, "mp_potion_s") === 2 && potions(a) === 1, 3000, "inventory shows potions");
+    const p = sp(srv, a);
+    assert.equal(p.cs.maxMp, 40);
+    const full = await a.c.request("use", { i: "mp_potion_s" });
+    assert.deepEqual([full.ok, full.err, potions(a, "mp_potion_s")], [false, "mp_full", 2]);
+    // 魔力 3、生命 50：喝魔力藥水 → 魔力 +30（含這段時間的自然回復，每秒 2），生命不變
+    p.cs.mp = 3;
+    p.cs.hp = 50;
+    const ok = await a.c.request("use", { i: "mp_potion_s", mana: 9999 });
+    const d = ok.data as { healed: number; hp: number; restored: number; mp: number; left: number; until: number };
+    assert.deepEqual([ok.ok, d.healed, d.hp, d.restored, d.left, p.cs.hp], [true, 0, 50, 30, 1, 50]);
+    assert.ok(d.mp >= 33 && d.mp <= 35 && p.cs.mp >= 33 && p.cs.mp < 36, `魔力 ${d.mp}／${p.cs.mp}`);
+    await a.until(() => (a.c.self?.mp ?? 0) >= 33 && potions(a, "mp_potion_s") === 1, 3000, "client sees mp and 1 left");
+    // 共用冷卻：治療藥水（生命 50／100）也要等
+    const cd = await a.c.request("use", { i: "hp_potion_s" });
+    assert.deepEqual([cd.ok, cd.err, (cd.data as { until: number }).until, p.cs.hp, potions(a)], [false, "cooldown", d.until, 50, 1]);
+    assert.deepEqual([srv.shop.stats.uses, srv.shop.stats.refunds], [1, 0]);
   } finally {
     a.stop();
     await srv.stop();

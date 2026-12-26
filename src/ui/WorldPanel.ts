@@ -24,7 +24,7 @@ export interface WorldPanelHooks {
   changed(msg: string): void;
   stats(): { base: CharacterStats; now: CharacterStats; combat?: string };
   /** Stage 9.3：藥水清單（背包分頁顯示；沒有這個掛鉤或回傳空陣列 → 不顯示） */
-  potions?(): { id: string; name: string; heal: number; minLevel: number; qty: number }[];
+  potions?(): { id: string; name: string; heal: number; mana?: number; minLevel: number; qty: number }[];
   /** 使用一瓶藥水（結果由遊戲畫面提示） */
   usePotion?(id: string): void;
   /** 效能量測（設定分頁顯示平均 FPS、1% Low、卡頓；可重新量測、複製報告） */
@@ -337,10 +337,10 @@ export class WorldPanel {
       // Stage 9.3：藥水（星願商會販售；戰鬥中用右下角的藥水鍵比較快）
       const potions = this.hooks.potions?.() ?? [];
       if (potions.length) {
-        const d = line(`<b>治療藥水</b>　<small>到星芽村的星願商會購買</small>`);
+        const d = line(`<b>${potions.some((x) => (x.mana ?? 0) > 0) ? "藥水" : "治療藥水"}</b>　<small>到星芽村的星願商會購買</small>`);
         d.className = "wp-card";
         const r = row(d);
-        for (const x of potions) btn(r, `${x.name} ×${x.qty}（+${x.heal}${x.minLevel > 1 ? `・Lv.${x.minLevel}` : ""}）`, () => {
+        for (const x of potions) btn(r, `${x.name} ×${x.qty}（${(x.mana ?? 0) > 0 ? `魔力 +${x.mana}` : `+${x.heal}`}${x.minLevel > 1 ? `・Lv.${x.minLevel}` : ""}）`, () => {
           this.hooks.usePotion?.(x.id);
           this.render(true);
         }, x.qty > 0 && !!this.hooks.usePotion);

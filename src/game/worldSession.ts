@@ -17,7 +17,7 @@ import type { GuildMarketService } from "../maps/village/guildMarket.ts";
 import { credit } from "../economy/wallet.ts";
 import { claimLoot } from "../core/gameSave.ts";
 import { applyDeathPenalty, expToNext, gainExp } from "../core/progression.ts";
-import { parseConsumableBag, pickQuickPotion, totalPotions, useLocal, type ConsumableDef, type LocalUseResult } from "../economy/consumables.ts";
+import { parseConsumableBag, pickQuickPotion, totalPotions, useLocal, withoutManaPotions, type ConsumableCfg, type ConsumableDef, type LocalUseResult } from "../economy/consumables.ts";
 import equipmentJson from "../config/equipment.json";
 import affixJson from "../config/affixes.json";
 import type { AffixConfig } from "../config/validate.ts";
@@ -257,6 +257,15 @@ export class WorldSession {
   }
 
   // ---------------- Stage 9.3：藥水（單機；多人模式由伺服器保管，見 MpWorld） ----------------
+  private potionCfgNoMana: ConsumableCfg | null = null;
+  /**
+   * 這個連線用得到的藥水設定：單機＝全部；多人＝伺服器沒有 manaPotion 功能（舊伺服器）時拿掉魔力藥水。
+   * 畫面上列藥水、算數量、選快捷鍵都用這一份。
+   */
+  get potionCfg(): ConsumableCfg {
+    if (!this.mp || this.mp.manaPotionSupported) return this.economy.consumables;
+    return (this.potionCfgNoMana ??= withoutManaPotions(this.economy.consumables));
+  }
   /** 藥水清單與持有數量 */
   potionList(): (ConsumableDef & { qty: number })[] {
     return this.economy.consumables.items.map((d) => ({ ...d, qty: this.save.consumables[d.id] ?? 0 }));
@@ -270,13 +279,14 @@ export class WorldSession {
   }
   /** 快捷鍵會用哪一瓶（沒有可用的 → null） */
   quickPotion(hp: number, maxHp: number): ConsumableDef | null {
-    return pickQuickPotion(this.economy.consumables, this.save.consumables, this.save.character.level, hp, maxHp);
+    return pickQuickPotion(this.economy.consumables, this.save.consumables, this.save.character.level, hp, maxHp, this.mana, this.maxMana);
   }
-  /** 使用藥水：成功才扣 1 個、進入冷卻並存檔；回傳新的生命（由呼叫端套用） */
+  /** 使用藥水：成功才扣 1 個、進入冷卻並存檔；回傳新的生命（由呼叫端套用）。魔力藥水：魔力直接寫進存檔（Stage 9.5） */
   usePotion(id: string, c: { hp: number; maxHp: number; down: boolean }, nowMs = Date.now()): LocalUseResult {
     const until = this.save.character.potionReadyAt;
-    const r = useLocal(this.economy.consumables, this.save.consumables, id, { ...c, level: this.save.character.level }, nowMs / 1000, until / 1000);
+    const r = useLocal(this.economy.consumables, this.save.consumables, id, { ...c, level: this.save.character.level, mp: this.mana, maxMp: this.maxMana }, nowMs / 1000, until / 1000);
     if (r.ok) {
+      if (r.restored > 0) manaSet(this.save.character, r.mp);
       this.save.character.potionReadyAt = Math.round(r.cooldownUntil * 1000);
       this.persist();
     }

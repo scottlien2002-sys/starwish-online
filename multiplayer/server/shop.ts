@@ -3,11 +3,12 @@
  * - 商品、價格、回復量、冷卻、持有上限：economy.json（test.consumables；與單機同一份表、同一組檢查函式 src/economy/consumables.ts）
  * - 客戶端只送「買哪一項、幾個」「用哪一種」；金額、回復量、冷卻都由伺服器決定
  * - 購買：必須在星芽村、站在商會掌櫃附近；扣款與給物是 CharacterStore.buyItem 的同一個交易（原子＋requestId 冪等）
- * - 使用：先檢查（沒倒地、生命未滿、等級、冷卻、有庫存）→ 冷卻先佔住（擋同時送兩次）→ CharacterStore.useItem 扣 1 個 → 補血
+ * - Stage 9.5 第 4 段：魔力藥水（設定裡 mana > 0 的品項）——同一個 use 指令、同一個冷卻；回復的是伺服器的魔力。功能旗標 manaPotion
+ * - 使用：先檢查（沒倒地、生命未滿／魔力未滿、等級、冷卻、有庫存）→ 冷卻先佔住（擋同時送兩次）→ CharacterStore.useItem 扣 1 個 → 補血
  *   扣完才發現已經倒地（資料庫往返期間被打倒）→ 把那 1 個退回，不補血
  */
 import { NPC_SPOTS } from "../../src/maps/village/layout.ts";
-import { buyBlocked, consumableByOffer, findConsumable, healAmount, shopOfferId, useBlocked, type ConsumableCfg } from "../../src/economy/consumables.ts";
+import { buyBlocked, consumableByOffer, findConsumable, healAmount, isManaPotion, manaAmount, shopOfferId, useBlocked, type ConsumableCfg } from "../../src/economy/consumables.ts";
 import type { CharacterStore } from "./persistence/Store.ts";
 
 /** 商會掌櫃的位置與可以購買的距離（互動半徑＋網路延遲寬容） */
@@ -22,7 +23,7 @@ export interface ShopPlayer {
   x: number;
   z: number;
   down: boolean;
-  cs: { hp: number; maxHp: number; level: number; gold: number; statsDirty: boolean };
+  cs: { hp: number; maxHp: number; mp: number; maxMp: number; level: number; gold: number; statsDirty: boolean };
 }
 
 /** 資料庫 request_id 的格式（^[A-Za-z0-9_-]{8,64}$）：加上前綴後仍要合法 */
@@ -42,7 +43,7 @@ export class ShopService {
 
   /** 商店目錄（給前端顯示；價格以這裡為準） */
   catalog(): CmdOut {
-    return { ok: true, data: { rules: { ...this.cfg.rules }, offers: this.cfg.items.map((d) => ({ o: shopOfferId(d.id), i: d.id, n: d.name, ic: d.icon, p: d.price, h: d.heal, lv: d.minLevel })) } };
+    return { ok: true, data: { rules: { ...this.cfg.rules }, offers: this.cfg.items.map((d) => ({ o: shopOfferId(d.id), i: d.id, n: d.name, ic: d.icon, p: d.price, h: d.heal, m: d.mana ?? 0, lv: d.minLevel })) } };
   }
 
   cooldownLeftMs(characterId: string, now: number): number {
@@ -83,7 +84,7 @@ export class ShopService {
     const def = findConsumable(this.cfg, payload.i);
     const left = this.cooldownLeftMs(p.characterId, now);
     // 庫存由 useItem 在交易裡判定；這裡先檢查不需要資料庫的條件
-    const fail = useBlocked(def, { hp: p.cs.hp, maxHp: p.cs.maxHp, down: p.down, level: p.cs.level, qty: 1, cooldownLeft: left / 1000 });
+    const fail = useBlocked(def, { hp: p.cs.hp, maxHp: p.cs.maxHp, mp: p.cs.mp, maxMp: p.cs.maxMp, down: p.down, level: p.cs.level, qty: 1, cooldownLeft: left / 1000 });
     if (fail) return reject(fail, fail === "cooldown" ? { until: now + left } : undefined);
     // 冷卻先佔住：同一位玩家同時送兩個不同 requestId 的使用，第二個會被冷卻擋下
     const until = now + this.cfg.rules.cooldownSeconds * 1000;
@@ -102,10 +103,15 @@ export class ShopService {
       this.stats.refunds++;
       return reject("down");
     }
-    const healed = healAmount(def!, p.cs.hp, p.cs.maxHp);
+    // 魔力藥水補魔力（資料庫往返期間自然回復滿了 → 補 0，藥水照樣用掉；和治療藥水在往返期間被補滿時相同）
+    const mana = isManaPotion(def!);
+    const healed = mana ? 0 : healAmount(def!, p.cs.hp, p.cs.maxHp);
+    const restored = mana ? manaAmount(def!, p.cs.mp, p.cs.maxMp) : 0;
     p.cs.hp += healed;
+    p.cs.mp += restored;
     p.cs.statsDirty = true;
     this.stats.uses++;
-    return { ok: true, data: { i: def!.id, healed, hp: p.cs.hp, left: r.left, until } };
+    // 治療藥水的回覆和 9.3 相同；魔力藥水多帶 restored、mp
+    return { ok: true, data: mana ? { i: def!.id, healed, hp: p.cs.hp, restored, mp: Math.floor(p.cs.mp), left: r.left, until } : { i: def!.id, healed, hp: p.cs.hp, left: r.left, until } };
   }
 }

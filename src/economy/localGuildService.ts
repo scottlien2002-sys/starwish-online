@@ -14,7 +14,7 @@ import type { PetManager } from "../pets/PetManager.ts";
 import type { GameSave, LocalListing } from "../core/gameSave.ts";
 import { credit, transact } from "./wallet.ts";
 import { npcBuyPrice, type Economy } from "./economyConfig.ts";
-import { buyLocal, consumableByOffer, shopOfferId } from "./consumables.ts";
+import { potionEffectText, buyLocal, consumableByOffer, shopOfferId } from "./consumables.ts";
 
 const STACKS: readonly FeedId[] = ["monsterMaterial", "shopFeed"];
 const NAME: Record<ItemId, string> = { seed: "星芽種子", egg: "孵化蛋", birdEgg: "鳥蛋", monsterMaterial: "怪物材料", shopFeed: "寵物飼料" };
@@ -143,7 +143,7 @@ export function createLocalGuildService(d: LocalGuildDeps): GuildMarketService {
     serverBacked: false,
     config: () => ok({ ...cfg }),
     gold: () => ok(s.wallet.balance),
-    shopCatalog: () => ok([...e.consumables.items.map((c): ShopOffer => ({ offerId: shopOfferId(c.id), name: c.name, icon: c.icon, price: c.price, description: c.price === null ? "價格未定案（不能購買）" : `回復 ${c.heal} 生命${c.minLevel > 1 ? `・Lv.${c.minLevel} 以上` : ""}・持有 ${s.consumables[c.id] ?? 0}${e.mode === "test" ? "（測試價格）" : ""}` })), ...e.shop.map((o): ShopOffer => ({ offerId: o.offerId, name: o.name, icon: ICON[o.item], price: o.price, description: o.price === null ? "價格未定案（不能購買）" : e.mode === "test" ? "測試價格" : undefined }))]),
+    shopCatalog: () => ok([...e.consumables.items.map((c): ShopOffer => ({ offerId: shopOfferId(c.id), name: c.name, icon: c.icon, price: c.price, description: c.price === null ? "價格未定案（不能購買）" : `${potionEffectText(c)}${c.minLevel > 1 ? `・Lv.${c.minLevel} 以上` : ""}・持有 ${s.consumables[c.id] ?? 0}${e.mode === "test" ? "（測試價格）" : ""}` })), ...e.shop.map((o): ShopOffer => ({ offerId: o.offerId, name: o.name, icon: ICON[o.item], price: o.price, description: o.price === null ? "價格未定案（不能購買）" : e.mode === "test" ? "測試價格" : undefined }))]),
     buyFromShop(offerId, qty, rid) {
       return once(rid, () => {
         // Stage 9.3：藥水（扣款與給物同時成功或同時不變；數量不合法、超過持有上限、等級不足都整筆拒絕）

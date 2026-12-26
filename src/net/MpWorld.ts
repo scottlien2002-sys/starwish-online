@@ -202,6 +202,10 @@ export class MpWorld {
   get shopSupported(): boolean {
     return this.client.serverBuild?.features?.includes("shop") ?? false;
   }
+  /** Stage 9.5 第 4 段：伺服器有沒有魔力藥水（舊伺服器沒有 → 前端不顯示魔力藥水） */
+  get manaPotionSupported(): boolean {
+    return this.client.serverBuild?.features?.includes("manaPotion") ?? false;
+  }
   /** 伺服器背包裡各種道具的數量（defId → 數量；只算背包裡的） */
   itemCounts(): Record<string, number> {
     const out: Record<string, number> = {};
@@ -218,11 +222,11 @@ export class MpWorld {
     const r = await this.client.request(kind, payload, requestId);
     return r.err === "timeout" ? this.client.request(kind, payload, r.id) : r;
   }
-  async usePotion(id: string): Promise<{ ok: true; healed: number; left: number } | { ok: false; err: string }> {
+  async usePotion(id: string): Promise<{ ok: true; healed: number; restored: number; left: number } | { ok: false; err: string }> {
     const r = await this.ask("use", { i: id });
-    const d = (r.data ?? {}) as { healed?: number; left?: number; until?: number };
+    const d = (r.data ?? {}) as { healed?: number; restored?: number; left?: number; until?: number };
     if (typeof d.until === "number") this.potionUntil = d.until;
-    return r.ok ? { ok: true, healed: d.healed ?? 0, left: d.left ?? 0 } : { ok: false, err: r.err ?? "error" };
+    return r.ok ? { ok: true, healed: d.healed ?? 0, restored: d.restored ?? 0, left: d.left ?? 0 } : { ok: false, err: r.err ?? "error" };
   }
   async buyFromShop(offerId: string, qty: number, requestId: string): Promise<{ ok: true; gold: number; have: number; qty: number } | { ok: false; err: string }> {
     // 商店的 requestId 來自畫面（可能含伺服器不接受的字元或太長）→ 換成合法格式；同一個畫面請求仍對應同一個伺服器請求

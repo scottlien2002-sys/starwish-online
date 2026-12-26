@@ -388,6 +388,37 @@ for (const name of browsers) {
     check("9.5 魔力自然回復：遊戲時間每秒 2（沒有坐下加成）；上限＝40＋5×(等級−1)", regen.a.active === true && regen.b.mp >= regen.a.mp + 5 && regen.rate > 1.6 && regen.rate < 2.4 && regen.b.restRegen === regen.a.restRegen && regen.b.maxMp === 40 + 5 * (regen.level - 1), regen);
     check("9.5 MP 條顯示目前的魔力（無條件捨去）與上限", !!barNow && Number(barNow[2]) === regen.b.maxMp && Number(barNow[1]) <= Math.floor(regen.b.mp) + 1 && Number(barNow[1]) >= Math.floor(regen.b.mp) - 1, { barText: regen.b.barText, mp: regen.b.mp });
 
+    // ---------- 8b. Stage 9.5 第 4 段：魔力藥水（單機；一顆藥水鍵：生命是滿的、魔力不滿 → 喝魔力藥水）----------
+    const mpot = await V(() => {
+      const w = window.__starwishPlay.world;
+      const toast = () => document.querySelector(".hud-toast")?.textContent ?? null;
+      const p0 = w.potions();
+      const hp0 = p0.maxHp;
+      w.setHp(hp0);
+      const gave = w.givePotion("mp_potion_s", 2);
+      const maxMp = w.mana().maxMp;
+      w.setMp(maxMp);
+      const full = w.usePotion();
+      const fullToast = toast();
+      w.setMp(2);
+      const use = w.usePotion();
+      const useToast = toast();
+      const m1 = w.mana();
+      const p1 = w.potions();
+      w.setMp(2);
+      const again = w.usePotion();
+      const m2 = w.mana();
+      const p2 = w.potions();
+      return { gave, hp0, maxMp, bag0: p0.bag, cd0: p0.cooldownLeft, full, fullToast, use, useToast, mp1: m1.mp, barText: m1.barText, hp1: p1.hp, bag1: p1.bag, cd1: p1.cooldownLeft, btn1: p1.buttonCount, again, mp2: m2.mp, bag2: p2.bag };
+    });
+    run.results.manaPotion = mpot;
+    if (!(mpot.cd0 <= 0)) run.results.manaPotionSkipped = `開始時藥水還在冷卻（${mpot.cd0} 秒）→ 魔力藥水沒有驗證`;
+    else {
+      check("9.5 魔力藥水：魔力已滿不能用（不扣瓶、提示「魔力已滿」）", mpot.gave === true && mpot.full.ok === false && mpot.full.reason === "mp_full" && /魔力已滿/.test(mpot.fullToast ?? ""), { gave: mpot.gave, full: mpot.full, toast: mpot.fullToast });
+      check("9.5 魔力藥水：生命是滿的、魔力 2 → 藥水鍵喝小魔力藥水：魔力 +30、生命不變、剩 1 瓶、進入 20 秒冷卻、提示「魔力 +30」", mpot.use.ok === true && mpot.use.item === "mp_potion_s" && mpot.use.restored === 30 && mpot.use.healed === 0 && mpot.mp1 >= 32 && mpot.mp1 < 33 && mpot.hp1 === mpot.hp0 && mpot.bag1?.mp_potion_s === 1 && mpot.cd1 > 18 && mpot.cd1 <= 20 && /魔力 \+30/.test(mpot.useToast ?? ""), mpot);
+      check("9.5 魔力藥水：冷卻中再按不能用（不扣瓶、不補魔力）", mpot.again.ok === false && mpot.again.reason === "cooldown" && mpot.mp2 >= 2 && mpot.mp2 < 3 && mpot.bag2?.mp_potion_s === 1, { again: mpot.again, mp2: mpot.mp2, bag2: mpot.bag2 });
+    }
+
     // ---------- 9. 坐下休息：按鈕、坐姿、回血、站起來；回到村莊也可以坐 ----------
     const stand = await V(() => (window.__starwishPlay.world.setHp(50), window.__starwishPlay.world.rest()));
     const layout = await V(() => {

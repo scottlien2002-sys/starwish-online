@@ -5,10 +5,12 @@
  *   寵物與背包伺服器化（9.8）之後統一成伺服器金幣。
  */
 import type { GuildMarketService, MarketFail, ShopOffer } from "../maps/village/guildMarket.ts";
-import { BUY_FAIL_TEXT, consumableByOffer, shopOfferId, type BuyFail, type ConsumableCfg } from "./consumables.ts";
+import { BUY_FAIL_TEXT, consumableByOffer, isManaPotion, potionEffectText, shopOfferId, type BuyFail, type ConsumableCfg } from "./consumables.ts";
 
 export interface MpShopPort {
   readonly shopSupported: boolean;
+  /** Stage 9.5：伺服器有沒有魔力藥水（沒有這一項＝舊伺服器 → 不列魔力藥水、不能買） */
+  readonly manaPotionSupported?: boolean;
   /** 伺服器金幣（還沒收到資料 → null） */
   serverGold(): number | null;
   itemCounts(): Record<string, number>;
@@ -34,13 +36,13 @@ export function createMpGuildService(base: GuildMarketService, cfg: ConsumableCf
       if (!mp.shopSupported) return { ok: true, data: rest };
       const have = mp.itemCounts();
       const gold = mp.serverGold();
-      const potions = cfg.items.map((c): ShopOffer => ({ offerId: shopOfferId(c.id), name: c.name, icon: c.icon, price: c.price, description: c.price === null ? "價格未定案（不能購買）" : `回復 ${c.heal} 生命${c.minLevel > 1 ? `・Lv.${c.minLevel} 以上` : ""}・持有 ${have[c.id] ?? 0}・用伺服器金幣${gold === null ? "" : `（${gold}）`}` }));
+      const potions = cfg.items.filter((c) => mp.manaPotionSupported || !isManaPotion(c)).map((c): ShopOffer => ({ offerId: shopOfferId(c.id), name: c.name, icon: c.icon, price: c.price, description: c.price === null ? "價格未定案（不能購買）" : `${potionEffectText(c)}${c.minLevel > 1 ? `・Lv.${c.minLevel} 以上` : ""}・持有 ${have[c.id] ?? 0}・用伺服器金幣${gold === null ? "" : `（${gold}）`}` }));
       return { ok: true, data: [...potions, ...rest] };
     },
     async buyFromShop(offerId, qty, requestId) {
       const c = consumableByOffer(cfg, offerId);
       if (!c) return base.buyFromShop(offerId, qty, requestId);
-      if (!mp.shopSupported) return { ok: false, reason: "unavailable", message: "伺服器尚未更新，還不能購買藥水。" };
+      if (!mp.shopSupported || (isManaPotion(c) && !mp.manaPotionSupported)) return { ok: false, reason: "unavailable", message: "伺服器尚未更新，還不能購買藥水。" };
       const r = await mp.buyFromShop(offerId, qty, requestId);
       if (!r.ok) {
         const reason: MarketFail = r.err === "not_enough_gold" ? "notEnoughGold" : r.err === "price_unset" ? "priceUnset" : r.err === "unknown_item" ? "notFound" : r.err === "timeout" ? "busy" : "error";

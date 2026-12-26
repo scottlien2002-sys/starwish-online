@@ -200,7 +200,7 @@ class VillageGame {
       changed: () => this.afterChange(),
       perf: () => this.perf,
       // Stage 9.3：背包顯示藥水數量（村莊是安全區，不提供使用；戰鬥地圖才有藥水鍵）
-      potions: () => (w.mp && !w.mp.shopSupported ? [] : w.economy.consumables.items.map((d) => ({ id: d.id, name: d.name, heal: d.heal, minLevel: d.minLevel, qty: (w.mp ? w.mp.itemCounts() : w.save.consumables)[d.id] ?? 0 }))),
+      potions: () => (w.mp && !w.mp.shopSupported ? [] : w.potionCfg.items.map((d) => ({ id: d.id, name: d.name, heal: d.heal, mana: d.mana ?? 0, minLevel: d.minLevel, qty: (w.mp ? w.mp.itemCounts() : w.save.consumables)[d.id] ?? 0 }))),
       stats: () => {
         const now = w.pets.characterStats(w.statsBeforePets());
         const t = combatTuningFromStats(now);
@@ -287,7 +287,7 @@ class VillageGame {
           goToMap: () => this.toField(),
           appraisal: w.appraisal,
           // Stage 9.3：多人模式的藥水由伺服器販售（金幣與數量在伺服器）；其餘商會功能不變
-          guild: w.mp ? (await import("../economy/mpGuildService.ts")).createMpGuildService(w.guild, w.economy.consumables, { get shopSupported() { return w.mp!.shopSupported; }, serverGold: () => w.mp!.client.inventory?.gold ?? w.mp!.client.self?.gold ?? null, itemCounts: () => w.mp!.itemCounts(), buyFromShop: (o, n, rid) => w.mp!.buyFromShop(o, n, rid) }) : w.guild,
+          guild: w.mp ? (await import("../economy/mpGuildService.ts")).createMpGuildService(w.guild, w.economy.consumables, { get shopSupported() { return w.mp!.shopSupported; }, get manaPotionSupported() { return w.mp!.manaPotionSupported; }, serverGold: () => w.mp!.client.inventory?.gold ?? w.mp!.client.self?.gold ?? null, itemCounts: () => w.mp!.itemCounts(), buyFromShop: (o, n, rid) => w.mp!.buyFromShop(o, n, rid) }) : w.guild,
           onChange: () => this.afterChange(),
           smith: this.smith ?? undefined,
           autoPortals: true,
