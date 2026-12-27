@@ -1138,9 +1138,30 @@ try {
   const C = { name: "B2", ctx: ctx3, page: p3 };
   await waitVillage(C);
   await sleep(800);
-  const bState = await B.page.evaluate(() => window.__mpWorld.client.state);
+  // 2026-12-28（run 52164602325 第三組 n75 chromium 56/57，第一次結果保留在 QA_REPORT 第 13 輪）：新分頁進村莊 0.8 秒後，舊分頁的連線狀態還是 online
+  // （伺服器記錄：新分頁在 20:33:20.8 接手 pid=2，之後舊分頁沒有再接回）。舊分頁的狀態只在瀏覽器送出 WebSocket 的 close 事件時才變；那一組頁面約 2～3 FPS。
+  // 當時只記了狀態，**不知道 close 事件有沒有到、什麼時候到**（根因沒有直接證據；和三地圖多人 E2E 追蹤中的「舊分頁 10 秒內仍顯示 online」同一種樣子）。
+  // 本機用同一份伺服器程式＋兩個 NetClient 量過：新的登入之後 12 ms 舊的那一個就收到 replaced、狀態變成 offline（伺服器端沒有問題）。
+  // 改成：0.8 秒時的狀態照樣記下來（at800ms）；最多等 10 秒到舊分頁離開 online（和三地圖多人 E2E 同一個上限），**再等 3 秒確認它沒有自己接回來**（原本只看一瞬間），
+  // 並記下舊分頁的連線記錄（close 的代碼、時間）與幀率。下次再不合格時看 samples.dupLogin。
+  const oldTab = () => B.page.evaluate(() => {
+    const c = window.__mpWorld.client;
+    return { state: c.state, fps: c.stats?.fps ?? null, log: (c.connLog ?? []).slice(-4), now: Math.round(performance.now()) };
+  }).catch((e) => ({ state: "unreadable", err: String(e).slice(0, 120) }));
+  const dup800 = await oldTab();
+  const tDup = Date.now();
+  let dupNow = dup800;
+  while (dupNow.state === "online" && Date.now() - tDup < 10000) {
+    await sleep(250);
+    dupNow = await oldTab();
+  }
+  const dupOffMs = dup800.state === "online" ? Date.now() - tDup : 0;
+  await sleep(3000);
+  const dupLater = await oldTab();
+  const bState = dupNow.state;
   const c3 = await vinfo(C);
-  check("同一角色重複登入：新分頁接手同一玩家，舊分頁被中斷且不自動重連", bState === "offline" && c3.mp.pid === b.mp.pid, { oldState: bState, newPid: c3.mp.pid, oldPid: b.mp.pid });
+  results.samples.dupLogin = { at800ms: dup800.state, offlineAfterMs: dupOffMs, afterWait: dupNow, threeSecondsLater: dupLater };
+  check("同一角色重複登入：新分頁接手同一玩家，舊分頁被中斷且不自動重連", bState === "offline" && dupLater.state === "offline" && c3.mp.pid === b.mp.pid, { oldState: bState, at800ms: dup800.state, offlineAfterMs: dupOffMs, threeSecondsLater: dupLater.state, newPid: c3.mp.pid, oldPid: b.mp.pid, log: dupLater.log });
   // ---------- Stage 8.5：帳號登入（最簡易測試視窗）→ 重新整理後用已存憑證自動登入同一角色 ----------
   const ctx4 = await browser.newContext({ viewport: { width: 800, height: 600 } });
   const p4 = await ctx4.newPage();
