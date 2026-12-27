@@ -564,8 +564,19 @@ for (const spec of browsers) {
       await shot("09a_quest_mark");
       check("9.6 NPC 記號：要找的商會掌櫃頭上有「！」（只有他一個），中心在畫面內", hMark?.marks?.length === 1 && !!mk && mk.visible === true && mk.rect[0] + mk.rect[2] / 2 >= 0 && mk.rect[1] + mk.rect[3] / 2 >= 0 && mk.rect[0] + mk.rect[2] / 2 <= lay0.vw && mk.rect[1] + mk.rect[3] / 2 <= lay0.vh, { marks: hMark?.marks, vw: lay0.vw, vh: lay0.vh });
       const qTarget = await V(() => window.__starwishWorld.info().interact?.target);
-      await page.click(".vi-btn").catch(() => {});
+      // 2026-12-27（run 52096335072 webkit／webkit-male，第一次結果保留在 QA_REPORT 第 12 輪 I）：這一下按了之後沒有開始對話，
+      // 原本的寫法把點擊的錯誤吃掉了、也沒有記錄按鈕收到什麼 → 現在記下按鈕收到的事件（順序、時間、目標）、點擊花了多久與錯誤訊息。判定沒有改。
+      await V(() => {
+        const b = document.querySelector(".vi-btn");
+        const rec = (window.__e2eViBtn = { events: [], t0: performance.now(), hidden: b ? b.hidden : null, text: b?.textContent ?? null });
+        if (b) for (const t of ["pointerdown", "mousedown", "pointerup", "mouseup", "click"]) b.addEventListener(t, (e) => rec.events.push([t, Math.round(performance.now() - rec.t0), e.target === b ? "button" : (e.target?.nodeName ?? "?")]), true);
+      });
+      const tVi = Date.now();
+      const viErr = await page.click(".vi-btn").then(() => null, (e) => String(e).slice(0, 800));
+      const viMs = Date.now() - tVi;
       await wait(400);
+      const viRec = await V(() => window.__e2eViBtn ?? null);
+      run.results.questTalkClick = { viErr, viMs, viRec };
       // 商會視窗要真的關掉（開著的時候會蓋住選單鍵）
       let gOpen = true;
       for (let k = 0; k < 10 && gOpen; k++) {
@@ -583,7 +594,7 @@ for (const spec of browsers) {
         { h1, lay1 },
       );
       const q1 = await V(() => window.__starwishWorld.quests());
-      check("9.6 任務：和商會掌櫃互動 → 目標完成、可以領取獎勵", qTarget === "npc:guild" && q1.active[0]?.id === "m01" && q1.active[0].claimable === true && q1.active[0].objectives[0].done === true && q1.claimable === 1 && q1.marks.length === 0, { qTarget, q1 });
+      check("9.6 任務：和商會掌櫃互動 → 目標完成、可以領取獎勵", qTarget === "npc:guild" && q1.active[0]?.id === "m01" && q1.active[0].claimable === true && q1.active[0].objectives[0].done === true && q1.claimable === 1 && q1.marks.length === 0, { qTarget, q1, click: run.results.questTalkClick });
       const sv0 = await saveNow();
       await page.click(".map-toggle");
       await page.click('.wp.open [data-tab="quest"]');

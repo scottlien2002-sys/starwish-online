@@ -187,12 +187,16 @@ export class VillageInteract {
       return;
     }
     this.btn.hidden = false;
-    this.btn.textContent =
+    const label =
       this.target.kind === "portal"
         ? `✦ ${this.target.portal.name}`
         : this.target.kind === "npc" && this.target.npc.id === "board"
           ? "📜 委託佈告欄"
           : `💬 ${this.target.kind === "merchant" ? "星靈培育師・洛恩" : this.target.npc.name.replace("（鍛造台旁）", "")}`;
+    // 2026-12-27：文字沒變就不寫 DOM。原本每一格都重設 textContent——按鈕裡的文字節點每一格都可能被換成新的；
+    // 滑鼠按下和放開之間剛好畫了一格時，按下的那個節點已經不在按鈕裡，瀏覽器（WebKit）不會送出 click。
+    // CI 的 WebKit（run 52096335072，約 1 FPS）兩組都出現「按了互動鍵、沒有開始對話」；這是判斷，沒有直接證據（見 QA_REPORT 第 12 輪 I）。
+    if (this.btn.textContent !== label) this.btn.textContent = label;
   }
 
   private findTarget(): Target | null {

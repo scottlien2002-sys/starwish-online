@@ -106,7 +106,9 @@
 - 2026-12-27：`gh api …/git/matching-refs/heads/results/` 不能用（400）；找結果分支用 `git ls-remote --heads origin | grep <run 編號>`。
 
 ## 部署 `5a14a36` 的結果
-- （第 12 輪結束前補上；如果這裡還是空的：CI & Deploy 的 run 是 52087923519，推上去的時間是 2026-12-27 17:26 台北，用 `gh api repos/scottlien2002-sys/starwish-online/actions/runs/52087923519` 與 `…/branches/gh-pages`、`…/compare/backup/gh-pages-stage9-pre-13...gh-pages` 補看）
+- CI & Deploy（52087923519）**success**：2026-12-27 17:26～18:58（台北），整個工作 92 分鐘。推上去 37 分鐘後預覽更新（gh-pages `25e2a15`，18:03 台北）。
+- 公開網址閘門：`PASS 5/5 組`、`PASS 多人伺服器喚醒 1/1 台`（Render 冷啟動 57.1 秒，由喚醒那一步吸收）。Chromium 與 WebKit 的 iPhone 尺寸模擬，不是實機；連的是線上的舊 Render 伺服器（驗證的是新前端可以正常進入，不是多人的新功能）。
+- 和 `backup/gh-pages-stage9-pre-13`（`f055144`）比對：只有 `preview-stage9/`（32 個檔案）與 `shared-assets/index.json` 不同；`preview-stage88-p2r2`、`preview-stage88-p3` 最後一次變更仍是 2026-12-05。
 
 ## `integration/stage9-quest3b`（`92212f8`）的結果
 - （第 12 輪結束前補上；如果這裡還是空的，五個 run 的編號在上面「CI 狀態」）
