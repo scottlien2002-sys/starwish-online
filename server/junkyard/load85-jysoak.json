@@ -1,0 +1,215 @@
+{
+  "note": "CI／本機伺服器數據，不是 iPhone 實機結果（iPhone 畫面效能由實機測試填寫）",
+  "limits": {
+    "tickAvgMs": 10,
+    "tickMaxMs": 50,
+    "maxCorrectionCm": 200,
+    "positionMaxCm": 5
+  },
+  "env": {
+    "switches": {
+      "rawInput": false,
+      "noDrops": false,
+      "noLag": false,
+      "noSkills": false
+    },
+    "node": "v22.23.5",
+    "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+    "cores": 4,
+    "memGB": 15.6,
+    "ci": true
+  },
+  "crashed": false,
+  "scenarios": [
+    {
+      "players": 24,
+      "durationS": 180,
+      "joinMs": 636,
+      "onlineAtStart": 24,
+      "onlineAtEnd": 24,
+      "notOnline": [],
+      "laggedBots": 5,
+      "server": {
+        "cpuPctAvg": 3.7,
+        "cpuPctMax": 13.9,
+        "rssMBMax": 162,
+        "rssGrowthMB": -19,
+        "heapGrowthMB": -10.1,
+        "heapMBMax": 42,
+        "tickAvgMs": 0.812,
+        "tickMaxMs": 5.873,
+        "bytesOutPerSecAvg": 373909,
+        "bytesInPerSecAvg": 18527,
+        "msgsOutPerSecAvg": 532,
+        "bytesOutPerPlayerPerSec": 15580
+      },
+      "clients": {
+        "cmdsOk": 1588,
+        "cmdErrors": {
+          "out_of_range": 104,
+          "busy": 433,
+          "down": 521,
+          "target_dead": 48
+        },
+        "castsSeen": 1586,
+        "displacements": 679,
+        "reconnects": 88,
+        "drops": 88,
+        "maxCorrectionCm": 51,
+        "bigCorrections": [],
+        "snapCorrections": 0,
+        "duplicateEvents": 0,
+        "positionPairs": 437,
+        "positionMaxCm": 0,
+        "positionMovingAtStop": [
+          {
+            "lastDisp": {
+              "s": "whirlwind",
+              "md": 1517
+            },
+            "dispEndsInMs": 279,
+            "lastSkillMsAgo": 1538
+          },
+          {
+            "lastDisp": {
+              "s": "whirlwind",
+              "md": 1517
+            },
+            "dispEndsInMs": 28,
+            "lastSkillMsAgo": 1806
+          }
+        ],
+        "positionPairsSettled": 29,
+        "positionMaxCmSettled": 0,
+        "positionSettleMs": 1114,
+        "positionUnsettled": 0,
+        "positionDiag": []
+      },
+      "junk": {
+        "sent": 1760,
+        "reopened": 35
+      },
+      "boss": {
+        "server": {
+          "room": "jytest-1",
+          "started": 37,
+          "ended": 36,
+          "cancelled": 0,
+          "hitTicks": 60,
+          "playersHit": 33,
+          "bySkill": {
+            "M014_Slam": 25,
+            "M014_CoreBlast": 12
+          },
+          "cancelWhy": {}
+        },
+        "clientsSum": {
+          "startsNew": 931,
+          "bossHitsOnMe": 33,
+          "dupBossHits": 0
+        },
+        "ok": true
+      },
+      "duplicates": {
+        "hits": 0,
+        "dies": 0,
+        "exp": 0,
+        "hitsSeen": 30010,
+        "diesSeen": 1210,
+        "expEvents": 246
+      },
+      "internal": {
+        "first": {
+          "pending": 6,
+          "locks": 2,
+          "resolvedCasts": 0,
+          "events": 2,
+          "loot": 0,
+          "bossActive": 0,
+          "bossLog": 0,
+          "hitAudit": 0,
+          "threat": 2,
+          "dmgBy": 0,
+          "buffs": 0,
+          "srv_conns": 25,
+          "srv_live": 25,
+          "srv_rooms": 1,
+          "srv_ledger": 2,
+          "srv_slowTicks": 0,
+          "srv_gcLog": 1
+        },
+        "last": {
+          "pending": 0,
+          "locks": 0,
+          "resolvedCasts": 0,
+          "events": 0,
+          "loot": 0,
+          "bossActive": 1,
+          "bossLog": 32,
+          "hitAudit": 128,
+          "threat": 8,
+          "dmgBy": 20,
+          "buffs": 0,
+          "srv_conns": 24,
+          "srv_live": 26,
+          "srv_rooms": 1,
+          "srv_ledger": 2694,
+          "srv_slowTicks": 0,
+          "srv_gcLog": 163
+        },
+        "killsSettled": 51,
+        "duplicateKillsBlocked": 0,
+        "duplicateHitsBlocked": 0,
+        "afterGrace": {
+          "pending": 0,
+          "locks": 0,
+          "resolvedCasts": 0,
+          "events": 0,
+          "loot": 0,
+          "bossActive": 0,
+          "bossLog": 32,
+          "hitAudit": 128,
+          "threat": 0,
+          "dmgBy": 20,
+          "buffs": 0,
+          "srv_conns": 0,
+          "srv_live": 0,
+          "srv_rooms": 1,
+          "srv_ledger": 2694,
+          "srv_slowTicks": 0,
+          "srv_gcLog": 165
+        },
+        "leakOk": true,
+        "boundedOk": true,
+        "junkSessions": 35
+      },
+      "reach": {
+        "blocked": {
+          "hits:los_wall": 2,
+          "casts:los_wall": 3,
+          "acquire:los_wall": 11
+        },
+        "attacksAccepted": 1588,
+        "hitsResolved": 1260,
+        "areaClamped": 0
+      },
+      "slowTicks": [],
+      "loopDelayMs": {
+        "p50": 10.1,
+        "p99": 11.5,
+        "max": 16.5
+      },
+      "gcRecent": {
+        "count": 163,
+        "maxMs": 5.46,
+        "totalMs": 85.4
+      },
+      "finalStats": {
+        "badMessages": 1760,
+        "kicked": 34
+      },
+      "samples": 179,
+      "pass": true
+    }
+  ]
+}
