@@ -8,7 +8,12 @@ import { Matrix, Quaternion, type TransformNode, Vector3 } from "@babylonjs/core
  * 2026-12-27（使用者要求）：**坐好之後臀部和腳不動**。原本每一格都從待機動作重新算，待機動作裡臀部的左右晃動、
  * 上下起伏、轉動會帶著整個下半身一起動。現在坐到底的那一格把下半身（臀部的位置與角度、大腿、小腿、腳、腳趾）記下來，
  * 之後每一格都寫回同一份 → 完全不動；脊椎、胸、頭、手臂照常跟著待機動作（呼吸）。站起來時解除。
+ * - 臀部「上面」的骨骼也要固定：n75 的待機動作不是動 Pelvis，而是動它的上一層 Hip（位置＋角度）與 BoneRoot（角度）
+ *   （第一次 CI run 52034585655：只固定 Pelvis 時臀部在 3 秒內移動 12 cm）。
+ * - 呼吸：女性骨架（C1.0-B5b）的待機動作幾乎都在臀部，固定之後上半身不動（同一次 CI：頭只動 0.15 mm）→
+ *   坐好之後在胸口加一個很小的起伏（約 3.4 秒一次：往後仰不到 1 度、放大 1.2%）。男性骨架的脊椎本來就有動作，兩個疊在一起。
  */
+const BREATH = Object.freeze({ periodMs: 3400, pitchRad: (0.9 * Math.PI) / 180, scale: 0.012 });
 type Dir = readonly [number, number, number];
 interface Rig {
   hips: string;
@@ -18,6 +23,8 @@ interface Rig {
   /** 坐好之後要固定的下半身骨骼（臀部另外算；找不到的略過） */
   lower: (side: "L" | "R") => readonly string[];
   foot: (side: "L" | "R") => string;
+  /** 呼吸起伏加在哪一根骨骼（胸口） */
+  chest: string;
 }
 const RIGS: readonly Rig[] = [
   {
@@ -32,6 +39,7 @@ const RIGS: readonly Rig[] = [
     ],
     lower: (s) => [`${s}_Thigh`, `${s}_Calf`, `${s}_Foot`, `${s}_ToeBase`],
     foot: (s) => `${s}_Foot`,
+    chest: "Spine02",
   },
   {
     hips: "hips",
@@ -44,6 +52,7 @@ const RIGS: readonly Rig[] = [
     ],
     lower: (s) => [`thigh.${s}`, `shin.${s}`, `foot.${s}`, `toe.${s}`],
     foot: (s) => `foot.${s}`,
+    chest: "chest",
   },
 ];
 
@@ -64,9 +73,19 @@ export class SitPose {
   private readonly lower: TransformNode[];
   private readonly feet: TransformNode[];
   /** 坐到底那一格記下來的下半身（null＝還沒坐好或已經站起來） */
-  private locked: { baseY: number; hipPos: Vector3; hipRot: Quaternion | null; rots: (Quaternion | null)[] } | null = null;
+  private locked: { baseY: number; at: number; pos: Vector3[]; posRots: (Quaternion | null)[]; rots: (Quaternion | null)[] } | null = null;
+  /** 臀部與它上面的骨骼（到模型根節點為止）：坐好之後位置與角度都固定 */
+  private readonly pinned: TransformNode[];
+  private readonly chest: TransformNode | null;
+  private readonly chestScale: Vector3 | null;
+  private readonly axis = new Vector3();
+  private readonly bq = new Quaternion();
 
-  private constructor(root: TransformNode, base: TransformNode, hips: TransformNode, seat: number, joints: SitPose["joints"], lower: TransformNode[], feet: TransformNode[]) {
+  private constructor(root: TransformNode, base: TransformNode, hips: TransformNode, seat: number, joints: SitPose["joints"], lower: TransformNode[], feet: TransformNode[], chest: TransformNode | null) {
+    this.pinned = [hips];
+    for (let n = hips.parent as TransformNode | null; n && n !== base && n !== root; n = n.parent as TransformNode | null) this.pinned.push(n);
+    this.chest = chest;
+    this.chestScale = chest ? chest.scaling.clone() : null;
     this.root = root;
     this.base = base;
     this.baseY = base.position.y;
@@ -117,7 +136,7 @@ export class SitPose {
         const f = find(rig.foot(side));
         if (f) feet.push(f);
       }
-      return new SitPose(root, base, hips, rig.seat, joints, lower, feet);
+      return new SitPose(root, base, hips, rig.seat, joints, lower, feet, find(rig.chest) ?? null);
     }
     return null;
   }
@@ -132,19 +151,26 @@ export class SitPose {
   apply(): void {
     const w = this.weight * this.weight * (3 - 2 * this.weight);
     this.base.position.y = this.baseY;
-    if (w < 1) this.locked = null;
+    if (w < 1 && this.locked) {
+      this.locked = null;
+      if (this.chest && this.chestScale) this.chest.scaling.copyFrom(this.chestScale);
+    }
     if (w <= 0) return;
     // 坐好了：下半身寫回坐到底那一格記下來的樣子（待機動作每一格都會把骨骼改回去，所以每一格都要寫）
     const L = this.locked;
     if (L) {
       this.base.position.y = L.baseY;
-      this.hips.position.copyFrom(L.hipPos);
-      if (L.hipRot && this.hips.rotationQuaternion) this.hips.rotationQuaternion.copyFrom(L.hipRot);
+      this.pinned.forEach((n, i) => {
+        n.position.copyFrom(L.pos[i]!);
+        const r = L.posRots[i];
+        if (r && n.rotationQuaternion) n.rotationQuaternion.copyFrom(r);
+      });
       this.lower.forEach((n, i) => {
         const r = L.rots[i];
         if (r && n.rotationQuaternion) n.rotationQuaternion.copyFrom(r);
       });
       // 手臂不固定：照原本的做法每一格從待機動作算（跟著呼吸）
+      this.breathe(performance.now() - L.at);
       this.solve(w, (node) => !this.lower.includes(node));
       return;
     }
@@ -155,10 +181,29 @@ export class SitPose {
     if (w >= 1)
       this.locked = {
         baseY: this.base.position.y,
-        hipPos: this.hips.position.clone(),
-        hipRot: this.hips.rotationQuaternion?.clone() ?? null,
+        at: performance.now(),
+        pos: this.pinned.map((n) => n.position.clone()),
+        posRots: this.pinned.map((n) => n.rotationQuaternion?.clone() ?? null),
         rots: this.lower.map((n) => n.rotationQuaternion?.clone() ?? null),
       };
+  }
+
+  /** 坐好之後胸口的呼吸起伏（ms＝坐好之後過了多久；從 0 開始，不會跳一下） */
+  private breathe(ms: number): void {
+    const c = this.chest;
+    const q = c?.rotationQuaternion;
+    const parent = c?.parent as TransformNode | null | undefined;
+    if (!c || !q || !parent || !this.chestScale) return;
+    // 0 → 1 → 0：吸氣到頂再吐氣
+    const k = 0.5 - 0.5 * Math.cos((ms / BREATH.periodMs) * Math.PI * 2);
+    c.scaling.copyFrom(this.chestScale).scaleInPlace(1 + BREATH.scale * k);
+    // 往後仰：繞角色的左右軸（換成胸口上一層骨骼的座標）
+    this.sync(parent);
+    Vector3.TransformNormalToRef(this.axis.set(1, 0, 0), this.root.getWorldMatrix(), this.axis);
+    parent.getWorldMatrix().invertToRef(this.inv);
+    Vector3.TransformNormalToRef(this.axis, this.inv, this.axis);
+    Quaternion.RotationAxisToRef(this.axis.normalize(), -BREATH.pitchRad * k, this.bq);
+    this.bq.multiplyToRef(q, q);
   }
 
   /** 把關節轉到坐姿的方向（only：只處理哪些關節） */
