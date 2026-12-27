@@ -389,34 +389,95 @@ try {
   // 戰鬥音效：瀏覽器規定要先有使用者點擊才能出聲 → 點一下畫面上方空白處（不影響遊戲操作）
   await A.page.mouse.click(300, 160).catch(() => {});
   // N75：A 用技能（三連斬傷害高、可能單獨打倒）→ 等 B 真的打出傷害再出手，確保兩人都有貢獻
-  const fA = fighter(A, N75, async () => { const fb = await field(B).catch(() => null); return N75 ? (fb?.damageDealt ?? 0) > 0 : (fb?.skillsOk ?? 0) > 0; }, "A");
-  // B 第一發之後要等 A 真的打出傷害（伺服器 hit 事件）才繼續，確保兩人都有貢獻
-  const fB = fighter(B, true, async () => {
-    if (!ready.A) return false;
-    const [fa2, fb2] = await Promise.all([field(A).catch(() => null), field(B).catch(() => null)]);
-    return (N75 ? (fb2?.damageDealt ?? 0) === 0 : (fb2?.skillsOk ?? 0) === 0) || (fa2?.damageDealt ?? 0) > 0;
-  }, "B");
+  // 2026-12-27（run 51994717519 第一組 chromium 19/20，第一次結果保留在 QA_REPORT 第 11 輪 D）：CI 很慢時這一場打了一分鐘以上，
+  // B（法杖、Lv.1、生命 100）被怪物打倒、由伺服器送回村莊；B 的頁面正在換地圖，這裡的 evaluate 丟出例外，整支測試中斷。
+  // 戰鬥「之後」有人被打倒本來就有處理（下面的 bringBack）；缺的是戰鬥「中」。補上：有人被打倒就等他回村、走南門回原野，
+  // 再接著打同一隻怪（怪物不會自己回血），最多補一次；第二次又有人被打倒就照原樣往下（後面的檢查會不合格——不當成通過）。
+  // 攻擊的按法、兩邊血量的取樣與 85% 的門檻都沒有改。
+  const fighterGone = async (P) => {
+    const st = await P.page.evaluate(() => {
+      const c = window.__mpWorld?.client;
+      return { field: !!window.__starwishPlay?.ready && (c?.stats?.map ?? "") === "starsprout", down: !!(c?.down || c?.self?.down) };
+    }).catch(() => null);
+    return !st || !st.field || st.down;
+  };
+  const backToField = async (P, who) => {
+    const t = Date.now();
+    // 倒地中先等伺服器把他送回村（最多 60 秒）；沒有被送走、也不是倒地（例如只是一次讀取失敗）就留在原地繼續
+    for (let i = 0; i < 120; i++) {
+      const map = await P.page.evaluate(() => window.__mpWorld?.client?.stats?.map ?? "reloading").catch(() => "reloading");
+      if (map !== "starsprout") break;
+      if (!(await fighterGone(P))) return { who, left: false, ms: Date.now() - t };
+      await sleep(500);
+    }
+    P.recording = false;
+    await waitVillage(P);
+    for (let k = 0; k < 3; k++) {
+      await toSouth(P);
+      const map = await P.page.evaluate(() => window.__starwishWorld?.map ?? null).catch(() => null);
+      if (map !== "village" || !(await vinfo(P).catch(() => null))) break;
+    }
+    await waitField(P);
+    let f = await finfo(P).catch(() => null);
+    for (let i = 0; i < 40 && !f; i++) {
+      await sleep(250);
+      f = await finfo(P).catch(() => null);
+    }
+    P.trail = [{ x: -56, z: -64 }, { x: f.pos[0], z: f.pos[2] }];
+    P.recording = true;
+    return { who, left: true, ms: Date.now() - t };
+  };
   const hpSamples = [];
-  const tFight = Date.now();
+  const coopDowns = [];
+  let tFight = Date.now();
   mark("fightApproach");
   let shotFight = false;
-  while (Date.now() - tFight < 300000) {
-    await Promise.all([fA(), fB()]);
-    const [ma2, mb2] = await Promise.all([monOf(A, targetId).catch(() => null), monOf(B, targetId).catch(() => null)]);
-    if (ma2 && mb2) hpSamples.push([ma2.hp, mb2.hp, ma2.state, mb2.state]);
-    if (!results.samples.remoteSkillSeen) {
-      const st = await A.page.evaluate(() => window.__mpWorld.remoteInfo().map((r) => r.state)).catch(() => []);
-      if (st.includes("Skill")) results.samples.remoteSkillSeen = true;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    ready.A = false;
+    ready.B = false;
+    const fA = fighter(A, N75, async () => { const fb = await field(B).catch(() => null); return N75 ? (fb?.damageDealt ?? 0) > 0 : (fb?.skillsOk ?? 0) > 0; }, "A");
+    // B 第一發之後要等 A 真的打出傷害（伺服器 hit 事件）才繼續，確保兩人都有貢獻
+    const fB = fighter(B, true, async () => {
+      if (!ready.A) return false;
+      const [fa2, fb2] = await Promise.all([field(A).catch(() => null), field(B).catch(() => null)]);
+      return (N75 ? (fb2?.damageDealt ?? 0) === 0 : (fb2?.skillsOk ?? 0) === 0) || (fa2?.damageDealt ?? 0) > 0;
+    }, "B");
+    let gone = [];
+    while (Date.now() - tFight < 300000) {
+      const errs = (await Promise.allSettled([fA(), fB()])).filter((r) => r.status === "rejected").length;
+      const [ma2, mb2] = await Promise.all([monOf(A, targetId).catch(() => null), monOf(B, targetId).catch(() => null)]);
+      if (errs > 0 || !ma2 || !mb2) {
+        // 讀不到（頁面正在換地圖）或按攻擊時出錯：確認是不是有人被打倒／離開原野
+        for (const [who, P] of [["A", A], ["B", B]]) if (await fighterGone(P)) gone.push(who);
+        if (gone.length > 0) break;
+      }
+      if (ma2 && mb2) hpSamples.push([ma2.hp, mb2.hp, ma2.state, mb2.state]);
+      if (!results.samples.remoteSkillSeen) {
+        const st = await A.page.evaluate(() => window.__mpWorld.remoteInfo().map((r) => r.state)).catch(() => []);
+        if (st.includes("Skill")) results.samples.remoteSkillSeen = true;
+      }
+      if (!shotFight && ma2 && ma2.hp < ma2.maxHp) {
+        mark("firstHit");
+        await sleep(250);
+        await shot(A, "04_field_coop_A").catch(() => {});
+        await shot(B, "04_field_coop_B_iphone").catch(() => {});
+        shotFight = true;
+      }
+      if (ma2 && mb2 && ma2.hp === 0 && mb2.hp === 0) break;
+      await sleep(120);
     }
-    if (!shotFight && ma2 && ma2.hp < ma2.maxHp) {
-      mark("firstHit");
-      await sleep(250);
-      await shot(A, "04_field_coop_A");
-      await shot(B, "04_field_coop_B_iphone");
-      shotFight = true;
-    }
-    if (ma2 && mb2 && ma2.hp === 0 && mb2.hp === 0) break;
-    await sleep(120);
+    if (gone.length === 0) break;
+    const secs = +((Date.now() - tFight) / 1000).toFixed(1);
+    await drive(A, 0, 0);
+    await drive(B, 0, 0);
+    const rec = { attempt, gone, secs, samples: hpSamples.length, back: [] };
+    coopDowns.push(rec);
+    console.log(`[coop] 戰鬥中有人被打倒／離開原野：${gone.join("、")}（第 ${attempt + 1} 次，${secs} 秒）`);
+    if (attempt >= 1) break;
+    for (const who of gone) rec.back.push(await backToField(who === "A" ? A : B, who));
+    // 另一位在等的時候也可能被打倒
+    for (const [who, P] of [["A", A], ["B", B]]) if (!gone.includes(who) && (await fighterGone(P))) rec.back.push(await backToField(P, who));
+    tFight = Date.now();
   }
   mark("fightEnd");
   await drive(A, 0, 0);
@@ -424,7 +485,7 @@ try {
   await sleep(600);
   const [mA, mB, fldA, fldB] = await Promise.all([monOf(A, targetId), monOf(B, targetId), field(A), field(B)]);
   const same = hpSamples.filter((x) => x[0] === x[1]).length;
-  results.samples.coop = { targetId, seconds: (Date.now() - tFight) / 1000, samples: hpSamples.length, sameHpRatio: +(same / Math.max(1, hpSamples.length)).toFixed(3), hpTrailA: hpSamples.slice(-12).map((x) => x[0]), A: fldA, B: { ...fldB, monsterHp: undefined } };
+  results.samples.coop = { targetId, coopDowns, seconds: (Date.now() - tFight) / 1000, samples: hpSamples.length, sameHpRatio: +(same / Math.max(1, hpSamples.length)).toFixed(3), hpTrailA: hpSamples.slice(-12).map((x) => x[0]), A: fldA, B: { ...fldB, monsterHp: undefined } };
   check("A、B 合作把同一隻怪打倒（兩邊都看到 HP 0、死亡）", mA?.hp === 0 && mB?.hp === 0 && ["death", "dead"].includes(mA.state) && ["death", "dead"].includes(mB.state), { mA, mB });
   check("戰鬥中兩邊看到的怪物 HP 一致（同一份伺服器狀態；≥ 85% 取樣相同）", same / Math.max(1, hpSamples.length) >= 0.85, { same, total: hpSamples.length });
   check("A 的攻擊與 B 的技能都被伺服器接受、兩人都打出傷害（B 法杖用魔法彈）", (N75 ? fldA.skillsOk > 0 : fldA.attacksOk > 0) && fldB.skillsOk > 0 && fldA.damageDealt > 0 && fldB.damageDealt > 0, { A: { sent: fldA.attacksSent, ok: fldA.attacksOk, rej: fldA.attacksRejected, dmg: fldA.damageDealt }, B: { skills: fldB.skillsOk, dmg: fldB.damageDealt, last: fldB.lastReject } });
@@ -674,8 +735,8 @@ try {
       await play(A, () => {
         const w = window;
         if (w.__cdSampler) clearInterval(w.__cdSampler.timer);
-        const s = { max: 0, maxLeft: 0, firstAt: null, samples: 0, t0: Date.now(), until: null, timer: 0 };
-        s.timer = setInterval(() => {
+        const s = { max: 0, maxLeft: 0, firstAt: null, samples: 0, t0: Date.now(), until: null, timer: 0, atSet: null };
+        const read = () => {
           try {
             const b = (w.__starwishPlay.info().mp?.skillBar ?? []).find((x) => x.id === "whirlwind");
             s.samples++;
@@ -686,9 +747,35 @@ try {
             }
             const u = w.__mpWorld?.client?.cooldownUntil?.get?.("whirlwind");
             if (typeof u === "number") s.until = u;
-          } catch {}
-        }, 150);
+            return b ?? null;
+          } catch {
+            return null;
+          }
+        };
+        s.timer = setInterval(read, 150);
         w.__cdSampler = s;
+        // 2026-12-27（run 51994717519 n75 WebKit：取樣器整段只跑 3 次，第一次看到資料是施放後 3.0 秒、冷卻 2 秒已經結束）：
+        // 頁面幾乎不動時計時器排不進去。多加一次「不靠計時器」的讀取：伺服器的 cast 事件把冷卻寫進前端的那一刻，同步讀一次技能列
+        //（讀的是同一個欄位、判定不變）。並記下那一刻離冷卻結束還有幾秒（atSet.leftAtSet）——如果事件到的時候冷卻已經結束（≤ 0），
+        // 遮罩本來就不會出現，這一項照樣不合格，但結果裡看得出原因。舊版前端沒有 cooldownUntil 時不掛（和原本一樣只靠計時器）。
+        const c = w.__mpWorld?.client;
+        const cu = c?.cooldownUntil;
+        if (cu instanceof Map && !cu.__e2eCdHook) {
+          const orig = cu.set.bind(cu);
+          cu.set = (k, v) => {
+            orig(k, v);
+            try {
+              const cur = w.__cdSampler;
+              if (k === "whirlwind" && cur && cur.atSet === null) {
+                const b = cur.read();
+                cur.atSet = { ms: Date.now() - cur.t0, leftAtSet: +((v - c.serverNow()) / 1000).toFixed(2), barLeft: b?.left ?? null, barTotal: b?.total ?? null };
+              }
+            } catch {}
+            return cu;
+          };
+          cu.__e2eCdHook = true;
+        }
+        s.read = read;
       });
       let rW = null;
       for (let k = 0; k < 12; k++) {
@@ -701,7 +788,7 @@ try {
       // 等取樣看到遮罩（最多 15 秒；遮罩出現就停）
       let smp = null;
       for (let k = 0; k < 50; k++) {
-        smp = await play(A, () => { const s = window.__cdSampler; return s ? { max: s.max, maxLeft: s.maxLeft, firstAt: s.firstAt, samples: s.samples, until: s.until } : null; });
+        smp = await play(A, () => { const s = window.__cdSampler; return s ? { max: s.max, maxLeft: s.maxLeft, firstAt: s.firstAt, samples: s.samples, until: s.until, atSet: s.atSet } : null; });
         if (smp?.max > 0) break;
         await sleep(300);
       }
@@ -776,57 +863,104 @@ try {
         await play(B, (id) => window.__starwishPlay.lockTarget(id, "enemy"), m2.id);
         const tD = Date.now();
         let hA = null, hB = null;
-        // Stage 8.8 P2R1（D）：伺服器回「太遠」就再靠近一點（一般玩家也會這樣做）。
-        // 以前 B 停在自己畫面上的 6 m，CI 1～2 FPS 時畫面上的怪物位置落後伺服器 → 伺服器量到約 7.8 m、一直回 out_of_range，70 秒都沒有再前進（A P2R1 §3）。
-        const reachOf = { A: 1.7, B: 6 };
-        const rejectSeen = { A: -1, B: -1 };
-        const rejectLog = [];
-        const progress = {};
-        while (Date.now() - tD < 70000) {
-          const [ma, mb] = await Promise.all([monOf(A, m1.id), monOf(B, m2.id)]);
-          for (const [key, P] of [["A", A], ["B", B]]) {
-            const ls = await play(P, () => window.__starwishPlay.lockState()).catch(() => null);
-            const far = (ls?.rejects ?? []).filter((x) => x.error === "out_of_range" && x.t > rejectSeen[key]);
-            if (rejectSeen[key] < 0) {
-              // 第一次：只記下目前最後一筆的時間（之前步驟留下的拒絕不算）
-              rejectSeen[key] = Math.max(0, ...(ls?.rejects ?? []).map((x) => x.t ?? 0));
-            } else if (far.length > 0) {
-              rejectSeen[key] = Math.max(...far.map((x) => x.t ?? 0));
-              rejectLog.push({ who: key, reject: far.at(-1), reachBefore: reachOf[key] });
-              reachOf[key] = Math.max(1.2, reachOf[key] - 1.5);
+        // 2026-12-27（run 52039972530 n75 chromium 55/56，第一次結果保留在 QA_REPORT）：A 72 秒走不到 6 m 外的目標、繞了 4 次。
+        // 原本的走法是「測試這邊的迴圈每一圈設定一次移動方向」，方向會一直保持到下一圈；CI 很慢時一圈要 3 秒以上（每一圈對同一個頁面有 5 次以上的 evaluate），
+        // 角色在兩圈之間走過頭、來回擺盪。用同一份移動規則重現：tests/diag/mp-two-targets-walker.ts（3 FPS、一圈 3.5 秒以上就走不到；頁面內每一格更新 7 秒內都走到）。
+        // 改成頁面內的走法（每 100 ms、實際上是每畫一格重新決定方向）：規則和原本相同——
+        //   直線靠近；3 秒沒有更接近就往側邊繞 0.9 秒；繞了 2 次以上還停在附近就直接出手；伺服器回「太遠」（out_of_range）就再靠近 1.5 m（Stage 8.8 P2R1，D）。
+        // 出手：到射程內才按（A 普通攻擊、B 魔法彈），每 400 ms 最多一次；自己的目標已經被扣到開始時的血量以下就停手
+        //（同一次執行裡 B 在 A 還沒走到之前把自己的目標打倒、重生回滿血——那樣就算 A 後來打到也判定不了）。判定沒有改。
+        const pilotStart = (P, cfg) => play(P, (cfg) => {
+          const w = window;
+          if (w.__e2ePilot) clearInterval(w.__e2ePilot.timer);
+          const api = w.__starwishPlay;
+          const p = { ...cfg, ticks: 0, presses: 0, detours: 0, best: Infinity, bestAt: performance.now(), side: 1, detourUntil: 0, rejectSeen: -1, rejectLog: [], trace: [], lastPress: 0, t0: performance.now(), end: null, err: null, timer: 0 };
+          const setDrive = (x, z) => { if (w.__mpWorld) w.__mpWorld.driveOverride = x === 0 && z === 0 ? null : { x, z }; };
+          p.timer = setInterval(() => {
+            try {
+              const now = performance.now();
+              p.ticks++;
+              const i = api.info();
+              const m = i.monsters.find((x) => x.id === p.id);
+              if (!m || m.hp <= 0) {
+                setDrive(0, 0);
+                p.end ??= m ? "dead" : "gone";
+                return;
+              }
+              const dx = m.x - i.pos[0], dz = m.z - i.pos[2], d = Math.hypot(dx, dz);
+              if (p.trace.length < 80 && p.ticks % 4 === 1) p.trace.push([+((now - p.t0) / 1000).toFixed(1), +i.pos[0].toFixed(1), +i.pos[2].toFixed(1), +d.toFixed(1), m.hp]);
+              const rj = api.lockState().rejects ?? [];
+              if (p.rejectSeen < 0) p.rejectSeen = Math.max(0, ...rj.map((x) => x.t ?? 0));
+              else {
+                const far = rj.filter((x) => x.error === "out_of_range" && x.t > p.rejectSeen);
+                if (far.length > 0) {
+                  p.rejectSeen = Math.max(...far.map((x) => x.t ?? 0));
+                  p.rejectLog.push({ reject: far[far.length - 1], reachBefore: p.reach });
+                  p.reach = Math.max(1.2, p.reach - 1.5);
+                }
+              }
+              if (m.hp < p.hp0) {
+                // 這一步已經打到自己的目標：停手、停下來（等另一位）
+                setDrive(0, 0);
+                p.end ??= "hit";
+                return;
+              }
+              if (now < p.detourUntil) return;
+              if (d < p.best - 0.3) { p.best = d; p.bestAt = now; }
+              if (d > p.reach && now - p.bestAt > 3000) {
+                setDrive((-dz / d) * p.side, (dx / d) * p.side);
+                p.detourUntil = now + 900;
+                p.side = -p.side;
+                p.detours++;
+                p.best = Infinity;
+                p.bestAt = now + 900;
+                return;
+              }
+              const stuckNear = p.detours >= 2 && d <= p.reach + 1.5;
+              if (d > p.reach && !stuckNear) setDrive(dx / d, dz / d);
+              else {
+                setDrive(0, 0);
+                if (now - p.lastPress >= 400) {
+                  p.lastPress = now;
+                  p.presses++;
+                  if (p.skill) api.skill(p.skill);
+                  else api.press("attack");
+                }
+              }
+            } catch (e) {
+              p.err = String(e).slice(0, 160);
             }
+          }, 100);
+          w.__e2ePilot = p;
+        }, cfg);
+        const pilotStop = (P) => play(P, () => {
+          const p = window.__e2ePilot;
+          if (!p) return null;
+          clearInterval(p.timer);
+          if (window.__mpWorld) window.__mpWorld.driveOverride = null;
+          window.__e2ePilot = null;
+          return { reach: p.reach, ticks: p.ticks, presses: p.presses, detours: p.detours, rejectLog: p.rejectLog, end: p.end, err: p.err, secs: +((performance.now() - p.t0) / 1000).toFixed(1), trace: p.trace.filter((_, k, all) => k < 12 || k >= all.length - 12) };
+        }).catch(() => null);
+        await pilotStart(A, { id: m1.id, reach: 1.7, skill: null, hp0: h10 });
+        await pilotStart(B, { id: m2.id, reach: 6, skill: "staff_cast", hp0: h20 });
+        let loops = 0;
+        let pilotA = null, pilotB = null;
+        try {
+          while (Date.now() - tD < 70000) {
+            loops++;
+            hA = await monOf(A, m1.id);
+            hB = await monOf(A, m2.id);
+            if (hA && hB && hA.hp < h10 && hB.hp < h20) break;
+            await sleep(200);
           }
-          for (const [P, m, reach, sk] of [[A, ma, reachOf.A, null], [B, mb, reachOf.B, "staff_cast"]]) {
-            if (!m || m.hp <= 0) {
-              await drive(P, 0, 0);
-              continue;
-            }
-            const dx = m.x - m.me[0], dz = m.z - m.me[1], d = Math.hypot(dx, dz);
-            // P2R1：直線靠近被石頭、樹擋住時，3 秒沒有更接近就往側邊繞 0.9 秒（和換地圖測試的走法相同）
-            const pr = (progress[P === A ? "A" : "B"] ??= { best: Infinity, at: Date.now(), side: 1, detours: 0 });
-            if (d < pr.best - 0.3) { pr.best = d; pr.at = Date.now(); }
-            if (d > reach && Date.now() - pr.at > 3000) {
-              await drive(P, (-dz / d) * pr.side, (dx / d) * pr.side);
-              await sleep(900);
-              pr.side = -pr.side;
-              pr.detours++;
-              pr.best = Infinity;
-              pr.at = Date.now();
-              continue;
-            }
-            // 繞了 2 次以上還是停在附近（被障礙擋住）：直接出手，交給前端的鎖定判定與伺服器判斷距離（伺服器量的是到怪物身體外緣）
-            const stuckNear = pr.detours >= 2 && d <= reach + 1.5;
-            if (d > reach && !stuckNear) await drive(P, dx / d, dz / d);
-            else {
-              await drive(P, 0, 0);
-              await play(P, (sk) => (sk ? window.__starwishPlay.skill(sk) : window.__starwishPlay.press("attack")), sk);
-            }
-          }
-          hA = await monOf(A, m1.id);
-          hB = await monOf(A, m2.id);
-          if (hA && hB && hA.hp < h10 && hB.hp < h20) break;
-          await sleep(200);
+        } finally {
+          // 有人被打倒、頁面換地圖時也要把另一個頁面的走法停掉（不然會一直走、一直按攻擊）
+          pilotA = await pilotStop(A);
+          pilotB = await pilotStop(B);
         }
+        const reachOf = { A: pilotA?.reach ?? null, B: pilotB?.reach ?? null };
+        const rejectLog = [...(pilotA?.rejectLog ?? []).map((x) => ({ who: "A", ...x })), ...(pilotB?.rejectLog ?? []).map((x) => ({ who: "B", ...x }))];
+        const progress = { A: { detours: pilotA?.detours ?? 0 }, B: { detours: pilotB?.detours ?? 0 } };
         await drive(A, 0, 0);
         await drive(B, 0, 0);
         const [lA, lB] = await Promise.all([play(A, () => window.__starwishPlay.lockState()), play(B, () => window.__starwishPlay.lockState())]);
@@ -848,7 +982,7 @@ try {
           vReads++;
         }
         const [v1a, v1b, v2a, v2b] = vNow.map((hp) => (hp === null ? null : { hp }));
-        mp87.diff = { h10, h20, hA, hB, idsA: [...idsA], idsB: [...idsB], v: vNow, vFirst, vFirstSame: sameV(vFirst), vSettleMs: Date.now() - tV, vReads, rejectLog, reachOf, detours: { A: progress.A?.detours ?? 0, B: progress.B?.detours ?? 0 }, ms: Date.now() - tD };
+        mp87.diff = { h10, h20, hA, hB, idsA: [...idsA], idsB: [...idsB], v: vNow, vFirst, vFirstSame: sameV(vFirst), vSettleMs: Date.now() - tV, vReads, rejectLog, reachOf, detours: { A: progress.A?.detours ?? 0, B: progress.B?.detours ?? 0 }, ms: Date.now() - tD, loops, pilot: { A: pilotA, B: pilotB } };
         check("Stage 8.7：A、B 同時各打各的鎖定目標，兩隻都被伺服器扣血；目標不會自動換成別隻", !!hA && !!hB && hA.hp < h10 && hB.hp < h20 && !idsA.has(m2.id) && !idsB.has(m1.id), mp87.diff);
         check("Stage 8.7：兩邊看到兩隻怪物的血量差距在一次傷害內（同一份伺服器狀態）", Math.abs((v1a?.hp ?? 0) - (v1b?.hp ?? -99)) <= 12 && Math.abs((v2a?.hp ?? 0) - (v2b?.hp ?? -99)) <= 12, { v: mp87.diff.v, first: vFirst, firstSame: mp87.diff.vFirstSame, settleMs: mp87.diff.vSettleMs, reads: vReads });
       });
