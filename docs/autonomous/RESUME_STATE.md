@@ -1,6 +1,6 @@
 # 續跑狀態（每輪結束更新；新工作階段先讀這份）
 
-更新：2026-12-27（台北，第 12 輪）｜坐姿修改（使用者要求）＋**9.6 任務系統第 3 段（HUD 任務追蹤、完成橫幅、NPC 記號）**＋多人 E2E 的三個測試修正：`5a14a36` 五個 integration 工作流程第一次就全部通過，**已推到 `feature/render-stage9`**（部署結果見最下面「部署 `5a14a36` 的結果」）
+更新：2026-12-27 20:20（台北，第 12 輪結束）｜坐姿修改（使用者要求）＋**9.6 任務系統第 3 段（HUD 任務追蹤、完成橫幅、NPC 記號）**＋多人 E2E 的三個測試修正：`5a14a36` 五個 integration 工作流程第一次就全部通過，**已推到 `feature/render-stage9`**（部署結果見最下面「部署 `5a14a36` 的結果」）
 
 ## 基準
 - 實機驗收基準：`a634e5df`（`/preview-stage88-p2r2/`），不可覆蓋。
@@ -119,4 +119,5 @@
 - 和 `backup/gh-pages-stage9-pre-13`（`f055144`）比對：只有 `preview-stage9/`（32 個檔案）與 `shared-assets/index.json` 不同；`preview-stage88-p2r2`、`preview-stage88-p3` 最後一次變更仍是 2026-12-05。
 
 ## `integration/stage9-quest3c` 的 Multiplayer（52096335080）與 `integration/stage9-quest3d`（`3c66f64`）
-- （第 12 輪結束前補上；如果這裡還是空的：用 `gh api "repos/scottlien2002-sys/starwish-online/actions/runs?branch=integration/stage9-quest3d"` 看有沒有 run——沒有的話表示還沒推，先確認 52096335080 跑完了，再 `git push origin 3c66f64:refs/heads/integration/stage9-quest3d`）
+- `quest3c` 的 Multiplayer（52096335080）：**通過**（`game` 46/46、44/44、53/53、56/56、45/45；`pages-c-migration`、`server`、兩個 stability 通過）。所以 `quest3c` 是四個通過、three-map playthrough 不合格（見上面「CI 狀態」）。
+- `quest3d`（`3c66f64`）：2026-12-27 20:15（台北）推上去，**第 12 輪結束時還在跑、結果還沒看**。五個 run：Chunk gate 52107031073、P3 compat 52107031064、three-map playthrough 52107031125、Multiplayer 52107031128、Stage 7.5 52107031113。下一輪照「下一步」第 0 點處理。
