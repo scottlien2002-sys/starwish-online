@@ -7,9 +7,10 @@
 - 多人穩定性候選：`77c008a2`（`/preview-stage88-p3/`）。
 - **Stage 9 預覽**：`/preview-stage9/`；`feature/render-stage9`＝**`5a14a36`**（9.1～9.5＋UI 小改動＋9.6 任務第 1～3 段（單機）＋坐下時臀部和腳不動）。部署前的 gh-pages 是 `f055144`（備份 `backup/gh-pages-stage9-pre-13`）。
   - 前一次：`69b80c6`（gh-pages `f055144`，2026-12-27 06:32 台北；CI & Deploy 52011546657 success、閘門 5/5）。
-- **目前開發線**：分支 `auto/stage9`。`5a14a36` 之後有兩個**還沒部署**的修改：
-  - `92212f8`：NPC「！」的高度 2.3 m → 1.65 m（CI 的截圖裡飄在頭上方約 1 m）。`integration/stage9-quest3b` 的 CI 結果見下面「CI 狀態」。
-  - 裝備 E2E 多一組 `webkit:male`（只改測試與工作流程；**還沒有跑過 CI**）。
+- **目前開發線**：分支 `auto/stage9`。`5a14a36` 之後**還沒部署**的修改（都在 `3c66f64`）：
+  - `92212f8`：NPC「！」的高度 2.3 m → 1.65 m（CI 的截圖確認：在頭頂上方一點點）。
+  - 裝備 E2E 多一組 `webkit:male`（測試與工作流程）；「真的點追蹤區」的逾時 5 秒 → 預設 30 秒（`f5d8351`）。
+  - `3c66f64`：星芽村互動鍵的文字沒變就不寫 DOM（遊戲）＋商會掌櫃那一步的點擊診斷（測試）。
 - 備份：`backup/auto-stage9-base-77c008a2`、`backup/gh-pages-stage9-pre-2`～`-pre-13`（`-pre-12`＝`2e3bc9d`、`-pre-13`＝`f055144`）。下一次部署前建 `-pre-14`。
 - Render：最後已知是 `4895f1ad`（2026-12-05）。這個環境連不到 Render。**建議更新到 `feature/render-stage9` 目前的版本**（伺服器程式和 `cf44af8` 相比只多了測試用的掛鉤 `dev_hp`；一次帶上 9.1～9.4c、多人技能魔力、魔力藥水）。
 
@@ -17,18 +18,23 @@
 - `integration/stage9-sit2`（`1072d20`，上一次對話）：四個通過；Multiplayer（52039972530）`game` 1 項不合格（「各打各的目標」）→ 這一輪找到根因、修了測試。
 - `integration/stage9-mpfix1`（`633a444`）：四個通過；Multiplayer（52069291931）不合格——(1) `game` 第五組 43/45：我這一輪加的「有人被打倒 → 走回來再打一次」第一次用到就 2 項不合格 → 改成「沒有驗證」；(2) `pages-c-migration` mp81 webkit 27/28：9 月舊伺服器的 `illegalPositions: 1`（判斷是舊伺服器的已知問題，沒有直接證據，沒有修）。
 - `integration/stage9-quest3`（`5a14a36`）：**五個第一次就全部通過**（52079734236、52079734153、52079734179、52079734244、52079734316）。裝備 E2E 58/58、53/53；Multiplayer `game` 46/46、44/44、57/57、51/51、45/45。
-- `integration/stage9-quest3b`（`92212f8`，NPC 記號高度）：Chunk gate 52087927315、three-map playthrough 52087927310、P3 compat 52087927364、Stage 7.5 52087927292、Multiplayer 52087927324——**結果見最下面**（寫這一段時還在跑；和部署工作重疊）。
+- `integration/stage9-quest3b`（`92212f8`，NPC 記號高度；和部署工作重疊）：四個通過（Multiplayer `game` 46/46、44/44、57/57、52/52、45/45）；three-map playthrough（52087927310）裝備 E2E **webkit 51/53**——我加的「真的點追蹤區」兩次點擊都 5 秒逾時（第二次其實有領到）→ 逾時改回預設 30 秒（`f5d8351`）。
+- `integration/stage9-quest3c`（`f5d8351`）：Chunk gate、P3 compat、Stage 7.5 通過；three-map playthrough（52096335072）裝備 E2E **webkit、webkit-male 各 3 項不合格後中斷**（按了商會掌櫃的互動鍵、對話沒有開始；chromium 58/58）→ 根因沒有直接證據，處理在 `3c66f64`（QA_REPORT 第 12 輪 I）。Multiplayer（52096335080）的結果見最下面。
+- `integration/stage9-quest3d`（`3c66f64`）：見最下面。
 
 ## 本輪做了什麼
 - 「各打各的目標」的根因（測試的走法在 CI 很慢時走過頭；用同一份移動規則重現）→ 走法搬進頁面裡；冷卻遮罩同步讀；合作戰鬥中有人被打倒 → 記為沒有驗證。
 - 9.6 第 3 段：`src/ui/QuestHud.ts`（任務追蹤、完成橫幅、NPC 記號；`&hud=classic` 關掉）、`RestState.inCombat()`、樣式；單元 5 項、裝備 E2E 8 項；GDD §任務系統「任務的畫面」。
 - 部署 `5a14a36`（坐姿＋任務的畫面）。
 - `PLAN_9_6_QUESTS.md` 7.1 節：第 4 段（伺服器權威）動手前讀程式確認的事（領獎要做成 Store 的一個原子操作等）。
-- 裝備 E2E 多一組 `webkit:male`（還沒跑 CI）。
+- 裝備 E2E 多一組 `webkit:male`（第一次跑：技能扣魔力在 WebKit 第一次驗證到；村莊的任務步驟之後中斷）。
+- 星芽村互動鍵的文字沒變就不寫 DOM（`3c66f64`；還沒有通過 CI）。
 
 ## 下一步
-0. 先看最下面兩段（部署 `5a14a36` 與 `integration/stage9-quest3b` 的結果）有沒有寫完；沒有的話用 `gh api` 補看、寫進 QA_REPORT。
-1. `92212f8`（NPC 記號高度）＋ `webkit:male` 那一組：跑一組 integration CI（`webkit:male` 是第一次跑，可能會有男性模型在 WebKit 才出現的不合格——照第一次結果處理）；通過後部署（先建 `backup/gh-pages-stage9-pre-14`）。如果 `quest3b` 已經五個都通過，可以先部署 `92212f8`，`webkit:male` 另外跑。
+0. **先看 `integration/stage9-quest3d`（`3c66f64`）的結果**（最下面有 run 的編號或說明）：
+   - 五個都通過 → 部署 `3c66f64`（先建 `backup/gh-pages-stage9-pre-14`），部署後比對 gh-pages、等公開網址閘門。
+   - 裝備 E2E 的 WebKit 又在「和商會掌櫃互動」不合格 → 看結果分支 `results/stage88-playthrough-<run>` 的 `equip-e2e/report.json`（或工作記錄）裡的 `questTalkClick`：`viRec.events` 有沒有 `click`、`mousedown`／`mouseup` 的目標、`viMs`、`viErr`。有 `mousedown`、`mouseup` 而沒有 `click` → 是「按下和放開之間節點被換掉」；連 `mousedown` 都沒有 → 點擊沒有送到按鈕（看 `viErr`）。**不要只靠重跑**。
+   - `webkit:male` 在原野的任務步驟是第一次跑（上一組在村莊就中斷了），可能有新的不合格——照第一次結果處理。
 2. 9.6 第 4 段：伺服器權威（做法在 `PLAN_9_6_QUESTS.md` 第 7 節與 7.1 節——先做 Store 的原子領獎操作與 `characters.quests` 欄位、MemoryStore 測試，再接指令）；第 5 段多人前端＋E2E。
 3. 9.6 E2E 補（TASK_QUEUE：任務獎勵升級回滿、第二章、`&hud=classic` 在遊戲裡、點橫幅領獎在遊戲裡、橫向畫面）。
 4. UI 研究的版面項目（H3 技能弧形、H5 經驗條下緣、H2 目標血條、B1～B3 背包格子）：**等使用者看過示意圖回覆才動程式**；GamRef 產生素材（付費點數）等使用者明確同意。
@@ -103,6 +109,8 @@
 - 2026-12-27：NPC（Q 版比例）大約 1.3 m 高；其他玩家的名牌放在 1.75 m。CI 的截圖在 `results/stage88-playthrough-<run>` 分支的 `equip-e2e/*.png`，可以下載來看（`gh api …/contents/<path>?ref=<branch> -H "Accept: application/vnd.github.raw"`）。
 - 2026-12-27：CI 的 WebKit 約 2 FPS 時，「等某個東西出現 → 讀狀態 → 截圖」可能超過 8 秒——有時間限制的畫面（完成橫幅 8 秒、提示文字）要在出現當下讀資料，截圖只當參考；要驗證「曾經出現過」用 MutationObserver 記在頁面裡。
 - 2026-12-27：這一輪兩組 integration 各約 75～95 分鐘（沒有重疊）；裝備 E2E 兩個瀏覽器 9 分鐘（多了任務的畫面）。
+- 2026-12-27：E2E 裡 `page.click(...).catch(() => {})` 會把「點不到」的原因吃掉——新寫的步驟要把錯誤訊息與花的時間記進結果。Playwright 回報逾時不代表點擊沒有送到（run 52087927310：回報 5 秒逾時，任務其實領到了）；CI 的 WebKit 掉到 1～2 FPS 時不要自己設很短的點擊上限。
+- 2026-12-27：機器慢的時候（三地圖 playthrough 那一步 41 分鐘；平常 24 分鐘）WebKit 的星芽村只有約 1 FPS。
 - 2026-12-27：`gh api …/git/matching-refs/heads/results/` 不能用（400）；找結果分支用 `git ls-remote --heads origin | grep <run 編號>`。
 
 ## 部署 `5a14a36` 的結果
@@ -110,5 +118,5 @@
 - 公開網址閘門：`PASS 5/5 組`、`PASS 多人伺服器喚醒 1/1 台`（Render 冷啟動 57.1 秒，由喚醒那一步吸收）。Chromium 與 WebKit 的 iPhone 尺寸模擬，不是實機；連的是線上的舊 Render 伺服器（驗證的是新前端可以正常進入，不是多人的新功能）。
 - 和 `backup/gh-pages-stage9-pre-13`（`f055144`）比對：只有 `preview-stage9/`（32 個檔案）與 `shared-assets/index.json` 不同；`preview-stage88-p2r2`、`preview-stage88-p3` 最後一次變更仍是 2026-12-05。
 
-## `integration/stage9-quest3b`（`92212f8`）的結果
-- （第 12 輪結束前補上；如果這裡還是空的，五個 run 的編號在上面「CI 狀態」）
+## `integration/stage9-quest3c` 的 Multiplayer（52096335080）與 `integration/stage9-quest3d`（`3c66f64`）
+- （第 12 輪結束前補上；如果這裡還是空的：用 `gh api "repos/scottlien2002-sys/starwish-online/actions/runs?branch=integration/stage9-quest3d"` 看有沒有 run——沒有的話表示還沒推，先確認 52096335080 跑完了，再 `git push origin 3c66f64:refs/heads/integration/stage9-quest3d`）
