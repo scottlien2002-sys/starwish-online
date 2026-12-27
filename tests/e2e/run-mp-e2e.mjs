@@ -265,10 +265,34 @@ try {
   // ---------- N009 洛恩：兩邊看到同一個位置 ----------
   await A.page.waitForFunction(() => !!window.__starwishWorld.info().mp?.merchantPose, null, { timeout: 300000 }).catch(() => {});
   await B.page.waitForFunction(() => !!window.__starwishWorld.info().mp?.merchantPose, null, { timeout: 300000 }).catch(() => {});
-  const [ma, mb] = await Promise.all([A.page.evaluate(() => window.__starwishWorld.info().mp), B.page.evaluate(() => window.__starwishWorld.info().mp)]);
-  const roanGap = ma.merchantPose && mb.merchantPose ? Math.hypot(ma.merchantPose.x - mb.merchantPose.x, ma.merchantPose.z - mb.merchantPose.z) : null;
-  results.samples.roan = { a: ma.merchantPose, b: mb.merchantPose, gapM: roanGap, server: ma.roan };
-  check("N009 洛恩巡邏：兩位玩家看到的位置一致（< 0.5 m，伺服器時間）", roanGap !== null && roanGap < 0.5 && !!ma.roan, results.samples.roan);
+  // 2026-12-28（run 52153895386 第三組 n75 chromium 55/56，第一次結果保留在 QA_REPORT 第 13 輪）：差 0.5007 m（門檻 0.5）；B 畫面的洛恩停在巡邏的停留點、A 畫面的還差 0.5 m 沒走到，
+  // 伺服器的巡邏沒有暫停。原本是同一瞬間各讀一次「上一格畫出來的位置」；那一組 B 的頁面兩格之間最長隔 767 ms，兩個頁面上一格的時間不一樣，洛恩在這段時間走了一小段。
+  // 之前只有位置、沒有時間，不能直接證明（問題追蹤表「洛恩巡邏差 0.52 m」同一種樣子）。改成：在頁面畫完一格的當下讀位置與那一刻的巡邏時間（伺服器時間）；
+  // 第一次讀到的值照原本的門檻判定、合格就結束（和原本相同）；不合格時最多再讀 8 次，用「兩邊巡邏時間最接近」的那一次判定（門檻一樣是 0.5 m），每一次的時間差與距離都記下來。
+  const roanSample = (P) => P.page.evaluate(() => new Promise((res) => requestAnimationFrame(() => {
+    const i = window.__starwishWorld.info().mp;
+    res({ pose: i.merchantPose, roan: i.roan, patrolT: i.roanPatrol ?? null, fps: i.stats?.fps ?? null });
+  })));
+  const roanPair = async () => {
+    const [sa, sb] = await Promise.all([roanSample(A), roanSample(B)]);
+    const gapM = sa.pose && sb.pose ? Math.hypot(sa.pose.x - sb.pose.x, sa.pose.z - sb.pose.z) : null;
+    const dtS = sa.patrolT !== null && sb.patrolT !== null ? Math.abs(sa.patrolT - sb.patrolT) : null;
+    return { a: sa.pose, b: sb.pose, gapM, dtS, server: sa.roan, serverB: sb.roan, fps: [sa.fps, sb.fps] };
+  };
+  const roanFirst = await roanPair();
+  let roanUse = roanFirst;
+  const roanMore = [];
+  if (!(roanFirst.gapM !== null && roanFirst.gapM < 0.5)) {
+    for (let k = 0; k < 8; k++) {
+      await sleep(300);
+      const r = await roanPair();
+      roanMore.push({ gapM: r.gapM, dtS: r.dtS, paused: [r.a?.paused ?? null, r.b?.paused ?? null] });
+      if (r.dtS !== null && (roanUse.dtS === null || r.dtS < roanUse.dtS)) roanUse = r;
+    }
+  }
+  const roanGap = roanUse.gapM;
+  results.samples.roan = { ...roanUse, first: roanFirst === roanUse ? undefined : { a: roanFirst.a, b: roanFirst.b, gapM: roanFirst.gapM, dtS: roanFirst.dtS, fps: roanFirst.fps }, more: roanMore.length ? roanMore : undefined };
+  check("N009 洛恩巡邏：兩位玩家看到的位置一致（< 0.5 m，伺服器時間）", roanGap !== null && roanGap < 0.5 && !!roanUse.server, results.samples.roan);
 
   // ---------- 南門 → 星芽原野（A 先） ----------
   const toSouth = async (p) => {
@@ -443,6 +467,21 @@ try {
   const hpSamples = [];
   const coopDowns = [];
   let tFight = Date.now();
+  // 有人被打倒／離開原野：等他走回原野，合作戰鬥到怪物重生這一段的檢查記為「沒有驗證」（when＝發生在哪個時候，寫進結果）
+  const handleGone = async (gone, when) => {
+    const secs = +((Date.now() - tFight) / 1000).toFixed(1);
+    await drive(A, 0, 0).catch(() => {});
+    await drive(B, 0, 0).catch(() => {});
+    // 留在原野的那一位解除鎖定（不再自動追打；怪物還是會打他——那是遊戲規則，被打倒就一起走回來）
+    for (const [who, P] of [["A", A], ["B", B]]) if (!gone.includes(who)) await P.page.evaluate(() => window.__starwishPlay?.lockTarget?.(null)).catch(() => {});
+    const rec = { gone, when, secs, samples: hpSamples.length, back: [] };
+    coopDowns.push(rec);
+    console.log(`[coop] ${when}有人被打倒／離開原野：${gone.join("、")}（${secs} 秒）→ 合作戰鬥到怪物重生的檢查記為沒有驗證`);
+    for (const who of gone) rec.back.push(await backToField(who === "A" ? A : B, who));
+    // 另一位在等的時候也可能被打倒
+    for (const [who, P] of [["A", A], ["B", B]]) if (!gone.includes(who) && (await fighterGone(P))) rec.back.push(await backToField(P, who));
+    unverifiedWhy = `${when} ${gone.join("、")} 被怪物打倒回村（${secs} 秒）`;
+  };
   mark("fightApproach");
   let shotFight = false;
   {
@@ -477,25 +516,20 @@ try {
       if (ma2 && mb2 && ma2.hp === 0 && mb2.hp === 0) break;
       await sleep(120);
     }
-    if (gone.length > 0) {
-      const secs = +((Date.now() - tFight) / 1000).toFixed(1);
-      await drive(A, 0, 0);
-      await drive(B, 0, 0);
-      // 留在原野的那一位解除鎖定（不再自動追打；怪物還是會打他——那是遊戲規則，被打倒就一起走回來）
-      for (const [who, P] of [["A", A], ["B", B]]) if (!gone.includes(who)) await P.page.evaluate(() => window.__starwishPlay?.lockTarget?.(null)).catch(() => {});
-      const rec = { gone, secs, samples: hpSamples.length, back: [] };
-      coopDowns.push(rec);
-      console.log(`[coop] 戰鬥中有人被打倒／離開原野：${gone.join("、")}（${secs} 秒）→ 合作戰鬥到怪物重生的檢查記為沒有驗證`);
-      for (const who of gone) rec.back.push(await backToField(who === "A" ? A : B, who));
-      // 另一位在等的時候也可能被打倒
-      for (const [who, P] of [["A", A], ["B", B]]) if (!gone.includes(who) && (await fighterGone(P))) rec.back.push(await backToField(P, who));
-      unverifiedWhy = `合作戰鬥中 ${gone.join("、")} 被怪物打倒回村（${secs} 秒）`;
-    }
+    if (gone.length > 0) await handleGone(gone, "合作戰鬥中");
   }
   mark("fightEnd");
-  await drive(A, 0, 0);
-  await drive(B, 0, 0);
+  await drive(A, 0, 0).catch(() => {});
+  await drive(B, 0, 0).catch(() => {});
   await sleep(600);
+  // 2026-12-28（run 52153895386 第一組 chromium 19/20，第一次結果保留在 QA_REPORT 第 13 輪）：兩邊都看到怪物 HP 0、迴圈正常結束之後 2.8 秒，
+  // B 的頁面換地圖（伺服器記錄：B 斷線後在 village-1 接回——B 在戰鬥的最後被打倒、回村）；下面讀 B 的資料時頁面正在換 → evaluate 丟出例外、整支測試中斷。
+  // 戰鬥「中」（上面）與「之後」（下面的 bringBack）都有處理，缺的是迴圈結束到這裡之間。補上：這時候有人倒地／不在原野 → 和戰鬥中相同的處理（沒有驗證）。
+  if (!unverifiedWhy) {
+    const late = [];
+    for (const [who, P] of [["A", A], ["B", B]]) if (await fighterGone(P)) late.push(who);
+    if (late.length > 0) await handleGone(late, "合作戰鬥剛結束時");
+  }
   const [mA, mB, fldA, fldB] = await Promise.all([monOf(A, targetId), monOf(B, targetId), field(A), field(B)]);
   const same = hpSamples.filter((x) => x[0] === x[1]).length;
   results.samples.coop = { targetId, coopDowns, seconds: (Date.now() - tFight) / 1000, samples: hpSamples.length, sameHpRatio: +(same / Math.max(1, hpSamples.length)).toFixed(3), hpTrailA: hpSamples.slice(-12).map((x) => x[0]), A: fldA, B: { ...fldB, monsterHp: undefined } };
