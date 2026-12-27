@@ -419,12 +419,15 @@ class VillageGame {
   private questHud: QuestHud | null = null;
   private readonly markAt = new Vector3();
   private readonly markOut = new Vector3();
-  /** NPC 頭上的任務記號：站位（layout 的 NPC_SPOTS）上方 2.3 m 換成 HUD 座標；在鏡頭後面或 40 m 以外不顯示 */
+  /**
+   * NPC 頭上的任務記號：NPC 腳下（站位的樓層高度 spot.floor，和 NpcP3 放模型的高度相同）往上 1.65 m 換成 HUD 座標；在鏡頭後面或 40 m 以外不顯示。
+   * 2026-12-27：第一版是 2.3 m，CI 的截圖（run 52079734179）裡記號飄在頭上方約 1 m——從截圖換算 NPC 身高約 1.3 m（Q 版比例；其他玩家的名牌是 1.75 m）。
+   */
   private projectNpc = (id: string): { x: number; y: number } | null => {
     const spot = NPC_SPOTS.find((n) => n.id === id);
     const cam = this.scene.activeCamera;
     if (!spot || !cam) return null;
-    this.markAt.set(spot.x, groundHeight(spot.x, spot.z) + 2.3, spot.z);
+    this.markAt.set(spot.x, spot.floor + 1.65, spot.z);
     const eng = this.scene.getEngine();
     const rw = eng.getRenderWidth();
     const rh = eng.getRenderHeight();
