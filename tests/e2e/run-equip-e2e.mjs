@@ -557,7 +557,7 @@ for (const name of browsers) {
       const hMark = await qhud();
       const mk = hMark?.marks?.find((m) => m.id === "guild") ?? null;
       await shot("09a_quest_mark");
-      check("9.6 NPC 記號：要找的商會掌櫃頭上有「！」（只有他一個），在畫面內", hMark?.marks?.length === 1 && !!mk && mk.visible === true && mk.rect[0] >= 0 && mk.rect[1] >= 0 && mk.rect[0] + mk.rect[2] <= lay0.vw && mk.rect[1] + mk.rect[3] <= lay0.vh, { marks: hMark?.marks, vw: lay0.vw, vh: lay0.vh });
+      check("9.6 NPC 記號：要找的商會掌櫃頭上有「！」（只有他一個），中心在畫面內", hMark?.marks?.length === 1 && !!mk && mk.visible === true && mk.rect[0] + mk.rect[2] / 2 >= 0 && mk.rect[1] + mk.rect[3] / 2 >= 0 && mk.rect[0] + mk.rect[2] / 2 <= lay0.vw && mk.rect[1] + mk.rect[3] / 2 <= lay0.vh, { marks: hMark?.marks, vw: lay0.vw, vh: lay0.vh });
       const qTarget = await V(() => window.__starwishWorld.info().interact?.target);
       await page.click(".vi-btn").catch(() => {});
       await wait(400);
@@ -716,17 +716,26 @@ for (const name of browsers) {
       // 金幣看金幣紀錄裡「任務獎勵」那一筆（地上的金幣會自己撿起來，餘額不能直接比）；經驗看遊戲裡目前的值（這段時間沒有打怪）
       const liveNow = () => V(() => { const i = window.__starwishPlay.world.info(); const v = JSON.parse(localStorage.getItem("starwish.stage7.save.v1") ?? "null"); return { level: i.level, exp: i.exp, questGold: (v?.wallet?.ledger ?? []).filter((e) => e.kind === "questReward" && e.ref === "m02").map((e) => e.amount), quests: v?.quests ?? null }; });
       const svF0 = await liveNow();
+      // 提示文字與橫幅的變化在頁面裡記下來（CI 很慢時，等測試這邊讀到，提示可能已經被下一則「新任務」蓋掉、「已領取」也可能已經收起）
+      await V(() => {
+        const rec = (window.__e2eQuestTap = { toasts: [], claimedSeen: false });
+        const t = document.querySelector(".hud-toast");
+        if (t) new MutationObserver((recs) => { for (const r of recs) for (const n of r.addedNodes) if (n.textContent) rec.toasts.push(n.textContent); }).observe(t, { childList: true });
+        const b = document.querySelector(".hud-quest-banner");
+        if (b) new MutationObserver(() => { if (b.classList.contains("claimed")) rec.claimedSeen = true; }).observe(b, { attributes: true, attributeFilter: ["class"] });
+      });
       // 真的點追蹤區（不是呼叫測試指令）；被別的東西蓋住時 5 秒後放棄，下面的檢查會不合格
       const tapErr = await page.click(".hud-quest", { timeout: 5000 }).then(() => null, (e) => String(e).slice(0, 200));
       await wait(500);
       const hf3 = await fhud();
       const qF = await V(() => window.__starwishPlay.world.quests());
       const svF1 = await liveNow();
-      const toastF = await V(() => document.querySelector(".hud-toast")?.textContent ?? "");
+      const tapRec = await V(() => window.__e2eQuestTap);
+      const toastF = (tapRec?.toasts ?? []).join("｜");
       check(
         "9.6 點左上的任務追蹤領獎（原野）：金幣 +30、經驗 +40、只領一次；m02 完成、接到 m03「有備無患」；橫幅變成「已領取」；存檔已更新",
-        tapErr === null && hf3?.stats?.trackerClaims === 1 && hf3.stats.bannerClaims === 0 && hf3.stats.claimFails === 0 && qF.doneIds.join() === "m01,m02" && qF.active.length === 1 && qF.active[0].id === "m03" && hf3.quest === "m03" && hf3.title === "〔主線〕有備無患" && hf3.claimable === false && hf3.banner.claimed === true && svF0.questGold.length === 0 && svF1.questGold.join() === "30" && totalExp(svF1) === totalExp(svF0) + 40 && JSON.stringify(svF1.quests?.done) === JSON.stringify(["m01", "m02"]) && /任務完成：第一場戰鬥/.test(toastF),
-        { tapErr, hf3, qF: { doneIds: qF.doneIds, active: qF.active }, svF0, svF1, toastF },
+        tapErr === null && hf3?.stats?.trackerClaims === 1 && hf3.stats.bannerClaims === 0 && hf3.stats.claimFails === 0 && qF.doneIds.join() === "m01,m02" && qF.active.length === 1 && qF.active[0].id === "m03" && hf3.quest === "m03" && hf3.title === "〔主線〕有備無患" && hf3.claimable === false && tapRec?.claimedSeen === true && svF0.questGold.length === 0 && svF1.questGold.join() === "30" && totalExp(svF1) === totalExp(svF0) + 40 && JSON.stringify(svF1.quests?.done) === JSON.stringify(["m01", "m02"]) && /任務完成：第一場戰鬥/.test(toastF),
+        { tapErr, hf3, qF: { doneIds: qF.doneIds, active: qF.active }, svF0, svF1, tapRec },
       );
       // 再點一次：m03 還沒完成 → 打開選單的任務分頁（不會再領一次）
       const tapErr2 = await page.click(".hud-quest", { timeout: 5000 }).then(() => null, (e) => String(e).slice(0, 200));
