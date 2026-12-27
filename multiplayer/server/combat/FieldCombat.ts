@@ -273,6 +273,8 @@ export class FieldCombat {
   readonly counters: CombatCounters = { attacksAccepted: 0, attacksRejected: {}, hitsResolved: 0, duplicateHitsBlocked: 0, kills: 0, killsSettled: 0, duplicateKillsBlocked: 0, lootSpawned: 0, lootPicked: 0, lootPickRejected: {}, monsterHits: 0, playersDowned: 0 };
   /** 送背包更新給玩家（GameServer 提供） */
   onInventory: (p: ServerPlayer) => void = () => {};
+  /** Stage 9.6 第 4 段：有玩家因為打倒這隻怪物拿到經驗（任務進度用同一個判定；經驗與等級已經加好） */
+  onExpKill: (p: ServerPlayer, monsterId: string) => void = () => {};
 
   /** 戰鬥亂數種子（測試失敗時記錄，方便重現） */
   readonly seed: number;
@@ -962,6 +964,7 @@ export class FieldCombat {
       pl.cs.progressDirty = true;
       pl.cs.statsDirty = true;
       this.emit({ k: "exp", p: pid, n: exp, lv: pl.cs.level, sm: m.nid, sl: m.life });
+      this.onExpKill(pl, def.monsterId);
     }
     // 掉落歸屬：傷害最高的玩家（測試設定：30 秒後任何人可撿）
     let top = killer.pid;

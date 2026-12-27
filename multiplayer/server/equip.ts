@@ -42,6 +42,7 @@ export interface EquipWire {
 export class EquipService {
   readonly stats = { buys: 0, appraisals: 0, sells: 0, wears: 0, takeOffs: 0, rejected: 0 };
   private readonly bonusCache = new Map<string, EquipBonus>();
+  private readonly wornCache = new Map<string, number>();
   private readonly store: CharacterStore;
   private readonly cfg: EquipCfg;
   private readonly rand: () => number;
@@ -111,13 +112,22 @@ export class EquipService {
   async refresh(characterId: string): Promise<EquipBonus> {
     const l = await this.load(characterId);
     const b = equipBonus(this.cfg, l?.st ?? newEquipState());
+    if (this.bonusCache.size > 4000) {
+      this.bonusCache.clear();
+      this.wornCache.clear();
+    }
     this.bonusCache.set(characterId, b);
-    if (this.bonusCache.size > 4000) this.bonusCache.clear();
+    this.wornCache.set(characterId, l ? l.wornUids.size : 0);
     return b;
+  }
+  /** Stage 9.6：身上穿著幾件裝備（和 bonus 同一次讀取算出來的；任務的「穿著 N 件」目標用）。還沒算過＝0 */
+  wornCount(characterId: string): number {
+    return this.wornCache.get(characterId) ?? 0;
   }
   /** 玩家離線時清掉快取 */
   forget(characterId: string): void {
     this.bonusCache.delete(characterId);
+    this.wornCache.delete(characterId);
   }
 
   /** 鐵匠鋪目錄＋自己的裝備（價格以這裡為準）。只列自己武器種類的武器 */

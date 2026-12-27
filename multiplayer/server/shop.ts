@@ -15,7 +15,8 @@ import type { CharacterStore } from "./persistence/Store.ts";
 const GUILD = NPC_SPOTS.find((n) => n.id === "guild")!;
 export const SHOP_RULES = Object.freeze({ npc: Object.freeze({ x: GUILD.x, z: GUILD.z }), maxDistance: GUILD.interactR + 3 });
 
-export type CmdOut = { ok: boolean; data?: unknown; err?: string };
+/** dup＝這是同一個請求重送（資料層回第一次的結果）；只給伺服器內部用（任務進度不重複算），不會送給前端 */
+export type CmdOut = { ok: boolean; data?: unknown; err?: string; dup?: boolean };
 
 /** 指令需要的玩家狀態（ServerPlayer 的子集，方便單獨測試） */
 export interface ShopPlayer {
@@ -72,7 +73,7 @@ export class ShopService {
     if (!r.dup) this.stats.buys++;
     p.cs.gold = r.balance;
     p.cs.statsDirty = true;
-    return { ok: true, data: { i: def!.id, n: qty, cost: chk.cost, gold: r.balance, have: r.have } };
+    return { ok: true, data: { i: def!.id, n: qty, cost: chk.cost, gold: r.balance, have: r.have }, ...(r.dup ? { dup: true } : {}) };
   }
 
   async use(p: ShopPlayer, id: string, payload: Record<string, unknown>, now: number): Promise<CmdOut> {

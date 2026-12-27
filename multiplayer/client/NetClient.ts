@@ -8,7 +8,7 @@
  * 斷線：自動重連（0.5→1→2→4→8 秒），帶憑證接回原角色，收到完整快照即完成重新同步，未送達的輸入會重送
  */
 import { INPUT_SEND_MS, INTERP_DELAY_MS, MAX_STEPS_PER_MSG, MOVE_DEADZONE, PROTOCOL_VERSION, SNAP_CORRECTION_M, STEP } from "../shared/constants.ts";
-import { ANIM, MON_STATES, fromCm, fromMrad, quantizeDir, type CombatEvent, type InvMsg, type TradeMsg, type ActKind, type AppearanceWire, type Gender, type MapId, type PlayerMeta, type ServerMsg, type SnapMsg } from "../shared/protocol.ts";
+import { ANIM, MON_STATES, fromCm, fromMrad, quantizeDir, type CombatEvent, type InvMsg, type QuestMsg, type TradeMsg, type ActKind, type AppearanceWire, type Gender, type MapId, type PlayerMeta, type ServerMsg, type SnapMsg } from "../shared/protocol.ts";
 import { getMap, type MapAuthority } from "../shared/maps.ts";
 import { runLength, stepMove, type MoveState } from "../shared/sim.ts";
 import { Interpolator, type Pose } from "./Interpolator.ts";
@@ -123,7 +123,9 @@ export type NetEvent =
   | { type: "state"; state: ConnState }
   | { type: "error"; code: string; msg: string }
   | { type: "cmd"; id: string; ok: boolean; dup: boolean; data?: unknown; err?: string }
-  | { type: "trade"; msg: TradeMsg };
+  | { type: "trade"; msg: TradeMsg }
+  /** Stage 9.6 第 4 段：任務狀態更新（只有 clientFeatures 帶 "quest" 時伺服器才會送） */
+  | { type: "quest"; msg: QuestMsg };
 
 export interface RemotePlayer extends Pose {
   id: number;
@@ -249,6 +251,8 @@ export class NetClient {
   readonly loot = new Map<string, ServerLoot>();
   self: SelfStats | null = null;
   inventory: InvMsg | null = null;
+  /** Stage 9.6 第 4 段：伺服器的任務狀態（最後一次收到的；沒收過＝null） */
+  quests: QuestMsg["q"] | null = null;
   /** 收到的戰鬥事件總數（偵錯） */
   combatEvents = 0;
   private readonly remoteBuf = new Map<number, Interpolator>();
@@ -721,6 +725,10 @@ export class NetClient {
       }
       case "trade":
         this.opts.onEvent?.({ type: "trade", msg: m });
+        return;
+      case "quest":
+        this.quests = m.q;
+        this.opts.onEvent?.({ type: "quest", msg: m });
         return;
       case "inv":
         this.inventory = m;

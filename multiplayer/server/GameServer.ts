@@ -21,7 +21,9 @@ import { elementRulesOf } from "./combat/elements.ts";
 import { buildInfo } from "./build.ts";
 import { loadOfficialJunkyard, B_JUNKYARD_HASHES, type OfficialJunkyard } from "./junkyard/officialMap.ts";
 import { FieldCombat, applyEquipBonus, applyLevelStats } from "./combat/FieldCombat.ts";
-import { MAX_LEVEL, sanitizeProgress } from "../../src/core/progression.ts";
+import { MAX_LEVEL, gainExp, sanitizeProgress } from "../../src/core/progression.ts";
+import { QuestService, type QuestNote } from "./quest.ts";
+import type { QuestContext } from "../../src/quests/questRules.ts";
 import { AuthService } from "./auth/AuthService.ts";
 import { COMBAT_TEST_RULES, STARTER_KIT_TEST, TRADE_TEST, WEAPON_ITEMS_TEST } from "./combat/rules.ts";
 import { TradeBook, parseSide, type TradeOffer } from "./trade.ts";
@@ -41,6 +43,8 @@ import { createEmoteSystem, type RoomSystem } from "./extensions.ts";
 
 /** Stage 9.4c：裝備指令（非同步；走資料庫） */
 const EQUIP_CMDS: ReadonlySet<string> = new Set(["eqshop", "eqbuy", "eqappr", "eqsell", "eqwear", "eqoff"]);
+/** Stage 9.6 第 4 段：任務指令（quest＝讀狀態、qtalk＝和 NPC 說話、qclaim＝領獎；見 quest.ts） */
+const QUEST_CMDS: ReadonlySet<string> = new Set(["quest", "qtalk", "qclaim"]);
 
 export interface ServerOptions {
   /** 測試用（Stage 8.6 之前的位移／負載測試）：允許不指定目標施放攻擊技能。正式伺服器一律不設定（＝false） */
@@ -135,6 +139,8 @@ export class GameServer {
   readonly shop: ShopService;
   /** Stage 9.4c：裝備指令（eqshop／eqbuy／eqappr／eqsell／eqwear／eqoff）。戰鬥還沒有套用裝備能力 */
   readonly equipSvc: EquipService;
+  /** Stage 9.6 第 4 段：任務（進度由伺服器的事件增加；領獎是資料層的一個交易） */
+  readonly quests: QuestService;
   private cpuPrev: { user: number; system: number; wall: number } | null = null;
   readonly ledger = new RequestLedger();
   private http!: Server;
@@ -200,6 +206,7 @@ export class GameServer {
     this.trades = new TradeBook(this.store);
     this.shop = new ShopService(this.store, loadCombatData().economy.consumables);
     this.equipSvc = new EquipService(this.store, loadCombatData().equip, Math.random);
+    this.quests = new QuestService(this.store, loadCombatData().quests, { maxStack: loadCombatData().economy.consumables.rules.maxStack, bagMax: loadCombatData().equip.bagSize });
     this.auth = new AuthService(this.store, { allowedOrigins: opts.allowedOrigins, allowGuest: opts.allowGuest !== false, log: opts.log });
   }
 
@@ -274,6 +281,7 @@ export class GameServer {
     for (const c of this.conns) c.ws.terminate();
     await Promise.allSettled([...this.inflight]);
     for (const l of this.live.values()) await this.persistNow(l, true);
+    for (const l of this.live.values()) await this.quests.flush(l.player).catch((e: unknown) => this.log(`quest save error: ${String(e)}`));
     await this.store.close();
     await new Promise<void>((r) => this.wss.close(() => r()));
     await new Promise<void>((r) => this.http.close(() => r()));
@@ -369,6 +377,11 @@ export class GameServer {
       const jy = map === "junkyard" ? this.jyOfficial : null;
       r.combat = new FieldCombat(r, this.store, this.opts.combatSeed, { plan: isDevMapId(map) ? "junkyard_test" : "starsprout", elements: elementRulesOf(this.opts.elementRules), ...(jy ? { jySpawns: jy.spawns, jyAreas: jy.areas } : {}), ...(map === "junkyard" ? { jyGoldDrops: true } : {}), ...(this.opts.equipDrops ? { equipDrops: true } : {}), ...(this.opts.jyOverrides ? { jyOverrides: this.opts.jyOverrides } : {}) });
       r.combat.onInventory = (p) => void this.sendInventory(p);
+      // Stage 9.6 第 4 段：任務的打怪進度（和經驗同一個判定）。測試場景（位置、經驗不存檔的地圖）不算
+      r.combat.onExpKill = (p, monsterId) => {
+        if (!this.persistentMap(map)) return;
+        this.pushQuest(p, [...this.quests.kill(p.characterId, monsterId), ...this.quests.sync(p.characterId, this.questCtx(p, map))]);
+      };
     }
     this.rooms.set(r.key, r);
     return r;
@@ -486,7 +499,7 @@ export class GameServer {
         }
         const live = this.live.get(p.characterId);
         if (!live) return;
-        if (m.k === "pick" || m.k === "move" || m.k === "equip" || m.k === "inv" || m.k === "trade" || m.k === "shop" || m.k === "buy" || m.k === "use" || m.k === "dev_eq" || EQUIP_CMDS.has(m.k)) return this.asyncCmd(c, p, live, m.id, m.k, m.p);
+        if (m.k === "pick" || m.k === "move" || m.k === "equip" || m.k === "inv" || m.k === "trade" || m.k === "shop" || m.k === "buy" || m.k === "use" || m.k === "dev_eq" || EQUIP_CMDS.has(m.k) || QUEST_CMDS.has(m.k)) return this.asyncCmd(c, p, live, m.id, m.k, m.p);
         const sys = live.room.systems.find((s) => s.commands.includes(m.k));
         const now = Date.now();
         const r = this.ledger.run(p.characterId, m.id, now, () => {
@@ -521,6 +534,7 @@ export class GameServer {
             applyLevelStats(p.cs, true);
             p.cs.progressDirty = true;
             p.cs.statsDirty = true;
+            this.pushQuest(p, this.quests.sync(p.characterId, this.questCtx(p, live.room.map)));
             return { ok: true, data: { level: lv, maxHp: p.cs.maxHp } };
           }
           // Stage 9.5：E2E 測試掛鉤（同樣只有 MP_E2E_HOOKS=1 且資料區是 test）：把自己的魔力設成指定值（0～上限），
@@ -612,7 +626,13 @@ export class GameServer {
     if (!this.live.has(rec.id)) rec = await this.ensureStarterKit(rec, lockEpoch);
     // Stage 9.4c：新進場的角色先算好身上裝備的加成（還在線上的角色沿用原本的；穿、脫、鑑定時會更新）
     const equipBonus0 = this.live.has(rec.id) ? null : await this.equipSvc.refresh(rec.id);
-    if (c.ws.readyState !== 1) return;
+    // Stage 9.6 第 4 段：任務狀態（已經在線上的角色沿用記憶體裡的）
+    await this.quests.load(rec.id);
+    if (c.ws.readyState !== 1) {
+      // 讀取期間連線斷了、角色也不在線上 → 不留在記憶體
+      if (!this.live.has(rec.id)) void this.quests.release({ characterId: rec.id, lockEpoch });
+      return;
+    }
     let live = this.live.get(rec.id);
     if (live) {
       // Stage 8.8 P2R1：同一頁面重連（帶 rg）但這個角色之後已經被別的頁面接手 → 這是舊分頁，拒絕（不搶回）
@@ -716,6 +736,9 @@ export class GameServer {
     });
     p.cs.statsDirty = true;
     void this.sendInventory(p);
+    // Stage 9.6 第 4 段：接下現在可以接的任務（新角色的第一個主線），並把狀態送給支援的前端（進線、重連都送一次）
+    const questNotes = this.quests.sync(p.characterId, this.questCtx(p, live.room.map));
+    this.pushQuest(p, questNotes, true);
     this.log(`${resumed ? "resume" : "join"} pid=${p.pid} ${p.name} room=${live.room.key}`);
   }
 
@@ -737,6 +760,7 @@ export class GameServer {
       this.live.delete(p.characterId);
       this.equipSvc.forget(p.characterId);
       void this.persist(live, true);
+      this.trackQuestSave(this.quests.release(p));
     }, this.opts.graceMs);
     this.log(`disconnect pid=${p.pid} (grace ${this.opts.graceMs} ms)`);
   }
@@ -783,6 +807,8 @@ export class GameServer {
     this.lastTick = t0;
     const now = Date.now();
     const roomMs: { key: string; ms: number; players: number; monsters: number }[] = [];
+    // Stage 9.6 第 4 段：任務進度有變化就寫回（和經驗一樣立刻存；同一個角色的寫入在 QuestService 裡依序執行）
+    if (!this.stopping) for (const l of this.live.values()) if (this.quests.isDirty(l.player.characterId)) this.trackQuestSave(this.quests.flush(l.player));
     for (const room of this.rooms.values()) {
       const r0 = performance.now();
       const transfers = room.step(dt, now);
@@ -868,6 +894,8 @@ export class GameServer {
     p.rest.reset();
     room.add(p);
     live.room = room;
+    // Stage 9.6 第 4 段：「到達地圖」的任務目標
+    this.pushQuest(p, this.quests.sync(p.characterId, this.questCtx(p, to.map)));
     p.persistDirty = true;
     this.stats.transfers++;
     p.send({ t: "map", map: room.map, room: room.key, e: p.epoch, ack: p.ack, me: p.me(), cds: cooldownsWire(p.cs, room.clock, Date.now()) });
@@ -1168,6 +1196,8 @@ export class GameServer {
     if (k === "buy") {
       const r = await this.shop.buy(p, live.room.map, id, o);
       if (r.ok) await this.sendInventory(p);
+      // Stage 9.6 第 4 段：任務「在星願商會買藥水」（重送的不再算）
+      if (r.ok && !r.dup) this.pushQuest(p, this.quests.bought(p.characterId, Number((r.data as { n?: unknown } | undefined)?.n) || 0));
       return r;
     }
     if (k === "use") {
@@ -1183,9 +1213,68 @@ export class GameServer {
       // 穿、脫、鑑定之後：更新戰鬥用的加成與生命上限
       if (r.ok && (k === "eqwear" || k === "eqoff" || k === "eqappr")) applyEquipBonus(p.cs, sv.cachedBonus(p.characterId));
       if (r.ok && k !== "eqshop") await this.sendInventory(p);
+      // Stage 9.6 第 4 段：任務「穿著 N 件裝備」
+      if (r.ok && (k === "eqwear" || k === "eqoff")) this.pushQuest(p, this.quests.sync(p.characterId, this.questCtx(p, live.room.map)));
       return r;
     }
+    // Stage 9.6 第 4 段：任務（見 quest.ts）
+    if (QUEST_CMDS.has(k)) return this.questCmd(p, k, o);
     return { ok: false, err: "unknown_cmd" };
+  }
+
+  // ---------------- Stage 9.6 第 4 段：任務 ----------------
+  /** 任務的狀態型目標要看的東西：等級、身上穿著幾件、所在地圖（都是伺服器自己的狀態） */
+  private questCtx(p: ServerPlayer, map: MapId): QuestContext {
+    return { level: p.cs.level, worn: this.equipSvc.wornCount(p.characterId), map };
+  }
+
+  /** 把任務狀態送給本人（只送給 hello.cf 帶 quest 的前端；always＝沒有變化也送，進線與重連用） */
+  private pushQuest(p: ServerPlayer, notes: readonly QuestNote[], always = false): void {
+    if (!this.quests.enabled || !p.clientCaps.has("quest") || (!always && notes.length === 0)) return;
+    p.send({ t: "quest", q: this.quests.wire(p.characterId), ...(notes.length ? { ev: [...notes] } : {}) });
+  }
+
+  private trackQuestSave(pr: Promise<void>): void {
+    const done = pr.catch((e: unknown) => this.log(`quest save error: ${String(e)}`));
+    this.inflight.add(done);
+    void done.finally(() => this.inflight.delete(done));
+  }
+
+  private async questCmd(p: ServerPlayer, k: string, o: Record<string, unknown>): Promise<{ ok: boolean; data?: unknown; err?: string }> {
+    const live = this.live.get(p.characterId);
+    if (!live) return { ok: false, err: "offline" };
+    if (k === "quest") return { ok: true, data: { on: this.quests.enabled ? 1 : 0, q: this.quests.wire(p.characterId) } };
+    if (k === "qtalk") {
+      const r = this.quests.talk(p, live.room.map, o);
+      if (r.notes) this.pushQuest(p, r.notes);
+      return { ok: r.ok, ...(r.data !== undefined ? { data: r.data } : {}), ...(r.err ? { err: r.err } : {}) };
+    }
+    // qclaim：測試場景（經驗不存檔的地圖）不能領——獎勵的經驗會存不進去
+    if (!this.persistentMap(live.room.map)) return { ok: false, err: "not_here" };
+    const r = await this.quests.claim(p, o, () => this.questCtx(p, this.live.get(p.characterId)?.room.map ?? live.room.map));
+    const notes = [...(r.notes ?? [])];
+    let data = r.data as Record<string, unknown> | undefined;
+    if (r.ok && r.exp) {
+      // 經驗：資料層成功之後才加（和打倒怪物時相同：升級 → 上限提升並回滿，倒地中只提升上限）
+      const prog = { level: p.cs.level, exp: p.cs.exp };
+      const ups = gainExp(prog, r.exp);
+      p.cs.level = prog.level;
+      p.cs.exp = prog.exp;
+      if (ups > 0) applyLevelStats(p.cs, !p.down);
+      p.cs.progressDirty = true;
+      p.cs.statsDirty = true;
+      const cur = this.live.get(p.characterId);
+      // 村莊沒有戰鬥迴圈在看 progressDirty → 這裡直接存
+      if (cur) void this.persist(cur, false, true);
+      // 升級之後可能有新的任務可以接（等級門檻）
+      notes.push(...this.quests.sync(p.characterId, this.questCtx(p, cur?.room.map ?? live.room.map)));
+      data = { ...data, lv: p.cs.level, ups };
+    }
+    if (r.ok) {
+      await this.sendInventory(p);
+      this.pushQuest(p, notes, true);
+    }
+    return { ok: r.ok, ...(data !== undefined ? { data } : {}), ...(r.err ? { err: r.err } : {}) };
   }
 
   // ---------------- Stage 8.5 交易（伺服器資料介面；尚無正式交易畫面） ----------------

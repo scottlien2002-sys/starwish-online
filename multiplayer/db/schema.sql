@@ -236,3 +236,6 @@ BEGIN
   END IF;
 END $$;
 INSERT INTO schema_meta(key, value) VALUES ('schema_version', '8.8') ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
+
+-- Stage 9.6 第 4 段：任務狀態（每個角色一份 { active, done }；可重複執行。內容由伺服器用 questRules.parseQuestState 整理，資料庫不解讀）
+ALTER TABLE characters ADD COLUMN IF NOT EXISTS quests jsonb NOT NULL DEFAULT '{}'::jsonb;

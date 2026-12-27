@@ -294,7 +294,19 @@ export interface TradeMsg {
   reason?: string;
 }
 
-export type ServerMsg = WelcomeMsg | SnapMsg | MapChangeMsg | PongMsg | CmdResultMsg | ErrorMsg | InvMsg | TradeMsg;
+/**
+ * Stage 9.6 第 4 段：任務狀態（只送給本人，而且只送給 hello.cf 帶 "quest" 的前端——舊前端不會收到）。
+ * q＝目前的狀態（和單機存檔相同的形狀：active＝進行中任務各目標的進度、done＝領完獎勵的）；
+ * ev＝這一次發生的事：acc＝新接的任務；prog＝目標進度（o＝第幾個目標、n／need、c＝1 表示任務變成可以領獎）。
+ * 進線、重連時送一次（沒有 ev）；之後有變化才送。指令：quest（讀狀態）、qtalk { npc }、qclaim { q }。
+ */
+export interface QuestMsg {
+  t: "quest";
+  q: { active: Record<string, number[]>; done: string[] };
+  ev?: ({ k: "acc"; q: string } | { k: "prog"; q: string; o: number; n: number; need: number; c?: 1 })[];
+}
+
+export type ServerMsg = WelcomeMsg | SnapMsg | MapChangeMsg | PongMsg | CmdResultMsg | ErrorMsg | InvMsg | TradeMsg | QuestMsg;
 
 // ---------------- 量化 ----------------
 export const toCm = (m: number): number => Math.round(m * 100);

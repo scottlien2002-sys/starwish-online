@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { hostname } from "node:os";
 import { parseAppearance } from "../../../src/core/gameSave.ts";
 import type { AppearanceWire, Gender, MapId } from "../../shared/protocol.ts";
-import { hashToken, MAX_CHARACTERS_PER_ACCOUNT_TEST, newToken, type AccountRecord, type CharacterRecord, type CharacterStore, type GoldResult, type InventoryItem, type ItemResult, type SaveResult, type SessionRecord, type TradeResult, type TradeSide, type BuyResult, type UseItemResult, type EquipGoldResult, type EquipLogEntry, type EquipLogKind } from "./Store.ts";
+import { hashToken, MAX_CHARACTERS_PER_ACCOUNT_TEST, newToken, type AccountRecord, type CharacterRecord, type CharacterStore, type GoldResult, type InventoryItem, type ItemResult, type SaveResult, type SessionRecord, type TradeResult, type TradeSide, type BuyResult, type UseItemResult, type EquipGoldResult, type EquipLogEntry, type EquipLogKind, questGrantTotals, type QuestClaimResult, type QuestRewardGrant } from "./Store.ts";
 
 type Sql = ReturnType<typeof postgres>;
 type Row = Record<string, unknown>;
@@ -249,7 +249,7 @@ export class PgStore implements CharacterStore {
     if (ins.length > 0) return null;
     const prev = await tx`SELECT result FROM request_ledger WHERE character_id = ${characterId}::uuid AND request_id = ${requestId}`;
     // 紀錄用的 log 欄位只留在帳上，不回給呼叫端（和第一次的回傳值相同）
-    const { log: _log, ...rest } = prev[0]!.result as T & { log?: unknown };
+    const { log: _log, logs: _logs, ...rest } = prev[0]!.result as T & { log?: unknown; logs?: unknown };
     return { ...(rest as unknown as T), dup: true };
   }
   private async ledgerFinish(tx: Tx, characterId: string, requestId: string, res: unknown): Promise<void> {
@@ -362,13 +362,81 @@ export class PgStore implements CharacterStore {
   /** 掉落、鑑定紀錄：分開存在 request_ledger 的 kind（equip_drop／equip_appraise），每筆成功的結果帶 log */
   async listEquipLog(characterId: string, kind: EquipLogKind): Promise<EquipLogEntry[]> {
     if (!UUID_RE.test(characterId)) return [];
-    const rows = await this.sql`SELECT l.result FROM request_ledger l JOIN characters c ON c.id = l.character_id WHERE l.character_id = ${characterId}::uuid AND c.realm = ${this.realm} AND l.kind = ${kind === "drop" ? "equip_drop" : "equip_appraise"} ORDER BY l.created_at, l.request_id`;
+    // Stage 9.6：任務獎勵給的裝備也算掉落紀錄（kind＝quest_claim，一筆結果可以有好幾件 → logs）
+    const kinds = kind === "drop" ? ["equip_drop", "quest_claim"] : ["equip_appraise"];
+    const rows = await this.sql`SELECT l.result FROM request_ledger l JOIN characters c ON c.id = l.character_id WHERE l.character_id = ${characterId}::uuid AND c.realm = ${this.realm} AND l.kind IN ${this.sql(kinds)} ORDER BY l.created_at, l.request_id`;
     const out: EquipLogEntry[] = [];
     for (const r of rows) {
-      const log = (r.result as { ok?: boolean; log?: EquipLogEntry } | null)?.log;
-      if (log && typeof log.uid === "string") out.push({ kind, uid: log.uid, defId: String(log.defId), detail: String(log.detail) });
+      const res = r.result as { ok?: boolean; log?: EquipLogEntry; logs?: EquipLogEntry[] } | null;
+      for (const log of [...(res?.log ? [res.log] : []), ...(Array.isArray(res?.logs) ? res.logs : [])]) {
+        if (log && typeof log.uid === "string") out.push({ kind, uid: log.uid, defId: String(log.defId), detail: String(log.detail) });
+      }
     }
     return out;
+  }
+
+  // ---------------- Stage 9.6 第 4 段：任務 ----------------
+  async getQuests(characterId: string): Promise<unknown> {
+    if (!UUID_RE.test(characterId)) return null;
+    const r = await this.sql`SELECT quests FROM characters WHERE id = ${characterId}::uuid AND realm = ${this.realm}`;
+    return r[0] ? ((r[0].quests ?? {}) as unknown) : null;
+  }
+
+  /** 不增加 version：任務進度和位置存檔互不影響（位置存檔的版本檢查不會因為任務進度多重試一次）；舊連線由 lock_epoch 擋下 */
+  async saveQuests(characterId: string, lockEpoch: number, quests: unknown): Promise<boolean> {
+    if (!UUID_RE.test(characterId) || !quests || typeof quests !== "object") return false;
+    const r = await this.sql`UPDATE characters SET quests = ${this.sql.json(quests as never)}, updated_at = now() WHERE id = ${characterId}::uuid AND lock_epoch = ${lockEpoch} AND realm = ${this.realm} RETURNING id`;
+    return r.length === 1;
+  }
+
+  /**
+   * 領取任務獎勵：request_ledger、角色（金幣、任務狀態）、金幣流水帳、道具在同一個交易內；先鎖角色那一列（同一位玩家的領獎與其他裝備／商店異動依序執行）。
+   * 失敗的時候把剛佔住的 request_ledger 那一列刪掉（不記帳），整個交易沒有其他寫入。
+   */
+  async claimQuestReward(characterId: string, lockEpoch: number, requestId: string, grant: QuestRewardGrant, quests: unknown, limits: { maxStack: number; bagMax: number }, source: string): Promise<QuestClaimResult> {
+    const need = questGrantTotals(grant);
+    if (!UUID_RE.test(characterId) || !need || !quests || typeof quests !== "object") return { ok: false, err: "bad_request" };
+    return this.sql.begin(async (tx) => {
+      // 先確認角色存在（request_ledger 有外鍵；不存在的角色直接回 bad_request）並鎖住那一列
+      const ch = await tx`SELECT gold, equipment, lock_epoch FROM characters WHERE id = ${characterId}::uuid AND realm = ${this.realm} FOR UPDATE`;
+      if (!ch[0]) return { ok: false, err: "bad_request" };
+      const dup = await this.ledgerBegin<QuestClaimResult>(tx, characterId, requestId, "quest_claim");
+      if (dup) return dup;
+      const fail = async (err: string): Promise<QuestClaimResult> => {
+        await tx`DELETE FROM request_ledger WHERE character_id = ${characterId}::uuid AND request_id = ${requestId}`;
+        return { ok: false, err };
+      };
+      if (num(ch[0].lock_epoch) !== lockEpoch) return fail("stale_lock");
+      const stacks = new Map<string, { uid: string | null; have: number }>();
+      for (const [defId, qty] of need.items) {
+        const rows = await tx`SELECT uid, qty FROM items WHERE owner_id = ${characterId}::uuid AND def_id = ${defId} AND state = 'owned' AND location = 'bag' ORDER BY created_at, uid FOR UPDATE`;
+        const have = rows.reduce((a, r) => a + num(r.qty), 0);
+        if (have + qty > limits.maxStack) return fail("stack_full");
+        stacks.set(defId, { uid: rows[0] ? String(rows[0].uid) : null, have });
+      }
+      if (need.equip.length > 0) {
+        const worn = ch[0].equipment && typeof ch[0].equipment === "object" ? Object.values(ch[0].equipment as Record<string, string>).map(String) : [];
+        if ((await this.equipBagCount(tx, characterId, worn)) + need.equip.length > limits.bagMax) return fail("bag_full");
+      }
+      const g = await tx`UPDATE characters SET gold = gold + ${need.gold}, quests = ${tx.json(quests as never)}, version = version + 1, updated_at = now() WHERE id = ${characterId}::uuid RETURNING gold`;
+      const balance = num(g[0]!.gold);
+      if (need.gold > 0) await tx`INSERT INTO gold_ledger (character_id, delta, balance_after, reason, request_id) VALUES (${characterId}::uuid, ${need.gold}, ${balance}, ${`questReward:${source}`}, ${requestId})`;
+      for (const [defId, qty] of need.items) {
+        const st = stacks.get(defId)!;
+        if (st.uid) await tx`UPDATE items SET qty = qty + ${qty}, version = version + 1, updated_at = now() WHERE uid = ${st.uid}::uuid`;
+        else await tx`INSERT INTO items (owner_id, def_id, qty) VALUES (${characterId}::uuid, ${defId}, ${qty})`;
+      }
+      const equip: InventoryItem[] = [];
+      const logs: EquipLogEntry[] = [];
+      for (const defId of need.equip) {
+        const it = await tx`INSERT INTO items (owner_id, def_id, qty, attrs) VALUES (${characterId}::uuid, ${defId}, 1, ${tx.json({ eq: 1, src: source } as never)}) RETURNING uid, def_id, qty, state, location, version, attrs`;
+        equip.push(toItem(it[0] as Row));
+        logs.push({ kind: "drop", uid: String(it[0]!.uid), defId, detail: source });
+      }
+      const res: QuestClaimResult = { ok: true, balance, equip };
+      await this.ledgerFinish(tx, characterId, requestId, { ...res, logs });
+      return res;
+    }) as Promise<QuestClaimResult>;
   }
 
   /** Stage 9.3 使用可堆疊道具 1 個（冪等＋列鎖定）：最後 1 個用掉時那一格標成 consumed（qty 必須 > 0） */

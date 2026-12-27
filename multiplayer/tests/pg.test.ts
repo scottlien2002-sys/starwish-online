@@ -8,6 +8,8 @@ import { writeFileSync, mkdirSync } from "node:fs";
 import { PgStore } from "../server/persistence/PgStore.ts";
 import { startServer, Bot, sleep } from "./helpers.ts";
 import { runEquipStoreContract } from "./equip-store-contract.ts";
+import { runQuestStoreContract } from "./quest-store-contract.ts";
+import { SHOP_RULES } from "../server/shop.ts";
 
 const url = process.env.DATABASE_URL;
 const results: Record<string, unknown> = {};
@@ -139,6 +141,66 @@ test("PostgreSQL：Stage 9.4c 裝備資料層（和記憶體版同一份檢查�
   results.equipStore = { ...r, unknownCharacter: again };
   assert.equal(again.ok, false, "不存在的角色不能買");
   await s2.close();
+});
+
+test("PostgreSQL：Stage 9.6 任務資料層（和記憶體版同一份檢查：任務狀態存檔帶工作階段鎖、領獎一次寫入、冪等、放不下不記帳）＋重新連線後還在", { skip }, async () => {
+  const s = await PgStore.open({ url: url!, realm: "test", ssl: "disable" });
+  const tag = `pg${Date.now().toString(36)}`;
+  const r = await runQuestStoreContract(s, tag);
+  assert.deepEqual(r, { gold: 0, hp: 5, mp: 2, equips: 2, drops: 2, quests: { active: { m05: [0] }, done: ["m01", "m02", "m03", "m04"] } });
+  await s.close();
+  results.questStore = r;
+});
+
+test("PostgreSQL：Stage 9.6 任務——和掌櫃說話、領獎之後伺服器重啟：任務狀態、獎勵的藥水、經驗都還在；重啟後不能再領一次", { skip }, async () => {
+  const cmd = async (b: Bot, k: string, p?: unknown): Promise<{ ok: boolean; data?: unknown; err?: string }> => {
+    const from = b.events.length;
+    const id = b.c.command(k, p);
+    const t0 = Date.now();
+    for (;;) {
+      const e = b.events.slice(from).find((x) => x.type === "cmd" && x.id === id);
+      if (e && e.type === "cmd") return e;
+      if (Date.now() - t0 > 8000) throw new Error(`no result for ${k}`);
+      await sleep(5);
+    }
+  };
+  let store = await PgStore.open({ url: url!, realm: "test", ssl: "disable" });
+  let srv = await startServer({ store });
+  const a = new Bot(srv, { name: "任務存檔", clientFeatures: ["junkyard", "quest"] });
+  await a.online();
+  await a.until(() => a.c.quests !== null, 5000, "quest state");
+  assert.deepEqual(a.c.quests, { active: { m01: [0] }, done: [] });
+  const cid = a.c.characterId;
+  const token = a.c.token!;
+  const sp = srv.playerOf(cid)!;
+  sp.state.x = Math.round((SHOP_RULES.npc.x + 0.5) * 100) / 100;
+  sp.state.z = Math.round(SHOP_RULES.npc.z * 100) / 100;
+  const talk = await cmd(a, "qtalk", { npc: "guild" });
+  assert.deepEqual([talk.ok, talk.data], [true, { npc: "guild", n: 1 }]);
+  const claim = await cmd(a, "qclaim", { q: "m01" });
+  assert.equal(claim.ok, true, JSON.stringify(claim));
+  await a.until(() => a.c.quests?.done.includes("m01") === true, 5000, "m01 done");
+  a.stop();
+  await srv.stop();
+  store = await PgStore.open({ url: url!, realm: "test", ssl: "disable" });
+  const saved = await store.getQuests(cid);
+  const rec = await store.get(cid);
+  const potions = (await store.listItems(cid)).filter((i) => i.defId === "hp_potion_s").reduce((n, i) => n + i.qty, 0);
+  srv = await startServer({ store });
+  const b = new Bot(srv, { resumeToken: token, clientFeatures: ["junkyard", "quest"] });
+  try {
+    await b.online();
+    await b.until(() => b.c.quests !== null, 5000, "quest state after restart");
+    const again = await cmd(b, "qclaim", { q: "m01" });
+    results.questRestart = { saved, exp: rec?.exp, potions, afterRestart: b.c.quests, again: { ok: again.ok, err: again.err } };
+    assert.deepEqual(saved, { active: { m02: [0] }, done: ["m01"] });
+    assert.deepEqual([rec?.level, rec?.exp, potions], [1, 20, 3], "獎勵的經驗 20、小治療藥水 ×3 都存進去了");
+    assert.deepEqual(b.c.quests, { active: { m02: [0] }, done: ["m01"] });
+    assert.deepEqual([again.ok, again.err], [false, "not_active"]);
+  } finally {
+    b.stop();
+    await srv.stop();
+  }
 });
 
 test("PostgreSQL：被新連線取得工作階段鎖後，舊連線的寫入被拒", { skip }, async () => {

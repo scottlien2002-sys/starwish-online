@@ -66,6 +66,18 @@ export interface EquipLogEntry {
   detail: string;
 }
 
+/**
+ * Stage 9.6 第 4 段：任務獎勵（由伺服器的任務設定決定後傳入；客戶端不能指定內容）。
+ * gold＝金幣、items＝可堆疊道具（藥水）、equip＝未鑑定的裝備（每個代號一件）。經驗不在這裡（由伺服器在記憶體加、照原本的方式存檔）。
+ */
+export interface QuestRewardGrant {
+  gold: number;
+  items: { defId: string; qty: number }[];
+  equip: string[];
+}
+/** 領取任務獎勵：balance＝領完的金幣、equip＝這一次拿到的裝備。失敗（stale_lock／bad_request／stack_full／bag_full）都不記在冪等帳上 */
+export type QuestClaimResult = { ok: true; balance: number; equip: InventoryItem[]; dup?: boolean } | { ok: false; err: string };
+
 export type GoldResult = { ok: true; balance: number; dup?: boolean } | { ok: false; err: string; dup?: boolean };
 
 export type ItemResult = { ok: true; item?: InventoryItem; dup?: boolean } | { ok: false; err: string; dup?: boolean };
@@ -141,6 +153,19 @@ export interface CharacterStore {
   listEquipLog(characterId: string, kind: EquipLogKind): Promise<EquipLogEntry[]>;
   /** 等級與經驗（工作階段鎖檢查） */
   saveProgress(characterId: string, lockEpoch: number, level: number, exp: number): Promise<boolean>;
+  // ---------------- Stage 9.6 第 4 段：任務 ----------------
+  /** 這個角色的任務狀態（原始 JSON；沒有存過＝{}；找不到角色＝null）。內容由呼叫端用 parseQuestState 整理，資料層不解讀 */
+  getQuests(characterId: string): Promise<unknown>;
+  /** 存任務進度（工作階段鎖檢查：舊連線不能蓋掉新連線的進度） */
+  saveQuests(characterId: string, lockEpoch: number, quests: unknown): Promise<boolean>;
+  /**
+   * 領取任務獎勵（原子＋冪等）：金幣、藥水、未鑑定的裝備、領完之後的任務狀態，同時寫入或同時不變。
+   * - 同一個 requestId 成功過 → 回第一次的結果（dup），不會再發。
+   * - 放不下（藥水超過 limits.maxStack → stack_full；裝備背包空位不夠 → bag_full）、工作階段鎖不符（stale_lock）、參數不對（bad_request）
+   *   → 什麼都不改、**不記帳**（騰出空位後同一個 requestId 可以再領）。
+   * - 裝備寫一筆掉落紀錄（來源 source，例如 quest:m05）。
+   */
+  claimQuestReward(characterId: string, lockEpoch: number, requestId: string, grant: QuestRewardGrant, quests: unknown, limits: { maxStack: number; bagMax: number }, source: string): Promise<QuestClaimResult>;
   /** 裝備（只能裝自己背包裡的道具） */
   equip(characterId: string, lockEpoch: number, slot: string, uid: string | null): Promise<boolean>;
   close(): Promise<void>;
@@ -171,6 +196,21 @@ export interface CharacterStore {
   trade(requestId: string, a: TradeSide, b: TradeSide): Promise<TradeResult>;
 }
 
+/**
+ * Stage 9.6：把任務獎勵整理成「金幣、每種道具的總數、裝備清單」；內容不合法回 null（記憶體版與 PostgreSQL 版共用，兩邊的檢查相同）。
+ * 合法：金幣是不小於 0 的整數；道具代號不是空的、數量是正整數；裝備代號不是空的。
+ */
+export function questGrantTotals(g: QuestRewardGrant): { gold: number; items: [string, number][]; equip: string[] } | null {
+  if (!g || !Number.isInteger(g.gold) || g.gold < 0 || !Array.isArray(g.items) || !Array.isArray(g.equip)) return null;
+  const items = new Map<string, number>();
+  for (const i of g.items) {
+    if (!i || typeof i.defId !== "string" || !i.defId || !Number.isInteger(i.qty) || i.qty <= 0) return null;
+    items.set(i.defId, (items.get(i.defId) ?? 0) + i.qty);
+  }
+  for (const e of g.equip) if (typeof e !== "string" || !e) return null;
+  return { gold: g.gold, items: [...items], equip: [...g.equip] };
+}
+
 export const hashToken = (t: string): string => createHash("sha256").update(t).digest("hex");
 export const newToken = (): string => randomBytes(24).toString("base64url");
 
@@ -180,7 +220,9 @@ export class MemoryStore implements CharacterStore {
   private readonly chars = new Map<string, CharacterRecord>();
   private readonly tokens = new Map<string, string>();
   private readonly items = new Map<string, InventoryItem & { owner: string }>();
-  private readonly ledger = new Map<string, ItemResult | GoldResult | TradeResult | BuyResult | UseItemResult | EquipGoldResult>();
+  private readonly ledger = new Map<string, ItemResult | GoldResult | TradeResult | BuyResult | UseItemResult | EquipGoldResult | QuestClaimResult>();
+  /** Stage 9.6：任務狀態（JSON 字串；不放進 CharacterRecord——那個物件到處被複製） */
+  private readonly quests = new Map<string, string>();
   private readonly equipLog: (EquipLogEntry & { owner: string })[] = [];
   private readonly accounts = new Map<string, AccountRecord>();
   private readonly sessions = new Map<string, SessionRecord & { revoked: boolean }>();
@@ -367,6 +409,54 @@ export class MemoryStore implements CharacterStore {
     c.exp = exp;
     c.version++;
     return true;
+  }
+
+  // ---------------- Stage 9.6 第 4 段：任務 ----------------
+  async getQuests(characterId: string): Promise<unknown> {
+    if (!this.chars.has(characterId)) return null;
+    return JSON.parse(this.quests.get(characterId) ?? "{}") as unknown;
+  }
+
+  async saveQuests(characterId: string, lockEpoch: number, quests: unknown): Promise<boolean> {
+    const c = this.chars.get(characterId);
+    if (!c || c.lockEpoch !== lockEpoch || !quests || typeof quests !== "object") return false;
+    this.quests.set(characterId, JSON.stringify(quests));
+    return true;
+  }
+
+  async claimQuestReward(characterId: string, lockEpoch: number, requestId: string, grant: QuestRewardGrant, quests: unknown, limits: { maxStack: number; bagMax: number }, source: string): Promise<QuestClaimResult> {
+    const k = `${characterId}\u0000${requestId}`;
+    const prev = this.ledger.get(k) as QuestClaimResult | undefined;
+    if (prev) return prev.ok ? { ...prev, equip: prev.equip.map((i) => ({ ...i, ...(i.attrs ? { attrs: { ...i.attrs } } : {}) })), dup: true } : prev;
+    const c = this.chars.get(characterId);
+    const need = questGrantTotals(grant);
+    if (!c || !need || !quests || typeof quests !== "object") return { ok: false, err: "bad_request" };
+    if (c.lockEpoch !== lockEpoch) return { ok: false, err: "stale_lock" };
+    for (const [defId, qty] of need.items) if (this.stacks(characterId, defId).reduce((a, i) => a + i.qty, 0) + qty > limits.maxStack) return { ok: false, err: "stack_full" };
+    if (need.equip.length > 0 && this.equipBagCount(characterId) + need.equip.length > limits.bagMax) return { ok: false, err: "bag_full" };
+    // 檢查全部通過後才一次寫入（單執行緒：中間不會被其他請求插入）
+    c.gold += need.gold;
+    c.version++;
+    for (const [defId, qty] of need.items) {
+      const row = this.stacks(characterId, defId)[0];
+      if (row) {
+        row.qty += qty;
+        row.version++;
+      } else {
+        const item = { uid: randomUUID(), defId, qty, state: "owned" as const, location: "bag" as const, version: 1, owner: characterId };
+        this.items.set(item.uid, item);
+      }
+    }
+    const equip: InventoryItem[] = [];
+    for (const defId of need.equip) {
+      const item = this.newEquip(characterId, defId, source);
+      this.equipLog.push({ owner: characterId, kind: "drop", uid: item.uid, defId, detail: source });
+      equip.push(this.view(item));
+    }
+    this.quests.set(characterId, JSON.stringify(quests));
+    const r: QuestClaimResult = { ok: true, balance: c.gold, equip };
+    this.ledger.set(k, r);
+    return { ...r, equip: equip.map((i) => ({ ...i, ...(i.attrs ? { attrs: { ...i.attrs } } : {}) })) };
   }
 
   // ---------------- Stage 9.4c：裝備 ----------------

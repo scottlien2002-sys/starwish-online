@@ -115,6 +115,10 @@ jobs:
         run: |
           set -o pipefail
           node --test --test-reporter=tap --test-concurrency=1 tests/skill-mp.test.ts | tee reports/skill-mp-tap.txt
+      - name: Stage 9.6 quests on the server (same rules and quest table as single player; progress only from server events - talk near the NPC, kills that grant exp, potion purchases; atomic idempotent reward claim; reload after grace; feature flag "quest"; real WebSocket server + bots)
+        run: |
+          set -o pipefail
+          node --test --test-reporter=tap --test-concurrency=1 tests/quest.test.ts | tee reports/quest-tap.txt
       - name: Stage 8.5 skill displacement vs boundary / river / colliders, landing hit, disconnect / down mid-skill (A's N75 handoff)
         run: |
           set -o pipefail
