@@ -70,7 +70,9 @@ export interface LocalQuestHost {
 export type QuestNotice =
   | { kind: "accepted"; id: string; title: string }
   | { kind: "progress"; id: string; title: string; text: string; completed: boolean }
-  | { kind: "claimed"; id: string; title: string; reward: string };
+  | { kind: "claimed"; id: string; title: string; reward: string }
+  /** 只有多人模式會發（伺服器拒絕領取；單機的領取當下就有結果） */
+  | { kind: "failed"; id: string; title: string; message: string };
 
 export interface QuestView {
   id: string;

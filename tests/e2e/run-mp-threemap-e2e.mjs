@@ -15,6 +15,8 @@
 //  6d. Stage 9.3x 多人模式的藥水（2026-12-27；在 7 之後執行）：A 在星願商會買小治療藥水、小魔力藥水（伺服器扣金幣）→ 走南門到原野 →
 //      生命不滿時按藥水鍵喝治療藥水、冷卻中不能用、冷卻後魔力不足時喝魔力藥水；多人模式魔力是 0 時放技能 → 提示「魔力不足」。
 //      用到伺服器 E2E 掛鉤 dev_hp、dev_mp、dev_eq（只有測試伺服器有效）。
+//  6e. Stage 9.6 第 5 段 多人模式的任務（2026-12-28；在 6d 買完藥水之後、去原野之前）：伺服器給的第一個主線 → 和商會掌櫃互動（qtalk）
+//      → 任務分頁領取獎勵（qclaim；伺服器發小治療藥水 ×3）→ 換成下一個任務。
 //  7. 重複登入：同一個角色在新分頁登入 → 舊分頁被伺服器中斷（WebKit 舊分頁顯示問題仍追蹤中）
 // 傳送都是「走進傳送陣」（伺服器權威移動＋伺服器判定傳送），沒有任何直接換地圖的呼叫。
 // 用法：node tests/e2e/run-mp-threemap-e2e.mjs dist chromium|webkit [往返次數]
@@ -1024,9 +1026,102 @@ try {
       const buyM = await E(A, () => window.__starwishWorld.guild("shopBuy:shop:mp_potion_s*2"));
       await A.page.waitForFunction((n) => (window.__mpWorld.itemCounts().mp_potion_s ?? 0) === n, (bag0?.mp_potion_s ?? 0) + 2, { timeout: 20000 }).catch(() => null);
       const g2 = await goldOf(A);
-      const bag2 = await bagOf(A);
+      let bag2 = await bagOf(A);
       check("多人藥水：買 2 瓶小魔力藥水（伺服器扣 20 金幣、伺服器的背包多 2 瓶；治療藥水數量不變）", buyM.last?.action === "buyShop" && buyM.last.ok === true && g2 === g1 - 20 && (bag2?.mp_potion_s ?? 0) === (bag0?.mp_potion_s ?? 0) + 2 && bag2?.hp_potion_s === bag1?.hp_potion_s, { last: buyM.last, msg: buyM.msg, gold: [g1, g2], bag: bag2 });
       await E(A, () => window.__starwishWorld.guild("close"));
+      // ---------- 6e. Stage 9.6 第 5 段：多人模式的任務（2026-12-28；任務狀態、進度、獎勵都在伺服器） ----------
+      // A 這時站在商會掌櫃附近、背包剛買完藥水。新角色的第一個主線是「和商會掌櫃說話」：
+      //   互動用的是和互動鍵相同的函式（__starwishWorld.activate）→ 前端送 qtalk → 伺服器檢查距離後記進度 → quest 訊息回到前端；
+      //   領獎按的是選單「任務」分頁的領取鍵（用 DOM 的 click() 觸發按鈕的處理函式，不是模擬觸控）→ qclaim → 伺服器發小治療藥水 ×3。
+      // 自己包一層：出錯只算這一步不合格。做完重新讀一次背包（後面原野的檢查要用領獎之後的數量）。
+      try {
+        if (!feat.includes("quest")) skip(`多人任務：伺服器沒有 quest 功能（${feat.join(",")}）→ 沒有驗證`);
+        else {
+          const qd = () => E(A, () => window.__starwishWorld.quests()).catch(() => null);
+          const sq = () => E(A, () => (window.__mpWorld.client.quests ? JSON.parse(JSON.stringify(window.__mpWorld.client.quests)) : null)).catch(() => null);
+          await A.page.waitForFunction(() => !!window.__mpWorld.client.quests, null, { timeout: 20000 }).catch(() => null);
+          const q0 = await qd();
+          const s0 = await sq();
+          // 追蹤區每秒量一次位置：等它排好再讀
+          await sleep(1500);
+          const hud0 = await E(A, () => window.__starwishWorld.questHud()).catch(() => null);
+          const barRect = await E(A, () => { const b = document.querySelector(".mp-bar")?.getBoundingClientRect(); return b ? [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)] : null; }).catch(() => null);
+          const hr = hud0?.rect ?? null;
+          const overlap = !!(hr && barRect && hr[0] < barRect[0] + barRect[2] && hr[0] + hr[2] > barRect[0] && hr[1] < barRect[1] + barRect[3] && hr[1] + hr[3] > barRect[1]);
+          results.samples.mpQuest = { q0: q0 && { enabled: q0.enabled, mp: q0.mp, active: q0.active?.map((x) => [x.id, x.claimable]), tracker: q0.tracker, marks: q0.marks }, s0, hud0: hud0 && { shown: hud0.shown ?? null, quest: hud0.quest ?? null, title: hud0.title ?? null, rect: hr }, barRect, overlap };
+          check(
+            "多人任務：伺服器給新角色第一個主線「星願商會的招呼」（前端的任務資料與 HUD 任務追蹤顯示的是伺服器的狀態；還不能領；商會掌櫃是要找的 NPC）",
+            q0?.enabled === true && q0.mp === true && q0.active?.length === 1 && q0.active[0].id === "m01" && q0.active[0].claimable === false && q0.marks?.includes("guild") && q0.tracker?.[0]?.text === "和商會掌櫃說話" && hud0?.shown === true && hud0.quest === "m01" && JSON.stringify(s0?.active) === JSON.stringify({ m01: [0] }) && s0.done.length === 0,
+            results.samples.mpQuest,
+          );
+          check("多人任務：HUD 任務追蹤沒有和多人連線狀態列疊在一起（排在它下面；CI 的畫面尺寸，不是 iPhone 實機）", !!hr && !!barRect && hr[2] > 0 && hr[3] > 0 && overlap === false, { hud: hr, bar: barRect, overlap });
+          // 走近到互動鍵出現（互動半徑 3 m；買藥水只要 6 m 內）
+          let target = await E(A, () => window.__starwishWorld.info().interact?.target ?? null);
+          if (target !== "npc:guild") {
+            await walkTo(A, GUILD.x, GUILD.z, { r: 2.2, ms: 120000, until: async () => (await E(A, () => window.__starwishWorld.info().interact?.target ?? null)) === "npc:guild" }).catch(() => null);
+            await A.page.waitForFunction(() => window.__starwishWorld.info().interact?.target === "npc:guild", null, { timeout: 20000 }).catch(() => null);
+            target = await E(A, () => window.__starwishWorld.info().interact?.target ?? null);
+          }
+          await watchToasts(A);
+          const act = await E(A, () => window.__starwishWorld.activate());
+          await A.page.waitForFunction(() => window.__mpWorld.client.quests?.active?.m01?.[0] === 1, null, { timeout: 30000 }).catch(() => null);
+          await E(A, () => window.__starwishWorld.guild("close")).catch(() => null);
+          const q1 = await qd();
+          const s1 = await sq();
+          const at1 = await st(A);
+          results.samples.mpQuest.talk = { target, act, d: Math.hypot(at1.x - GUILD.x, at1.z - GUILD.z), s1, claimable: q1?.claimable, stats: q1?.stats };
+          check(
+            "多人任務：和商會掌櫃互動 → 前端送 qtalk、伺服器記進度（伺服器的狀態 m01 1/1）→ 前端顯示可以領取",
+            target === "npc:guild" && s1?.active?.m01?.[0] === 1 && q1?.claimable === 1 && q1.active[0]?.claimable === true && q1.stats?.talksSent === 1 && q1.stats.talkFails === 0,
+            results.samples.mpQuest.talk,
+          );
+          // 領獎：選單 → 任務分頁 → 領取獎勵
+          const bagQ0 = await bagOf(A);
+          const lv0 = await E(A, () => ({ level: window.__mpWorld.client.self?.level ?? null, gold: window.__mpWorld.client.inventory?.gold ?? null }));
+          const ui = await E(A, async () => {
+            const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+            const out = { opened: false, tab: false, card: null, btn: null, clicked: false };
+            if (!document.querySelector(".wp.open")) document.querySelector(".map-toggle")?.click();
+            for (let i = 0; i < 40 && !document.querySelector(".wp.open"); i++) await sleep(100);
+            out.opened = !!document.querySelector(".wp.open");
+            const tab = document.querySelector('.wp.open [data-tab="quest"]');
+            out.tab = !!tab;
+            tab?.click();
+            for (let i = 0; i < 40 && !document.querySelector('.wp.open [data-a="quest-claim:m01"]'); i++) await sleep(100);
+            const b = document.querySelector('.wp.open [data-a="quest-claim:m01"]');
+            out.card = document.querySelector('.wp.open [data-quest="m01"]')?.textContent ?? null;
+            out.btn = b ? { disabled: b.disabled } : null;
+            if (b && !b.disabled) {
+              b.click();
+              out.clicked = true;
+            }
+            return out;
+          }).catch((e) => ({ error: String(e).slice(0, 200) }));
+          await A.page.waitForFunction(() => window.__mpWorld.client.quests?.done?.includes("m01") === true, null, { timeout: 30000 }).catch(() => null);
+          await A.page.waitForFunction((n) => (window.__mpWorld.itemCounts().hp_potion_s ?? 0) === n, (bagQ0?.hp_potion_s ?? 0) + 3, { timeout: 20000 }).catch(() => null);
+          await A.page.waitForFunction(() => (window.__e2eToasts ?? []).some((t) => t.includes("任務完成：星願商會的招呼")), null, { timeout: 20000 }).catch(() => null);
+          const q2 = await qd();
+          const s2 = await sq();
+          const bagQ1 = await bagOf(A);
+          const lv1 = await E(A, () => ({ level: window.__mpWorld.client.self?.level ?? null, gold: window.__mpWorld.client.inventory?.gold ?? null }));
+          const toasts = await E(A, () => [...(window.__e2eToasts ?? [])]);
+          const ui2 = await E(A, () => ({ next: !!document.querySelector('.wp.open [data-quest="m02"]'), old: !!document.querySelector('.wp.open [data-quest="m01"]') })).catch(() => null);
+          await E(A, () => document.querySelector(".wp.open .wp-x")?.click()).catch(() => null);
+          results.samples.mpQuest.claim = { ui, ui2, s2, bag: [bagQ0?.hp_potion_s ?? 0, bagQ1?.hp_potion_s ?? 0], lv: [lv0, lv1], toasts: toasts.slice(-6), active: q2?.active?.map((x) => [x.id, x.objectives?.[0]?.text]), stats: q2?.stats };
+          check(
+            "多人任務：任務分頁按「領取獎勵」→ 伺服器發小治療藥水 ×3（伺服器的背包 +3、金幣不變）、任務換成下一個「第一場戰鬥」、提示「任務完成」",
+            ui?.opened === true && ui.tab === true && /星願商會的招呼/.test(ui.card ?? "") && ui.clicked === true && s2?.done?.includes("m01") === true && JSON.stringify(s2.active) === JSON.stringify({ m02: [0] }) && (bagQ1?.hp_potion_s ?? 0) === (bagQ0?.hp_potion_s ?? 0) + 3 && lv1.gold === lv0.gold && q2?.active?.[0]?.id === "m02" && q2.stats?.claimed === 1 && q2.stats.claimFails === 0 && toasts.some((t) => t.includes("任務完成：星願商會的招呼")) && ui2?.next === true && ui2.old === false,
+            results.samples.mpQuest.claim,
+          );
+        }
+      } catch (e) {
+        results.samples.step6eError = String(e?.stack ?? e).slice(0, 800);
+        check("多人任務（6e）：流程沒有例外", false, results.samples.step6eError.slice(0, 500));
+        await A?.page.screenshot({ path: join(outDir, `${browserName}_error_6e_A.png`) }).catch(() => {});
+        await E(A, () => { document.querySelector(".wp.open .wp-x")?.click(); return window.__starwishWorld.guild("close"); }).catch(() => null);
+      }
+      // 6e 的獎勵（小治療藥水 ×3）之後重新讀一次背包：原野的檢查拿「離開村莊時」的數量比
+      bag2 = (await bagOf(A)) ?? bag2;
       const bought = bag2?.hp_potion_s >= 1 && bag2?.mp_potion_s >= 1;
       if (!bought) skip("多人藥水：沒有買到藥水 → 原野的使用沒有驗證");
       else {

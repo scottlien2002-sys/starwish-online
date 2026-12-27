@@ -26,7 +26,7 @@ function toGuild(srv: GameServer, b: Bot): void {
 test("Stage 9.6：星芽村和商會掌櫃說話 → 伺服器記進度 → 領獎（藥水進背包、經驗、接下一個）；太遠不能說話；同時送兩次領獎只發一次；重連沿用；舊前端不會收到 quest 訊息", async () => {
   const srv = await startServer();
   const a = new Bot(srv, { name: "任務甲", clientFeatures: CF });
-  const old = new Bot(srv, { name: "舊前端" });
+  const old = new Bot(srv, { name: "舊前端", clientFeatures: ["junkyard"] });
   try {
     await a.online();
     await old.online();

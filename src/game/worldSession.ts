@@ -29,7 +29,8 @@ import { baseStatsForLevel } from "./fieldRules.ts";
 import type { CharacterStats } from "../pets/petSystem.ts";
 import { MP_RULES, manaMax, manaNow, manaPay, manaSet, manaTick, skillMpCost } from "../core/skillRules.ts";
 import questsJson from "../config/quests.json";
-import { parseQuestState, resolveQuests, type QuestReward, type RawQuestConfig } from "../quests/questRules.ts";
+import { parseQuestState, resolveQuests, type QuestCfg, type QuestReward, type RawQuestConfig } from "../quests/questRules.ts";
+import { MpQuests } from "../quests/mpQuests.ts";
 import { LocalQuests, giveQuestRewardToSave, questRewardRoom } from "../quests/localQuests.ts";
 
 
@@ -66,10 +67,36 @@ export class WorldSession {
   /** Stage 9.4b：單機的裝備（存檔）。多人模式用 mpEquip（伺服器）；畫面一律走 equipUi */
   readonly equip: LocalEquipment;
   /**
-   * Stage 9.6：任務（單機；進度在存檔）。多人模式是 null（伺服器那一段還沒做）；正式設定沒有任務內容 → 有物件但 enabled 是 false。
+   * Stage 9.6：任務（單機；進度在存檔）。多人模式是 null（多人用 mpQuests，資料在伺服器）；正式設定沒有任務內容 → 有物件但 enabled 是 false。
    * 事件由遊戲端呼叫（打倒怪物 kill、NPC 互動 talk）；買藥水、穿脫裝備、升級由這裡接。
    */
-  readonly quests: LocalQuests | null;
+  private readonly soloQuests: LocalQuests | null;
+  private readonly questCfg: QuestCfg;
+  private mpQuestsObj: MpQuests | null = null;
+  /**
+   * 任務（畫面一律走這個）：單機＝存檔裡的任務；多人＝伺服器的任務（Stage 9.6 第 5 段；第一次用到時建立）。
+   * 多人模式而伺服器沒有任務功能（舊伺服器）→ 有物件但 enabled 是 false，畫面和原本一樣沒有任務。
+   */
+  get quests(): LocalQuests | MpQuests | null {
+    if (this.soloQuests) return this.soloQuests;
+    const mp = this.mp;
+    if (!mp) return null;
+    if (!this.mpQuestsObj) {
+      const q = new MpQuests(this.questCfg, {
+        get supported() {
+          return mp.questSupported;
+        },
+        state: () => mp.client.quests,
+        level: () => mp.client.self?.level ?? 1,
+        request: (kind, payload, requestId) => mp.client.request(kind, payload, requestId),
+        itemName: (id) => this.economy.consumables.items.find((d) => d.id === id)?.name ?? id,
+        equipName: (id) => this.equip.cfg.defs.find((d) => d.id === id)?.name ?? id,
+      });
+      mp.onQuest((msg) => q.onServer(msg));
+      this.mpQuestsObj = q;
+    }
+    return this.mpQuestsObj;
+  }
   /** 任務獎勵讓角色升級時通知遊戲畫面（重新套用能力、回滿生命） */
   onQuestLevelUp: ((levels: number) => void) | null = null;
   readonly isNew: boolean;
@@ -111,7 +138,7 @@ export class WorldSession {
         this.save.equipment = this.equip.wornDefs();
         this.persist();
         // Stage 9.6：任務「穿上裝備」看目前穿著幾件
-        this.quests?.sync();
+        this.soloQuests?.sync();
       },
     });
     this.save.equipment = this.equip.wornDefs();
@@ -121,11 +148,12 @@ export class WorldSession {
     this.pets.on(() => this.persistSoon());
     this.appraisal = createPetAppraisalService(this.pets, { wallet: this.save.wallet, persist: () => this.persist() });
     const api = params.get("guildApi");
-    this.guild = api ? createServerGuildService({ baseUrl: api }) : createLocalGuildService({ save: this.save, pets: this.pets, economy: this.economy, persist: () => this.persist(), onPotionBought: (n) => this.quests?.bought(n) });
-    // Stage 9.6：任務依目前設定整理（不認得的任務、不合法的進度丟掉）；舊存檔沒有這個欄位 → 空的。多人模式先不啟用
+    this.guild = api ? createServerGuildService({ baseUrl: api }) : createLocalGuildService({ save: this.save, pets: this.pets, economy: this.economy, persist: () => this.persist(), onPotionBought: (n) => this.soloQuests?.bought(n) });
+    // Stage 9.6：任務依目前設定整理（不認得的任務、不合法的進度丟掉）；舊存檔沒有這個欄位 → 空的。多人模式不用存檔裡的任務（見 quests）
     const questCfg = resolveQuests(this.mode, questsJson as unknown as RawQuestConfig);
     this.save.quests = parseQuestState(this.save.quests, questCfg);
-    this.quests =
+    this.questCfg = questCfg;
+    this.soloQuests =
       params.get("mp") === "1"
         ? null
         : new LocalQuests(questCfg, this.save.quests, {
@@ -139,7 +167,7 @@ export class WorldSession {
             equipName: (id) => this.equip.cfg.defs.find((d) => d.id === id)?.name ?? id,
           });
     // 進入這張地圖：接下可以接的任務、更新「到達地圖」這一類的目標
-    this.quests?.sync();
+    this.soloQuests?.sync();
     if (this.isNew) this.persist();
   }
 
@@ -242,7 +270,7 @@ export class WorldSession {
     if (ups > 0) this.save.character.mp = null;
     this.persistSoon();
     // Stage 9.6：等級到了 → 接下一個任務（主線有等級門檻）
-    if (ups > 0) this.quests?.sync();
+    if (ups > 0) this.soloQuests?.sync();
     return ups;
   }
 

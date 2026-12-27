@@ -578,6 +578,9 @@ class StarsproutGame {
             this.questNote = "";
           }, 0);
         } else if (n.kind === "accepted") window.setTimeout(() => this.hud.toast(`新任務：${n.title}（選單 → 任務）`, 2600), 2400);
+        // Stage 9.6 第 5 段（多人）：領取的結果是伺服器回覆之後才知道的（單機在按下去的當下就提示了）
+        else if (n.kind === "claimed" && ws.mp) this.hud.toast(`任務完成：${n.title}｜${n.reward}`, 2600);
+        else if (n.kind === "failed") this.hud.toast(n.message, 2400);
       });
       ws.onQuestLevelUp = () => {
         this.applyStats(true);
@@ -2992,7 +2995,7 @@ class StarsproutGame {
               return r instanceof Promise ? r.then(fin) : fin(r);
             },
             // Stage 9.4c（自動測試）：多人模式的裝備（伺服器背包）與目前的角色屬性
-            // Stage 9.6（自動測試）：任務狀態（單機；多人模式是 null）
+            // Stage 9.6（自動測試）：任務狀態（單機＝存檔；多人＝伺服器的狀態，多一個 mp: true；伺服器沒有任務功能時 enabled 是 false）
             quests: () => self.ws!.quests?.debug() ?? null,
             questHud: () => self.questHud?.debug() ?? null,
             mpEquip: () => {

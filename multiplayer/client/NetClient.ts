@@ -16,7 +16,8 @@ import { Interpolator, type Pose } from "./Interpolator.ts";
 export type ConnState = "idle" | "connecting" | "online" | "reconnecting" | "offline";
 
 /** Stage 8.8 Final R1：這一版前端支援的選填功能（hello.cf）。這個 NetClient 隨 A 的 8.8 前端（能載入垃圾場）一起發佈 */
-export const CLIENT_FEATURES: readonly string[] = ["junkyard"];
+/** Stage 9.6 第 5 段：quest＝前端會處理伺服器的 quest 訊息（任務狀態）；舊伺服器不認得這一項、也不會送 */
+export const CLIENT_FEATURES: readonly string[] = ["junkyard", "quest"];
 
 export interface NetClientOptions {
   url: string;

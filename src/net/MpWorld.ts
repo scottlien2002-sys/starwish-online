@@ -102,6 +102,15 @@ export class MpWorld {
   private readonly remotes = new Map<number, RemoteView>();
   private mapHandler: ((map: MapId, me: { x: number; z: number; yaw: number }) => void) | null = null;
   private cmdHandler: ((id: string, ok: boolean, err?: string) => void) | null = null;
+  /** Stage 9.6 第 5 段：伺服器的 quest 訊息（任務狀態與這一次發生的事） */
+  private questHandler: ((msg: { q: unknown; ev?: readonly ({ k: "acc"; q: string } | { k: "prog"; q: string; o: number; n: number; need: number; c?: 1 })[] }) => void) | null = null;
+  onQuest(fn: NonNullable<MpWorld["questHandler"]>): void {
+    this.questHandler = fn;
+  }
+  /** 伺服器有沒有任務功能（舊伺服器沒有 → 多人模式和原本一樣沒有任務） */
+  get questSupported(): boolean {
+    return this.client.serverBuild?.features?.includes("quest") ?? false;
+  }
   private fpsFn: () => number = () => 0;
   private barTimer = 0;
   private roanHeld = false;
@@ -343,6 +352,10 @@ export class MpWorld {
   private onEvent(e: NetEvent): void {
     if (e.type === "cmd") {
       this.cmdHandler?.(e.id, e.ok, e.err);
+      return;
+    }
+    if (e.type === "quest") {
+      this.questHandler?.(e.msg);
       return;
     }
     if (e.type === "map") {

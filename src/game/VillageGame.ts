@@ -201,6 +201,11 @@ class VillageGame {
       w.quests.on((n) => {
         if (n.kind === "progress") this.hud.toast(`任務 ${n.text}${n.completed ? "（完成！打開選單領取獎勵）" : ""}`, 2400);
         else if (n.kind === "accepted") window.setTimeout(() => this.hud.toast(`新任務：${n.title}（選單 → 任務）`, 2600), 2600);
+        // Stage 9.6 第 5 段（多人）：領取的結果是伺服器回覆之後才知道的（單機在按下去的當下就提示了）
+        else if (n.kind === "claimed" && w.mp) {
+          this.hud.toast(`任務完成：${n.title}｜${n.reward}`, 2600);
+          this.afterChange();
+        } else if (n.kind === "failed") this.hud.toast(n.message, 2400);
       });
       w.onQuestLevelUp = () => {
         w.save.character.hp = null;
@@ -597,7 +602,7 @@ class VillageGame {
       guild: (cmd: string) => self.interact?.guildCmd(cmd) ?? Promise.resolve(null),
       appraisal: () => self.w.appraisal,
       guildService: () => self.w.guild,
-      // Stage 9.6（自動測試）：任務狀態（單機；多人模式是 null）
+      // Stage 9.6（自動測試）：任務狀態（單機＝存檔；多人＝伺服器的狀態，多一個 mp: true；伺服器沒有任務功能時 enabled 是 false）
       quests: () => self.w.quests?.debug() ?? null,
       questHud: () => self.questHud?.debug() ?? null,
       // Stage 9.4b（自動測試）：裝備狀態；鐵匠鋪操作（和視窗按鈕走同一條路）；穿、脫

@@ -159,11 +159,15 @@ export class QuestHud {
     if (!status) return;
     const r = status.getBoundingClientRect();
     const rr = this.root.getBoundingClientRect();
-    const key = `${Math.round(r.left - rr.left)}|${Math.round(r.bottom - rr.top)}|${Math.round(r.width)}`;
+    // Stage 9.6 第 5 段：多人模式的連線狀態列（.mp-bar，固定在狀態列下面那一排）如果和追蹤區同一欄 → 追蹤區排在它下面，不疊在一起
+    const bar = document.querySelector<HTMLElement>(".mp-bar");
+    const br = bar ? bar.getBoundingClientRect() : null;
+    const below = br && br.height > 0 && br.left < r.right && br.right > r.left && br.bottom > r.bottom ? br.bottom : r.bottom;
+    const key = `${Math.round(r.left - rr.left)}|${Math.round(below - rr.top)}|${Math.round(r.width)}`;
     if (key === this.placeKey || r.width <= 0) return;
     this.placeKey = key;
     this.el.style.left = `${Math.round(r.left - rr.left)}px`;
-    this.el.style.top = `${Math.round(r.bottom - rr.top) + 6}px`;
+    this.el.style.top = `${Math.round(below - rr.top) + 6}px`;
     this.el.style.width = `${Math.round(r.width)}px`;
   }
 
