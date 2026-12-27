@@ -121,7 +121,7 @@
 - 2026-12-28：多人模式的任務測試掛鉤：`__starwishWorld.quests()`／`__starwishPlay.world.quests()` 在多人模式回伺服器的狀態（多一個 `mp: true`、`pending`）；伺服器送來的原始狀態是 `__mpWorld.client.quests`；和 NPC 互動用 `__starwishWorld.activate()`（和互動鍵同一個函式；要先等 `info().interact.target` 是那個 NPC）。
 - 2026-12-28：舊預覽相容測試（`pages-c-migration`）的舊測試在本機可以拿出來看與試修補：`git show 172ab048154b715abc11542717b712ae2cf5b535:tests/e2e/run-mp-e2e.mjs`（Stage 8.1）、`git show 235e93cc562b917cf55dc4b95b954597152a5d87:tests/e2e/run-mp-e2e.mjs`（Stage 8.2）；放進暫存資料夾的 `tests/e2e/` 之後依序跑 `tools/mp-old-e2e-*.mjs`、`node --check`。
 - 2026-12-28：公開網址單獨檢查這一輪的做法——從已部署的 commit 開 `verify/public-entry-stage9-r13`、根目錄放 `public-entry-cases.json`（五組）；Render 沒有回應時整個要 22 分鐘（喚醒 300 秒＋多人四組各 240 秒）。
-- 2026-12-28：這一輪四組 integration 各約 75～85 分鐘（沒有互相重疊；第一組和部署工作重疊）；部署工作 132 分鐘、推上去 49 分鐘後預覽更新。整輪約 4 小時 35 分（沒有等第四組）。這個環境的 `date -u` 是對的；工具訊息裡「幾分鐘前」的提示只是等待的時間。
+- 2026-12-28：這一輪四組 integration 各約 75～85 分鐘（沒有互相重疊；第一組和部署工作重疊）；部署工作 132 分鐘、推上去 49 分鐘後預覽更新。整輪約 4 小時 40 分（沒有等第四組）。這個環境的 `date -u` 是對的；工具訊息裡「幾分鐘前」的提示只是等待的時間。
 - 2026-12-28：等 CI 的時候把下一段的程式寫完、本機測完並 commit（不要推到 integration），等前一組跑完再推——這一輪第 5 段就是這樣做的，沒有重疊。
 
 ## 部署 `3c66f64` 的結果
