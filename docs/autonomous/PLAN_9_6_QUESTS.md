@@ -1,6 +1,6 @@
 # Stage 9.6 任務系統｜計畫
 
-建立：2026-12-27（第 11 輪）。狀態：**第 1～3 段做完（規則層；單機的存檔、進度、領獎、選單「任務」分頁；HUD 任務追蹤、完成橫幅、NPC 記號——第 3 段的 CI 結果見 QA_REPORT）；多人模式還沒有任務。**
+建立：2026-12-27（第 11 輪）。狀態：**第 1～5 段的程式都寫完（規則層；單機；HUD 畫面；伺服器權威；多人前端）——第 4、5 段的 CI 與部署結果見 QA_REPORT 第 13 輪與 RESUME_STATE。線上的多人模式要等 Render 更新才有任務。**
 任務的名稱、說明文字、目標數量、獎勵都是製作端設計（`src/config/quests.json` 的 `test` 區塊），不是已定案規則；正式區塊是空的。
 
 ## 1. 目標
@@ -74,8 +74,8 @@
 | 1 | 規則層：`src/quests/questRules.ts`、`src/config/quests.json`、單元測試（進度、領獎、存檔整理、獎勵份量） | ✅ 2026-12-27（本機單元測試；CI 見 QA_REPORT） |
 | 2 | 單機：存檔（`GameSave.quests`）、`src/quests/localQuests.ts`、事件（打倒怪物、NPC 互動、商會購買、穿脫、換地圖、升級）、領獎（經驗／金幣／藥水／裝備）、選單「任務」分頁、提示文字；裝備 E2E 的任務流程 | ✅ 2026-12-27（`b452be7`＋`69b80c6`；CI 見 QA_REPORT 第 11 輪） |
 | 3 | 單機畫面：HUD 任務追蹤、完成橫幅、NPC 記號（`src/ui/QuestHud.ts`；`&hud=classic` 可以關掉；細節在 GDD §任務系統「任務的畫面」） | ✅ 2026-12-27 第 12 輪（本機：單元測試＋打包測試頁的視窗操作；遊戲裡的檢查在裝備 E2E——CI 結果見 QA_REPORT） |
-| 4 | 伺服器權威：任務進度存在伺服器（Store／PgStore）、事件由伺服器的戰鬥與商店觸發、`quest` 指令（狀態／領獎）、功能旗標 `quest`；伺服器測試 | 還沒做 |
-| 5 | 多人前端＋瀏覽器 E2E | 還沒做 |
+| 4 | 伺服器權威：任務進度存在伺服器（Store／PgStore）、事件由伺服器的戰鬥與商店觸發、指令 `quest`／`qtalk`／`qclaim`、功能旗標 `quest`；伺服器測試 | ✅ 2026-12-28 第 13 輪（`614845c`；做了什麼見 7.2 節；CI 結果見 QA_REPORT 第 13 輪） |
+| 5 | 多人前端（`src/quests/mpQuests.ts`）＋三地圖多人 E2E 第 6e 步 | ✅ 2026-12-28 第 13 輪（`b45a8da`；CI 結果見 QA_REPORT 第 13 輪）。線上要等 Render 更新 |
 
 ## 6. 需要使用者決定的
 - 任務名稱與說明文字是暫時的（沒有劇情設定）；有想要的故事或 NPC 台詞請提供。
@@ -107,3 +107,18 @@
 - 服務的形狀照 `shop.ts`／`equip.ts`：`QuestService`（建構子收 store 與設定；方法收 `ServerPlayer` 的子集，方便單獨測試）；`GameServer` 的指令表加 `quest`（狀態）、`qclaim`、`qtalk`；穿著件數用 `EquipService` 已經算好的狀態。
 - 和商會掌櫃說話：距離規則用 `shop.ts` 的 `SHOP_RULES`（互動半徑＋3 m）；鐵匠同理。
 
+
+### 7.2 第 4、5 段實際做的（2026-12-28 第 13 輪）
+- 資料層（`Store.ts`、`PgStore.ts`、`db/schema.sql`）：`characters.quests`（jsonb；啟動時 `ADD COLUMN IF NOT EXISTS`）；`getQuests`、`saveQuests`（工作階段鎖；不增加 version）、
+  `claimQuestReward`（一個交易：金幣＋金幣紀錄、藥水、未鑑定的裝備＋掉落紀錄、任務狀態；requestId 冪等；`stale_lock`／`stack_full`／`bag_full`／`bad_request` 都不記帳）。
+  - requestId 固定是 `quest-<任務代號>`（7.1 節擔心的「失敗也記帳」用「失敗不記帳」解決）→ 同一個角色同一個任務只會成功一次。
+- 服務（`multiplayer/server/quest.ts`，`QuestService`）：任務狀態在記憶體（進線讀一次、保留時間到寫回並拿掉）；同一個角色的讀取、存檔、領獎排成一列依序執行。
+- `GameServer`：進線讀取與同步；打倒怪物（`FieldCombat.onExpKill`，和經驗同一個迴圈）、商會購買成功、穿脫、`dev_level`、換地圖之後同步；每個 tick 把有變化的寫回；
+  指令 `quest`（讀狀態）、`qtalk { npc }`、`qclaim { q }`；`quest` 訊息只送給 hello.cf 帶 `quest` 的前端；功能旗標 `quest`。
+- 和 7 節寫的不一樣的地方：`qtalk` 的距離用每個 NPC 自己的互動半徑＋3 m（不是只有商會掌櫃）；領獎沒有用客戶端的 requestId 當冪等鍵（用任務代號）；
+  「背包滿」的預先檢查沒有做（直接由資料層判定，少讀一次背包）。
+- 前端（`src/quests/mpQuests.ts`，`MpQuests`）：和 `LocalQuests` 相同的畫面介面；`WorldSession.quests` 單機回存檔的任務、多人回伺服器的任務。
+- 測試：資料層共用檢查（記憶體版本機、PostgreSQL 版 CI）；`tests/unit/stage96-quest-service.test.ts` 6 項；`tests/unit/stage96-mp-quests.test.ts` 5 項（前端接真正的 `QuestService`）；
+  `multiplayer/tests/quest.test.ts` 2 項（真正的伺服器＋機器人）；`pg.test.ts` 多 2 項（共用檢查、伺服器重啟後任務與獎勵還在）；三地圖多人 E2E 第 6e 步 4 項。
+- 還沒做／還沒測：多人模式在瀏覽器裡打怪的任務進度（伺服器測試有，瀏覽器 E2E 只走到領 m01）；多人的完成橫幅與「點追蹤區領獎」在瀏覽器裡；
+  兩個人合打同一隻怪各算一次（規則和經驗同一個迴圈，沒有另外寫測試）；支線與每日委託。

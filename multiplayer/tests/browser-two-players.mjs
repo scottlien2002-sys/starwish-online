@@ -61,10 +61,21 @@ try {
   // A 用鍵盤往右（東）跑
   await pa.bringToFront();
   await pa.keyboard.down("d");
-  await sleep(1200);
-  b = await st(pb);
-  const ra = b.remotes.find((r) => r.id === a.pid);
-  check("B 看到 A 的 Run 動畫", ra?.anim === 1, { anim: ra?.anim });
+  // 2026-12-28（run 52153895386 WebKit 14/16，第一次結果保留在 QA_REPORT 第 13 輪）：原本固定等 1.2 秒就讀。那一次 A 的頁面剛載入、只有 1 FPS
+  // （截圖上的診斷：FPS 1、上傳 1 包／秒、待確認輸入 6、RTT 1681 ms），按鍵的輸入還沒送到伺服器就讀了 → B 看到的 A 還是 Idle。
+  // 改成按住不放、最多等 8 秒到 B 看到 A 在跑而且朝東（判定的條件不變），並記下花了多久、當時 A 頁面的 FPS、上傳量、待確認輸入。
+  const runT0 = Date.now();
+  let ra;
+  for (;;) {
+    await sleep(Date.now() - runT0 < 1200 ? 1200 - (Date.now() - runT0) : 200);
+    b = await st(pb);
+    ra = b.remotes.find((r) => r.id === a.pid);
+    if ((ra?.anim === 1 && angErr(ra.yaw, Math.PI / 2) < 0.25) || Date.now() - runT0 > 8000) break;
+  }
+  const runMs = Date.now() - runT0;
+  const aNet = await pa.evaluate(() => ({ fps: window.__mp.client.stats.fps ?? null, upBytes: window.__mp.client.stats.bytesUpPerSec ?? null, rtt: window.__mp.client.stats.rttMs ?? null, pending: window.__mp.client.stats.pendingInputs ?? null })).catch(() => null);
+  results.runSeen = { ms: runMs, a: aNet };
+  check("B 看到 A 的 Run 動畫", ra?.anim === 1, { anim: ra?.anim, ms: runMs, a: aNet });
   check("B 看到 A 朝東（yaw≈+90°）", ra && angErr(ra.yaw, Math.PI / 2) < 0.25, { yaw: ra?.yaw });
   await pb.screenshot({ path: join(out, "screens", `${browserName}_02_B_sees_A_running.png`) });
   await pa.screenshot({ path: join(out, "screens", `${browserName}_02_A_running.png`) });
