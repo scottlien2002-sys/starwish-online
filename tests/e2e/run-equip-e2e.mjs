@@ -713,6 +713,7 @@ for (const spec of browsers) {
       const layF = await hudRects();
       await shot("09c_quest_banner_field");
       run.results.questKill4 = { qk4, hf2, layF };
+      run.results.questTapMs = null;
       check(
         "9.6 原野：再打倒 4 隻 → m02 5/5、可以領取；戰鬥中追蹤區變淡；完成橫幅出現（任務完成　第一場戰鬥＋經驗 40、金幣 30），不壓到狀態列、任務追蹤、選單鍵、搖桿區",
         qk4.killed === 4 && qk4.quests?.active?.[0]?.id === "m02" && qk4.quests.active[0].claimable === true && qk4.dimSeen === true && hf2?.claimable === true && hf2.text === "點一下領取獎勵" && hf2.banner.show === true && hf2.banner.quest === "m02" && /任務完成/.test(hf2.banner.text) && /第一場戰鬥/.test(hf2.banner.text) && /經驗 40、金幣 30/.test(hf2.banner.text) && hf2.banner.rect[0] >= 0 && hf2.banner.rect[0] + hf2.banner.rect[2] <= layF.vw && !hitR(hf2.banner.rect, layF.status) && !hitR(hf2.banner.rect, hf2.rect) && !hitR(hf2.banner.rect, layF.menu) && !hitR(hf2.banner.rect, layF.joy) && layF.trackerOnTop && !hitR(hf2.rect, layF.joy) && !hitR(hf2.rect, layF.menu),
@@ -729,8 +730,13 @@ for (const spec of browsers) {
         const b = document.querySelector(".hud-quest-banner");
         if (b) new MutationObserver(() => { if (b.classList.contains("claimed")) rec.claimedSeen = true; }).observe(b, { attributes: true, attributeFilter: ["class"] });
       });
-      // 真的點追蹤區（不是呼叫測試指令）；被別的東西蓋住時 5 秒後放棄，下面的檢查會不合格
-      const tapErr = await page.click(".hud-quest", { timeout: 5000 }).then(() => null, (e) => String(e).slice(0, 200));
+      // 真的點追蹤區（不是呼叫測試指令）；被別的東西蓋住時 30 秒後放棄，下面的檢查會不合格。
+      // 2026-12-27（run 52087927310 webkit 51/53，第一次結果保留在 QA_REPORT 第 12 輪 H）：原本自己設 5 秒，WebKit 那一組約 2 FPS，
+      // Playwright 點擊前要等元件連續兩格位置不變、再確認點得到，5 秒不夠（同一支測試其他的點擊都是預設的 30 秒）。改回預設值，並記下花了多久與完整的訊息。
+      const tTap = Date.now();
+      const tapErr = await page.click(".hud-quest").then(() => null, (e) => String(e).slice(0, 1500));
+      const tapMs = Date.now() - tTap;
+      run.results.questTapMs = tapMs;
       await wait(500);
       const hf3 = await fhud();
       const qF = await V(() => window.__starwishPlay.world.quests());
@@ -740,13 +746,15 @@ for (const spec of browsers) {
       check(
         "9.6 點左上的任務追蹤領獎（原野）：金幣 +30、經驗 +40、只領一次；m02 完成、接到 m03「有備無患」；橫幅變成「已領取」；存檔已更新",
         tapErr === null && hf3?.stats?.trackerClaims === 1 && hf3.stats.bannerClaims === 0 && hf3.stats.claimFails === 0 && qF.doneIds.join() === "m01,m02" && qF.active.length === 1 && qF.active[0].id === "m03" && hf3.quest === "m03" && hf3.title === "〔主線〕有備無患" && hf3.claimable === false && tapRec?.claimedSeen === true && svF0.questGold.length === 0 && svF1.questGold.join() === "30" && totalExp(svF1) === totalExp(svF0) + 40 && JSON.stringify(svF1.quests?.done) === JSON.stringify(["m01", "m02"]) && /任務完成：第一場戰鬥/.test(toastF),
-        { tapErr, hf3, qF: { doneIds: qF.doneIds, active: qF.active }, svF0, svF1, tapRec },
+        { tapErr, tapMs, hf3, qF: { doneIds: qF.doneIds, active: qF.active }, svF0, svF1, tapRec },
       );
       // 再點一次：m03 還沒完成 → 打開選單的任務分頁（不會再領一次）
-      const tapErr2 = await page.click(".hud-quest", { timeout: 5000 }).then(() => null, (e) => String(e).slice(0, 200));
+      const tTap2 = Date.now();
+      const tapErr2 = await page.click(".hud-quest").then(() => null, (e) => String(e).slice(0, 1500));
+      const tapMs2 = Date.now() - tTap2;
       await wait(400);
       const openTab = await V(() => ({ open: !!document.querySelector(".wp.open"), m03: !!document.querySelector('.wp.open [data-quest="m03"]'), done: window.__starwishPlay.world.quests().doneIds.length }));
-      check("9.6 任務還沒完成時點追蹤區 → 打開選單的「任務」分頁（沒有重複領獎）", tapErr2 === null && openTab.open && openTab.m03 && openTab.done === 2, { tapErr2, openTab });
+      check("9.6 任務還沒完成時點追蹤區 → 打開選單的「任務」分頁（沒有重複領獎）", tapErr2 === null && openTab.open && openTab.m03 && openTab.done === 2, { tapErr2, tapMs2, openTab });
       await page.click(".wp.open .wp-x").catch(() => {});
     }
     check("過程中沒有頁面錯誤", run.errors.length === 0, run.errors.slice(0, 5));
