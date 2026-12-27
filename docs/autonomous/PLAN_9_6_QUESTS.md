@@ -94,3 +94,16 @@
 - **前端**：`MpQuests`（和 `LocalQuests` 同一個介面：`view`／`tracker`／`claim`）→ 任務分頁與提示不用分單機、多人。
 - **測試**：伺服器測試（真正的伺服器＋機器人：進度只能由伺服器事件增加、同時送兩次領獎只發一次、背包滿不能領、重連後保留）；三地圖多人 E2E 加一步。
 - 多人特有的決定（做的時候寫進 GDD）：組隊打同一隻怪，每個有貢獻的人都算進度（和經驗相同）。
+
+### 7.1 動手之前讀程式確認的事（2026-12-27 第 12 輪；還沒寫程式）
+- **領獎要做成 Store 的一個原子操作**（例如 `claimQuestReward(characterId, requestId, { gold, items, equip }, quests, limits)`），不要用現有的 `changeGold`／`buyItem`／`grantEquip` 分開發：
+  - `buyItem` 失敗（`stack_full`）也會記在冪等帳上——用固定的 requestId（任務代號）分開發的話，第一次因為藥水滿了失敗，之後同一個 requestId 永遠回失敗；改用每次不同的 requestId 又會在「發到一半伺服器重啟」時重複發。
+  - 一個交易裡：查冪等帳 → 檢查藥水上限與裝備背包 → 加金幣（金幣紀錄的原因 `questReward`）、加藥水（疊在同一格）、加未鑑定的裝備（寫掉落紀錄，來源 `quest:<代號>`）→ 把任務狀態（`characters.quests`）一起寫進去 → 寫冪等帳。放不下時整個不做、不記帳（騰出空位後可以再領，和 `grantEquip` 的 `bag_full` 相同）。
+  - MemoryStore 與 PgStore 都要做；PgStore 的部分本機不能跑（沒有 `postgres` 套件），要在 CI 的 `pg.test.ts` 加測試。
+- 任務狀態另外放（`characters.quests` jsonb 欄位＋MemoryStore 的一個 Map），不要放進 `CharacterRecord`（那個物件到處被複製）。`db/schema.sql` 是伺服器啟動時自動套用、可以重複執行的，加一行 `ALTER TABLE characters ADD COLUMN IF NOT EXISTS quests jsonb NOT NULL DEFAULT '{}'::jsonb;` 就可以（和 `equipment` 欄位相同的做法）。
+- 一般的進度存檔（打怪、說話）要帶工作階段鎖 `lockEpoch`（和 `saveProgress` 相同），舊連線不能蓋掉新連線的進度。打怪的進度不用每一隻都寫資料庫：和經驗一樣設 dirty、定期與離線時寫。
+- 經驗：任務狀態寫進去之後才加（`gainExp`＋`applyLevelStats(cs, !down)`＋`progressDirty`／`statsDirty`，和 `FieldCombat` 打倒怪物時相同）；寧可在伺服器剛好重啟時少給一次經驗，也不要重複給。
+- 設定：`multiplayer/server/combat/data.ts` 的 `loadCombatData()` 加 `quests: resolveQuests("test", readJson("src/config/quests.json"))`（伺服器的設定都是這樣讀的）。
+- 服務的形狀照 `shop.ts`／`equip.ts`：`QuestService`（建構子收 store 與設定；方法收 `ServerPlayer` 的子集，方便單獨測試）；`GameServer` 的指令表加 `quest`（狀態）、`qclaim`、`qtalk`；穿著件數用 `EquipService` 已經算好的狀態。
+- 和商會掌櫃說話：距離規則用 `shop.ts` 的 `SHOP_RULES`（互動半徑＋3 m）；鐵匠同理。
+

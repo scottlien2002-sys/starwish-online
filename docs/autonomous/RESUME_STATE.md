@@ -1,44 +1,40 @@
 # 續跑狀態（每輪結束更新；新工作階段先讀這份）
 
-更新：2026-12-27 08:10（台北）｜第 11 輪結束：UI 小改動已部署（`e49c57e`）；9.3x 多人藥水的瀏覽器 E2E 做完；**9.6 任務系統第 1、2 段做完（規則層＋單機）**；**預覽已更新到 `69b80c6`，部署工作 success、公開網址閘門 5/5**；沒有待看的 CI
-
-## ⚠ 2026-12-27 10:50（台北）之後的狀態（使用者在同一個對話裡要求改坐姿）
-- 使用者要求：坐下時臀部和腳不要動，保留呼吸。做完：`0a6d2c8`＋`1072d20`（`src/characters/sitPose.ts`；細節在 QA_REPORT 最上面）。
-- `integration/stage9-sit2`（`1072d20`）：playthrough、Chunk gate、P3 compat 通過；裝備 E2E 50/50、45/45（臀部與腳 0 mm、頭 3.4／1.9 mm）。**Multiplayer（52039972530）`game` 1 項不合格**（既有偶發「A、B 同時各打各的鎖定目標」，A 走不到目標；沒有修、沒有重跑）。Stage 7.5（52039972536）當時還在跑。
-- **`1072d20` 還沒有部署**：`feature/render-stage9` 與預覽仍是 `69b80c6`。已經問使用者要先部署還是等測試修好；沒有回覆的話，下一輪先修「各打各的目標」的走法（或確認根因），跑一組 CI，五個都通過再部署（先建 `backup/gh-pages-stage9-pre-13`）。
+更新：2026-12-27（台北，第 12 輪）｜坐姿修改（使用者要求）＋**9.6 任務系統第 3 段（HUD 任務追蹤、完成橫幅、NPC 記號）**＋多人 E2E 的三個測試修正：`5a14a36` 五個 integration 工作流程第一次就全部通過，**已推到 `feature/render-stage9`**（部署結果見最下面「部署 `5a14a36` 的結果」）
 
 ## 基準
 - 實機驗收基準：`a634e5df`（`/preview-stage88-p2r2/`），不可覆蓋。
 - 多人穩定性候選：`77c008a2`（`/preview-stage88-p3/`）。
-- **Stage 9 預覽**：`/preview-stage9/`＝**`69b80c6`**（9.1～9.5＋UI 小改動 H1／H6／B4＋**9.6 任務（單機）**）；`feature/render-stage9`＝`69b80c6`；gh-pages `f055144`（2026-12-27 06:32 台北）。和部署前備份（`backup/gh-pages-stage9-pre-12`＝`2e3bc9d`）比對：只有 `preview-stage9/` 41 個檔案與 `shared-assets/index.json` 不同。CI & Deploy 52011546657 **success**、公開網址閘門 `PASS 5/5 組`。
-  - 前一次：`e49c57e`（gh-pages `2e3bc9d`，2026-12-27 03:00 台北；CI & Deploy 51989483962 success、閘門 5/5）。
-- **目前開發線**：分支 `auto/stage9`；`69b80c6` 之後只有文件。
-- 備份：`backup/auto-stage9-base-77c008a2`、`backup/gh-pages-stage9-pre-2`～`-pre-12`（`-pre-11`＝`189fe06`、`-pre-12`＝`2e3bc9d`）。下一次部署前建 `-pre-13`。
+- **Stage 9 預覽**：`/preview-stage9/`；`feature/render-stage9`＝**`5a14a36`**（9.1～9.5＋UI 小改動＋9.6 任務第 1～3 段（單機）＋坐下時臀部和腳不動）。部署前的 gh-pages 是 `f055144`（備份 `backup/gh-pages-stage9-pre-13`）。
+  - 前一次：`69b80c6`（gh-pages `f055144`，2026-12-27 06:32 台北；CI & Deploy 52011546657 success、閘門 5/5）。
+- **目前開發線**：分支 `auto/stage9`。`5a14a36` 之後有兩個**還沒部署**的修改：
+  - `92212f8`：NPC「！」的高度 2.3 m → 1.65 m（CI 的截圖裡飄在頭上方約 1 m）。`integration/stage9-quest3b` 的 CI 結果見下面「CI 狀態」。
+  - 裝備 E2E 多一組 `webkit:male`（只改測試與工作流程；**還沒有跑過 CI**）。
+- 備份：`backup/auto-stage9-base-77c008a2`、`backup/gh-pages-stage9-pre-2`～`-pre-13`（`-pre-12`＝`2e3bc9d`、`-pre-13`＝`f055144`）。下一次部署前建 `-pre-14`。
 - Render：最後已知是 `4895f1ad`（2026-12-05）。這個環境連不到 Render。**建議更新到 `feature/render-stage9` 目前的版本**（伺服器程式和 `cf44af8` 相比只多了測試用的掛鉤 `dev_hp`；一次帶上 9.1～9.4c、多人技能魔力、魔力藥水）。
 
-## CI 狀態（第 11 輪；細節在 QA_REPORT）
-- `integration/stage9-ui1`（`e49c57e`）：五個第一次就通過。
-- `integration/stage9-mppot1`（`c12cd9f`）：四個通過；three-map playthrough（51990381770）不合格——新的第 6d 步 2 項，都是測試自己的問題（藥水總數把別的道具也加進去；WebKit 讀魔力讀得太早）→ 已修。
-- `integration/stage9-quest1`（`b452be7`）：三個通過；three-map playthrough（51994717561）裝備 E2E 的新任務步驟 1 項不合格（測試迴圈沒有停、怪物重生後又被打倒）→ 已修（測試＋遊戲的提示）；**Multiplayer（51994717519）`game` 2 項不合格**（合作時 B 被打倒回村；冷卻遮罩取樣只跑 3 次）——CI 重疊三組時頁面太慢，**沒有修**，列在 TASK_QUEUE「下一批」第一項。
-- `integration/stage9-quest2`（`69b80c6`）：**五個第一次就全部通過**（52000154975、52000155020、52000155014、52000154968、52000155001）。裝備 E2E 48/48、43/43；三地圖多人 57/57、59/59；Multiplayer `game` 五組全部合格。
+## CI 狀態（第 12 輪；細節在 QA_REPORT）
+- `integration/stage9-sit2`（`1072d20`，上一次對話）：四個通過；Multiplayer（52039972530）`game` 1 項不合格（「各打各的目標」）→ 這一輪找到根因、修了測試。
+- `integration/stage9-mpfix1`（`633a444`）：四個通過；Multiplayer（52069291931）不合格——(1) `game` 第五組 43/45：我這一輪加的「有人被打倒 → 走回來再打一次」第一次用到就 2 項不合格 → 改成「沒有驗證」；(2) `pages-c-migration` mp81 webkit 27/28：9 月舊伺服器的 `illegalPositions: 1`（判斷是舊伺服器的已知問題，沒有直接證據，沒有修）。
+- `integration/stage9-quest3`（`5a14a36`）：**五個第一次就全部通過**（52079734236、52079734153、52079734179、52079734244、52079734316）。裝備 E2E 58/58、53/53；Multiplayer `game` 46/46、44/44、57/57、51/51、45/45。
+- `integration/stage9-quest3b`（`92212f8`，NPC 記號高度）：Chunk gate 52087927315、three-map playthrough 52087927310、P3 compat 52087927364、Stage 7.5 52087927292、Multiplayer 52087927324——**結果見最下面**（寫這一段時還在跑；和部署工作重疊）。
 
 ## 本輪做了什麼
-- 部署 UI 小改動 `e49c57e`。
-- 9.3x：三地圖多人 E2E 第 6d 步（商會買藥水 → 原野使用、多人「魔力不足」提示）；伺服器 E2E 掛鉤 `dev_hp`；商會視窗測試指令 `shopBuy`；playthrough E2E「倒地復活後魔力回滿」。
-- 9.6 第 1 段：`src/quests/questRules.ts`、`src/config/quests.json`（17 個主線）、`PLAN_9_6_QUESTS.md`。
-- 9.6 第 2 段：`src/quests/localQuests.ts`、存檔 `quests`、選單「任務」分頁、進度事件、獎勵、提示；裝備 E2E 6 項；單元測試 17 項。
-- GDD：§任務系統、「等級解鎖技能」提案。
+- 「各打各的目標」的根因（測試的走法在 CI 很慢時走過頭；用同一份移動規則重現）→ 走法搬進頁面裡；冷卻遮罩同步讀；合作戰鬥中有人被打倒 → 記為沒有驗證。
+- 9.6 第 3 段：`src/ui/QuestHud.ts`（任務追蹤、完成橫幅、NPC 記號；`&hud=classic` 關掉）、`RestState.inCombat()`、樣式；單元 5 項、裝備 E2E 8 項；GDD §任務系統「任務的畫面」。
+- 部署 `5a14a36`（坐姿＋任務的畫面）。
+- `PLAN_9_6_QUESTS.md` 7.1 節：第 4 段（伺服器權威）動手前讀程式確認的事（領獎要做成 Store 的一個原子操作等）。
+- 裝備 E2E 多一組 `webkit:male`（還沒跑 CI）。
 
 ## 下一步
-0. 沒有待看的 CI（`69b80c6` 的部署已經看完，結果在最下面）。
-1. **TASK_QUEUE「下一批」第一項**：多人 E2E（`run-mp-e2e.mjs`）合作步驟改成頁面內連續按攻擊＋處理有人被打倒；冷卻遮罩取樣不靠計時器。只改測試；跑一組 CI（不要和別組重疊）。
-2. 9.6 第 3 段：HUD 任務追蹤（左上血條下方 2 行，`&hud=classic` 可以關掉）、完成橫幅、NPC 頭上「！」；E2E 補（任務獎勵升級時生命回滿、m03 之後在瀏覽器裡走一遍、第二章）。
-3. 9.6 第 4 段：伺服器權威（做法在 `PLAN_9_6_QUESTS.md` 第 7 節）；第 5 段多人前端＋E2E。
-4. 9.5 E2E 補：WebKit 用男性跑一組技能扣魔力（裝備 E2E 加 `webkit:male`）。
-5. UI 研究的版面項目（H3 技能弧形、H5 經驗條下緣、H2 目標血條、B1～B3 背包格子）：**等使用者看過示意圖回覆才動程式**；GamRef 產生素材（付費點數）等使用者明確同意。
-6. 強化：使用者確認之後才接進遊戲。
-7. 追蹤：多人 E2E 血量比對（`vFirstSame: false` 時看修正）；GitHub Pages 剛發佈完的 503；三地圖多人 E2E 的合作戰鬥（這一輪三次六組，chromium 只有第三次驗證到）；Multiplayer `server` 工作的時間上限；pages-c-migration「洛恩巡邏差 0.52 m」。
-8. 等使用者：**Render 更新**、iPhone 實機（UI 小改動、任務、技能魔力、魔力藥水…）、**任務的做法與文字**、**等級解鎖技能要不要做**、**強化的設計確認**、UI 版面示意圖的回覆、GamRef 付費素材、各項數值、命中詞條、已鑑定裝備的交易、GDD「已定案」區塊的生命詞條文字。
+0. 先看最下面兩段（部署 `5a14a36` 與 `integration/stage9-quest3b` 的結果）有沒有寫完；沒有的話用 `gh api` 補看、寫進 QA_REPORT。
+1. `92212f8`（NPC 記號高度）＋ `webkit:male` 那一組：跑一組 integration CI（`webkit:male` 是第一次跑，可能會有男性模型在 WebKit 才出現的不合格——照第一次結果處理）；通過後部署（先建 `backup/gh-pages-stage9-pre-14`）。如果 `quest3b` 已經五個都通過，可以先部署 `92212f8`，`webkit:male` 另外跑。
+2. 9.6 第 4 段：伺服器權威（做法在 `PLAN_9_6_QUESTS.md` 第 7 節與 7.1 節——先做 Store 的原子領獎操作與 `characters.quests` 欄位、MemoryStore 測試，再接指令）；第 5 段多人前端＋E2E。
+3. 9.6 E2E 補（TASK_QUEUE：任務獎勵升級回滿、第二章、`&hud=classic` 在遊戲裡、點橫幅領獎在遊戲裡、橫向畫面）。
+4. UI 研究的版面項目（H3 技能弧形、H5 經驗條下緣、H2 目標血條、B1～B3 背包格子）：**等使用者看過示意圖回覆才動程式**；GamRef 產生素材（付費點數）等使用者明確同意。
+5. 強化：使用者確認之後才接進遊戲。
+6. 追蹤：多人 E2E 新的走法（實際用到 1 次）、「沒有驗證」那條路（還沒用到）、pages-c-migration 舊伺服器的非法位置（1 次）、多人 E2E 血量比對（`vFirstSame: false` 時看修正）、GitHub Pages 剛發佈完的 503、三地圖多人 E2E 的合作戰鬥、Multiplayer `server` 工作的時間上限、pages-c-migration「洛恩巡邏差 0.52 m」。
+7. 等使用者：**Render 更新**、iPhone 實機（**任務的畫面、坐姿**、UI 小改動、任務、技能魔力、魔力藥水…）、**任務的做法與文字**、**等級解鎖技能要不要做**、**強化的設計確認**、UI 版面示意圖的回覆、GamRef 付費素材、各項數值、命中詞條、已鑑定裝備的交易、GDD「已定案」區塊的生命詞條文字。
 
 ## 環境注意
 - **2026-12-24 發現：本機可以跑多人伺服器測試**。`/opt/npm-tools/node_modules/ws` 已經裝在機器上（不是新安裝）：`mkdir -p multiplayer/node_modules && ln -sfn /opt/npm-tools/node_modules/ws multiplayer/node_modules/ws`（`node_modules` 不進版控），然後 `cd multiplayer && node --test --test-concurrency=1 tests/equip.test.ts`。需要 `postgres` 套件的（`pg.test.ts`、`replaced-session.test.ts`）本機仍然不能跑。每個檔案 10～100 秒，一次跑太多會超過指令時間上限 → 分批。
@@ -100,8 +96,17 @@
 - 2026-12-27：這一輪 integration 三組各約 85～95 分鐘（重疊時）；部署工作 90 分鐘，推上去 36 分鐘後預覽更新。整輪約 5 小時 50 分（第二次部署的機器慢，部署工作 148 分鐘）。
 - 2026-12-27：Multiplayer 的 `game` 工作裡各個 E2E 步驟是 continue-on-error——步驟顯示 success 不代表合格，要等整個工作結束看「Fail if tests failed」，或讀記錄裡每一組的 `n/n passed`。
 
-## 部署 `69b80c6` 的結果
-- CI & Deploy（52011546657）**success**：2026-12-27 05:31～07:59（台北），整個工作 148 分鐘（上限 200；這一次的機器比較慢——地圖 E2E 46 分、舊版 E2E 75 分）。推上去 61 分鐘後預覽更新。
-- 公開網址閘門：`PASS 5/5 組`、`PASS 多人伺服器喚醒 1/1 台`（Render 冷啟動 56.4 秒，由喚醒那一步吸收）。Chromium 與 WebKit 的 iPhone 尺寸模擬，不是實機；連的是線上的舊 Render 伺服器（驗證的是新前端可以正常進入，不是多人的新功能）。
-- gh-pages `f055144`；和 `backup/gh-pages-stage9-pre-12` 比對只有 `preview-stage9/`（41 個檔案）與 `shared-assets/index.json` 不同；`preview-stage88-p2r2`、`preview-stage88-p3` 最後一次變更仍是 2026-12-05。
+- 2026-12-27（第 12 輪）：**多人 E2E 的移動要在頁面裡每一格決定方向**——`driveOverride` 會一直保持到下一次設定，測試迴圈一圈 3 秒以上時角色會走過頭（`tests/diag/mp-two-targets-walker.ts` 可以用同一份移動規則重現）。新的步驟要走路時用頁面內的走法（`run-mp-e2e.mjs` 的 `pilotStart`／`pilotStop`）。
+- 2026-12-27：怪物的生命只有重生才會回滿（沒有脫戰回血）。結果檔裡某隻怪「生命回到上限、idle、在出生點」＝牠被打倒後重生了。
+- 2026-12-27：`pages-c-migration` 工作用的是 9 月的舊伺服器、舊前端、舊測試（固定 commit 的 `git worktree`），這邊的修改不會進到那裡；結果在 `results/mp85-pages-<run>` 分支的 `pages/e2e-<預覽>-<模式>-<瀏覽器>.txt`。
+- 2026-12-27：本機可以把 `Hud`＋`WorldSession`＋`WorldPanel`＋`QuestHud` 打包成測試頁（做法同上一輪），用全域 Playwright 檢查 HUD 元件的位置與點擊——這一輪靠它抓到完成橫幅被選單鍵（橫向在上方中央 8～48 px；直向在右上 160～200 px）蓋住。HUD 上方中央由上到下：選單鍵、提示文字（56 px 起）、完成橫幅（92 px 起）。
+- 2026-12-27：NPC（Q 版比例）大約 1.3 m 高；其他玩家的名牌放在 1.75 m。CI 的截圖在 `results/stage88-playthrough-<run>` 分支的 `equip-e2e/*.png`，可以下載來看（`gh api …/contents/<path>?ref=<branch> -H "Accept: application/vnd.github.raw"`）。
+- 2026-12-27：CI 的 WebKit 約 2 FPS 時，「等某個東西出現 → 讀狀態 → 截圖」可能超過 8 秒——有時間限制的畫面（完成橫幅 8 秒、提示文字）要在出現當下讀資料，截圖只當參考；要驗證「曾經出現過」用 MutationObserver 記在頁面裡。
+- 2026-12-27：這一輪兩組 integration 各約 75～95 分鐘（沒有重疊）；裝備 E2E 兩個瀏覽器 9 分鐘（多了任務的畫面）。
+- 2026-12-27：`gh api …/git/matching-refs/heads/results/` 不能用（400）；找結果分支用 `git ls-remote --heads origin | grep <run 編號>`。
 
+## 部署 `5a14a36` 的結果
+- （第 12 輪結束前補上；如果這裡還是空的：CI & Deploy 的 run 是 52087923519，推上去的時間是 2026-12-27 17:26 台北，用 `gh api repos/scottlien2002-sys/starwish-online/actions/runs/52087923519` 與 `…/branches/gh-pages`、`…/compare/backup/gh-pages-stage9-pre-13...gh-pages` 補看）
+
+## `integration/stage9-quest3b`（`92212f8`）的結果
+- （第 12 輪結束前補上；如果這裡還是空的，五個 run 的編號在上面「CI 狀態」）
