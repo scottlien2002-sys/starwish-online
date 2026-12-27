@@ -1,13 +1,12 @@
 # 續跑狀態（每輪結束更新；新工作階段先讀這份）
 
-更新：2026-12-27 05:40（台北）｜第 11 輪：UI 小改動已部署（`e49c57e`，閘門 5/5）；9.3x 多人藥水的瀏覽器 E2E 做完；**9.6 任務系統第 1、2 段做完（規則層＋單機）**；`69b80c6` 五個 integration 工作流程第一次就通過，**已推上 `feature/render-stage9`，部署工作的結果見下面「部署 `69b80c6`」**
+更新：2026-12-27 08:10（台北）｜第 11 輪結束：UI 小改動已部署（`e49c57e`）；9.3x 多人藥水的瀏覽器 E2E 做完；**9.6 任務系統第 1、2 段做完（規則層＋單機）**；**預覽已更新到 `69b80c6`，部署工作 success、公開網址閘門 5/5**；沒有待看的 CI
 
 ## 基準
 - 實機驗收基準：`a634e5df`（`/preview-stage88-p2r2/`），不可覆蓋。
 - 多人穩定性候選：`77c008a2`（`/preview-stage88-p3/`）。
-- **Stage 9 預覽**：`/preview-stage9/`；`feature/render-stage9`＝**`69b80c6`**（9.1～9.5＋UI 小改動 H1／H6／B4＋**9.6 任務（單機）**）。
-  - 上一個確定完成的部署：`e49c57e`（gh-pages `2e3bc9d`，2026-12-27 03:00 台北；CI & Deploy 51989483962 success、閘門 5/5）。
-  - **部署 `69b80c6`**：2026-12-27 05:30（台北）推上去。【結果】見這一份最下面「部署 `69b80c6` 的結果」；那一段如果寫「還沒看到」，下一輪第一件事就是看（做法在「下一步」第 0 點）。
+- **Stage 9 預覽**：`/preview-stage9/`＝**`69b80c6`**（9.1～9.5＋UI 小改動 H1／H6／B4＋**9.6 任務（單機）**）；`feature/render-stage9`＝`69b80c6`；gh-pages `f055144`（2026-12-27 06:32 台北）。和部署前備份（`backup/gh-pages-stage9-pre-12`＝`2e3bc9d`）比對：只有 `preview-stage9/` 41 個檔案與 `shared-assets/index.json` 不同。CI & Deploy 52011546657 **success**、公開網址閘門 `PASS 5/5 組`。
+  - 前一次：`e49c57e`（gh-pages `2e3bc9d`，2026-12-27 03:00 台北；CI & Deploy 51989483962 success、閘門 5/5）。
 - **目前開發線**：分支 `auto/stage9`；`69b80c6` 之後只有文件。
 - 備份：`backup/auto-stage9-base-77c008a2`、`backup/gh-pages-stage9-pre-2`～`-pre-12`（`-pre-11`＝`189fe06`、`-pre-12`＝`2e3bc9d`）。下一次部署前建 `-pre-13`。
 - Render：最後已知是 `4895f1ad`（2026-12-05）。這個環境連不到 Render。**建議更新到 `feature/render-stage9` 目前的版本**（伺服器程式和 `cf44af8` 相比只多了測試用的掛鉤 `dev_hp`；一次帶上 9.1～9.4c、多人技能魔力、魔力藥水）。
@@ -26,7 +25,7 @@
 - GDD：§任務系統、「等級解鎖技能」提案。
 
 ## 下一步
-0. **看 `69b80c6` 的部署結果**（如果最下面那一段寫「還沒看到」）：`gh api "repos/…/actions/runs?branch=feature/render-stage9&per_page=3"` 找 CI & Deploy；工作結束後讀記錄裡的 `PASS／FAIL n/5 組`；`gh api repos/…/compare/backup/gh-pages-stage9-pre-12...gh-pages` 確認只有 `preview-stage9/` 與 `shared-assets/index.json` 不同。不合格 → 保留第一次結果、找根因。
+0. 沒有待看的 CI（`69b80c6` 的部署已經看完，結果在最下面）。
 1. **TASK_QUEUE「下一批」第一項**：多人 E2E（`run-mp-e2e.mjs`）合作步驟改成頁面內連續按攻擊＋處理有人被打倒；冷卻遮罩取樣不靠計時器。只改測試；跑一組 CI（不要和別組重疊）。
 2. 9.6 第 3 段：HUD 任務追蹤（左上血條下方 2 行，`&hud=classic` 可以關掉）、完成橫幅、NPC 頭上「！」；E2E 補（任務獎勵升級時生命回滿、m03 之後在瀏覽器裡走一遍、第二章）。
 3. 9.6 第 4 段：伺服器權威（做法在 `PLAN_9_6_QUESTS.md` 第 7 節）；第 5 段多人前端＋E2E。
@@ -93,9 +92,11 @@
 - 2026-12-27：打倒怪物的提示（「擊敗…」）在角色站在掉落物旁邊時，同一格就會被「撿到…」蓋掉。E2E 要看這種提示得用 MutationObserver 記 `addedNodes`（`hud.toast` 是設定 `textContent`），每隔一段時間讀 `.hud-toast` 會漏掉。
 - 2026-12-27：單機的任務測試掛鉤：`__starwishWorld.quests()`、`__starwishPlay.world.quests()`（`active`、`doneIds`、`tracker`、`claimable`、`marks`、`stats`）；任務分頁的按鈕 `[data-tab="quest"]`、`[data-quest="m01"]`、`[data-a="quest-claim:m01"]`。多人模式回 null。
 - 2026-12-27：本機可以把 `WorldSession`＋`WorldPanel` 用 esbuild 打包（`--loader:.json=json`），在本機 Chromium 實際按任務分頁（這一輪的做法：entry 檔建立 `new WorldSession(new URLSearchParams(location.search))` 與 `new WorldPanel(…)`，網址帶 `?newgame=1`）。不是遊戲畫面，但可以在等 CI 之前先抓到 DOM 與存檔的問題。
-- 2026-12-27：這一輪 integration 三組各約 85～95 分鐘（重疊時）；部署工作 90 分鐘，推上去 36 分鐘後預覽更新。整輪約 4 小時 45 分。
+- 2026-12-27：這一輪 integration 三組各約 85～95 分鐘（重疊時）；部署工作 90 分鐘，推上去 36 分鐘後預覽更新。整輪約 5 小時 50 分（第二次部署的機器慢，部署工作 148 分鐘）。
 - 2026-12-27：Multiplayer 的 `game` 工作裡各個 E2E 步驟是 continue-on-error——步驟顯示 success 不代表合格，要等整個工作結束看「Fail if tests failed」，或讀記錄裡每一組的 `n/n passed`。
 
 ## 部署 `69b80c6` 的結果
-- 還沒看到（寫這一段的時候部署工作還在跑）。
+- CI & Deploy（52011546657）**success**：2026-12-27 05:31～07:59（台北），整個工作 148 分鐘（上限 200；這一次的機器比較慢——地圖 E2E 46 分、舊版 E2E 75 分）。推上去 61 分鐘後預覽更新。
+- 公開網址閘門：`PASS 5/5 組`、`PASS 多人伺服器喚醒 1/1 台`（Render 冷啟動 56.4 秒，由喚醒那一步吸收）。Chromium 與 WebKit 的 iPhone 尺寸模擬，不是實機；連的是線上的舊 Render 伺服器（驗證的是新前端可以正常進入，不是多人的新功能）。
+- gh-pages `f055144`；和 `backup/gh-pages-stage9-pre-12` 比對只有 `preview-stage9/`（41 個檔案）與 `shared-assets/index.json` 不同；`preview-stage88-p2r2`、`preview-stage88-p3` 最後一次變更仍是 2026-12-05。
 

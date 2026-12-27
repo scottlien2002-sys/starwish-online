@@ -58,8 +58,10 @@
   - 部署前備份：`backup/gh-pages-stage9-pre-12`＝`2e3bc9d`。`feature/render-stage9`：`e49c57e` → `69b80c6`（一般推送；2026-12-27 05:30 台北）。
   - 結果見 G。
 
-### G. 結束時還在跑的
-- CI & Deploy（`feature/render-stage9`＝`69b80c6`）：結果寫在 RESUME_STATE（這一節寫的時候還沒跑完的話，下一輪第一件事就是看它）。
+### G. `69b80c6` 的部署結果
+- 2026-12-27 06:32（台北）預覽更新：gh-pages `f055144`（推上去 61 分鐘後；這一次的機器比較慢）。和備份 `backup/gh-pages-stage9-pre-12` 比對：只有 `preview-stage9/` 41 個檔案與 `shared-assets/index.json` 不同；已驗收的預覽資料夾（`preview-stage88-p2r2`、`-p3`）最後一次變更仍是 2026-12-05。
+- CI & Deploy（52011546657）**success**，整個工作 148 分鐘（上限 200 分鐘）。公開網址閘門 `PASS 5/5 組`、`PASS 多人伺服器喚醒 1/1 台`（Render 冷啟動 56.4 秒）。閘門是 Chromium 與 WebKit 的 iPhone 尺寸模擬，不是實機；多人那幾組連的是線上的舊伺服器。
+- 結束時沒有還在跑的 CI。
 
 ### 沒有驗證的項目
 - iPhone 實機：這一輪全部沒有驗收（UI 小改動、任務、之前各段）。CI 是軟體繪製的 Chromium 與 WebKit 的 iPhone 尺寸模擬，不是實機。
