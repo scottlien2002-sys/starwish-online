@@ -2,7 +2,9 @@
 // 新存檔 → 星芽村鐵匠鋪（真的按視窗上的按鈕：購買、鑑定、出售；重送同一個請求不重複扣款）→ 背包選單穿上（等級不足時按鈕不能按）
 // → 重新整理（裝備、詞條、穿著保留）→ 星芽原野（戰鬥能力套用裝備；地上的裝備走近撿起；脫下後能力還原）。
 // CI 軟體繪製（Chromium＋WebKit iPhone 尺寸模擬），不是 iPhone 實機。
-// 用法：node tests/e2e/run-equip-e2e.mjs dist chromium,webkit [輸出資料夾]
+// 用法：node tests/e2e/run-equip-e2e.mjs dist chromium,webkit,webkit:male [輸出資料夾]
+// 每一組是「瀏覽器」或「瀏覽器:male／female」。沒有寫性別時 chromium 用男性（n75，有技能動作）、webkit 用女性（C1.0-B5b，沒有技能動作）。
+// 2026-12-27：多一組 webkit:male——技能扣魔力、技能相關的檢查原本只有 Chromium 驗證得到。
 import { mkdirSync, writeFileSync } from "node:fs";
 import { loadPlaywright, serve } from "./static-server.mjs";
 import { NPC_SPOTS } from "../../src/maps/village/layout.ts";
@@ -20,13 +22,16 @@ const smithSpot = NPC_SPOTS.find((n) => n.id === "smith");
 const guildSpot = NPC_SPOTS.find((n) => n.id === "guild");
 const ARMOR_AFFIX = { defense: [5, 10, 15, 20], maxHp: [25, 50, 75, 100], blockRate: [2, 4, 6, 8], attackSpeed: [4, 6, 8, 10] };
 
-for (const name of browsers) {
-  const g = name === "webkit" ? "female" : "male";
-  const run = { browser: name, gender: g, checks: {}, errors: [], screenshots: [], results: {} };
+for (const spec of browsers) {
+  const [engine, gSpec] = spec.split(":");
+  const g = gSpec === "male" || gSpec === "female" ? gSpec : engine === "webkit" ? "female" : "male";
+  // 名稱用在截圖檔名與報告（沒有寫性別的兩組維持原本的名稱）
+  const name = gSpec ? `${engine}-${g}` : engine;
+  const run = { browser: name, engine, gender: g, checks: {}, errors: [], screenshots: [], results: {} };
   const check = (k, ok, detail) => (run.checks[k] = { ok: !!ok, detail });
   let browser;
   try {
-    browser = await pw[name].launch();
+    browser = await pw[engine].launch();
   } catch (e) {
     run.errors.push(`無法啟動瀏覽器：${e.message}`);
     report.runs.push(run);
