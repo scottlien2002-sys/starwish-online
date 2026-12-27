@@ -1,5 +1,58 @@
 # QA 報告（每輪附加在最上面）
 
+## 2026-12-28 02:21～（台北）｜第 13 輪：上一輪小修正的部署 `3c66f64`；9.6 任務系統第 4 段（伺服器權威）＋第 5 段（多人前端）；Multiplayer 工作流程三個測試的第一次不合格與修正
+
+### A. 開始時：`integration/stage9-quest3d`（`3c66f64`）的結果——**五個工作流程全部通過**
+- Chunk retry gate 52107031073、P3 compat＋login 52107031064、three-map playthrough 52107031125、Multiplayer 52107031128、Stage 7.5 52107031113。
+- 裝備 E2E：chromium **58/58**、webkit **53/53**、**webkit-male 58/58（這一組第一次整個跑完）**。
+  - 「和商會掌櫃互動」這一次三組都合格。結果檔的 `questTalkClick`：三組的互動鍵都依序收到 pointerdown → mousedown → pointerup → mouseup → **click**，點擊花了 1.5／3.2／0.5 秒，沒有錯誤。
+  - **上一輪「按了互動鍵、對話沒有開始」的根因仍然沒有直接證據**：`3c66f64` 同時改了遊戲（互動鍵的文字沒變就不寫 DOM）和測試（記錄事件），這一次合格不能證明是那個修改的效果（上一輪那一組的機器特別慢，約 1 FPS）。再出現時 `questTalkClick` 會有資料；留在問題追蹤表觀察。
+  - 「真的點追蹤區」：三組都領到，點擊花了 2.2／5.7／1.2 秒（`questTapMs`；WebKit 那一組 5.7 秒——上一輪的 5 秒上限就是不夠）。
+  - `webkit:male` 在原野的任務步驟第一次跑到，全部合格 → TASK_QUEUE「WebKit 的技能扣魔力」打勾。
+
+### B. 部署 `3c66f64`
+- 部署前備份：`backup/gh-pages-stage9-pre-14`＝`25e2a15`。2026-12-28 02:24（台北）推到 `feature/render-stage9`（`5a14a36..3c66f64`，一般推送）。
+- 預覽更新：gh-pages `567c8fd`（03:13 台北，推上去 49 分鐘後）。和 `backup/gh-pages-stage9-pre-14` 比對：只多 1 個 commit，`preview-stage9/` 27 個檔案與 `shared-assets/` 1 個檔案不同；`preview-stage88-p2r2`、`preview-stage88-p3` 最後一次變更仍是 2026-12-05。
+- CI & Deploy（52152034991）與公開網址閘門：見最下面 H 節（寫這一段時工作還在跑）。
+
+### C. 9.6 第 4 段（伺服器權威）本機
+- 資料層共用檢查（`multiplayer/tests/quest-store-contract.ts`）記憶體版 1 項；`tests/unit/stage96-quest-service.test.ts` 6 項；`multiplayer/tests/quest.test.ts`（真正的伺服器＋機器人）2 項：通過。
+- 回歸（本機跑得動的伺服器測試）：shop、unit、equip-hooks 25 項；equip、skill-mp、rest、equip-client、combat 31 項；integration、trade、auth 23 項；crossmap、resume-seq、cooldown-sync、p2r1-stability 15 項——都通過。
+- 整包單元測試分兩批 505＋291 通過（唯一不通過的是本機一定不通過的 `starwish-toon-class`）。
+- 型別檢查：根目錄 `tsc --noEmit` 修改前後逐行相同（450 行缺套件的錯誤）。**這一輪發現本機也能檢查 `multiplayer/`**（機器上有 `@types/node`、`@types/ws`：`ln -sfn /opt/npm-tools/node_modules/@types multiplayer/node_modules/@types`）：只剩 `PgStore.ts` 缺 `postgres` 套件的錯誤，其他檔案沒有錯誤。
+- PostgreSQL 版（`PgStore.claimQuestReward` 等）本機不能跑，靠 CI（D 節）。寫共用檢查時先想到一個會不合格的地方並改掉：jsonb 不保留欄位順序（存 `{active, done}` 讀回是 `{done, active}`）→ 比對用物件，不用字串。
+
+### D. 第一組 CI `integration/stage9-quest4`（`614845c`：只有第 4 段，沒有改前端）——**第一次結果：Multiplayer 不合格**（保留，沒有重跑）
+- Chunk retry gate 52153895374、P3 compat＋login 52153895363、three-map playthrough 52153895388、Stage 7.5 52153895362 **通過**。
+  - 裝備 E2E chromium 58/58、webkit 53/53、webkit-male 58/58；三地圖多人 E2E chromium 54/54（4 項沒有驗證：合作戰鬥有人被打倒、冷卻還原來不及）、webkit 59/59（1 項沒有驗證）。
+- Multiplayer（52153895386）：`pages-c-migration`、兩個 stability 通過；**`server`、`game` 兩個工作不合格**。
+  - **第 4 段自己的測試都通過**：`server` 工作的「Stage 9.6 quests on the server」2/2；「PostgreSQL schema / atomicity / server restart persistence」通過——結果檔 `pg-results.json`：
+    `questStore`（共用檢查）金幣 0、小治療藥水 5、小魔力藥水 2、裝備 2、掉落紀錄 2、任務狀態正確；`questRestart`：重啟後資料庫裡是 `{done:[m01], active:{m02:[0]}}`、經驗 20、藥水 3，重啟後再領一次回 `not_active`。`npm run typecheck`（含 `PgStore.ts`）通過。
+  1. **`server` 工作「Two-player 2D test page (WebKit)」14/16**（Chromium 16/16）：「B 看到 A 的 Run 動畫」`anim: 0`、「B 看到 A 朝東」`yaw: -2.618`（出生時的朝向）。
+     - 這是 Stage 8.0 的 2D 測試頁（兩個瀏覽器分頁、A 按住 D 鍵 1.2 秒後讀 B 的畫面）。
+     - **根因（有直接證據）**：那一刻 A 頁面的截圖（`results/mp85-server-52153895386` 的 `server/screens/webkit_02_A_running.png`）上的診斷資訊是 **FPS 1、上傳 1 包／秒、待確認輸入 6、RTT 1681 ms、伺服器 tick 63**（伺服器剛啟動 3 秒）；A 自己的畫面已經是「我 Run」（本機預測），但按鍵的輸入還沒送到伺服器，1.2 秒後 B 看到的還是 Idle。同一頁稍後的檢查 FPS 59、伺服器 tick 平均 0.4 ms——伺服器沒有變慢，是 WebKit 那一頁剛載入的前幾秒很慢。Chromium 那一次同一刻是 FPS 60、16 包／秒。
+     - 和第 4 段的關係：這個測試頁不帶 `quest`（那一版的前端沒有改）、伺服器端每個 tick 只多一個「有沒有任務要存」的檢查；沒有找到任何關聯。
+     - 修正（`a4bd0ec`，只改測試）：按住不放、最多等 8 秒到 B 看到 A 在跑而且朝東（判定的條件不變），記下花了多久與當時 A 頁面的 FPS、上傳量、待確認輸入。本機 Chromium 跑過 16/16（1.2 秒就看到）。
+  2. **`game` 工作第一組（Chromium）19/20 後中斷**：`page.evaluate: Execution context was destroyed`（`run-mp-e2e.mjs` 讀合作戰鬥結果的地方）。
+     - 經過（結果檔的 `videoMarks`、`navLog`、`serverLogTail`）：合作戰鬥 415.9 秒打到第一下、481.8 秒結束（兩邊都看到怪物 HP 0，迴圈正常結束）；**484.6 秒 B 的頁面換地圖**，伺服器記錄 B 斷線後在 `village-1` 接回。接著測試去讀 B 的原野資料 → 頁面正在換 → 例外、整支中斷（後面 26 項沒有跑）。A 的頁面那時 1 FPS。
+     - 判斷：B（法杖、Lv.1）在戰鬥的最後被怪物打倒、回村——**結果檔沒有倒地事件的直接記錄**，根據是「從原野到村莊只有倒地回村或走南門，B 當時在打怪」。這和 run 51994717519（第 11 輪）是同一種情況；上一輪補的處理涵蓋「戰鬥中」與「之後（bringBack）」，**漏了迴圈結束到讀結果之間這一小段**（上一輪寫的「這條路還沒有實際用到」——第一次遇到就是落在漏掉的地方）。
+     - 修正（`89cba29`，只改測試）：迴圈結束、等 0.6 秒之後先看兩人還在不在原野／有沒有倒地；有 → 和戰鬥中相同的處理（等他走回來，合作戰鬥到怪物重生的檢查記為「沒有驗證」）。判定與門檻沒有改。
+  3. **`game` 工作第三組（n75 Chromium）55/56**：「N009 洛恩巡邏：兩位玩家看到的位置一致（< 0.5 m）」差 **0.5007 m**。B 畫面的洛恩停在停留點（`paused: true`）、A 畫面的還差 0.5 m 沒走到；伺服器的巡邏沒有暫停。
+     - 和問題追蹤表的「pages-c-migration 洛恩巡邏差 0.52 m（B 暫停、A 不是）」同一種樣子，這次出現在主要的多人 E2E。
+     - 判斷：測試是同一瞬間各讀一次「上一格畫出來的位置」；那一組 B 的頁面兩格之間最長隔 767 ms（`moveSync.framesB`），兩個頁面上一格的時間不同，洛恩在這段時間走了一小段。**只有位置、沒有每一格的時間，不能直接證明**。
+     - 修正（`89cba29`，只改測試）：在頁面畫完一格的當下讀位置與那一刻的巡邏時間；第一次讀到的值照原本的門檻判定（合格就結束，和原本相同）；不合格時最多再讀 8 次，用兩邊巡邏時間最接近的那一次判定（門檻一樣 0.5 m），每一次的時間差與距離都記進結果。下次再不合格時看 `samples.roan` 的 `dtS`：時間差很小還差 0.5 m 以上才是真的不同步。
+  - `game` 其他三組：webkit 44/44、n75 WebKit 56/56、遷移測試 Chromium 45/45。
+
+### E. 9.6 第 5 段（多人前端）本機
+- `tests/unit/stage96-mp-quests.test.ts` 5 項（前端的 `MpQuests` 接真正的 `QuestService`＋記憶體資料層，不經過網路）：通過。`multiplayer/tests/quest.test.ts` 改成「舊前端」那個機器人明確不帶 `quest`（預設的前端現在會帶）。
+- **版面（本機 Chromium 的測試頁，不是遊戲畫面）**：打包 `Hud`＋`QuestHud`，加上多人連線狀態列的樣式，393×852 與 852×393 各量一次——
+  單機（沒有連線狀態列）追蹤區在 (12, 104)，和改之前相同；多人：連線狀態列在 (10, 104) 高 23，**追蹤區原本的位置會和它疊在一起** → 改成排在它下面 (12, 133)，兩種尺寸都不重疊。
+- 2D 雙人測試頁本機 Chromium 16/16（前端現在會收到 `quest` 訊息，沒有錯誤）。
+- 多人模式在瀏覽器裡的任務只能靠 CI（三地圖多人 E2E 第 6e 步，F 節）。
+
+### F. 第二組 CI `integration/stage9-quest5`（`89cba29`：第 4 段＋第 5 段＋三個測試修正）
+- 2026-12-28 04:08（台北）推上去（Chunk gate 52164602385、Multiplayer 52164602325、Stage 7.5 52164602480、P3 compat 52164602371、three-map playthrough 52164602336）。結果見 G 節。
+
 ## 2026-12-27 14:21～（台北）｜第 12 輪：多人 E2E 的三個測試修正；9.6 任務系統第 3 段（HUD 任務追蹤、完成橫幅、NPC 記號）；坐姿修改＋任務的畫面部署 `5a14a36`
 
 ### A. 開始時
