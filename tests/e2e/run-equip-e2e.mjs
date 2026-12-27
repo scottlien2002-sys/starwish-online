@@ -531,9 +531,33 @@ for (const name of browsers) {
       const totalExp = (x) => EXP_TABLE.slice(0, x.level - 1).reduce((a, b) => a + b, 0) + x.exp;
       const q0 = await V(() => window.__starwishWorld.quests());
       check("9.6 任務：新角色有主線「星願商會的招呼」（進行中、還不能領；商會掌櫃是要找的 NPC）；選單有「任務」分頁", q0?.enabled === true && q0.active.length === 1 && q0.active[0].id === "m01" && q0.active[0].claimable === false && q0.done === 0 && q0.total === 17 && q0.marks.includes("guild") && (await page.$('.wp [data-tab="quest"]')) !== null, q0);
+      // Stage 9.6 第 3 段（2026-12-27）：HUD 任務追蹤、NPC 頭上的「！」、完成橫幅
+      const hudRects = () => V(() => {
+        const r = (sel) => { const e = document.querySelector(sel); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; };
+        const tr = document.querySelector(".hud-quest");
+        const tb = tr?.getBoundingClientRect();
+        const top = tb ? document.elementFromPoint(tb.left + tb.width / 2, tb.top + tb.height / 2) : null;
+        return { status: r(".hud-status"), joy: r(".hud-joystick-zone"), menu: r(".map-toggle"), sys: r(".hud-system"), toast: r(".hud-toast"), vw: innerWidth, vh: innerHeight, trackerOnTop: !!top && !!tr && (top === tr || tr.contains(top)), hScroll: document.documentElement.scrollWidth - innerWidth };
+      });
+      const hitR = (a, b) => !!a && !!b && a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
+      const qhud = () => V(() => window.__starwishWorld.questHud());
+      const h0 = await qhud();
+      const lay0 = await hudRects();
+      await shot("09a_quest_tracker");
+      check(
+        "9.6 HUD 任務追蹤（直向 393×852）：左上狀態列正下方顯示〔主線〕星願商會的招呼／和商會掌櫃說話；同寬、至少 44 px 高、沒有被蓋住、不壓到搖桿區與選單鍵、沒有橫向捲動",
+        h0?.shown === true && h0.quest === "m01" && h0.title === "〔主線〕星願商會的招呼" && h0.text === "和商會掌櫃說話" && h0.claimable === false && h0.banner.show === false && !!lay0.status && h0.rect[0] === lay0.status[0] && Math.abs(h0.rect[2] - lay0.status[2]) <= 1 && h0.rect[1] >= lay0.status[1] + lay0.status[3] + 4 && h0.rect[1] <= lay0.status[1] + lay0.status[3] + 10 && h0.rect[3] >= 44 && lay0.trackerOnTop && !hitR(h0.rect, lay0.joy) && !hitR(h0.rect, lay0.menu) && lay0.hScroll <= 0,
+        { h0, lay0 },
+      );
       // 走到商會掌櫃旁邊 → 互動按鈕 → 商會視窗（這一下就是「說話」）
       await V(([x, z, yaw]) => window.__starwishWorld.teleport(x + Math.sin(yaw) * 2, z + Math.cos(yaw) * 2, yaw + Math.PI), [guildSpot.x, guildSpot.z, guildSpot.yaw]);
       await page.waitForFunction(() => window.__starwishWorld.info().interact?.target === "npc:guild", null, { timeout: 30000 }).catch(() => {});
+      // NPC 記號：站在掌櫃前面 2 m、面向他 → 「！」在畫面內（位置是 3D 站位換算的畫面座標；最多等 10 秒讓鏡頭轉過來）
+      await page.waitForFunction(() => window.__starwishWorld.questHud()?.marks?.some((m) => m.id === "guild" && m.visible), null, { timeout: 10000 }).catch(() => {});
+      const hMark = await qhud();
+      const mk = hMark?.marks?.find((m) => m.id === "guild") ?? null;
+      await shot("09a_quest_mark");
+      check("9.6 NPC 記號：要找的商會掌櫃頭上有「！」（只有他一個），在畫面內", hMark?.marks?.length === 1 && !!mk && mk.visible === true && mk.rect[0] >= 0 && mk.rect[1] >= 0 && mk.rect[0] + mk.rect[2] <= lay0.vw && mk.rect[1] + mk.rect[3] <= lay0.vh, { marks: hMark?.marks, vw: lay0.vw, vh: lay0.vh });
       const qTarget = await V(() => window.__starwishWorld.info().interact?.target);
       await page.click(".vi-btn").catch(() => {});
       await wait(400);
@@ -543,6 +567,16 @@ for (const name of browsers) {
         gOpen = (await V(() => window.__starwishWorld.guild("close")))?.open !== false;
         if (gOpen) await wait(300);
       }
+      // 完成橫幅（先看這個：橫幅 8 秒後會自己收起）：商會視窗開著的時候不出現，關掉之後才出現；追蹤區變成「點一下領取獎勵」；「！」消失
+      await page.waitForFunction(() => window.__starwishWorld.questHud()?.banner?.show === true, null, { timeout: 15000 }).catch(() => {});
+      const h1 = await qhud();
+      const lay1 = await hudRects();
+      await shot("09a_quest_banner");
+      check(
+        "9.6 完成橫幅：商會視窗關掉後出現「任務完成　星願商會的招呼」＋獎勵；在畫面內、不壓到狀態列、任務追蹤、選單鍵、搖桿區；追蹤區變成「點一下領取獎勵」；NPC 記號消失",
+        h1?.banner?.show === true && h1.banner.quest === "m01" && /任務完成/.test(h1.banner.text) && /星願商會的招呼/.test(h1.banner.text) && /小治療藥水 ×3/.test(h1.banner.text) && h1.banner.rect[0] >= 0 && h1.banner.rect[0] + h1.banner.rect[2] <= lay1.vw && !hitR(h1.banner.rect, lay1.status) && !hitR(h1.banner.rect, h1.rect) && !hitR(h1.banner.rect, lay1.menu) && !hitR(h1.banner.rect, lay1.joy) && h1.claimable === true && h1.text === "點一下領取獎勵" && h1.marks.length === 0 && h1.stats.banners === 1,
+        { h1, lay1 },
+      );
       const q1 = await V(() => window.__starwishWorld.quests());
       check("9.6 任務：和商會掌櫃互動 → 目標完成、可以領取獎勵", qTarget === "npc:guild" && q1.active[0]?.id === "m01" && q1.active[0].claimable === true && q1.active[0].objectives[0].done === true && q1.claimable === 1 && q1.marks.length === 0, { qTarget, q1 });
       const sv0 = await saveNow();
@@ -567,6 +601,9 @@ for (const name of browsers) {
         { q2: { doneIds: q2.doneIds, active: q2.active }, sv0, sv1, ui1: { next: ui1.next, claim2: ui1.claim2 } },
       );
       await page.click(".wp.open .wp-x");
+      await wait(300);
+      const h2 = await qhud();
+      check("9.6 在選單領掉之後：橫幅收起（不能再領一次）、追蹤區換成〔主線〕第一場戰鬥／星露啵啵 0/5", h2?.banner?.show === false && h2.quest === "m02" && h2.title === "〔主線〕第一場戰鬥" && /星露啵啵 0\/5/.test(h2.text) && h2.claimable === false && h2.stats.bannerClaims === 0 && h2.stats.trackerClaims === 0, h2);
       // 重新整理：任務狀態保留
       await page.goto(`${server.url}/?play=world&seed=21`, { waitUntil: "load" });
       await waitVillage();
@@ -621,6 +658,82 @@ for (const name of browsers) {
       run.results.questKill = qk;
       await shot("09b_quest_kill");
       check("9.6 打怪進度：打倒 1 隻星露啵啵 → m02 變成 1/5；擊敗的提示後面帶「任務 星露啵啵 1/5」", !qk.error && qk.dead === true && qk.before.active?.[0]?.id === "m02" && qk.before.active[0].objectives[0].now === 0 && qk.after.active[0]?.id === "m02" && qk.after.active[0].objectives[0].now === 1 && qk.after.active[0].claimable === false && qk.after.stats.progress === 1 && qk.toasts.some((t) => /擊敗星露啵啵/.test(t) && /任務 星露啵啵 1\/5/.test(t)), qk);
+      // Stage 9.6 第 3 段：原野的任務追蹤（進度）→ 再打倒 4 隻 → 完成橫幅 → 真的點一下左上的追蹤區領獎
+      const fhud = () => V(() => window.__starwishPlay.world.questHud());
+      const hf1 = await fhud();
+      check("9.6 HUD 任務追蹤（原野）：顯示〔主線〕第一場戰鬥／星露啵啵 1/5", hf1?.shown === true && hf1.quest === "m02" && hf1.title === "〔主線〕第一場戰鬥" && /星露啵啵 1\/5/.test(hf1.text) && hf1.claimable === false && hf1.banner.show === false, hf1);
+      const qk4 = await V(async () => {
+        const api = window.__starwishPlay;
+        const w = api.world;
+        const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+        const here = () => api.info();
+        const alive = (m) => m && m.hp > 0 && m.state !== "death" && m.state !== "dead";
+        w.combat("hit");
+        const t0 = performance.now();
+        let killed = 0;
+        let dimSeen = false;
+        // 一隻一隻打（先把生命設成 1；固定命中），打到任務的進度變成 5/5 就停——不多打
+        while (performance.now() - t0 < 300000 && (w.quests()?.active?.[0]?.objectives?.[0]?.now ?? 5) < 5) {
+          const i0 = here();
+          const pick = i0.monsters.filter((m) => m.kind === "star_dew_bobo" && alive(m)).sort((a, b) => Math.hypot(a.x - i0.pos[0], a.z - i0.pos[2]) - Math.hypot(b.x - i0.pos[0], b.z - i0.pos[2]))[0];
+          if (!pick) {
+            await sleep(500);
+            continue;
+          }
+          api.setMonsterHp?.(pick.id, 1);
+          const t1 = performance.now();
+          let dead = false;
+          while (performance.now() - t1 < 60000 && !dead) {
+            const m = here().monsters.find((x) => x.id === pick.id);
+            if (!alive(m)) dead = true;
+            else {
+              const i = here();
+              w.setHp(i.maxHp);
+              if (Math.hypot(m.x - i.pos[0], m.z - i.pos[2]) > 2.0) api.teleport(m.x + 1.0, m.z);
+              api.lockTarget(m.id);
+              api.press("attack");
+              await sleep(120);
+              if (w.questHud()?.dim) dimSeen = true;
+            }
+          }
+          if (dead) killed++;
+          await sleep(150);
+        }
+        w.combat(null);
+        return { killed, dimSeen, quests: w.quests(), ms: Math.round(performance.now() - t0) };
+      });
+      // 橫幅：選單沒有開 → 0.4 秒後出現（8 秒後自己收起，所以先看這個）
+      await page.waitForFunction(() => window.__starwishPlay.world.questHud()?.banner?.show === true, null, { timeout: 15000 }).catch(() => {});
+      const hf2 = await fhud();
+      const layF = await hudRects();
+      await shot("09c_quest_banner_field");
+      run.results.questKill4 = { qk4, hf2, layF };
+      check(
+        "9.6 原野：再打倒 4 隻 → m02 5/5、可以領取；戰鬥中追蹤區變淡；完成橫幅出現（任務完成　第一場戰鬥＋經驗 40、金幣 30），不壓到狀態列、任務追蹤、選單鍵、搖桿區",
+        qk4.killed === 4 && qk4.quests?.active?.[0]?.id === "m02" && qk4.quests.active[0].claimable === true && qk4.dimSeen === true && hf2?.claimable === true && hf2.text === "點一下領取獎勵" && hf2.banner.show === true && hf2.banner.quest === "m02" && /任務完成/.test(hf2.banner.text) && /第一場戰鬥/.test(hf2.banner.text) && /經驗 40、金幣 30/.test(hf2.banner.text) && hf2.banner.rect[0] >= 0 && hf2.banner.rect[0] + hf2.banner.rect[2] <= layF.vw && !hitR(hf2.banner.rect, layF.status) && !hitR(hf2.banner.rect, hf2.rect) && !hitR(hf2.banner.rect, layF.menu) && !hitR(hf2.banner.rect, layF.joy) && layF.trackerOnTop && !hitR(hf2.rect, layF.joy) && !hitR(hf2.rect, layF.menu),
+        { qk4: { killed: qk4.killed, dimSeen: qk4.dimSeen, ms: qk4.ms, active: qk4.quests?.active }, hf2, layF },
+      );
+      // 金幣看金幣紀錄裡「任務獎勵」那一筆（地上的金幣會自己撿起來，餘額不能直接比）；經驗看遊戲裡目前的值（這段時間沒有打怪）
+      const liveNow = () => V(() => { const i = window.__starwishPlay.world.info(); const v = JSON.parse(localStorage.getItem("starwish.stage7.save.v1") ?? "null"); return { level: i.level, exp: i.exp, questGold: (v?.wallet?.ledger ?? []).filter((e) => e.kind === "questReward" && e.ref === "m02").map((e) => e.amount), quests: v?.quests ?? null }; });
+      const svF0 = await liveNow();
+      // 真的點追蹤區（不是呼叫測試指令）；被別的東西蓋住時 5 秒後放棄，下面的檢查會不合格
+      const tapErr = await page.click(".hud-quest", { timeout: 5000 }).then(() => null, (e) => String(e).slice(0, 200));
+      await wait(500);
+      const hf3 = await fhud();
+      const qF = await V(() => window.__starwishPlay.world.quests());
+      const svF1 = await liveNow();
+      const toastF = await V(() => document.querySelector(".hud-toast")?.textContent ?? "");
+      check(
+        "9.6 點左上的任務追蹤領獎（原野）：金幣 +30、經驗 +40、只領一次；m02 完成、接到 m03「有備無患」；橫幅變成「已領取」；存檔已更新",
+        tapErr === null && hf3?.stats?.trackerClaims === 1 && hf3.stats.bannerClaims === 0 && hf3.stats.claimFails === 0 && qF.doneIds.join() === "m01,m02" && qF.active.length === 1 && qF.active[0].id === "m03" && hf3.quest === "m03" && hf3.title === "〔主線〕有備無患" && hf3.claimable === false && hf3.banner.claimed === true && svF0.questGold.length === 0 && svF1.questGold.join() === "30" && totalExp(svF1) === totalExp(svF0) + 40 && JSON.stringify(svF1.quests?.done) === JSON.stringify(["m01", "m02"]) && /任務完成：第一場戰鬥/.test(toastF),
+        { tapErr, hf3, qF: { doneIds: qF.doneIds, active: qF.active }, svF0, svF1, toastF },
+      );
+      // 再點一次：m03 還沒完成 → 打開選單的任務分頁（不會再領一次）
+      const tapErr2 = await page.click(".hud-quest", { timeout: 5000 }).then(() => null, (e) => String(e).slice(0, 200));
+      await wait(400);
+      const openTab = await V(() => ({ open: !!document.querySelector(".wp.open"), m03: !!document.querySelector('.wp.open [data-quest="m03"]'), done: window.__starwishPlay.world.quests().doneIds.length }));
+      check("9.6 任務還沒完成時點追蹤區 → 打開選單的「任務」分頁（沒有重複領獎）", tapErr2 === null && openTab.open && openTab.m03 && openTab.done === 2, { tapErr2, openTab });
+      await page.click(".wp.open .wp-x").catch(() => {});
     }
     check("過程中沒有頁面錯誤", run.errors.length === 0, run.errors.slice(0, 5));
   } catch (err) {

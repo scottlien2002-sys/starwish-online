@@ -745,3 +745,159 @@ body {
 .map-btn.alt.go {
   background: linear-gradient(180deg, #9ff0c5, #3fbf84);
 }
+
+/* ---------- Stage 9.6 第 3 段：HUD 任務追蹤、完成橫幅、NPC 記號（&hud=classic 時不建立） ---------- */
+.hud-quest {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  /* 觸控範圍至少 44px 高 */
+  min-height: 44px;
+  margin: 0;
+  padding: 5px 9px 6px;
+  border: 0;
+  border-left: 3px solid #f0b94a;
+  border-radius: 10px;
+  background: rgba(60, 51, 85, 0.62);
+  color: #fff;
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.3;
+  text-align: left;
+  pointer-events: auto;
+  touch-action: manipulation;
+  transition: opacity 0.25s;
+}
+
+.hud-quest .hq-title,
+.hud-quest .hq-text {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-quest .hq-title {
+  font-weight: 700;
+}
+
+.hud-quest .hq-text {
+  opacity: 0.92;
+}
+
+.hud-quest.claimable {
+  border-left-color: #fff;
+  background: rgba(196, 132, 20, 0.9);
+}
+
+.hud-quest.claimable .hq-text {
+  font-weight: 700;
+  opacity: 1;
+}
+
+/* 下一個主線等級還沒到 */
+.hud-quest.locked {
+  border-left-color: rgba(255, 255, 255, 0.55);
+}
+
+.hud-quest.dim {
+  opacity: 0.45;
+}
+
+.hud-quest.dim.claimable {
+  opacity: 0.8;
+}
+
+.hud-quest-banner {
+  position: absolute;
+  z-index: 3;
+  /* 上方中央由上到下：選單鍵（8～48px）、提示文字（56px 起）、完成橫幅（92px 起）；寬度不超過 38vw，左邊不會碰到任務追蹤 */
+  top: calc(var(--safe-top) + 92px);
+  left: 50%;
+  transform: translate(-50%, -8px);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-width: min(38vw, 380px);
+  margin: 0;
+  padding: 5px 14px 6px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 12px;
+  background: rgba(196, 132, 20, 0.94);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  touch-action: manipulation;
+  transition: opacity 0.25s, transform 0.25s;
+}
+
+.hud-quest-banner.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.hud-quest-banner.armed {
+  pointer-events: auto;
+}
+
+.hud-quest-banner.claimed {
+  background: rgba(60, 51, 85, 0.86);
+}
+
+.hud-quest-banner .hqb-title,
+.hud-quest-banner .hqb-text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-quest-banner .hqb-title {
+  white-space: nowrap;
+}
+
+/* 獎勵文字最多兩行 */
+.hud-quest-banner .hqb-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.hud-quest-banner .hqb-title {
+  font-weight: 700;
+}
+
+.hud-quest-mark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  display: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: #f0a52a;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 18px;
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 2px 5px rgba(60, 40, 0, 0.35);
+}
+
+@media (orientation: portrait) {
+  /* 直向：橫幅放到狀態列、任務追蹤、選單鍵（160～200px）的下面 */
+  .hud-quest-banner {
+    top: calc(var(--safe-top) + 208px);
+    max-width: 88vw;
+  }
+}

@@ -61,6 +61,7 @@ import type { WorldSession } from "./worldSession.ts";
 import { REST_FAIL_TEXT, RestState, type RestFail } from "./rest.ts";
 import { diffNames, isMonsterTempMaterial } from "./sceneDiff.ts";
 import { WorldPanel } from "../ui/WorldPanel.ts";
+import { QuestHud } from "../ui/QuestHud.ts";
 import { MODEL_LOD_LABEL, pickModelLod } from "./modelLod.ts";
 import { expToNext, gainExp, levelStats } from "../core/progression.ts";
 import { skillMpCost } from "../core/skillRules.ts";
@@ -206,7 +207,7 @@ export interface PlayApi {
   bench(seconds: number): Promise<BenchReport>;
   perf: { session(): ReturnType<PerfOverlay["session"]>; reset(): void };
   /** Stage 7（?play=world）才有 */
-  world?: { info(): Record<string, unknown>; toVillage(): void; setHp(hp: number): void; mana(): Record<string, unknown>; setMp(mp: number): void; skyPeek(on: boolean): void; potions(): Record<string, unknown>; usePotion(id?: string): Record<string, unknown>; givePotion(id: string, n: number): boolean; dropEquip(def: string, dx?: number, dz?: number): boolean; equipCmd(cmd: string, arg: string): { ok: boolean; fail: string | null } | null | Promise<{ ok: boolean; fail: string | null }>; mpEquip(): Record<string, unknown> | null; quests(): Record<string, unknown> | null; rest(): Record<string, unknown>; combat(force?: "hit" | "miss" | "crit" | "block" | null): Record<string, unknown> };
+  world?: { info(): Record<string, unknown>; toVillage(): void; setHp(hp: number): void; mana(): Record<string, unknown>; setMp(mp: number): void; skyPeek(on: boolean): void; potions(): Record<string, unknown>; usePotion(id?: string): Record<string, unknown>; givePotion(id: string, n: number): boolean; dropEquip(def: string, dx?: number, dz?: number): boolean; equipCmd(cmd: string, arg: string): { ok: boolean; fail: string | null } | null | Promise<{ ok: boolean; fail: string | null }>; mpEquip(): Record<string, unknown> | null; quests(): Record<string, unknown> | null; questHud(): Record<string, unknown> | null; rest(): Record<string, unknown>; combat(force?: "hit" | "miss" | "crit" | "block" | null): Record<string, unknown> };
 }
 
 interface BenchReport {
@@ -248,6 +249,7 @@ class StarsproutGame {
   /** Stage 7 完整遊戲的共用存檔（null = Stage 5.6 測試頁） */
   private readonly ws: WorldSession | null;
   private wpanel: WorldPanel | null = null;
+  private questHud: QuestHud | null = null;
   private downAt: number | null = null;
   /** Stage 9.2c：這次進入原野後因倒地損失的經驗（測試用） */
   private expLostOnDeath = 0;
@@ -621,6 +623,20 @@ class StarsproutGame {
           }
         },
       });
+      // Stage 9.6 第 3 段：HUD 任務追蹤、完成橫幅（單機；&hud=classic＝不顯示，HUD 和原本相同）
+      if (ws.quests?.enabled && this.params.get("hud") !== "classic") {
+        const qh = new QuestHud(hudRoot, ws.quests, {
+          openPanel: () => this.wpanel?.open("quest"),
+          afterClaim: (ok, msg) => {
+            this.hud.toast(msg, ok ? 2600 : 2400);
+            if (ok) this.afterPetChange(msg);
+          },
+        });
+        this.questHud = qh;
+        ws.quests.on((n) => {
+          if (n.kind === "progress" && n.completed) qh.notifyCompleted(n.id);
+        });
+      }
       window.addEventListener("pagehide", () => this.rememberPos());
     } else this.buildPanel();
   }
@@ -950,6 +966,8 @@ class StarsproutGame {
     this.props?.update(this.pos.x, this.pos.z, false, dt);
     this.scene.render();
     this.perf.update(dt);
+    // Stage 9.6：任務追蹤在戰鬥中（3 秒內打到怪物或被打）變淡；選單開著時完成橫幅先不出現
+    this.questHud?.update(this.rest.inCombat(this.now), !!this.wpanel?.isOpen, performance.now());
     if (this.benchRun) this.benchFrame(rawDt);
     this.petTick += rawDt;
     if (this.petTick >= 1) {
@@ -2976,6 +2994,7 @@ class StarsproutGame {
             // Stage 9.4c（自動測試）：多人模式的裝備（伺服器背包）與目前的角色屬性
             // Stage 9.6（自動測試）：任務狀態（單機；多人模式是 null）
             quests: () => self.ws!.quests?.debug() ?? null,
+            questHud: () => self.questHud?.debug() ?? null,
             mpEquip: () => {
               const q = self.ws!.mpEquip;
               return q ? { active: self.ws!.equipActive, bag: q.bag(), worn: q.worn().map((x) => ({ slot: x.slot, item: x.item })), bonus: q.bonus(), stats: { ...self.stats }, field: self.mpField?.info() ?? null } : null;

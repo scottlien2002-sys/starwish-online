@@ -1,4 +1,4 @@
-import { Color3, DirectionalLight, type Engine, HemisphericLight, ReflectionProbe, RenderTargetTexture, Scene, type ShadowGenerator, Vector3 } from "@babylonjs/core";
+import { Color3, DirectionalLight, type Engine, HemisphericLight, Matrix, ReflectionProbe, RenderTargetTexture, Scene, type ShadowGenerator, Vector3 } from "@babylonjs/core";
 import { TUNING } from "../config/tuning.ts";
 import { InputState } from "../input/InputState.ts";
 import { VirtualJoystick } from "../input/VirtualJoystick.ts";
@@ -12,7 +12,7 @@ import { WORLD_SHADOW_BOX, type WorldQuality, wantsLegacyWorldQuality, worldQual
 import { VillageShadows } from "../maps/village/villageShadows.ts";
 import { PerfOverlay } from "../render/PerfOverlay.ts";
 import type { QualitySettings } from "../render/quality.ts";
-import { ARRIVAL_SPOT, RESPAWN_SLOTS, WALK_SPEED, groundHeight, moveVillage } from "../maps/village/layout.ts";
+import { ARRIVAL_SPOT, NPC_SPOTS, RESPAWN_SLOTS, WALK_SPEED, groundHeight, moveVillage } from "../maps/village/layout.ts";
 import { buildVillageWorld, type VillageWorld } from "../maps/village/VillageWorld.ts";
 import { artCameraDistance } from "../maps/village/artCamera.ts";
 import { villageInitialCamera } from "../maps/village/spawnCamera.ts";
@@ -25,6 +25,7 @@ import { PetFollower } from "../pets/PetFollower.ts";
 import { isSoul } from "../pets/petSystem.ts";
 import { WorldSession } from "./worldSession.ts";
 import { WorldPanel } from "../ui/WorldPanel.ts";
+import { QuestHud } from "../ui/QuestHud.ts";
 import { MODEL_LOD_LABEL, pickModelLod } from "./modelLod.ts";
 import { PortalTrigger } from "./portalTrigger.ts";
 import { VILLAGE_SOUTH_PORTAL } from "./worldPortals.ts";
@@ -228,6 +229,20 @@ class VillageGame {
         btn(this.charShadow === "blob" ? "角色即時陰影" : "腳下柔邊陰影", () => go("charshadow", this.charShadow === "blob" ? "realtime" : null));
       },
     });
+    // Stage 9.6 第 3 段：HUD 任務追蹤、完成橫幅、NPC 頭上的「！」（單機；&hud=classic＝不顯示，HUD 和原本相同）
+    if (w.quests?.enabled && this.params.get("hud") !== "classic") {
+      const qh = new QuestHud(hudRoot, w.quests, {
+        openPanel: () => this.panel.open("quest"),
+        afterClaim: (ok, msg) => {
+          this.hud.toast(msg, ok ? 2600 : 2400);
+          if (ok) this.afterChange();
+        },
+      });
+      this.questHud = qh;
+      w.quests.on((n) => {
+        if (n.kind === "progress" && n.completed) qh.notifyCompleted(n.id);
+      });
+    }
     window.addEventListener("resize", () => this.engine.resize());
     window.addEventListener("pagehide", () => this.remember());
     document.addEventListener("visibilitychange", () => {
@@ -401,6 +416,24 @@ class VillageGame {
     this.w.travelTo({ ...FIELD_CAMP_ARRIVAL }, this.hp());
   }
 
+  private questHud: QuestHud | null = null;
+  private readonly markAt = new Vector3();
+  private readonly markOut = new Vector3();
+  /** NPC 頭上的任務記號：站位（layout 的 NPC_SPOTS）上方 2.3 m 換成 HUD 座標；在鏡頭後面或 40 m 以外不顯示 */
+  private projectNpc = (id: string): { x: number; y: number } | null => {
+    const spot = NPC_SPOTS.find((n) => n.id === id);
+    const cam = this.scene.activeCamera;
+    if (!spot || !cam) return null;
+    this.markAt.set(spot.x, groundHeight(spot.x, spot.z) + 2.3, spot.z);
+    const eng = this.scene.getEngine();
+    const rw = eng.getRenderWidth();
+    const rh = eng.getRenderHeight();
+    Vector3.ProjectToRef(this.markAt, Matrix.IdentityReadOnly, this.scene.getTransformMatrix(), cam.viewport.toGlobal(rw, rh), this.markOut);
+    if (!(this.markOut.z > 0 && this.markOut.z < 1) || Vector3.Distance(cam.globalPosition, this.markAt) > 40) return null;
+    const scale = (this.hudRoot.clientWidth || window.innerWidth) / rw;
+    return { x: this.markOut.x * scale, y: this.markOut.y * scale };
+  };
+
   private afterChange(): void {
     this.syncFollower();
     this.avatar.setAttackSpeed(this.w.pets.characterStats(this.w.statsBeforePets()).attackSpeed);
@@ -470,6 +503,11 @@ class VillageGame {
     mp?.update(dt);
     this.scene.render();
     this.perf.update(dt);
+    if (this.questHud) {
+      // 視窗（商會、鐵匠鋪、對話、選單）開著時完成橫幅先不出現；星芽村沒有戰鬥，追蹤區不變淡
+      this.questHud.update(false, busy || this.panel.isOpen, performance.now());
+      this.questHud.updateMarks(this.projectNpc);
+    }
     this.petTick += dt;
     if (this.petTick >= 1) {
       this.petTick = 0;
@@ -558,6 +596,7 @@ class VillageGame {
       guildService: () => self.w.guild,
       // Stage 9.6（自動測試）：任務狀態（單機；多人模式是 null）
       quests: () => self.w.quests?.debug() ?? null,
+      questHud: () => self.questHud?.debug() ?? null,
       // Stage 9.4b（自動測試）：裝備狀態；鐵匠鋪操作（和視窗按鈕走同一條路）；穿、脫
       equip: () => ({ active: self.w.equipActive, remote: self.w.equipUi.remote, bag: self.w.equipUi.bag(), worn: self.w.equipUi.worn().map((x) => ({ slot: x.slot, item: x.item })), offers: self.w.equipUi.offers(), legacy: { ...self.w.save.equipment }, logs: { drop: self.w.save.equip.dropLog.length, appraisal: self.w.save.equip.appraisalLog.length, enhance: self.w.save.equip.enhanceLog.length }, stats: self.w.pets.characterStats(self.w.statsBeforePets()), smith: self.smith?.state() ?? null }),
       smith: (cmd: string, arg = "", rid?: string) => {

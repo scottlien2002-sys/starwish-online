@@ -28,6 +28,11 @@ export class RestState {
     this.lastCombatAt = now;
   }
 
+  /** 最近 3 秒內有沒有打到怪物或被怪物打到（Stage 9.6：HUD 任務追蹤在戰鬥中變淡） */
+  inCombat(now: number): boolean {
+    return now - this.lastCombatAt < REST.combatLock;
+  }
+
   sit(now: number, s: { down: boolean; busy: boolean }): RestFail | null {
     if (this.sitting) return null;
     const fail: RestFail | null = s.down ? "down" : s.busy ? "busy" : now - this.lastCombatAt < REST.combatLock ? "combat" : null;
