@@ -120,6 +120,10 @@ export class NoviceAvatar {
   private sitObserver: { remove(): void } | null = null;
   /** 坐下（慢慢坐下、站起來較快）。骨架不支援時只是沒有坐姿 */
   sitting = false;
+  /** 自動測試用：坐姿下半身的位置（角色座標）；沒有坐姿（骨架認不得）→ null */
+  sitProbe(): { locked: boolean; hips: number[]; feet: number[][] } | null {
+    return this.sit?.probe() ?? null;
+  }
   get sitWeight(): number {
     return this.sit?.weight ?? 0;
   }

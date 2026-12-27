@@ -2957,7 +2957,7 @@ class StarsproutGame {
               self.spawnEquipDrop(def, self.pos.x + dx, self.pos.z + dz, "test");
               return true;
             },
-            rest: () => ({ sitting: self.ws?.mp ? self.ws.mp.resting : self.rest.sitting, mpButton: self.hudRoot.querySelector(".skill-rest")?.textContent ?? null, healed: self.rest.healed, weight: self.avatar.sitWeight, headY: self.avatar.headAnchor().y - self.pos.y, hp: self.combat.hp, maxHp: self.combat.tuning.maxHp, state: self.avatar.state, button: self.hudRoot.querySelector(".skill-3")?.textContent ?? null }),
+            rest: () => ({ sitting: self.ws?.mp ? self.ws.mp.resting : self.rest.sitting, mpButton: self.hudRoot.querySelector(".skill-rest")?.textContent ?? null, healed: self.rest.healed, weight: self.avatar.sitWeight, lower: self.avatar.sitProbe(), gameTime: self.now, headY: self.avatar.headAnchor().y - self.pos.y, hp: self.combat.hp, maxHp: self.combat.tuning.maxHp, state: self.avatar.state, button: self.hudRoot.querySelector(".skill-3")?.textContent ?? null }),
             // Stage 9.4b-2（自動測試）：命中／暴擊／格擋的機率與累計次數；force＝固定下一次起的判定結果（null＝照機率）
             combat: (force?: "hit" | "miss" | "crit" | "block" | null) => {
               if (force !== undefined) self.forcedRoll = force;

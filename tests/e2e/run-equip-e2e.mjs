@@ -456,6 +456,33 @@ for (const name of browsers) {
     await wait(500);
     const seated = await V(() => window.__starwishPlay.world.rest());
     await shot("05_field_sit");
+    // 2026-12-27（使用者要求）：坐好之後臀部和腳不動，上半身照常有待機的呼吸。
+    // 坐好之後取樣（遊戲時間過 3 秒或實際時間 90 秒）：臀部、兩隻腳在角色座標裡的位置，以及頭的高度
+    const still = await V(async () => {
+      const w = window.__starwishPlay.world;
+      const first = w.rest();
+      if (!first.lower) return { error: "沒有坐姿資料", first };
+      const span = (list) => Math.max(...[0, 1, 2].map((k) => Math.max(...list.map((p) => p[k])) - Math.min(...list.map((p) => p[k]))));
+      const hips = [];
+      const feet = [[], []];
+      const head = [];
+      let locked = true;
+      const t0 = performance.now();
+      while (performance.now() - t0 < 90000) {
+        const r = w.rest();
+        if (!r.lower || r.weight < 1) return { error: "取樣途中站起來了", weight: r.weight };
+        locked = locked && r.lower.locked;
+        hips.push(r.lower.hips);
+        r.lower.feet.forEach((f, i) => feet[i]?.push(f));
+        head.push(r.headY);
+        if (r.gameTime - first.gameTime >= 3 && hips.length >= 12) break;
+        await new Promise((ok) => setTimeout(ok, 100));
+      }
+      return { locked, samples: hips.length, gameSeconds: +(w.rest().gameTime - first.gameTime).toFixed(2), hipsMoveMm: +(span(hips) * 1000).toFixed(3), feetMoveMm: feet.map((f) => +(span(f) * 1000).toFixed(3)), headMoveMm: +((Math.max(...head) - Math.min(...head)) * 1000).toFixed(3), hips: hips[0], feet: feet.map((f) => f[0]) };
+    });
+    run.results.sitStill = still;
+    check("坐好之後臀部和兩隻腳不動（遊戲時間 3 秒內，角色座標裡的位置變化都小於 0.1 mm）", !still.error && still.locked === true && still.samples >= 12 && still.gameSeconds >= 3 && still.hipsMoveMm < 0.1 && still.feetMoveMm.length === 2 && still.feetMoveMm.every((x) => x < 0.1), still);
+    check("坐好之後上半身還有待機的動作（呼吸）：頭的高度有變化", !still.error && still.headMoveMm > 0.2, still);
     await page.waitForFunction(() => window.__starwishPlay.world.rest().healed >= 10, null, { timeout: 120000 }).catch(() => {});
     const healed = await V(() => window.__starwishPlay.world.rest());
     const manaSit1 = await V(() => window.__starwishPlay.world.mana());
