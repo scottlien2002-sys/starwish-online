@@ -1,0 +1,5899 @@
+{
+  "browser": "webkit",
+  "rounds": 3,
+  "checks": [
+    {
+      "name": "伺服器版本資訊：/health 帶 build（commit、proto、features 含 junkyard）",
+      "ok": true,
+      "detail": {
+        "commit": "local",
+        "branch": "local",
+        "startedAt": "2026-12-28T09:21:16.400Z",
+        "proto": 3,
+        "minClientProto": 3,
+        "features": [
+          "cds",
+          "cdUntil",
+          "reach",
+          "lifeDedupe",
+          "bossSync",
+          "shop",
+          "equip",
+          "rest",
+          "skillMp",
+          "manaPotion",
+          "quest",
+          "junkyard"
+        ]
+      }
+    },
+    {
+      "name": "兩人都在垃圾場出生（伺服器地圖＝junkyard，位置在入口抵達點附近）",
+      "ok": true,
+      "detail": {
+        "a": [
+          -0.8,
+          -124
+        ],
+        "b": [
+          0.8,
+          -124
+        ]
+      }
+    },
+    {
+      "name": "垃圾場互相看見",
+      "ok": true,
+      "detail": {
+        "a": [
+          "小願"
+        ],
+        "b": [
+          "阿星"
+        ]
+      }
+    },
+    {
+      "name": "前端版本資訊：NetClient.serverBuild 有 junkyard；前端判定開放",
+      "ok": true,
+      "detail": {
+        "commit": "local",
+        "branch": "local",
+        "startedAt": "2026-12-28T09:21:16.400Z",
+        "proto": 3,
+        "minClientProto": 3,
+        "features": [
+          "cds",
+          "cdUntil",
+          "reach",
+          "lifeDedupe",
+          "bossSync",
+          "shop",
+          "equip",
+          "rest",
+          "skillMp",
+          "manaPotion",
+          "quest",
+          "junkyard"
+        ]
+      }
+    },
+    {
+      "name": "怪物對上：伺服器 60 隻、7 種，畫面 60 隻（instanceId 與伺服器相同的出生順序）",
+      "ok": true,
+      "detail": {
+        "local": 60,
+        "server": 60,
+        "kinds": 7
+      }
+    },
+    {
+      "name": "同時走進垃圾場入口 → 都到原野北端抵達點 (5.5, 80.5)",
+      "ok": true,
+      "detail": {
+        "a": [
+          5.5,
+          80.5
+        ],
+        "b": [
+          5.5,
+          80.5
+        ]
+      }
+    },
+    {
+      "name": "原野會合：互相看見",
+      "ok": true,
+      "detail": {
+        "a": [
+          "小願"
+        ],
+        "b": [
+          "阿星"
+        ]
+      }
+    },
+    {
+      "name": "抵達後不會被北端傳送門立刻傳回（觸發範圍外）",
+      "ok": true,
+      "detail": {
+        "id": "field-north",
+        "open": true,
+        "to": "junkyard",
+        "x": 0,
+        "z": 82,
+        "dist": 5.70087712549569,
+        "fired": false
+      }
+    },
+    {
+      "name": "分流：A 回垃圾場、B 留原野，互相看不到",
+      "ok": true,
+      "detail": {
+        "a": [
+          "junkyard",
+          []
+        ],
+        "b": [
+          "starsprout",
+          []
+        ]
+      }
+    },
+    {
+      "name": "再會合：B 也進垃圾場，互相看見",
+      "ok": true,
+      "detail": {
+        "a": [
+          "小願"
+        ],
+        "b": [
+          "阿星"
+        ]
+      }
+    },
+    {
+      "name": "Stage 9.4c：伺服器有 equip、rest 功能旗標；多人戰鬥地圖出現「坐下」鍵",
+      "ok": true,
+      "detail": {
+        "feat": [
+          "cds",
+          "cdUntil",
+          "reach",
+          "lifeDedupe",
+          "bossSync",
+          "shop",
+          "equip",
+          "rest",
+          "skillMp",
+          "manaPotion",
+          "quest",
+          "junkyard"
+        ],
+        "button": "坐下"
+      }
+    },
+    {
+      "name": "多人坐下：自己的畫面坐下（坐姿權重 > 0.9、按鈕變成「站起」）",
+      "ok": true,
+      "detail": {
+        "sitting": true,
+        "mpButton": "站起",
+        "healed": 0,
+        "weight": 1,
+        "lower": {
+          "locked": true,
+          "hips": [
+            0.09957962483167648,
+            0.2499999850988388,
+            0.02500152587890625
+          ],
+          "feet": [
+            [
+              0.16016969084739685,
+              0.12670022249221802,
+              0.47341156005859375
+            ],
+            [
+              0.28658562898635864,
+              0.13439448177814484,
+              0.464599609375
+            ]
+          ]
+        },
+        "gameTime": 6.499999999999993,
+        "headY": 1.1213089108467102,
+        "hp": 100,
+        "maxHp": 100,
+        "state": "Idle",
+        "button": "技能"
+      }
+    },
+    {
+      "name": "多人坐下：B 的畫面收到 A 坐下（伺服器的玩家狀態）、名牌顯示「休息中」",
+      "ok": true,
+      "detail": {
+        "rest": true,
+        "sitWeight": 1,
+        "label": "阿星（休息中）",
+        "loaded": true,
+        "lod": "near",
+        "state": "Idle"
+      }
+    },
+    {
+      "name": "多人坐下：B 的畫面上 A 是坐姿（坐姿權重 > 0.9）",
+      "ok": true,
+      "detail": {
+        "rest": true,
+        "sitWeight": 1,
+        "label": "阿星（休息中）",
+        "loaded": true,
+        "lod": "near",
+        "state": "Idle"
+      }
+    },
+    {
+      "name": "多人坐下：A 移動 → 伺服器讓 A 站起來，兩邊畫面都恢復站姿",
+      "ok": true,
+      "detail": {
+        "mine": {
+          "sitting": false,
+          "mpButton": "坐下",
+          "healed": 0,
+          "weight": 0,
+          "lower": {
+            "locked": false,
+            "hips": [
+              -0.07073616337691391,
+              0.6622457504272461,
+              0.04787702396541249
+            ],
+            "feet": [
+              [
+                -0.103177181027295,
+                0.10390617698431015,
+                0.03449321581371123
+              ],
+              [
+                -0.024659992448665236,
+                0.1248217299580574,
+                0.025677169479365602
+              ]
+            ]
+          },
+          "gameTime": 7.499999999999989,
+          "headY": 1.5318835258483887,
+          "hp": 100,
+          "maxHp": 100,
+          "state": "Idle",
+          "button": "技能"
+        },
+        "other": {
+          "rest": false,
+          "sitWeight": 0,
+          "label": "阿星",
+          "loaded": true,
+          "lod": "near",
+          "state": "Idle"
+        }
+      }
+    },
+    {
+      "name": "多人技能魔力：伺服器有 skillMp 功能旗標；魔力滿的時候六個技能鍵都不是灰的",
+      "ok": true,
+      "detail": {
+        "feat": [
+          "cds",
+          "cdUntil",
+          "reach",
+          "lifeDedupe",
+          "bossSync",
+          "shop",
+          "equip",
+          "rest",
+          "skillMp",
+          "manaPotion",
+          "quest",
+          "junkyard"
+        ],
+        "full": {
+          "mp": 40,
+          "maxMp": 40,
+          "bar": [
+            {
+              "id": "triple_slash",
+              "noMp": false
+            },
+            {
+              "id": "staff_cast",
+              "noMp": false
+            },
+            {
+              "id": "leap_slam",
+              "noMp": false
+            },
+            {
+              "id": "whirlwind",
+              "noMp": false
+            },
+            {
+              "id": "star_meteor",
+              "noMp": false
+            },
+            {
+              "id": "charge_burst",
+              "noMp": false
+            }
+          ],
+          "dom": [
+            {
+              "id": "triple_slash",
+              "nomp": "0",
+              "filter": "",
+              "opacity": "1"
+            },
+            {
+              "id": "staff_cast",
+              "nomp": "0",
+              "filter": "",
+              "opacity": "1"
+            },
+            {
+              "id": "leap_slam",
+              "nomp": "0",
+              "filter": "",
+              "opacity": "1"
+            },
+            {
+              "id": "whirlwind",
+              "nomp": "0",
+              "filter": "",
+              "opacity": "1"
+            },
+            {
+              "id": "star_meteor",
+              "nomp": "0",
+              "filter": "",
+              "opacity": "1"
+            },
+            {
+              "id": "charge_burst",
+              "nomp": "0",
+              "filter": "",
+              "opacity": "1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "多人技能魔力：伺服器的魔力是 0 → 六個技能鍵都變灰（灰階＋透明度 0.45）",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "ms": 1578,
+        "sets": 2,
+        "mp": 1,
+        "dom": [
+          {
+            "id": "triple_slash",
+            "nomp": "1",
+            "filter": "grayscale(1)",
+            "opacity": "0.45"
+          },
+          {
+            "id": "staff_cast",
+            "nomp": "1",
+            "filter": "grayscale(1)",
+            "opacity": "0.45"
+          },
+          {
+            "id": "leap_slam",
+            "nomp": "1",
+            "filter": "grayscale(1)",
+            "opacity": "0.45"
+          },
+          {
+            "id": "whirlwind",
+            "nomp": "1",
+            "filter": "grayscale(1)",
+            "opacity": "0.45"
+          },
+          {
+            "id": "star_meteor",
+            "nomp": "1",
+            "filter": "grayscale(1)",
+            "opacity": "0.45"
+          },
+          {
+            "id": "charge_burst",
+            "nomp": "1",
+            "filter": "grayscale(1)",
+            "opacity": "0.45"
+          }
+        ]
+      }
+    },
+    {
+      "name": "多人技能魔力：伺服器回復到 8 以上 → 六個技能鍵都恢復（不灰）",
+      "ok": true,
+      "detail": {
+        "mp": 9,
+        "maxMp": 40,
+        "bar": [
+          {
+            "id": "triple_slash",
+            "noMp": false
+          },
+          {
+            "id": "staff_cast",
+            "noMp": false
+          },
+          {
+            "id": "leap_slam",
+            "noMp": false
+          },
+          {
+            "id": "whirlwind",
+            "noMp": false
+          },
+          {
+            "id": "star_meteor",
+            "noMp": false
+          },
+          {
+            "id": "charge_burst",
+            "noMp": false
+          }
+        ],
+        "dom": [
+          {
+            "id": "triple_slash",
+            "nomp": "0",
+            "filter": "",
+            "opacity": "1"
+          },
+          {
+            "id": "staff_cast",
+            "nomp": "0",
+            "filter": "",
+            "opacity": "1"
+          },
+          {
+            "id": "leap_slam",
+            "nomp": "0",
+            "filter": "",
+            "opacity": "1"
+          },
+          {
+            "id": "whirlwind",
+            "nomp": "0",
+            "filter": "",
+            "opacity": "1"
+          },
+          {
+            "id": "star_meteor",
+            "nomp": "0",
+            "filter": "",
+            "opacity": "1"
+          },
+          {
+            "id": "charge_burst",
+            "nomp": "0",
+            "filter": "",
+            "opacity": "1"
+          }
+        ]
+      }
+    },
+    {
+      "name": "多人坐下（遠距離模型，鏡頭 14 m 以外）：B 的畫面上 A 是坐姿（坐姿權重 > 0.9）、名牌顯示「休息中」",
+      "ok": true,
+      "detail": {
+        "lod": "far",
+        "rest": true,
+        "sitWeight": 1,
+        "label": "阿星（休息中）",
+        "loaded": true
+      }
+    },
+    {
+      "name": "多人坐下（遠距離模型）：A 站起來之後 B 的畫面恢復站姿",
+      "ok": true,
+      "detail": {
+        "lod": "far",
+        "rest": false,
+        "sitWeight": 0,
+        "label": "阿星",
+        "loaded": true
+      }
+    },
+    {
+      "name": "垃圾場 ↔ 原野往返 3 次（兩人一起）：每次都在正確抵達點",
+      "ok": true,
+      "detail": [
+        {
+          "i": 1,
+          "s": 37,
+          "fieldOk": true,
+          "jyOk": true
+        },
+        {
+          "i": 2,
+          "s": 31,
+          "fieldOk": true,
+          "jyOk": true
+        },
+        {
+          "i": 3,
+          "s": 32,
+          "fieldOk": true,
+          "jyOk": true
+        }
+      ]
+    },
+    {
+      "name": "往返後：等級、經驗、金幣、最大 HP 不變（沒有重複發獎勵、沒有重建角色）",
+      "ok": true,
+      "detail": {
+        "before": [
+          {
+            "hp": 100,
+            "maxHp": 100,
+            "level": 1,
+            "exp": 0,
+            "expNext": 100,
+            "gold": 100,
+            "down": false,
+            "mp": 40,
+            "maxMp": 40,
+            "rest": false
+          },
+          {
+            "hp": 100,
+            "maxHp": 100,
+            "level": 1,
+            "exp": 0,
+            "expNext": 100,
+            "gold": 100,
+            "down": false,
+            "mp": 40,
+            "maxMp": 40,
+            "rest": false
+          }
+        ],
+        "after": [
+          {
+            "hp": 100,
+            "maxHp": 100,
+            "level": 1,
+            "exp": 0,
+            "expNext": 100,
+            "gold": 100,
+            "down": false,
+            "mp": 40,
+            "maxMp": 40,
+            "rest": false
+          },
+          {
+            "hp": 100,
+            "maxHp": 100,
+            "level": 1,
+            "exp": 0,
+            "expNext": 100,
+            "gold": 100,
+            "down": false,
+            "mp": 40,
+            "maxMp": 40,
+            "rest": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "重新整理（重新登入同一個角色）：回到垃圾場原位置，資料不變",
+      "ok": true,
+      "detail": {
+        "before": [
+          0,
+          -124
+        ],
+        "after": [
+          0,
+          -124
+        ]
+      }
+    },
+    {
+      "name": "多人裝備掉落物：伺服器放一件 → B 的畫面出現（裝備掉落物 +1、歸 B、還沒撿）；A 的畫面也收到、不是 A 的",
+      "ok": true,
+      "detail": {
+        "d1": {
+          "ok": true,
+          "err": null,
+          "data": {
+            "uid": "10f837af-77e0-4214-ab33-983b147af238",
+            "x": 2.5,
+            "z": -124
+          }
+        },
+        "e1": {
+          "bag": 0,
+          "bagItems": [],
+          "worn": [],
+          "seen": 1,
+          "picked": 0,
+          "lastReject": "",
+          "views": 1,
+          "eqLoot": [
+            {
+              "uid": "10f837af-77e0-4214-ab33-983b147af238",
+              "def": "t1_pants",
+              "mine": true,
+              "d": 2.5
+            }
+          ],
+          "toasts": [],
+          "level": 1,
+          "down": false
+        },
+        "aSees": {
+          "eq": true,
+          "mine": false
+        }
+      }
+    },
+    {
+      "name": "多人裝備掉落物：走近自動撿起 → 伺服器的裝備背包多一件未鑑定、地上那一件消失、提示「撿到 …（未鑑定）」",
+      "ok": true,
+      "detail": {
+        "near1": 0.5,
+        "e2": {
+          "bag": 1,
+          "bagItems": [
+            {
+              "uid": "48ab502a-99a2-460e-8165-ae0e08eb103c",
+              "def": "t1_pants",
+              "appraised": false
+            }
+          ],
+          "worn": [],
+          "seen": 1,
+          "picked": 1,
+          "lastReject": "",
+          "views": 0,
+          "eqLoot": [],
+          "toasts": [
+            "撿到 星芽褲子（未鑑定）"
+          ],
+          "level": 1,
+          "down": false
+        }
+      }
+    },
+    {
+      "name": "多人裝備背包滿了（40 件）：走到掉落物上 → 伺服器拒絕（bag_full）、提示「裝備背包已滿，撿不起來」、掉落物留在地上、背包仍是 40 件",
+      "ok": true,
+      "detail": {
+        "fill": {
+          "ok": true,
+          "err": null,
+          "data": {
+            "granted": 39,
+            "full": false
+          }
+        },
+        "d2": {
+          "ok": true,
+          "err": null,
+          "data": {
+            "uid": "2a013a7a-506d-4997-b817-e45a62c21a13",
+            "x": 4.5,
+            "z": -124
+          }
+        },
+        "near2": 0.5,
+        "e3": {
+          "bag": 40,
+          "bagItems": [
+            {
+              "uid": "48ab502a-99a2-460e-8165-ae0e08eb103c",
+              "def": "t1_pants",
+              "appraised": false
+            },
+            {
+              "uid": "5e02b42e-bb94-45f5-9a31-fd82a939d61b",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "a3d59d8a-a2e0-4fce-9c14-bd7758010cfa",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "b2ab88d1-8e3d-42d8-8b82-ee8e6e009ab8",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "7fea4c6a-ab4c-4395-a3e5-aebb54683e6f",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "ed2bc93d-773e-4d44-bf4f-746dc827274d",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "d96dada7-6e7c-48c9-8b2d-a952723c4192",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "147412c2-8d57-4184-8da1-a413d53df365",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "cadd91c4-5030-4ec6-92cf-88e1cc10f177",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "94445fad-8cad-40f5-b04b-e91ed0698890",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "4a2c97fb-f836-4033-8a93-53cab0b1d09e",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "74a5e5e8-dc2a-420c-8c82-586b966f8eea",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "7ff84e1d-e833-4e3f-804c-8beb6bff0409",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "8e55c575-e2eb-4c4a-9cba-44adef5ca2d9",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "1203681c-b5a7-40dd-9b79-adc432f54baa",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "feec42c2-0629-4ff0-81d8-67cf1302daed",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "3279d69f-0580-47c2-bb84-b8e536b27301",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "559f3b51-9346-4a8e-8a34-7b6f520c6e0b",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "4a1d71b0-e5ce-4bf5-8ff0-60e737a1ea01",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "b5b13445-bed2-49ca-837f-48a63c5594e2",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "2aedbb27-86cd-4731-9ddf-705906648caa",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "e0c920fc-8835-46a7-a3cd-9ba4de0f0e85",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "30a6cc37-ff55-4f79-91e7-c01242dfba1f",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "3b87664a-97c6-4d02-9229-289b6bbd64fd",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "b0e85890-bc79-450b-b476-73e793da9e31",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "259d7d8a-d080-4be9-8d4d-62039b2001f5",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "4c02e71b-d7f5-40e4-8241-8a9fc10082e9",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "fed436e1-60b8-4e4f-8c70-221252216bd2",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "6bc95b6e-cf8b-4818-ac4d-6032cabc2c5f",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "c8a40547-4b70-4562-8d39-bd1eb9a0b501",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "1735d62b-3894-489b-9c05-a887612eb791",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "dab411c8-63e8-43fb-9e61-34d21b4da2a0",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "1bc1e918-6fed-4131-8309-f668eb206e24",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "878d747d-56c4-49e9-b9d5-e7a2c6347cd1",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "6d4d592d-9510-4816-a1ee-0dd6221e19fd",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "d646905e-c1ec-498a-ade7-fa50cb7f7719",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "49e8124c-67b8-4d63-bda7-afa5b0f36935",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "e8fdcbad-1400-4fdc-b90d-c2aea80447df",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "95e4fb17-868e-4350-80d5-da4c69c4517f",
+              "def": "t1_shoes",
+              "appraised": false
+            },
+            {
+              "uid": "e7d22386-bc40-4535-8a26-8a614de34080",
+              "def": "t1_shoes",
+              "appraised": false
+            }
+          ],
+          "worn": [],
+          "seen": 2,
+          "picked": 1,
+          "lastReject": "pick:bag_full",
+          "views": 1,
+          "eqLoot": [
+            {
+              "uid": "2a013a7a-506d-4997-b817-e45a62c21a13",
+              "def": "t1_headwear",
+              "mine": true,
+              "d": 0.5
+            }
+          ],
+          "toasts": [
+            "撿到 星芽褲子（未鑑定）",
+            "裝備背包已滿，撿不起來"
+          ],
+          "level": 1,
+          "down": false
+        }
+      }
+    },
+    {
+      "name": "多人裝備背包：穿上兩件騰出空位 → 留在地上的那一件自動撿起（背包 39 件、身上 2 件）",
+      "ok": true,
+      "detail": {
+        "wear": [
+          {
+            "ok": true,
+            "fail": null
+          },
+          {
+            "ok": true,
+            "fail": null
+          }
+        ],
+        "fromA": [
+          2.5,
+          4.5
+        ],
+        "aBag": 0,
+        "e4": {
+          "bag": 39,
+          "worn": [
+            "t1_pants",
+            "t1_shoes"
+          ],
+          "seen": 2,
+          "picked": 2,
+          "lastReject": "pick:bag_full",
+          "views": 0,
+          "eqLoot": [],
+          "toasts": [
+            "撿到 星芽褲子（未鑑定）",
+            "裝備背包已滿，撿不起來",
+            "撿到 星芽頭飾（未鑑定）"
+          ],
+          "level": 5,
+          "down": false
+        }
+      }
+    },
+    {
+      "name": "Stage 9.2 E2E 掛鉤：兩人設成 Lv.11（伺服器依成長表：生命 300、回滿、經驗 0）",
+      "ok": true,
+      "detail": [
+        {
+          "level": 11,
+          "hp": 300,
+          "maxHp": 300,
+          "exp": 0
+        },
+        {
+          "level": 11,
+          "hp": 300,
+          "maxHp": 300,
+          "exp": 0
+        }
+      ]
+    },
+    {
+      "name": "合作打倒 M008：伺服器結算，兩人各得經驗一次（經驗事件各 1 次、各 +55；最後的經驗值＝+55，之後被打倒的再扣 Stage 9.2c 死亡懲罰）",
+      "ok": true,
+      "detail": {
+        "coop": {
+          "ok": true,
+          "id": "junk_slime#9",
+          "ms": 85901
+        },
+        "exp": [
+          55,
+          55
+        ],
+        "exp0": [
+          0,
+          0
+        ],
+        "lv": [
+          11,
+          11
+        ],
+        "lv0": [
+          11,
+          11
+        ],
+        "sides": [
+          {
+            "ev": {
+              "n": 1,
+              "total": 55
+            },
+            "exp": 55,
+            "level": 11,
+            "down": true,
+            "hp": 0,
+            "map": "junkyard"
+          },
+          {
+            "ev": {
+              "n": 1,
+              "total": 55
+            },
+            "exp": 55,
+            "level": 11,
+            "down": false,
+            "hp": 258,
+            "map": "junkyard"
+          }
+        ],
+        "events": true,
+        "final": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "name": "實際打怪掉裝備（多人）：打倒 M008 → 伺服器掉一件裝備，兩人的畫面都出現裝備掉落物",
+      "ok": true,
+      "detail": {
+        "force": {
+          "ok": true,
+          "err": null,
+          "data": null
+        },
+        "before": [
+          {
+            "seen": 2,
+            "picked": 0,
+            "bag": 0
+          },
+          {
+            "seen": 2,
+            "picked": 2,
+            "bag": 39
+          }
+        ],
+        "after": [
+          {
+            "seen": 3,
+            "picked": 0,
+            "bag": 0,
+            "eqLoot": [
+              {
+                "uid": "e4afc02e-36dc-42c8-be40-311dfbccbf9a",
+                "def": "t3_pants",
+                "mine": true,
+                "d": 0.93
+              }
+            ],
+            "toasts": [],
+            "lastReject": ""
+          },
+          {
+            "seen": 3,
+            "picked": 2,
+            "bag": 39,
+            "eqLoot": [
+              {
+                "uid": "e4afc02e-36dc-42c8-be40-311dfbccbf9a",
+                "def": "t3_pants",
+                "mine": false,
+                "d": 0.72
+              }
+            ],
+            "toasts": [
+              "撿到 星芽褲子（未鑑定）",
+              "裝備背包已滿，撿不起來",
+              "撿到 星芽頭飾（未鑑定）",
+              "受到垃圾史萊姆攻擊 -14",
+              "經驗 +55",
+              "目標已失效，無法施放"
+            ],
+            "lastReject": "pick:bag_full"
+          }
+        ]
+      }
+    },
+    {
+      "name": "多人冷卻：伺服器 cast 事件帶冷卻（cast.cd），前端記下結束時間＝伺服器值",
+      "ok": true,
+      "detail": {
+        "r": {
+          "ok": true,
+          "skill": "charge_burst",
+          "targetId": "junk_slime#9",
+          "rate": 1
+        },
+        "sent": 1798449995629,
+        "first": {
+          "at": 1798449996171,
+          "until": 1798449999634,
+          "bar": {
+            "id": "charge_burst",
+            "noMp": false,
+            "mask": 0,
+            "left": 3.46,
+            "total": 4,
+            "cdText": "",
+            "mpMark": false
+          }
+        },
+        "rc": {
+          "dropAt": 1798449996171,
+          "backAt": 1798449996850,
+          "downMs": 3170,
+          "state": "online",
+          "until": 1798449999631,
+          "fromWelcome": 1,
+          "reconnects": 1,
+          "bar": {
+            "id": "charge_burst",
+            "noMp": false,
+            "mask": 0.84975,
+            "left": 0.29,
+            "total": 4,
+            "cdText": "4",
+            "mpMark": false
+          },
+          "barAt": 1798449999343,
+          "conn": [
+            {
+              "t": 117556,
+              "kind": "close",
+              "code": 1005,
+              "reason": "",
+              "wasClean": true,
+              "byUser": false,
+              "sinceLastMsgMs": 3,
+              "visibility": "visible",
+              "online": true
+            },
+            {
+              "t": 117556,
+              "kind": "reconnect-scheduled",
+              "attempt": 1,
+              "delayMs": 500,
+              "visibility": "visible",
+              "online": true
+            },
+            {
+              "t": 118221,
+              "kind": "open",
+              "attempt": 1
+            },
+            {
+              "t": 118227,
+              "kind": "welcome",
+              "resumed": true,
+              "downMs": 671,
+              "attempt": 1
+            }
+          ]
+        },
+        "endAt": 1798449999343,
+        "untilAtEnd": 1798449999631,
+        "until": 1798449999634,
+        "serverNow": 1798449996171,
+        "fromCast": 1,
+        "skillLog": [
+          {
+            "s": "charge_burst",
+            "kind": "res",
+            "ok": true,
+            "at": 1798449995647
+          },
+          {
+            "s": "charge_burst",
+            "kind": "cast",
+            "until": 1798449999634,
+            "at": 1798449996170
+          }
+        ]
+      }
+    },
+    {
+      "name": "多人冷卻：技能列遮罩在 cast 事件到達時出現（剩餘 > 0、總長＝伺服器冷卻 4 秒）",
+      "ok": true,
+      "detail": {
+        "id": "charge_burst",
+        "noMp": false,
+        "mask": 0,
+        "left": 3.46,
+        "total": 4,
+        "cdText": "",
+        "mpMark": false
+      }
+    },
+    {
+      "name": "多人冷卻：施放後斷線重連，伺服器 welcome 還原同一個結束時間（資料層）",
+      "ok": true,
+      "detail": {
+        "dropAt": 1798449996171,
+        "backAt": 1798449996850,
+        "downMs": 3170,
+        "state": "online",
+        "until": 1798449999631,
+        "fromWelcome": 1,
+        "reconnects": 1,
+        "bar": {
+          "id": "charge_burst",
+          "noMp": false,
+          "mask": 0.84975,
+          "left": 0.29,
+          "total": 4,
+          "cdText": "4",
+          "mpMark": false
+        },
+        "barAt": 1798449999343,
+        "conn": [
+          {
+            "t": 117556,
+            "kind": "close",
+            "code": 1005,
+            "reason": "",
+            "wasClean": true,
+            "byUser": false,
+            "sinceLastMsgMs": 3,
+            "visibility": "visible",
+            "online": true
+          },
+          {
+            "t": 117556,
+            "kind": "reconnect-scheduled",
+            "attempt": 1,
+            "delayMs": 500,
+            "visibility": "visible",
+            "online": true
+          },
+          {
+            "t": 118221,
+            "kind": "open",
+            "attempt": 1
+          },
+          {
+            "t": 118227,
+            "kind": "welcome",
+            "resumed": true,
+            "downMs": 671,
+            "attempt": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "村莊顯示伺服器的魔力（D Final R1：村莊也送 mp／maxMp）",
+      "ok": true,
+      "detail": {
+        "mp": 90,
+        "maxMp": 90
+      }
+    },
+    {
+      "name": "垃圾場倒地 → 伺服器送回星芽村（滿血；等級、金幣不變；經驗依 Stage 9.2c 死亡懲罰：Lv.5 以上扣升級所需的 5%、不降級）",
+      "ok": true,
+      "detail": {
+        "naturalDown": true,
+        "penalty": 75,
+        "expExpected": 55,
+        "pre": {
+          "hp": 300,
+          "maxHp": 300,
+          "level": 11,
+          "exp": 55,
+          "expNext": 1500,
+          "gold": 100,
+          "down": false,
+          "mp": 90,
+          "maxMp": 90,
+          "rest": false
+        },
+        "now": {
+          "hp": 300,
+          "maxHp": 300,
+          "level": 11,
+          "exp": 55,
+          "expNext": 1500,
+          "gold": 100,
+          "down": false,
+          "mp": 90,
+          "maxMp": 90,
+          "rest": false
+        }
+      }
+    },
+    {
+      "name": "村莊重新整理：仍在村莊",
+      "ok": true
+    },
+    {
+      "name": "多人裝備：伺服器有 equip 功能 → 村莊的鐵匠鋪營業、裝備資料來自伺服器（身上沒有裝備；背包只有在垃圾場撿到的 0～1 件）",
+      "ok": true,
+      "detail": {
+        "active": true,
+        "remote": true,
+        "bag": 0,
+        "uids": [],
+        "worn": 0,
+        "offers": 28,
+        "stats": {
+          "attack": 180,
+          "attackSpeed": 100,
+          "defense": 80,
+          "maxHp": 300
+        },
+        "smith": true,
+        "aBagJy": null
+      }
+    },
+    {
+      "name": "多人裝備：離鐵匠太遠 → 伺服器拒絕（too_far），金幣不變",
+      "ok": true,
+      "detail": {
+        "d0": 32.07993060226797,
+        "last": {
+          "action": "buy",
+          "def": "t1_back",
+          "ok": false,
+          "fail": "too_far",
+          "message": "離鐵匠巴爾克太遠了，走近一點再試。"
+        },
+        "msg": "離鐵匠巴爾克太遠了，走近一點再試。",
+        "gold": [
+          100,
+          100
+        ]
+      }
+    },
+    {
+      "name": "多人裝備：走到鐵匠 → 購買 t1_back（伺服器扣 100 金幣、背包多一件未鑑定）",
+      "ok": true,
+      "detail": {
+        "last": {
+          "action": "buy",
+          "def": "t1_back",
+          "ok": true,
+          "cost": 100
+        },
+        "msg": "買了星芽披風（未鑑定），花了 100 金幣",
+        "eq1": {
+          "total": 1,
+          "bag": [
+            {
+              "uid": "dc82c22d-a085-4d8f-984b-62abbed332f0",
+              "def": "t1_back",
+              "text": "星芽披風　Lv.5　生命 +15　未鑑定",
+              "wearFail": null,
+              "appraised": false
+            }
+          ],
+          "gold": 0
+        },
+        "gold0": 100,
+        "walk": {
+          "to": [
+            -19.08653347947321,
+            -8.941154273188019
+          ],
+          "at": [
+            -16.99,
+            -6.55
+          ],
+          "d": 3.180105562514769
+        }
+      }
+    },
+    {
+      "name": "多人裝備：穿上 → 伺服器的裝備欄更新；伺服器的生命上限（披風 +15）或前端顯示的防禦（鞋子 +2）跟著變",
+      "ok": true,
+      "detail": {
+        "worn": {
+          "ok": true,
+          "fail": null
+        },
+        "eq2": {
+          "bag": 0,
+          "worn": [
+            [
+              "back",
+              "t1_back"
+            ]
+          ],
+          "stats": {
+            "attack": 180,
+            "attackSpeed": 100,
+            "defense": 80,
+            "maxHp": 315
+          },
+          "self": {
+            "hp": 315,
+            "maxHp": 315,
+            "level": 11,
+            "exp": 55,
+            "expNext": 1500,
+            "gold": 0,
+            "down": false,
+            "mp": 90,
+            "maxMp": 90,
+            "rest": false
+          }
+        },
+        "before": {
+          "maxHp": 300,
+          "stats": {
+            "attack": 180,
+            "attackSpeed": 100,
+            "defense": 80,
+            "maxHp": 300
+          }
+        }
+      }
+    },
+    {
+      "name": "多人裝備：重新整理後裝備還穿著（伺服器保存）",
+      "ok": true,
+      "detail": {
+        "worn": [
+          [
+            "back",
+            "t1_back"
+          ]
+        ],
+        "maxHp": 315
+      }
+    },
+    {
+      "name": "多人鑑定：鐵匠鋪視窗鑑定 → 伺服器扣 20 金幣、擲出一條詞條（背包那一件變成已鑑定，視窗顯示結果）",
+      "ok": true,
+      "detail": {
+        "last": {
+          "action": "appraise",
+          "uid": "fcea846c-06fa-42b0-b6a7-55bbba35ead0",
+          "ok": true,
+          "cost": 20,
+          "text": "星芽鞋子　Lv.5　防禦 +2　攻速 +8"
+        },
+        "msg": "鑑定結果：星芽鞋子　Lv.5　防禦 +2　攻速 +8（永久固定）",
+        "before": {
+          "uid": "fcea846c-06fa-42b0-b6a7-55bbba35ead0",
+          "def": "t1_shoes",
+          "text": "星芽鞋子　Lv.5　防禦 +2　未鑑定",
+          "appraised": false
+        },
+        "after": {
+          "uid": "fcea846c-06fa-42b0-b6a7-55bbba35ead0",
+          "def": "t1_shoes",
+          "text": "星芽鞋子　Lv.5　防禦 +2　攻速 +8",
+          "appraised": true
+        },
+        "gold": [
+          120,
+          100
+        ]
+      }
+    },
+    {
+      "name": "多人鑑定：同一件再鑑定一次 → 伺服器拒絕（already_appraised），金幣與詞條不變",
+      "ok": true,
+      "detail": {
+        "last": {
+          "action": "appraise",
+          "uid": "fcea846c-06fa-42b0-b6a7-55bbba35ead0",
+          "ok": false,
+          "fail": "already_appraised",
+          "message": "這件裝備已經鑑定過了，詞條不能更改。"
+        },
+        "msg": "這件裝備已經鑑定過了，詞條不能更改。",
+        "gold": [
+          100,
+          100
+        ]
+      }
+    },
+    {
+      "name": "多人出售：穿在身上的裝備 → 伺服器拒絕（worn），金幣不變、還穿著",
+      "ok": true,
+      "detail": {
+        "last": {
+          "action": "sell",
+          "uid": "dc82c22d-a085-4d8f-984b-62abbed332f0",
+          "ok": false,
+          "fail": "worn",
+          "message": "穿在身上的裝備要先脫下。"
+        },
+        "msg": "穿在身上的裝備要先脫下。"
+      }
+    },
+    {
+      "name": "多人出售：賣掉鑑定過的鞋子 → 伺服器入帳 24 金幣（商店價 80 的 3 成，鑑定過不加價）、背包少一件",
+      "ok": true,
+      "detail": {
+        "last": {
+          "action": "sell",
+          "uid": "fcea846c-06fa-42b0-b6a7-55bbba35ead0",
+          "ok": true,
+          "paid": 24
+        },
+        "msg": "賣出，得到 24 金幣",
+        "gold": [
+          100,
+          124
+        ],
+        "bag": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "重複登入：新分頁接手同一個角色（同一張地圖；載入期間被送回村莊時比對角色 id）",
+      "ok": true,
+      "detail": {
+        "cid": [
+          "6d6b87fc-2d37-4d28-ac8d-a5170cc5c718",
+          "6d6b87fc-2d37-4d28-ac8d-a5170cc5c718"
+        ],
+        "map": [
+          "junkyard",
+          "junkyard"
+        ],
+        "diedMeanwhile": false
+      }
+    },
+    {
+      "name": "重複登入：伺服器只保留一條連線（replaced 計數 +1）",
+      "ok": true,
+      "detail": {
+        "ticks": 8202,
+        "authRejected": 0,
+        "tickMsSum": 6843.425547998726,
+        "tickMsMax": 11.803900000000795,
+        "bytesIn": 42300,
+        "bytesOut": 12027764,
+        "msgsIn": 1171,
+        "msgsOut": 16458,
+        "badMessages": 0,
+        "rateLimited": 0,
+        "kicked": 0,
+        "replaced": 1,
+        "resumed": 22,
+        "graceExpired": 0,
+        "transfers": 17,
+        "persistOk": 73,
+        "persistConflict": 0,
+        "snapshotsSkippedBackpressure": 0,
+        "rejectedOrigin": 0,
+        "rejectedProtocol": 0,
+        "roanRejected": 0,
+        "actsIgnoredInCombatRoom": 0,
+        "autoRespawns": 0,
+        "slowTicks": 0,
+        "progressSaved": 6,
+        "starterKits": 2,
+        "transfersRefused": 0,
+        "transfersRefusedClient": 0,
+        "staleTabRejected": 0,
+        "afterGraceRestored": 0,
+        "afterGraceDownToVillage": 0,
+        "relocatedForClient": 0,
+        "e2eForcedDowns": 0
+      }
+    },
+    {
+      "name": "重複登入：舊分頁 10 秒內離線（追蹤項目；失敗時不阻擋遊玩，伺服器端已確認舊連線無法操作）",
+      "ok": true,
+      "detail": {
+        "oldState": "offline"
+      }
+    },
+    {
+      "name": "多人藥水：商會的「購買道具」列出伺服器販售的四種藥水（小／中治療 10／25、小／中魔力 10／25 金幣；伺服器有 shop、manaPotion 功能旗標）",
+      "ok": true,
+      "detail": {
+        "give": {
+          "ok": true,
+          "err": null,
+          "data": {
+            "gold": 224
+          }
+        },
+        "gold": [
+          124,
+          224
+        ],
+        "feat": [
+          "cds",
+          "cdUntil",
+          "reach",
+          "lifeDedupe",
+          "bossSync",
+          "shop",
+          "equip",
+          "rest",
+          "skillMp",
+          "manaPotion",
+          "quest",
+          "junkyard"
+        ],
+        "offers": [
+          [
+            "shop:hp_potion_s",
+            10
+          ],
+          [
+            "shop:hp_potion_m",
+            25
+          ],
+          [
+            "shop:mp_potion_s",
+            10
+          ],
+          [
+            "shop:mp_potion_m",
+            25
+          ],
+          [
+            "shop:feed",
+            10
+          ],
+          [
+            "shop:seed",
+            120
+          ]
+        ]
+      }
+    },
+    {
+      "name": "多人藥水：離商會掌櫃太遠 → 伺服器拒絕（提示走近一點），金幣與藥水數量不變",
+      "ok": true,
+      "detail": {
+        "d0": 28.708363093116628,
+        "last": {
+          "action": "buyShop",
+          "ok": false,
+          "reason": "error"
+        },
+        "msg": "離商會掌櫃太遠了，走近一點再買。"
+      }
+    },
+    {
+      "name": "多人藥水：走到掌櫃 → 買 2 瓶小治療藥水（伺服器扣 20 金幣、伺服器的背包多 2 瓶）",
+      "ok": true,
+      "detail": {
+        "last": {
+          "action": "buyShop",
+          "ok": true
+        },
+        "msg": "購買完成：小治療藥水 ×2",
+        "gold": [
+          224,
+          204
+        ],
+        "bag": [
+          {
+            "test_novice_sword": 1,
+            "test_novice_staff": 1,
+            "t1_back": 1
+          },
+          {
+            "test_novice_sword": 1,
+            "test_novice_staff": 1,
+            "t1_back": 1,
+            "hp_potion_s": 2
+          }
+        ],
+        "walk": {
+          "to": [
+            5.261579410391043,
+            -24.68938602128755
+          ],
+          "at": [
+            2.86,
+            -22.36
+          ],
+          "d": 3.345687209017609
+        }
+      }
+    },
+    {
+      "name": "多人藥水：買 2 瓶小魔力藥水（伺服器扣 20 金幣、伺服器的背包多 2 瓶；治療藥水數量不變）",
+      "ok": true,
+      "detail": {
+        "last": {
+          "action": "buyShop",
+          "ok": true
+        },
+        "msg": "購買完成：小魔力藥水 ×2",
+        "gold": [
+          204,
+          184
+        ],
+        "bag": {
+          "test_novice_sword": 1,
+          "test_novice_staff": 1,
+          "t1_back": 1,
+          "hp_potion_s": 2,
+          "mp_potion_s": 2
+        }
+      }
+    },
+    {
+      "name": "多人任務：伺服器給新角色第一個主線「星願商會的招呼」（前端的任務資料與 HUD 任務追蹤顯示的是伺服器的狀態；還不能領；商會掌櫃是要找的 NPC）",
+      "ok": true,
+      "detail": {
+        "q0": {
+          "enabled": true,
+          "mp": true,
+          "active": [
+            [
+              "m01",
+              false
+            ]
+          ],
+          "tracker": [
+            {
+              "id": "m01",
+              "line": "main",
+              "title": "星願商會的招呼",
+              "text": "和商會掌櫃說話",
+              "claimable": false
+            }
+          ],
+          "marks": [
+            "guild"
+          ]
+        },
+        "s0": {
+          "active": {
+            "m01": [
+              0
+            ]
+          },
+          "done": []
+        },
+        "hud0": {
+          "shown": true,
+          "quest": "m01",
+          "title": "〔主線〕星願商會的招呼",
+          "rect": [
+            12,
+            133,
+            250,
+            44
+          ]
+        },
+        "barRect": [
+          10,
+          104,
+          272,
+          23
+        ],
+        "overlap": false,
+        "talk": {
+          "target": "npc:guild",
+          "act": "npc:guild",
+          "d": 2.8573944802019464,
+          "s1": {
+            "active": {
+              "m01": [
+                1
+              ]
+            },
+            "done": []
+          },
+          "claimable": 1,
+          "stats": {
+            "accepted": 0,
+            "progress": 1,
+            "claimed": 0,
+            "claimFails": 0,
+            "claimsSent": 0,
+            "talksSent": 1,
+            "talkFails": 0
+          }
+        },
+        "talkToasts": [
+          "任務 和商會掌櫃說話（完成！打開選單領取獎勵）"
+        ],
+        "claim": {
+          "ui": {
+            "opened": true,
+            "tab": true,
+            "card": "〔主線〕 星願商會的招呼　可以領取獎勵星芽村南邊的星願商會賣冒險用的藥水。去和商會掌櫃打聲招呼。✔ 和商會掌櫃說話（完成）獎勵：經驗 20、小治療藥水 ×3領取獎勵",
+            "btn": {
+              "disabled": false
+            },
+            "clicked": true
+          },
+          "ui2": {
+            "next": true,
+            "old": false
+          },
+          "s2": {
+            "active": {
+              "m02": [
+                0
+              ]
+            },
+            "done": [
+              "m01"
+            ]
+          },
+          "bag": [
+            2,
+            5
+          ],
+          "lv": [
+            {
+              "level": 11,
+              "gold": 184
+            },
+            {
+              "level": 11,
+              "gold": 184
+            }
+          ],
+          "toasts": [
+            "任務 和商會掌櫃說話（完成！打開選單領取獎勵）",
+            "任務完成：星願商會的招呼｜經驗 20、小治療藥水 ×3"
+          ],
+          "active": [
+            [
+              "m02",
+              "星露啵啵 0/5"
+            ]
+          ],
+          "stats": {
+            "accepted": 1,
+            "progress": 1,
+            "claimed": 1,
+            "claimFails": 0,
+            "claimsSent": 1,
+            "talksSent": 1,
+            "talkFails": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "多人任務：HUD 任務追蹤沒有和多人連線狀態列疊在一起（排在它下面；CI 的畫面尺寸，不是 iPhone 實機）",
+      "ok": true,
+      "detail": {
+        "hud": [
+          12,
+          133,
+          250,
+          44
+        ],
+        "bar": [
+          10,
+          104,
+          272,
+          23
+        ],
+        "overlap": false
+      }
+    },
+    {
+      "name": "多人任務：和商會掌櫃互動 → 前端送 qtalk、伺服器記進度（伺服器的狀態 m01 1/1）→ 前端顯示可以領取",
+      "ok": true,
+      "detail": {
+        "target": "npc:guild",
+        "act": "npc:guild",
+        "d": 2.8573944802019464,
+        "s1": {
+          "active": {
+            "m01": [
+              1
+            ]
+          },
+          "done": []
+        },
+        "claimable": 1,
+        "stats": {
+          "accepted": 0,
+          "progress": 1,
+          "claimed": 0,
+          "claimFails": 0,
+          "claimsSent": 0,
+          "talksSent": 1,
+          "talkFails": 0
+        }
+      }
+    },
+    {
+      "name": "多人任務：說話完成的提示是「任務 和商會掌櫃說話（完成！打開選單領取獎勵）」（「完成」只出現一次）",
+      "ok": true,
+      "detail": [
+        "任務 和商會掌櫃說話（完成！打開選單領取獎勵）"
+      ]
+    },
+    {
+      "name": "多人任務：任務分頁按「領取獎勵」→ 伺服器發小治療藥水 ×3（伺服器的背包 +3、金幣不變）、任務換成下一個「第一場戰鬥」、提示「任務完成」",
+      "ok": true,
+      "detail": {
+        "ui": {
+          "opened": true,
+          "tab": true,
+          "card": "〔主線〕 星願商會的招呼　可以領取獎勵星芽村南邊的星願商會賣冒險用的藥水。去和商會掌櫃打聲招呼。✔ 和商會掌櫃說話（完成）獎勵：經驗 20、小治療藥水 ×3領取獎勵",
+          "btn": {
+            "disabled": false
+          },
+          "clicked": true
+        },
+        "ui2": {
+          "next": true,
+          "old": false
+        },
+        "s2": {
+          "active": {
+            "m02": [
+              0
+            ]
+          },
+          "done": [
+            "m01"
+          ]
+        },
+        "bag": [
+          2,
+          5
+        ],
+        "lv": [
+          {
+            "level": 11,
+            "gold": 184
+          },
+          {
+            "level": 11,
+            "gold": 184
+          }
+        ],
+        "toasts": [
+          "任務 和商會掌櫃說話（完成！打開選單領取獎勵）",
+          "任務完成：星願商會的招呼｜經驗 20、小治療藥水 ×3"
+        ],
+        "active": [
+          [
+            "m02",
+            "星露啵啵 0/5"
+          ]
+        ],
+        "stats": {
+          "accepted": 1,
+          "progress": 1,
+          "claimed": 1,
+          "claimFails": 0,
+          "claimsSent": 1,
+          "talksSent": 1,
+          "talkFails": 0
+        }
+      }
+    },
+    {
+      "name": "多人藥水：到原野後右下角有藥水鍵，數量＝伺服器背包裡的藥水（換地圖後還在）",
+      "ok": true,
+      "detail": {
+        "f0": {
+          "bag": {
+            "test_novice_sword": 1,
+            "test_novice_staff": 1,
+            "t1_back": 1,
+            "hp_potion_s": 5,
+            "mp_potion_s": 2
+          },
+          "cd": -1798450136.73,
+          "button": true,
+          "count": "7",
+          "hp": 315,
+          "maxHp": 315,
+          "mp": 90,
+          "maxMp": 90,
+          "toasts": []
+        },
+        "total": 7
+      }
+    },
+    {
+      "name": "多人藥水：生命少 100 → 按藥水鍵喝小治療藥水：伺服器補 60 生命、扣 1 瓶、進入 20 秒冷卻、提示「生命 +60」；魔力藥水沒有動",
+      "ok": true,
+      "detail": {
+        "setHp": {
+          "ok": true,
+          "err": null
+        },
+        "use1": {
+          "ok": true,
+          "pending": true
+        },
+        "before": {
+          "bag": {
+            "test_novice_sword": 1,
+            "test_novice_staff": 1,
+            "t1_back": 1,
+            "hp_potion_s": 5,
+            "mp_potion_s": 2
+          },
+          "cd": -1798450137.46,
+          "button": true,
+          "count": "7",
+          "hp": 215,
+          "maxHp": 315,
+          "mp": 90,
+          "maxMp": 90,
+          "toasts": []
+        },
+        "after": {
+          "bag": {
+            "test_novice_sword": 1,
+            "test_novice_staff": 1,
+            "t1_back": 1,
+            "hp_potion_s": 4,
+            "mp_potion_s": 2
+          },
+          "cd": 19.48,
+          "button": true,
+          "count": "6",
+          "hp": 275,
+          "maxHp": 315,
+          "mp": 90,
+          "maxMp": 90,
+          "toasts": [
+            "小治療藥水：生命 +60（剩 4 瓶）"
+          ]
+        }
+      }
+    },
+    {
+      "name": "多人藥水：冷卻中再按藥水鍵 → 不能用（不扣瓶、生命不變）",
+      "ok": true,
+      "detail": {
+        "use2": {
+          "ok": false,
+          "reason": "cooldown"
+        },
+        "f3": {
+          "bag": {
+            "test_novice_sword": 1,
+            "test_novice_staff": 1,
+            "t1_back": 1,
+            "hp_potion_s": 4,
+            "mp_potion_s": 2
+          },
+          "cd": 18.02,
+          "button": true,
+          "count": "6",
+          "hp": 275,
+          "maxHp": 315,
+          "mp": 90,
+          "maxMp": 90,
+          "toasts": [
+            "小治療藥水：生命 +60（剩 4 瓶）",
+            "藥水冷卻中。"
+          ]
+        }
+      }
+    },
+    {
+      "name": "多人技能魔力：伺服器的魔力是 0 時放旋風斬 → 伺服器拒絕（no_mp）、畫面提示「魔力不足」、沒有施放、不進入冷卻",
+      "ok": true,
+      "detail": {
+        "set": {
+          "ok": true,
+          "err": null
+        },
+        "r": {
+          "ok": true,
+          "skill": "whirlwind",
+          "targetId": null,
+          "rate": 1
+        },
+        "before": {
+          "skillsSent": 0,
+          "skillsOk": 0,
+          "casts": 0
+        },
+        "after": {
+          "skillsSent": 1,
+          "skillsOk": 0,
+          "casts": 0,
+          "lastReject": "sk:no_mp"
+        },
+        "cdLeft": 0,
+        "mp": 2,
+        "toasts": [
+          "小治療藥水：生命 +60（剩 4 瓶）",
+          "藥水冷卻中。",
+          "魔力不足"
+        ]
+      }
+    },
+    {
+      "name": "多人魔力藥水：生命是滿的、魔力接近 0 → 按藥水鍵喝小魔力藥水：伺服器補 30 魔力（生命不變）、扣 1 瓶、和治療藥水共用冷卻、提示「魔力 +30」",
+      "ok": true,
+      "detail": {
+        "cdDone": true,
+        "prep": {
+          "ok": true,
+          "hp": {
+            "ok": true,
+            "err": null
+          },
+          "mp": {
+            "ok": true,
+            "err": null
+          },
+          "before": {
+            "hp": 315,
+            "mp": 1,
+            "at": 1798450158289
+          },
+          "use": {
+            "ok": true,
+            "pending": true
+          }
+        },
+        "after": {
+          "bag": {
+            "test_novice_sword": 1,
+            "test_novice_staff": 1,
+            "t1_back": 1,
+            "hp_potion_s": 4,
+            "mp_potion_s": 1
+          },
+          "cd": 19.96,
+          "button": true,
+          "count": "5",
+          "hp": 315,
+          "maxHp": 315,
+          "mp": 31,
+          "maxMp": 90,
+          "toasts": [
+            "小治療藥水：生命 +60（剩 4 瓶）",
+            "藥水冷卻中。",
+            "魔力不足",
+            "小魔力藥水：魔力 +30（剩 1 瓶）"
+          ]
+        }
+      }
+    },
+    {
+      "name": "多人任務（原野）：A 打倒一隻星露啵啵 → 伺服器記進度（m02 1/5）、畫面提示「任務 星露啵啵 1/5」、左上的任務追蹤變成 1/5；還不能領",
+      "ok": true,
+      "detail": {
+        "before": {
+          "server": {
+            "active": {
+              "m02": [
+                0
+              ]
+            },
+            "done": [
+              "m01"
+            ]
+          },
+          "tracker": [
+            {
+              "id": "m02",
+              "line": "main",
+              "title": "第一場戰鬥",
+              "text": "星露啵啵 0/5",
+              "claimable": false
+            }
+          ],
+          "hud": {
+            "quest": "m02",
+            "text": "星露啵啵 0/5"
+          }
+        },
+        "kill1": {
+          "id": "star_dew_bobo#4",
+          "d0": 23.7,
+          "end": "dead",
+          "presses": 33,
+          "detours": 0,
+          "ms": 33238,
+          "hp": [
+            294,
+            315
+          ],
+          "trace": [
+            [
+              0,
+              -56,
+              -64,
+              23.7,
+              240
+            ],
+            [
+              3.8,
+              -51.2,
+              -62.5,
+              18.6,
+              240
+            ],
+            [
+              7.6,
+              -46.6,
+              -60.7,
+              17.3,
+              240
+            ],
+            [
+              11.4,
+              -41.6,
+              -58.3,
+              10.7,
+              240
+            ],
+            [
+              14.7,
+              -37.1,
+              -56.3,
+              4.6,
+              240
+            ],
+            [
+              18.2,
+              -32.4,
+              -55.7,
+              2.4,
+              240
+            ],
+            [
+              21.7,
+              -31.4,
+              -56.1,
+              1.1,
+              186
+            ],
+            [
+              25.7,
+              -31.4,
+              -56.1,
+              1.1,
+              150
+            ],
+            [
+              29.5,
+              -31.4,
+              -56.1,
+              1.1,
+              78
+            ]
+          ]
+        },
+        "after1": {
+          "server": {
+            "active": {
+              "m02": [
+                1
+              ]
+            },
+            "done": [
+              "m01"
+            ]
+          },
+          "hudText": "星露啵啵 1/5",
+          "claimable": 0,
+          "toasts": [
+            "受到星露啵啵攻擊 -3",
+            "受到星露啵啵攻擊 -3",
+            "受到星露啵啵攻擊 -3",
+            "受到星露啵啵攻擊 -3",
+            "受到星露啵啵攻擊 -3",
+            "擊敗星露啵啵！",
+            "經驗 +12",
+            "任務 星露啵啵 1/5"
+          ]
+        },
+        "hook": {
+          "hook": {
+            "full": {
+              "ok": false,
+              "err": "bad_amount",
+              "data": null
+            },
+            "set": {
+              "ok": true,
+              "err": null,
+              "data": {
+                "q": "m02",
+                "o": 0,
+                "n": 4,
+                "need": 5
+              }
+            }
+          },
+          "server": {
+            "active": {
+              "m02": [
+                4
+              ]
+            },
+            "done": [
+              "m01"
+            ]
+          },
+          "hudText": "星露啵啵 4/5",
+          "claimable": 0,
+          "bannerShown": 0
+        },
+        "kill2": {
+          "k2": {
+            "id": "star_dew_bobo#3",
+            "d0": 6.8,
+            "end": "dead",
+            "presses": 28,
+            "detours": 0,
+            "ms": 15828,
+            "hp": [
+              276,
+              315
+            ],
+            "trace": [
+              [
+                0,
+                -31.4,
+                -56.1,
+                6.8,
+                240
+              ],
+              [
+                3.6,
+                -29.9,
+                -51.8,
+                2.1,
+                240
+              ],
+              [
+                6.9,
+                -29.7,
+                -51.4,
+                1,
+                132
+              ],
+              [
+                10.4,
+                -29.7,
+                -51.4,
+                1,
+                96
+              ],
+              [
+                13.9,
+                -29.7,
+                -51.4,
+                1,
+                60
+              ]
+            ]
+          },
+          "server": {
+            "active": {
+              "m02": [
+                5
+              ]
+            },
+            "done": [
+              "m01"
+            ]
+          },
+          "hud": {
+            "quest": "m02",
+            "text": "點一下領取獎勵",
+            "claimable": true,
+            "banner": {
+              "quest": "m02",
+              "on": true,
+              "show": true,
+              "armed": false,
+              "claimed": false,
+              "text": "任務完成　第一場戰鬥獎勵：經驗 40、金幣 30｜點一下領取",
+              "rect": [
+                361,
+                84,
+                238,
+                47
+              ]
+            },
+            "stats": {
+              "banners": 1,
+              "bannerClaims": 0,
+              "trackerClaims": 0,
+              "panelOpens": 0,
+              "claimFails": 0
+            }
+          },
+          "claimable": 1,
+          "rec": {
+            "toasts": [
+              "受到星露啵啵攻擊 -3",
+              "受到星露啵啵攻擊 -3",
+              "受到星露啵啵攻擊 -3",
+              "受到星露啵啵攻擊 -3",
+              "受到星露啵啵攻擊 -3",
+              "受到星露啵啵攻擊 -3",
+              "受到星露啵啵攻擊 -3",
+              "擊敗星露啵啵！",
+              "經驗 +12",
+              "任務 星露啵啵 1/5",
+              "受到星露啵啵攻擊 -3",
+              "受到星露啵啵攻擊 -3",
+              "受到星露啵啵攻擊 -3",
+              "受到星露啵啵攻擊 -3",
+              "受到星露啵啵攻擊 -3",
+              "受到星露啵啵攻擊 -3",
+              "擊敗星露啵啵！",
+              "經驗 +12",
+              "任務 星露啵啵 5/5（完成！打開選單領取獎勵）"
+            ],
+            "bannerShown": 1,
+            "bannerClaimed": false,
+            "bannerText": "任務完成　第一場戰鬥獎勵：經驗 40、金幣 30｜點一下領取"
+          }
+        },
+        "claim": {
+          "tapErr": null,
+          "tapMs": 2893,
+          "server": {
+            "active": {
+              "m03": [
+                0
+              ]
+            },
+            "done": [
+              "m01",
+              "m02"
+            ]
+          },
+          "me": [
+            {
+              "level": 11,
+              "exp": 99,
+              "gold": 194,
+              "down": false
+            },
+            {
+              "level": 11,
+              "exp": 139,
+              "gold": 224,
+              "down": false
+            }
+          ],
+          "hud": {
+            "quest": "m03",
+            "title": "〔主線〕有備無患",
+            "claimable": false,
+            "stats": {
+              "banners": 1,
+              "bannerClaims": 0,
+              "trackerClaims": 0,
+              "panelOpens": 0,
+              "claimFails": 1
+            }
+          },
+          "qStats": [
+            {
+              "accepted": 0,
+              "progress": 2,
+              "claimed": 0,
+              "claimFails": 0,
+              "claimsSent": 0,
+              "talksSent": 0,
+              "talkFails": 0
+            },
+            {
+              "accepted": 1,
+              "progress": 2,
+              "claimed": 1,
+              "claimFails": 0,
+              "claimsSent": 1,
+              "talksSent": 0,
+              "talkFails": 0
+            }
+          ],
+          "toasts": [
+            "受到星露啵啵攻擊 -3",
+            "受到星露啵啵攻擊 -3",
+            "受到星露啵啵攻擊 -3",
+            "擊敗星露啵啵！",
+            "經驗 +12",
+            "任務 星露啵啵 5/5（完成！打開選單領取獎勵）",
+            "正在向伺服器領取獎勵…",
+            "任務完成：第一場戰鬥｜經驗 40、金幣 30"
+          ],
+          "bannerClaimed": false
+        }
+      }
+    },
+    {
+      "name": "多人任務（原野）：測試掛鉤把進度設成 4/5（直接設成 5/5 被伺服器拒絕）→ 伺服器推送新狀態、任務追蹤變成 4/5；還不能領、沒有完成橫幅",
+      "ok": true,
+      "detail": {
+        "hook": {
+          "full": {
+            "ok": false,
+            "err": "bad_amount",
+            "data": null
+          },
+          "set": {
+            "ok": true,
+            "err": null,
+            "data": {
+              "q": "m02",
+              "o": 0,
+              "n": 4,
+              "need": 5
+            }
+          }
+        },
+        "server": {
+          "active": {
+            "m02": [
+              4
+            ]
+          },
+          "done": [
+            "m01"
+          ]
+        },
+        "hudText": "星露啵啵 4/5",
+        "claimable": 0,
+        "bannerShown": 0
+      }
+    },
+    {
+      "name": "多人任務（原野）：再打倒一隻 → 伺服器 5/5、可以領取；提示「任務 星露啵啵 5/5（完成！打開選單領取獎勵）」；完成橫幅出現（任務完成　第一場戰鬥）；任務追蹤變成「點一下領取獎勵」",
+      "ok": true,
+      "detail": {
+        "k2": {
+          "id": "star_dew_bobo#3",
+          "d0": 6.8,
+          "end": "dead",
+          "presses": 28,
+          "detours": 0,
+          "ms": 15828,
+          "hp": [
+            276,
+            315
+          ],
+          "trace": [
+            [
+              0,
+              -31.4,
+              -56.1,
+              6.8,
+              240
+            ],
+            [
+              3.6,
+              -29.9,
+              -51.8,
+              2.1,
+              240
+            ],
+            [
+              6.9,
+              -29.7,
+              -51.4,
+              1,
+              132
+            ],
+            [
+              10.4,
+              -29.7,
+              -51.4,
+              1,
+              96
+            ],
+            [
+              13.9,
+              -29.7,
+              -51.4,
+              1,
+              60
+            ]
+          ]
+        },
+        "server": {
+          "active": {
+            "m02": [
+              5
+            ]
+          },
+          "done": [
+            "m01"
+          ]
+        },
+        "hud": {
+          "quest": "m02",
+          "text": "點一下領取獎勵",
+          "claimable": true,
+          "banner": {
+            "quest": "m02",
+            "on": true,
+            "show": true,
+            "armed": false,
+            "claimed": false,
+            "text": "任務完成　第一場戰鬥獎勵：經驗 40、金幣 30｜點一下領取",
+            "rect": [
+              361,
+              84,
+              238,
+              47
+            ]
+          },
+          "stats": {
+            "banners": 1,
+            "bannerClaims": 0,
+            "trackerClaims": 0,
+            "panelOpens": 0,
+            "claimFails": 0
+          }
+        },
+        "claimable": 1,
+        "rec": {
+          "toasts": [
+            "受到星露啵啵攻擊 -3",
+            "受到星露啵啵攻擊 -3",
+            "受到星露啵啵攻擊 -3",
+            "受到星露啵啵攻擊 -3",
+            "受到星露啵啵攻擊 -3",
+            "受到星露啵啵攻擊 -3",
+            "受到星露啵啵攻擊 -3",
+            "擊敗星露啵啵！",
+            "經驗 +12",
+            "任務 星露啵啵 1/5",
+            "受到星露啵啵攻擊 -3",
+            "受到星露啵啵攻擊 -3",
+            "受到星露啵啵攻擊 -3",
+            "受到星露啵啵攻擊 -3",
+            "受到星露啵啵攻擊 -3",
+            "受到星露啵啵攻擊 -3",
+            "擊敗星露啵啵！",
+            "經驗 +12",
+            "任務 星露啵啵 5/5（完成！打開選單領取獎勵）"
+          ],
+          "bannerShown": 1,
+          "bannerClaimed": false,
+          "bannerText": "任務完成　第一場戰鬥獎勵：經驗 40、金幣 30｜點一下領取"
+        }
+      }
+    },
+    {
+      "name": "多人任務（原野）：點左上的任務追蹤 → 先提示「正在向伺服器領取獎勵…」、前端送一次 qclaim、伺服器發獎勵（經驗 +40、金幣至少 +30）；m02 完成、接到 m03「有備無患」；提示「任務完成：第一場戰鬥」",
+      "ok": true,
+      "detail": {
+        "tapErr": null,
+        "tapMs": 2893,
+        "server": {
+          "active": {
+            "m03": [
+              0
+            ]
+          },
+          "done": [
+            "m01",
+            "m02"
+          ]
+        },
+        "me": [
+          {
+            "level": 11,
+            "exp": 99,
+            "gold": 194,
+            "down": false
+          },
+          {
+            "level": 11,
+            "exp": 139,
+            "gold": 224,
+            "down": false
+          }
+        ],
+        "hud": {
+          "quest": "m03",
+          "title": "〔主線〕有備無患",
+          "claimable": false,
+          "stats": {
+            "banners": 1,
+            "bannerClaims": 0,
+            "trackerClaims": 0,
+            "panelOpens": 0,
+            "claimFails": 1
+          }
+        },
+        "qStats": [
+          {
+            "accepted": 0,
+            "progress": 2,
+            "claimed": 0,
+            "claimFails": 0,
+            "claimsSent": 0,
+            "talksSent": 0,
+            "talkFails": 0
+          },
+          {
+            "accepted": 1,
+            "progress": 2,
+            "claimed": 1,
+            "claimFails": 0,
+            "claimsSent": 1,
+            "talksSent": 0,
+            "talkFails": 0
+          }
+        ],
+        "toasts": [
+          "受到星露啵啵攻擊 -3",
+          "受到星露啵啵攻擊 -3",
+          "受到星露啵啵攻擊 -3",
+          "擊敗星露啵啵！",
+          "經驗 +12",
+          "任務 星露啵啵 5/5（完成！打開選單領取獎勵）",
+          "正在向伺服器領取獎勵…",
+          "任務完成：第一場戰鬥｜經驗 40、金幣 30"
+        ],
+        "bannerClaimed": false
+      }
+    }
+  ],
+  "skipped": [
+    "實際打怪掉的裝備這次沒有被撿起（歸屬的人不在 1.5 m 內或還在等）：[[{\"uid\":\"e4afc02e-36dc-42c8-be40-311dfbccbf9a\",\"def\":\"t3_pants\",\"mine\":true,\"d\":0.93}],[{\"uid\":\"e4afc02e-36dc-42c8-be40-311dfbccbf9a\",\"def\":\"t3_pants\",\"mine\":false,\"d\":0.72}]] → 撿取以 5b 的結果為準",
+    "斷線重連後讀技能列遮罩時冷卻已結束（剩 291 ms；CI 幀率低）→ 遮罩沒有驗證（不算通過）",
+    "重新整理頁面的冷卻還原：沒有做（這台機器重新載入垃圾場要 8938 ms，比冷卻 4 秒的可驗證範圍（3 秒內）久）→ 沒有驗證"
+  ],
+  "samples": {
+    "walkLog": [
+      {
+        "who": "阿星",
+        "to": "starsprout",
+        "from": [
+          "junkyard",
+          -0.8,
+          -124
+        ],
+        "end": [
+          "starsprout",
+          5.5,
+          80.5,
+          "online"
+        ],
+        "walkS": 8
+      },
+      {
+        "who": "小願",
+        "to": "starsprout",
+        "from": [
+          "junkyard",
+          0.8,
+          -124
+        ],
+        "end": [
+          "starsprout",
+          5.5,
+          80.5,
+          "online"
+        ],
+        "walkS": 9
+      },
+      {
+        "who": "阿星",
+        "to": "junkyard",
+        "from": [
+          "starsprout",
+          5.5,
+          80.5
+        ],
+        "end": [
+          "junkyard",
+          0,
+          -124,
+          "online"
+        ],
+        "walkS": 3
+      },
+      {
+        "who": "小願",
+        "to": "junkyard",
+        "from": [
+          "starsprout",
+          5.5,
+          80.5
+        ],
+        "end": [
+          "junkyard",
+          0,
+          -124,
+          "online"
+        ],
+        "walkS": 3
+      },
+      {
+        "who": "阿星",
+        "to": "starsprout",
+        "from": [
+          "junkyard",
+          0,
+          -124
+        ],
+        "end": [
+          "starsprout",
+          5.5,
+          80.5,
+          "online"
+        ],
+        "walkS": 7
+      },
+      {
+        "who": "小願",
+        "to": "starsprout",
+        "from": [
+          "junkyard",
+          -17,
+          -124.94
+        ],
+        "end": [
+          "starsprout",
+          5.5,
+          80.5,
+          "online"
+        ],
+        "walkS": 14
+      },
+      {
+        "who": "小願",
+        "to": "junkyard",
+        "from": [
+          "starsprout",
+          5.5,
+          80.5
+        ],
+        "end": [
+          "junkyard",
+          0,
+          -124,
+          "online"
+        ],
+        "walkS": 3
+      },
+      {
+        "who": "阿星",
+        "to": "junkyard",
+        "from": [
+          "starsprout",
+          5.5,
+          80.5
+        ],
+        "end": [
+          "junkyard",
+          0,
+          -124,
+          "online"
+        ],
+        "walkS": 4
+      },
+      {
+        "who": "阿星",
+        "to": "starsprout",
+        "from": [
+          "junkyard",
+          0,
+          -124
+        ],
+        "end": [
+          "starsprout",
+          5.5,
+          80.5,
+          "online"
+        ],
+        "walkS": 9
+      },
+      {
+        "who": "小願",
+        "to": "starsprout",
+        "from": [
+          "junkyard",
+          0,
+          -124
+        ],
+        "end": [
+          "starsprout",
+          5.5,
+          80.5,
+          "online"
+        ],
+        "walkS": 10
+      },
+      {
+        "who": "阿星",
+        "to": "junkyard",
+        "from": [
+          "starsprout",
+          5.5,
+          80.5
+        ],
+        "end": null,
+        "walkS": 2
+      },
+      {
+        "who": "小願",
+        "to": "junkyard",
+        "from": [
+          "starsprout",
+          5.5,
+          80.5
+        ],
+        "end": [
+          "junkyard",
+          0,
+          -124,
+          "online"
+        ],
+        "walkS": 3
+      },
+      {
+        "who": "阿星",
+        "to": "starsprout",
+        "from": [
+          "junkyard",
+          0,
+          -124
+        ],
+        "end": [
+          "starsprout",
+          5.5,
+          80.5,
+          "online"
+        ],
+        "walkS": 8
+      },
+      {
+        "who": "小願",
+        "to": "starsprout",
+        "from": [
+          "junkyard",
+          0,
+          -124
+        ],
+        "end": [
+          "starsprout",
+          5.5,
+          80.5,
+          "online"
+        ],
+        "walkS": 11
+      },
+      {
+        "who": "小願",
+        "to": "junkyard",
+        "from": [
+          "starsprout",
+          5.5,
+          80.5
+        ],
+        "end": [
+          "junkyard",
+          0,
+          -124,
+          "online"
+        ],
+        "walkS": 4
+      },
+      {
+        "who": "阿星",
+        "to": "junkyard",
+        "from": [
+          "starsprout",
+          5.5,
+          80.5
+        ],
+        "end": [
+          "junkyard",
+          0,
+          -124,
+          "online"
+        ],
+        "walkS": 4
+      },
+      {
+        "who": "阿星",
+        "to": "starsprout",
+        "from": [
+          "village",
+          3.24,
+          -22.67
+        ],
+        "end": [
+          "starsprout",
+          -56,
+          -64,
+          "online"
+        ],
+        "walkS": 13
+      }
+    ],
+    "walkTrace": [
+      {
+        "who": "阿星",
+        "t": 0,
+        "at": [
+          -0.8,
+          -124,
+          "junkyard"
+        ],
+        "to": [
+          0,
+          -134
+        ],
+        "d": {
+          "fps": 2.253587949234966,
+          "frames": 20,
+          "heapMB": null,
+          "rtt": 883,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 0,
+        "at": [
+          0.8,
+          -124,
+          "junkyard"
+        ],
+        "to": [
+          0,
+          -134
+        ],
+        "d": {
+          "fps": 1.6066100527886165,
+          "frames": 15,
+          "heapMB": null,
+          "rtt": 503,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "阿星",
+        "t": 0,
+        "at": [
+          5.5,
+          80.5,
+          "starsprout"
+        ],
+        "to": [
+          0,
+          82
+        ],
+        "d": {
+          "fps": 2.689694224235561,
+          "frames": 20,
+          "heapMB": null,
+          "rtt": 300,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 0,
+        "at": [
+          5.5,
+          80.5,
+          "starsprout"
+        ],
+        "to": [
+          0,
+          82
+        ],
+        "d": {
+          "fps": 2.2751403003185193,
+          "frames": 38,
+          "heapMB": null,
+          "rtt": 408,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 0,
+        "at": [
+          0,
+          -124,
+          "junkyard"
+        ],
+        "to": [
+          -18,
+          -125
+        ],
+        "d": {
+          "fps": 1.4951407924246198,
+          "frames": 31,
+          "heapMB": null,
+          "rtt": 669,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 10,
+        "at": [
+          -7.5,
+          -124.42,
+          "junkyard"
+        ],
+        "to": [
+          -18,
+          -125
+        ],
+        "d": {
+          "fps": 1.4790711433219943,
+          "frames": 46,
+          "heapMB": null,
+          "rtt": 673,
+          "drive": {
+            "x": -0.9984536627725809,
+            "z": -0.05559031656698187
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 0,
+        "at": [
+          -17,
+          -124.94,
+          "junkyard"
+        ],
+        "to": [
+          0,
+          -134
+        ],
+        "d": {
+          "fps": 2.2031284423881914,
+          "frames": 77,
+          "heapMB": null,
+          "rtt": 309,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "阿星",
+        "t": 0,
+        "at": [
+          0,
+          -124,
+          "junkyard"
+        ],
+        "to": [
+          0,
+          -134
+        ],
+        "d": {
+          "fps": 3.4368197960820264,
+          "frames": 171,
+          "heapMB": null,
+          "rtt": 330,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 10,
+        "at": [
+          -5.28,
+          -131.02,
+          "junkyard"
+        ],
+        "to": [
+          0,
+          -134
+        ],
+        "d": {
+          "fps": 2.6315789473684212,
+          "frames": 104,
+          "heapMB": null,
+          "rtt": 384,
+          "drive": {
+            "x": 0.8700042030838303,
+            "z": -0.4930443049224575
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 0,
+        "at": [
+          5.5,
+          80.5,
+          "starsprout"
+        ],
+        "to": [
+          0,
+          82
+        ],
+        "d": {
+          "fps": 1.7177914110429449,
+          "frames": 8,
+          "heapMB": null,
+          "rtt": 485,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "阿星",
+        "t": 0,
+        "at": [
+          5.5,
+          80.5,
+          "starsprout"
+        ],
+        "to": [
+          0,
+          82
+        ],
+        "d": {
+          "fps": 3.006012024048095,
+          "frames": 41,
+          "heapMB": null,
+          "rtt": 274,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 0,
+        "at": [
+          0,
+          -124,
+          "junkyard"
+        ],
+        "to": [
+          0,
+          -134
+        ],
+        "d": {
+          "fps": 1.4919011082693947,
+          "frames": 8,
+          "heapMB": null,
+          "rtt": 551,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "阿星",
+        "t": 0,
+        "at": [
+          0,
+          -124,
+          "junkyard"
+        ],
+        "to": [
+          0,
+          -134
+        ],
+        "d": {
+          "fps": 2.3696682464454977,
+          "frames": 16,
+          "heapMB": null,
+          "rtt": 422,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 0,
+        "at": [
+          5.5,
+          80.5,
+          "starsprout"
+        ],
+        "to": [
+          0,
+          82
+        ],
+        "d": {
+          "fps": 1.754825770869892,
+          "frames": 8,
+          "heapMB": null,
+          "rtt": 464,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "阿星",
+        "t": 0,
+        "at": [
+          5.5,
+          80.5,
+          "starsprout"
+        ],
+        "to": [
+          0,
+          82
+        ],
+        "d": {
+          "fps": 2.824858757062147,
+          "frames": 18,
+          "heapMB": null,
+          "rtt": 289,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 0,
+        "at": [
+          0,
+          -124,
+          "junkyard"
+        ],
+        "to": [
+          0,
+          -134
+        ],
+        "d": {
+          "fps": 1.5151515151515151,
+          "frames": 8,
+          "heapMB": null,
+          "rtt": 589,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "阿星",
+        "t": 0,
+        "at": [
+          0,
+          -124,
+          "junkyard"
+        ],
+        "to": [
+          0,
+          -134
+        ],
+        "d": {
+          "fps": 2.576876825287751,
+          "frames": 16,
+          "heapMB": null,
+          "rtt": 404,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "阿星",
+        "t": 0,
+        "at": [
+          5.5,
+          80.5,
+          "starsprout"
+        ],
+        "to": [
+          0,
+          82
+        ],
+        "d": {
+          "fps": 2.7872031022782355,
+          "frames": 24,
+          "heapMB": null,
+          "rtt": 320,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 0,
+        "at": [
+          5.5,
+          80.5,
+          "starsprout"
+        ],
+        "to": [
+          0,
+          82
+        ],
+        "d": {
+          "fps": 1.7421602787456445,
+          "frames": 9,
+          "heapMB": null,
+          "rtt": 457,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "小願",
+        "t": 0,
+        "at": [
+          0,
+          -124,
+          "junkyard"
+        ],
+        "to": [
+          2.5,
+          -124
+        ],
+        "d": {
+          "fps": 1.6552075375604787,
+          "frames": 14,
+          "heapMB": null,
+          "rtt": 655,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "阿星",
+        "t": 0,
+        "at": [
+          6.2,
+          10.8,
+          "village"
+        ],
+        "to": [
+          -19.08653347947321,
+          -8.941154273188019
+        ],
+        "d": {
+          "fps": null,
+          "frames": null,
+          "heapMB": null,
+          "rtt": 268,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "阿星",
+        "t": 10,
+        "at": [
+          -9.48,
+          2.78,
+          "village"
+        ],
+        "to": [
+          -19.08653347947321,
+          -8.941154273188019
+        ],
+        "d": {
+          "fps": null,
+          "frames": null,
+          "heapMB": null,
+          "rtt": 177,
+          "drive": {
+            "x": -0.6281526768986626,
+            "z": -0.7780901069317386
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "阿星",
+        "t": 0,
+        "at": [
+          -16.99,
+          -6.55,
+          "village"
+        ],
+        "to": [
+          5.261579410391043,
+          -24.68938602128755
+        ],
+        "d": {
+          "fps": null,
+          "frames": null,
+          "heapMB": null,
+          "rtt": 252,
+          "drive": null,
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "阿星",
+        "t": 10,
+        "at": [
+          -4.55,
+          -16.47,
+          "village"
+        ],
+        "to": [
+          5.261579410391043,
+          -24.68938602128755
+        ],
+        "d": {
+          "fps": null,
+          "frames": null,
+          "heapMB": null,
+          "rtt": 254,
+          "drive": {
+            "x": 0.781350935436917,
+            "z": -0.6240919128556744
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "阿星",
+        "t": 2,
+        "at": [
+          3.17,
+          -23.16,
+          "village"
+        ],
+        "to": [
+          0,
+          -44.5
+        ],
+        "d": {
+          "fps": null,
+          "frames": null,
+          "heapMB": null,
+          "rtt": 263,
+          "drive": {
+            "x": -0.14681140563902936,
+            "z": -0.9891645015740772
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      },
+      {
+        "who": "阿星",
+        "t": 12,
+        "at": [
+          0.58,
+          -40.8,
+          "village"
+        ],
+        "to": [
+          0,
+          -44.5
+        ],
+        "d": {
+          "fps": null,
+          "frames": null,
+          "heapMB": null,
+          "rtt": 258,
+          "drive": {
+            "x": -0.1545706765939872,
+            "z": -0.9879817336050686
+          },
+          "st": "online",
+          "down": false,
+          "pend": null
+        }
+      }
+    ],
+    "restRemote": {
+      "mine": {
+        "sitting": true,
+        "mpButton": "站起",
+        "healed": 0,
+        "weight": 1,
+        "lower": {
+          "locked": true,
+          "hips": [
+            0.09957962483167648,
+            0.2499999850988388,
+            0.02500152587890625
+          ],
+          "feet": [
+            [
+              0.16016969084739685,
+              0.12670022249221802,
+              0.47341156005859375
+            ],
+            [
+              0.28658562898635864,
+              0.13439448177814484,
+              0.464599609375
+            ]
+          ]
+        },
+        "gameTime": 6.499999999999993,
+        "headY": 1.1213089108467102,
+        "hp": 100,
+        "maxHp": 100,
+        "state": "Idle",
+        "button": "技能"
+      },
+      "other": {
+        "rest": true,
+        "sitWeight": 1,
+        "label": "阿星（休息中）",
+        "loaded": true,
+        "lod": "near",
+        "state": "Idle"
+      }
+    },
+    "skillMpGrey": {
+      "full": {
+        "mp": 40,
+        "maxMp": 40,
+        "bar": [
+          {
+            "id": "triple_slash",
+            "noMp": false
+          },
+          {
+            "id": "staff_cast",
+            "noMp": false
+          },
+          {
+            "id": "leap_slam",
+            "noMp": false
+          },
+          {
+            "id": "whirlwind",
+            "noMp": false
+          },
+          {
+            "id": "star_meteor",
+            "noMp": false
+          },
+          {
+            "id": "charge_burst",
+            "noMp": false
+          }
+        ],
+        "dom": [
+          {
+            "id": "triple_slash",
+            "nomp": "0",
+            "filter": "",
+            "opacity": "1"
+          },
+          {
+            "id": "staff_cast",
+            "nomp": "0",
+            "filter": "",
+            "opacity": "1"
+          },
+          {
+            "id": "leap_slam",
+            "nomp": "0",
+            "filter": "",
+            "opacity": "1"
+          },
+          {
+            "id": "whirlwind",
+            "nomp": "0",
+            "filter": "",
+            "opacity": "1"
+          },
+          {
+            "id": "star_meteor",
+            "nomp": "0",
+            "filter": "",
+            "opacity": "1"
+          },
+          {
+            "id": "charge_burst",
+            "nomp": "0",
+            "filter": "",
+            "opacity": "1"
+          }
+        ]
+      },
+      "low": {
+        "ok": true,
+        "ms": 1578,
+        "sets": 2,
+        "mp": 1,
+        "dom": [
+          {
+            "id": "triple_slash",
+            "nomp": "1",
+            "filter": "grayscale(1)",
+            "opacity": "0.45"
+          },
+          {
+            "id": "staff_cast",
+            "nomp": "1",
+            "filter": "grayscale(1)",
+            "opacity": "0.45"
+          },
+          {
+            "id": "leap_slam",
+            "nomp": "1",
+            "filter": "grayscale(1)",
+            "opacity": "0.45"
+          },
+          {
+            "id": "whirlwind",
+            "nomp": "1",
+            "filter": "grayscale(1)",
+            "opacity": "0.45"
+          },
+          {
+            "id": "star_meteor",
+            "nomp": "1",
+            "filter": "grayscale(1)",
+            "opacity": "0.45"
+          },
+          {
+            "id": "charge_burst",
+            "nomp": "1",
+            "filter": "grayscale(1)",
+            "opacity": "0.45"
+          }
+        ]
+      },
+      "after": {
+        "mp": 9,
+        "maxMp": 40,
+        "bar": [
+          {
+            "id": "triple_slash",
+            "noMp": false
+          },
+          {
+            "id": "staff_cast",
+            "noMp": false
+          },
+          {
+            "id": "leap_slam",
+            "noMp": false
+          },
+          {
+            "id": "whirlwind",
+            "noMp": false
+          },
+          {
+            "id": "star_meteor",
+            "noMp": false
+          },
+          {
+            "id": "charge_burst",
+            "noMp": false
+          }
+        ],
+        "dom": [
+          {
+            "id": "triple_slash",
+            "nomp": "0",
+            "filter": "",
+            "opacity": "1"
+          },
+          {
+            "id": "staff_cast",
+            "nomp": "0",
+            "filter": "",
+            "opacity": "1"
+          },
+          {
+            "id": "leap_slam",
+            "nomp": "0",
+            "filter": "",
+            "opacity": "1"
+          },
+          {
+            "id": "whirlwind",
+            "nomp": "0",
+            "filter": "",
+            "opacity": "1"
+          },
+          {
+            "id": "star_meteor",
+            "nomp": "0",
+            "filter": "",
+            "opacity": "1"
+          },
+          {
+            "id": "charge_burst",
+            "nomp": "0",
+            "filter": "",
+            "opacity": "1"
+          }
+        ]
+      }
+    },
+    "farSit": {
+      "a": [
+        0,
+        -125
+      ],
+      "tried": [
+        {
+          "dir": -1,
+          "b": [
+            -17,
+            -124.9,
+            "junkyard"
+          ],
+          "d": 17,
+          "lod": "far"
+        }
+      ],
+      "seen": {
+        "lod": "far",
+        "rest": true,
+        "sitWeight": 1,
+        "label": "阿星（休息中）",
+        "loaded": true
+      }
+    },
+    "roundTrips": {
+      "trips": [
+        {
+          "i": 1,
+          "s": 37,
+          "fieldOk": true,
+          "jyOk": true
+        },
+        {
+          "i": 2,
+          "s": 31,
+          "fieldOk": true,
+          "jyOk": true
+        },
+        {
+          "i": 3,
+          "s": 32,
+          "fieldOk": true,
+          "jyOk": true
+        }
+      ],
+      "before": [
+        {
+          "hp": 100,
+          "maxHp": 100,
+          "level": 1,
+          "exp": 0,
+          "expNext": 100,
+          "gold": 100,
+          "down": false,
+          "mp": 40,
+          "maxMp": 40,
+          "rest": false
+        },
+        {
+          "hp": 100,
+          "maxHp": 100,
+          "level": 1,
+          "exp": 0,
+          "expNext": 100,
+          "gold": 100,
+          "down": false,
+          "mp": 40,
+          "maxMp": 40,
+          "rest": false
+        }
+      ],
+      "after": [
+        {
+          "hp": 100,
+          "maxHp": 100,
+          "level": 1,
+          "exp": 0,
+          "expNext": 100,
+          "gold": 100,
+          "down": false,
+          "mp": 40,
+          "maxMp": 40,
+          "rest": false
+        },
+        {
+          "hp": 100,
+          "maxHp": 100,
+          "level": 1,
+          "exp": 0,
+          "expNext": 100,
+          "gold": 100,
+          "down": false,
+          "mp": 40,
+          "maxMp": 40,
+          "rest": false
+        }
+      ],
+      "transfers": [
+        4,
+        16
+      ]
+    },
+    "reloadMsB": 8938,
+    "eqDropFromA": [
+      2.5,
+      4.5
+    ],
+    "eqFieldB": {
+      "bag": 39,
+      "worn": [
+        "t1_pants",
+        "t1_shoes"
+      ],
+      "seen": 2,
+      "picked": 2,
+      "lastReject": "pick:bag_full",
+      "views": 0,
+      "eqLoot": [],
+      "toasts": [
+        "撿到 星芽褲子（未鑑定）",
+        "裝備背包已滿，撿不起來",
+        "撿到 星芽頭飾（未鑑定）"
+      ],
+      "level": 5,
+      "down": false
+    },
+    "lvSet": [
+      {
+        "level": 11,
+        "hp": 300,
+        "maxHp": 300,
+        "exp": 0
+      },
+      {
+        "level": 11,
+        "hp": 300,
+        "maxHp": 300,
+        "exp": 0
+      }
+    ],
+    "coopEqForce": {
+      "ok": true,
+      "err": null,
+      "data": null
+    },
+    "coopTrace": [
+      {
+        "t": 0.9,
+        "hp": [
+          300,
+          300
+        ],
+        "d": [
+          50.1,
+          48.5
+        ],
+        "near8": [
+          0,
+          0
+        ],
+        "nearKinds": [
+          [],
+          []
+        ],
+        "active": 26,
+        "target": [
+          470,
+          "idle"
+        ]
+      },
+      {
+        "t": 2.8,
+        "hp": [
+          300,
+          300
+        ],
+        "d": [
+          49,
+          47.5
+        ],
+        "near8": [
+          0,
+          0
+        ],
+        "nearKinds": [
+          [],
+          []
+        ],
+        "active": 23,
+        "target": [
+          470,
+          "move"
+        ]
+      },
+      {
+        "t": 4.8,
+        "hp": [
+          300,
+          300
+        ],
+        "d": [
+          46.7,
+          45.3
+        ],
+        "near8": [
+          0,
+          0
+        ],
+        "nearKinds": [
+          [],
+          []
+        ],
+        "active": 28,
+        "target": [
+          470,
+          "move"
+        ]
+      },
+      {
+        "t": 6.7,
+        "hp": [
+          300,
+          300
+        ],
+        "d": [
+          44.6,
+          43.2
+        ],
+        "near8": [
+          0,
+          0
+        ],
+        "nearKinds": [
+          [],
+          []
+        ],
+        "active": 16,
+        "target": [
+          470,
+          "idle"
+        ]
+      },
+      {
+        "t": 8.6,
+        "hp": [
+          300,
+          300
+        ],
+        "d": [
+          42.6,
+          41.2
+        ],
+        "near8": [
+          0,
+          0
+        ],
+        "nearKinds": [
+          [],
+          []
+        ],
+        "active": 25,
+        "target": [
+          470,
+          "idle"
+        ]
+      },
+      {
+        "t": 10.3,
+        "hp": [
+          300,
+          300
+        ],
+        "d": [
+          41.9,
+          39.9
+        ],
+        "near8": [
+          0,
+          0
+        ],
+        "nearKinds": [
+          [],
+          []
+        ],
+        "active": 26,
+        "target": [
+          470,
+          "move"
+        ]
+      },
+      {
+        "t": 12.4,
+        "hp": [
+          300,
+          300
+        ],
+        "d": [
+          40.8,
+          37.3
+        ],
+        "near8": [
+          0,
+          0
+        ],
+        "nearKinds": [
+          [],
+          []
+        ],
+        "active": 19,
+        "target": [
+          470,
+          "idle"
+        ]
+      },
+      {
+        "t": 14.2,
+        "hp": [
+          300,
+          300
+        ],
+        "d": [
+          38.8,
+          35.3
+        ],
+        "near8": [
+          0,
+          0
+        ],
+        "nearKinds": [
+          [],
+          []
+        ],
+        "active": 36,
+        "target": [
+          470,
+          "idle"
+        ]
+      },
+      {
+        "t": 16.4,
+        "hp": [
+          300,
+          300
+        ],
+        "d": [
+          35.5,
+          32.5
+        ],
+        "near8": [
+          0,
+          0
+        ],
+        "nearKinds": [
+          [],
+          []
+        ],
+        "active": 19,
+        "target": [
+          470,
+          "move"
+        ]
+      },
+      {
+        "t": 18.6,
+        "hp": [
+          300,
+          300
+        ],
+        "d": [
+          32.3,
+          30.5
+        ],
+        "near8": [
+          0,
+          0
+        ],
+        "nearKinds": [
+          [],
+          []
+        ],
+        "active": 27,
+        "target": [
+          470,
+          "idle"
+        ]
+      },
+      {
+        "t": 20.2,
+        "hp": [
+          300,
+          300
+        ],
+        "d": [
+          30.6,
+          28.7
+        ],
+        "near8": [
+          0,
+          0
+        ],
+        "nearKinds": [
+          [],
+          []
+        ],
+        "active": 17,
+        "target": [
+          470,
+          "idle"
+        ]
+      },
+      {
+        "t": 22.5,
+        "hp": [
+          300,
+          300
+        ],
+        "d": [
+          27.6,
+          26.7
+        ],
+        "near8": [
+          0,
+          0
+        ],
+        "nearKinds": [
+          [],
+          []
+        ],
+        "active": 25,
+        "target": [
+          470,
+          "idle"
+        ]
+      },
+      {
+        "t": 24.7,
+        "hp": [
+          300,
+          300
+        ],
+        "d": [
+          23.1,
+          24.6
+        ],
+        "near8": [
+          0,
+          0
+        ],
+        "nearKinds": [
+          [],
+          []
+        ],
+        "active": 19,
+        "target": [
+          470,
+          "move"
+        ]
+      },
+      {
+        "t": 26.9,
+        "hp": [
+          300,
+          300
+        ],
+        "d": [
+          20.9,
+          22.5
+        ],
+        "near8": [
+          0,
+          0
+        ],
+        "nearKinds": [
+          [],
+          []
+        ],
+        "active": 24,
+        "target": [
+          470,
+          "idle"
+        ]
+      },
+      {
+        "t": 29.1,
+        "hp": [
+          300,
+          300
+        ],
+        "d": [
+          19.1,
+          20.9
+        ],
+        "near8": [
+          0,
+          0
+        ],
+        "nearKinds": [
+          [],
+          []
+        ],
+        "active": 29,
+        "target": [
+          470,
+          "move"
+        ]
+      },
+      {
+        "t": 31.2,
+        "hp": [
+          300,
+          300
+        ],
+        "d": [
+          17.9,
+          19.9
+        ],
+        "near8": [
+          0,
+          0
+        ],
+        "nearKinds": [
+          [],
+          []
+        ],
+        "active": 21,
+        "target": [
+          470,
+          "idle"
+        ]
+      },
+      {
+        "t": 33.3,
+        "hp": [
+          300,
+          300
+        ],
+        "d": [
+          16.4,
+          17.9
+        ],
+        "near8": [
+          0,
+          0
+        ],
+        "nearKinds": [
+          [],
+          []
+        ],
+        "active": 25,
+        "target": [
+          470,
+          "idle"
+        ]
+      },
+      {
+        "t": 35.6,
+        "hp": [
+          300,
+          300
+        ],
+        "d": [
+          14.9,
+          16.7
+        ],
+        "near8": [
+          0,
+          0
+        ],
+        "nearKinds": [
+          [],
+          []
+        ],
+        "active": 26,
+        "target": [
+          470,
+          "idle"
+        ]
+      },
+      {
+        "t": 38.6,
+        "hp": [
+          300,
+          300
+        ],
+        "d": [
+          12.4,
+          14
+        ],
+        "near8": [
+          0,
+          0
+        ],
+        "nearKinds": [
+          [],
+          []
+        ],
+        "active": 30,
+        "target": [
+          470,
+          "move"
+        ]
+      },
+      {
+        "t": 41.3,
+        "hp": [
+          300,
+          300
+        ],
+        "d": [
+          9.5,
+          11.2
+        ],
+        "near8": [
+          0,
+          0
+        ],
+        "nearKinds": [
+          [],
+          []
+        ],
+        "active": 21,
+        "target": [
+          470,
+          "move"
+        ]
+      },
+      {
+        "t": 44,
+        "hp": [
+          300,
+          300
+        ],
+        "d": [
+          6.3,
+          8.4
+        ],
+        "near8": [
+          1,
+          0
+        ],
+        "nearKinds": [
+          [
+            "junk_slime"
+          ],
+          []
+        ],
+        "active": 35,
+        "target": [
+          470,
+          "move"
+        ]
+      },
+      {
+        "t": 47,
+        "hp": [
+          300,
+          300
+        ],
+        "d": [
+          0.3,
+          2.3
+        ],
+        "near8": [
+          2,
+          1
+        ],
+        "nearKinds": [
+          [
+            "junk_slime"
+          ],
+          [
+            "junk_slime"
+          ]
+        ],
+        "active": 21,
+        "target": [
+          470,
+          "move"
+        ]
+      },
+      {
+        "t": 49.5,
+        "hp": [
+          270,
+          300
+        ],
+        "d": [
+          0.4,
+          1.5
+        ],
+        "near8": [
+          1,
+          1
+        ],
+        "nearKinds": [
+          [
+            "junk_slime"
+          ],
+          [
+            "junk_slime"
+          ]
+        ],
+        "active": 19,
+        "target": [
+          470,
+          "attack"
+        ]
+      },
+      {
+        "t": 52.1,
+        "hp": [
+          255,
+          300
+        ],
+        "d": [
+          0.4,
+          0.5
+        ],
+        "near8": [
+          1,
+          1
+        ],
+        "nearKinds": [
+          [
+            "junk_slime"
+          ],
+          [
+            "junk_slime"
+          ]
+        ],
+        "active": 23,
+        "target": [
+          470,
+          "attack"
+        ]
+      },
+      {
+        "t": 59.3,
+        "hp": [
+          225,
+          286
+        ],
+        "d": [
+          0.4,
+          4
+        ],
+        "near8": [
+          1,
+          3
+        ],
+        "nearKinds": [
+          [
+            "junk_slime"
+          ],
+          [
+            "junk_slime"
+          ]
+        ],
+        "active": 29,
+        "target": [
+          308,
+          "attack"
+        ]
+      },
+      {
+        "t": 61.8,
+        "hp": [
+          210,
+          286
+        ],
+        "d": [
+          0.4,
+          3.6
+        ],
+        "near8": [
+          2,
+          2
+        ],
+        "nearKinds": [
+          [
+            "junk_slime"
+          ],
+          [
+            "junk_slime"
+          ]
+        ],
+        "active": 26,
+        "target": [
+          308,
+          "idle"
+        ]
+      },
+      {
+        "t": 64.9,
+        "hp": [
+          180,
+          286
+        ],
+        "d": [
+          0.4,
+          1.1
+        ],
+        "near8": [
+          2,
+          2
+        ],
+        "nearKinds": [
+          [
+            "junk_slime"
+          ],
+          [
+            "junk_slime"
+          ]
+        ],
+        "active": 25,
+        "target": [
+          308,
+          "idle"
+        ]
+      },
+      {
+        "t": 67.9,
+        "hp": [
+          150,
+          286
+        ],
+        "d": [
+          0.4,
+          0.1
+        ],
+        "near8": [
+          2,
+          2
+        ],
+        "nearKinds": [
+          [
+            "junk_slime"
+          ],
+          [
+            "junk_slime"
+          ]
+        ],
+        "active": 21,
+        "target": [
+          308,
+          "attack"
+        ]
+      },
+      {
+        "t": 70.8,
+        "hp": [
+          120,
+          286
+        ],
+        "d": [
+          0.5,
+          0.2
+        ],
+        "near8": [
+          2,
+          2
+        ],
+        "nearKinds": [
+          [
+            "junk_slime"
+          ],
+          [
+            "junk_slime"
+          ]
+        ],
+        "active": 22,
+        "target": [
+          236,
+          "idle"
+        ]
+      },
+      {
+        "t": 74,
+        "hp": [
+          60,
+          286
+        ],
+        "d": [
+          0.5,
+          0.2
+        ],
+        "near8": [
+          2,
+          2
+        ],
+        "nearKinds": [
+          [
+            "junk_slime"
+          ],
+          [
+            "junk_slime"
+          ]
+        ],
+        "active": 27,
+        "target": [
+          146,
+          "attack"
+        ]
+      },
+      {
+        "t": 77,
+        "hp": [
+          30,
+          286
+        ],
+        "d": [
+          0.5,
+          0.2
+        ],
+        "near8": [
+          2,
+          2
+        ],
+        "nearKinds": [
+          [
+            "junk_slime"
+          ],
+          [
+            "junk_slime"
+          ]
+        ],
+        "active": 31,
+        "target": [
+          74,
+          "attack"
+        ]
+      },
+      {
+        "t": 79.8,
+        "hp": [
+          0,
+          286
+        ],
+        "d": [
+          0.5,
+          0.2
+        ],
+        "near8": [
+          2,
+          2
+        ],
+        "nearKinds": [
+          [
+            "junk_slime"
+          ],
+          [
+            "junk_slime"
+          ]
+        ],
+        "active": 23,
+        "target": [
+          38,
+          "idle"
+        ]
+      },
+      {
+        "t": 82.7,
+        "hp": [
+          0,
+          258
+        ],
+        "d": [
+          0.5,
+          0.2
+        ],
+        "near8": [
+          2,
+          2
+        ],
+        "nearKinds": [
+          [
+            "junk_slime"
+          ],
+          [
+            "junk_slime"
+          ]
+        ],
+        "active": 26,
+        "target": [
+          2,
+          "attack"
+        ]
+      },
+      {
+        "t": 85.9,
+        "hp": [
+          0,
+          258
+        ],
+        "d": [
+          0.5,
+          0.2
+        ],
+        "near8": [
+          0,
+          0
+        ],
+        "nearKinds": [
+          [],
+          []
+        ],
+        "active": 29,
+        "target": [
+          0,
+          "death"
+        ]
+      }
+    ],
+    "cdBefore": {
+      "r": {
+        "ok": true,
+        "skill": "charge_burst",
+        "targetId": "junk_slime#9",
+        "rate": 1
+      },
+      "sent": 1798449995629,
+      "first": {
+        "at": 1798449996171,
+        "until": 1798449999634,
+        "bar": {
+          "id": "charge_burst",
+          "noMp": false,
+          "mask": 0,
+          "left": 3.46,
+          "total": 4,
+          "cdText": "",
+          "mpMark": false
+        }
+      },
+      "rc": {
+        "dropAt": 1798449996171,
+        "backAt": 1798449996850,
+        "downMs": 3170,
+        "state": "online",
+        "until": 1798449999631,
+        "fromWelcome": 1,
+        "reconnects": 1,
+        "bar": {
+          "id": "charge_burst",
+          "noMp": false,
+          "mask": 0.84975,
+          "left": 0.29,
+          "total": 4,
+          "cdText": "4",
+          "mpMark": false
+        },
+        "barAt": 1798449999343,
+        "conn": [
+          {
+            "t": 117556,
+            "kind": "close",
+            "code": 1005,
+            "reason": "",
+            "wasClean": true,
+            "byUser": false,
+            "sinceLastMsgMs": 3,
+            "visibility": "visible",
+            "online": true
+          },
+          {
+            "t": 117556,
+            "kind": "reconnect-scheduled",
+            "attempt": 1,
+            "delayMs": 500,
+            "visibility": "visible",
+            "online": true
+          },
+          {
+            "t": 118221,
+            "kind": "open",
+            "attempt": 1
+          },
+          {
+            "t": 118227,
+            "kind": "welcome",
+            "resumed": true,
+            "downMs": 671,
+            "attempt": 1
+          }
+        ]
+      },
+      "endAt": 1798449999343,
+      "untilAtEnd": 1798449999631,
+      "until": 1798449999634,
+      "serverNow": 1798449996171,
+      "fromCast": 1,
+      "skillLog": [
+        {
+          "s": "charge_burst",
+          "kind": "res",
+          "ok": true,
+          "at": 1798449995647
+        },
+        {
+          "s": "charge_burst",
+          "kind": "cast",
+          "until": 1798449999634,
+          "at": 1798449996170
+        }
+      ]
+    },
+    "coopPresses": [
+      30,
+      21
+    ],
+    "coop": {
+      "coop": {
+        "ok": true,
+        "id": "junk_slime#9",
+        "ms": 85901
+      },
+      "exp": [
+        55,
+        55
+      ],
+      "exp0": [
+        0,
+        0
+      ],
+      "lv": [
+        11,
+        11
+      ],
+      "lv0": [
+        11,
+        11
+      ],
+      "sides": [
+        {
+          "ev": {
+            "n": 1,
+            "total": 55
+          },
+          "exp": 55,
+          "level": 11,
+          "down": true,
+          "hp": 0,
+          "map": "junkyard"
+        },
+        {
+          "ev": {
+            "n": 1,
+            "total": 55
+          },
+          "exp": 55,
+          "level": 11,
+          "down": false,
+          "hp": 258,
+          "map": "junkyard"
+        }
+      ]
+    },
+    "coopEq": {
+      "force": {
+        "ok": true,
+        "err": null,
+        "data": null
+      },
+      "before": [
+        {
+          "seen": 2,
+          "picked": 0,
+          "bag": 0
+        },
+        {
+          "seen": 2,
+          "picked": 2,
+          "bag": 39
+        }
+      ],
+      "after": [
+        {
+          "seen": 3,
+          "picked": 0,
+          "bag": 0,
+          "eqLoot": [
+            {
+              "uid": "e4afc02e-36dc-42c8-be40-311dfbccbf9a",
+              "def": "t3_pants",
+              "mine": true,
+              "d": 0.93
+            }
+          ],
+          "toasts": [],
+          "lastReject": ""
+        },
+        {
+          "seen": 3,
+          "picked": 2,
+          "bag": 39,
+          "eqLoot": [
+            {
+              "uid": "e4afc02e-36dc-42c8-be40-311dfbccbf9a",
+              "def": "t3_pants",
+              "mine": false,
+              "d": 0.72
+            }
+          ],
+          "toasts": [
+            "撿到 星芽褲子（未鑑定）",
+            "裝備背包已滿，撿不起來",
+            "撿到 星芽頭飾（未鑑定）",
+            "受到垃圾史萊姆攻擊 -14",
+            "經驗 +55",
+            "目標已失效，無法施放"
+          ],
+          "lastReject": "pick:bag_full"
+        }
+      ]
+    },
+    "cdReloadWhy": "這台機器重新載入垃圾場要 8938 ms，比冷卻 4 秒的可驗證範圍（3 秒內）久",
+    "cdTimeline": {
+      "castToEventMs": 542,
+      "eventToEndMs": 3172,
+      "expiredBeforeEnd": false,
+      "untilAtEnd": 1798449999631
+    },
+    "cdReconnect": {
+      "dropAt": 1798449996171,
+      "backAt": 1798449996850,
+      "downMs": 3170,
+      "state": "online",
+      "until": 1798449999631,
+      "fromWelcome": 1,
+      "reconnects": 1,
+      "bar": {
+        "id": "charge_burst",
+        "noMp": false,
+        "mask": 0.84975,
+        "left": 0.29,
+        "total": 4,
+        "cdText": "4",
+        "mpMark": false
+      },
+      "barAt": 1798449999343,
+      "conn": [
+        {
+          "t": 117556,
+          "kind": "close",
+          "code": 1005,
+          "reason": "",
+          "wasClean": true,
+          "byUser": false,
+          "sinceLastMsgMs": 3,
+          "visibility": "visible",
+          "online": true
+        },
+        {
+          "t": 117556,
+          "kind": "reconnect-scheduled",
+          "attempt": 1,
+          "delayMs": 500,
+          "visibility": "visible",
+          "online": true
+        },
+        {
+          "t": 118221,
+          "kind": "open",
+          "attempt": 1
+        },
+        {
+          "t": 118227,
+          "kind": "welcome",
+          "resumed": true,
+          "downMs": 671,
+          "attempt": 1
+        }
+      ]
+    },
+    "downAtStep6": {
+      "hp": 0,
+      "maxHp": 300,
+      "level": 11,
+      "exp": 55,
+      "expNext": 1500,
+      "gold": 100,
+      "down": true,
+      "mp": 90,
+      "maxMp": 90,
+      "rest": false
+    },
+    "naturalDown": true,
+    "aBagBeforeVillage": null,
+    "smithReadyMs": 5452,
+    "villageRoutes": [
+      {
+        "who": "阿星",
+        "from": [
+          6.2,
+          10.8
+        ],
+        "to": [
+          -19.08653347947321,
+          -8.941154273188019
+        ],
+        "log": {
+          "plans": 1,
+          "sidesteps": 0,
+          "noRoute": 0,
+          "last": {
+            "from": [
+              6.2,
+              10.8
+            ],
+            "waypoints": [
+              [
+                -3.5,
+                9
+              ],
+              [
+                -4,
+                8.5
+              ],
+              [
+                -4.5,
+                8
+              ],
+              [
+                -5.5,
+                7
+              ],
+              [
+                -6,
+                6.5
+              ],
+              [
+                -6,
+                6
+              ],
+              [
+                -6.5,
+                5.5
+              ],
+              [
+                -8,
+                4.5
+              ],
+              [
+                -8.5,
+                4
+              ],
+              [
+                -9,
+                3.5
+              ],
+              [
+                -19,
+                -9
+              ],
+              [
+                -19.08653347947321,
+                -8.941154273188019
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "who": "阿星",
+        "from": [
+          -16.99,
+          -6.55
+        ],
+        "to": [
+          5.261579410391043,
+          -24.68938602128755
+        ],
+        "log": {
+          "plans": 1,
+          "sidesteps": 0,
+          "noRoute": 0,
+          "last": {
+            "from": [
+              -16.99,
+              -6.55
+            ],
+            "waypoints": [
+              [
+                5.5,
+                -24.5
+              ],
+              [
+                5.261579410391043,
+                -24.68938602128755
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "who": "阿星",
+        "from": [
+          2.86,
+          -22.36
+        ],
+        "to": [
+          5.261579410391043,
+          -24.68938602128755
+        ],
+        "log": {
+          "plans": 1,
+          "sidesteps": 0,
+          "noRoute": 0,
+          "last": {
+            "from": [
+              2.86,
+              -22.36
+            ],
+            "waypoints": [
+              [
+                5.5,
+                -24.5
+              ],
+              [
+                5.261579410391043,
+                -24.68938602128755
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "who": "阿星",
+        "from": [
+          3.24,
+          -22.67
+        ],
+        "to": [
+          0,
+          -44.5
+        ],
+        "log": {
+          "plans": 1,
+          "sidesteps": 0,
+          "noRoute": 0,
+          "last": {
+            "from": [
+              3.24,
+              -22.67
+            ],
+            "waypoints": [
+              [
+                0,
+                -44.5
+              ]
+            ]
+          }
+        }
+      }
+    ],
+    "smithWalk": {
+      "to": [
+        -19.08653347947321,
+        -8.941154273188019
+      ],
+      "at": [
+        -16.99,
+        -6.55
+      ],
+      "d": 3.180105562514769
+    },
+    "oldTabState": "offline",
+    "guildWalk": {
+      "to": [
+        5.261579410391043,
+        -24.68938602128755
+      ],
+      "at": [
+        2.86,
+        -22.36
+      ],
+      "d": 3.345687209017609
+    },
+    "mpQuest": {
+      "q0": {
+        "enabled": true,
+        "mp": true,
+        "active": [
+          [
+            "m01",
+            false
+          ]
+        ],
+        "tracker": [
+          {
+            "id": "m01",
+            "line": "main",
+            "title": "星願商會的招呼",
+            "text": "和商會掌櫃說話",
+            "claimable": false
+          }
+        ],
+        "marks": [
+          "guild"
+        ]
+      },
+      "s0": {
+        "active": {
+          "m01": [
+            0
+          ]
+        },
+        "done": []
+      },
+      "hud0": {
+        "shown": true,
+        "quest": "m01",
+        "title": "〔主線〕星願商會的招呼",
+        "rect": [
+          12,
+          133,
+          250,
+          44
+        ]
+      },
+      "barRect": [
+        10,
+        104,
+        272,
+        23
+      ],
+      "overlap": false,
+      "talk": {
+        "target": "npc:guild",
+        "act": "npc:guild",
+        "d": 2.8573944802019464,
+        "s1": {
+          "active": {
+            "m01": [
+              1
+            ]
+          },
+          "done": []
+        },
+        "claimable": 1,
+        "stats": {
+          "accepted": 0,
+          "progress": 1,
+          "claimed": 0,
+          "claimFails": 0,
+          "claimsSent": 0,
+          "talksSent": 1,
+          "talkFails": 0
+        }
+      },
+      "talkToasts": [
+        "任務 和商會掌櫃說話（完成！打開選單領取獎勵）"
+      ],
+      "claim": {
+        "ui": {
+          "opened": true,
+          "tab": true,
+          "card": "〔主線〕 星願商會的招呼　可以領取獎勵星芽村南邊的星願商會賣冒險用的藥水。去和商會掌櫃打聲招呼。✔ 和商會掌櫃說話（完成）獎勵：經驗 20、小治療藥水 ×3領取獎勵",
+          "btn": {
+            "disabled": false
+          },
+          "clicked": true
+        },
+        "ui2": {
+          "next": true,
+          "old": false
+        },
+        "s2": {
+          "active": {
+            "m02": [
+              0
+            ]
+          },
+          "done": [
+            "m01"
+          ]
+        },
+        "bag": [
+          2,
+          5
+        ],
+        "lv": [
+          {
+            "level": 11,
+            "gold": 184
+          },
+          {
+            "level": 11,
+            "gold": 184
+          }
+        ],
+        "toasts": [
+          "任務 和商會掌櫃說話（完成！打開選單領取獎勵）",
+          "任務完成：星願商會的招呼｜經驗 20、小治療藥水 ×3"
+        ],
+        "active": [
+          [
+            "m02",
+            "星露啵啵 0/5"
+          ]
+        ],
+        "stats": {
+          "accepted": 1,
+          "progress": 1,
+          "claimed": 1,
+          "claimFails": 0,
+          "claimsSent": 1,
+          "talksSent": 1,
+          "talkFails": 0
+        }
+      }
+    },
+    "mpNoMpToast": {
+      "set": {
+        "ok": true,
+        "err": null
+      },
+      "r": {
+        "ok": true,
+        "skill": "whirlwind",
+        "targetId": null,
+        "rate": 1
+      },
+      "before": {
+        "skillsSent": 0,
+        "skillsOk": 0,
+        "casts": 0
+      },
+      "after": {
+        "skillsSent": 1,
+        "skillsOk": 0,
+        "casts": 0,
+        "lastReject": "sk:no_mp"
+      },
+      "cdLeft": 0,
+      "mp": 2,
+      "toasts": [
+        "小治療藥水：生命 +60（剩 4 瓶）",
+        "藥水冷卻中。",
+        "魔力不足"
+      ]
+    },
+    "mpManaPotion": {
+      "cdDone": true,
+      "prep": {
+        "ok": true,
+        "hp": {
+          "ok": true,
+          "err": null
+        },
+        "mp": {
+          "ok": true,
+          "err": null
+        },
+        "before": {
+          "hp": 315,
+          "mp": 1,
+          "at": 1798450158289
+        },
+        "use": {
+          "ok": true,
+          "pending": true
+        }
+      },
+      "after": {
+        "bag": {
+          "test_novice_sword": 1,
+          "test_novice_staff": 1,
+          "t1_back": 1,
+          "hp_potion_s": 4,
+          "mp_potion_s": 1
+        },
+        "cd": 19.96,
+        "button": true,
+        "count": "5",
+        "hp": 315,
+        "maxHp": 315,
+        "mp": 31,
+        "maxMp": 90,
+        "toasts": [
+          "小治療藥水：生命 +60（剩 4 瓶）",
+          "藥水冷卻中。",
+          "魔力不足",
+          "小魔力藥水：魔力 +30（剩 1 瓶）"
+        ]
+      }
+    },
+    "mpQuestField": {
+      "before": {
+        "server": {
+          "active": {
+            "m02": [
+              0
+            ]
+          },
+          "done": [
+            "m01"
+          ]
+        },
+        "tracker": [
+          {
+            "id": "m02",
+            "line": "main",
+            "title": "第一場戰鬥",
+            "text": "星露啵啵 0/5",
+            "claimable": false
+          }
+        ],
+        "hud": {
+          "quest": "m02",
+          "text": "星露啵啵 0/5"
+        }
+      },
+      "kill1": {
+        "id": "star_dew_bobo#4",
+        "d0": 23.7,
+        "end": "dead",
+        "presses": 33,
+        "detours": 0,
+        "ms": 33238,
+        "hp": [
+          294,
+          315
+        ],
+        "trace": [
+          [
+            0,
+            -56,
+            -64,
+            23.7,
+            240
+          ],
+          [
+            3.8,
+            -51.2,
+            -62.5,
+            18.6,
+            240
+          ],
+          [
+            7.6,
+            -46.6,
+            -60.7,
+            17.3,
+            240
+          ],
+          [
+            11.4,
+            -41.6,
+            -58.3,
+            10.7,
+            240
+          ],
+          [
+            14.7,
+            -37.1,
+            -56.3,
+            4.6,
+            240
+          ],
+          [
+            18.2,
+            -32.4,
+            -55.7,
+            2.4,
+            240
+          ],
+          [
+            21.7,
+            -31.4,
+            -56.1,
+            1.1,
+            186
+          ],
+          [
+            25.7,
+            -31.4,
+            -56.1,
+            1.1,
+            150
+          ],
+          [
+            29.5,
+            -31.4,
+            -56.1,
+            1.1,
+            78
+          ]
+        ]
+      },
+      "after1": {
+        "server": {
+          "active": {
+            "m02": [
+              1
+            ]
+          },
+          "done": [
+            "m01"
+          ]
+        },
+        "hudText": "星露啵啵 1/5",
+        "claimable": 0,
+        "toasts": [
+          "受到星露啵啵攻擊 -3",
+          "受到星露啵啵攻擊 -3",
+          "受到星露啵啵攻擊 -3",
+          "受到星露啵啵攻擊 -3",
+          "受到星露啵啵攻擊 -3",
+          "擊敗星露啵啵！",
+          "經驗 +12",
+          "任務 星露啵啵 1/5"
+        ]
+      },
+      "hook": {
+        "hook": {
+          "full": {
+            "ok": false,
+            "err": "bad_amount",
+            "data": null
+          },
+          "set": {
+            "ok": true,
+            "err": null,
+            "data": {
+              "q": "m02",
+              "o": 0,
+              "n": 4,
+              "need": 5
+            }
+          }
+        },
+        "server": {
+          "active": {
+            "m02": [
+              4
+            ]
+          },
+          "done": [
+            "m01"
+          ]
+        },
+        "hudText": "星露啵啵 4/5",
+        "claimable": 0,
+        "bannerShown": 0
+      },
+      "kill2": {
+        "k2": {
+          "id": "star_dew_bobo#3",
+          "d0": 6.8,
+          "end": "dead",
+          "presses": 28,
+          "detours": 0,
+          "ms": 15828,
+          "hp": [
+            276,
+            315
+          ],
+          "trace": [
+            [
+              0,
+              -31.4,
+              -56.1,
+              6.8,
+              240
+            ],
+            [
+              3.6,
+              -29.9,
+              -51.8,
+              2.1,
+              240
+            ],
+            [
+              6.9,
+              -29.7,
+              -51.4,
+              1,
+              132
+            ],
+            [
+              10.4,
+              -29.7,
+              -51.4,
+              1,
+              96
+            ],
+            [
+              13.9,
+              -29.7,
+              -51.4,
+              1,
+              60
+            ]
+          ]
+        },
+        "server": {
+          "active": {
+            "m02": [
+              5
+            ]
+          },
+          "done": [
+            "m01"
+          ]
+        },
+        "hud": {
+          "quest": "m02",
+          "text": "點一下領取獎勵",
+          "claimable": true,
+          "banner": {
+            "quest": "m02",
+            "on": true,
+            "show": true,
+            "armed": false,
+            "claimed": false,
+            "text": "任務完成　第一場戰鬥獎勵：經驗 40、金幣 30｜點一下領取",
+            "rect": [
+              361,
+              84,
+              238,
+              47
+            ]
+          },
+          "stats": {
+            "banners": 1,
+            "bannerClaims": 0,
+            "trackerClaims": 0,
+            "panelOpens": 0,
+            "claimFails": 0
+          }
+        },
+        "claimable": 1,
+        "rec": {
+          "toasts": [
+            "受到星露啵啵攻擊 -3",
+            "受到星露啵啵攻擊 -3",
+            "受到星露啵啵攻擊 -3",
+            "受到星露啵啵攻擊 -3",
+            "受到星露啵啵攻擊 -3",
+            "受到星露啵啵攻擊 -3",
+            "受到星露啵啵攻擊 -3",
+            "擊敗星露啵啵！",
+            "經驗 +12",
+            "任務 星露啵啵 1/5",
+            "受到星露啵啵攻擊 -3",
+            "受到星露啵啵攻擊 -3",
+            "受到星露啵啵攻擊 -3",
+            "受到星露啵啵攻擊 -3",
+            "受到星露啵啵攻擊 -3",
+            "受到星露啵啵攻擊 -3",
+            "擊敗星露啵啵！",
+            "經驗 +12",
+            "任務 星露啵啵 5/5（完成！打開選單領取獎勵）"
+          ],
+          "bannerShown": 1,
+          "bannerClaimed": false,
+          "bannerText": "任務完成　第一場戰鬥獎勵：經驗 40、金幣 30｜點一下領取"
+        }
+      },
+      "claim": {
+        "tapErr": null,
+        "tapMs": 2893,
+        "server": {
+          "active": {
+            "m03": [
+              0
+            ]
+          },
+          "done": [
+            "m01",
+            "m02"
+          ]
+        },
+        "me": [
+          {
+            "level": 11,
+            "exp": 99,
+            "gold": 194,
+            "down": false
+          },
+          {
+            "level": 11,
+            "exp": 139,
+            "gold": 224,
+            "down": false
+          }
+        ],
+        "hud": {
+          "quest": "m03",
+          "title": "〔主線〕有備無患",
+          "claimable": false,
+          "stats": {
+            "banners": 1,
+            "bannerClaims": 0,
+            "trackerClaims": 0,
+            "panelOpens": 0,
+            "claimFails": 1
+          }
+        },
+        "qStats": [
+          {
+            "accepted": 0,
+            "progress": 2,
+            "claimed": 0,
+            "claimFails": 0,
+            "claimsSent": 0,
+            "talksSent": 0,
+            "talkFails": 0
+          },
+          {
+            "accepted": 1,
+            "progress": 2,
+            "claimed": 1,
+            "claimFails": 0,
+            "claimsSent": 1,
+            "talksSent": 0,
+            "talkFails": 0
+          }
+        ],
+        "toasts": [
+          "受到星露啵啵攻擊 -3",
+          "受到星露啵啵攻擊 -3",
+          "受到星露啵啵攻擊 -3",
+          "擊敗星露啵啵！",
+          "經驗 +12",
+          "任務 星露啵啵 5/5（完成！打開選單領取獎勵）",
+          "正在向伺服器領取獎勵…",
+          "任務完成：第一場戰鬥｜經驗 40、金幣 30"
+        ],
+        "bannerClaimed": false
+      }
+    }
+  },
+  "consoleErrors": [],
+  "startedAt": "2026-12-28T09:21:16.186Z",
+  "note": "CI 軟體繪製，不是 iPhone；FPS 不列入判定",
+  "finishedAt": "2026-12-28T09:30:15.901Z",
+  "ok": true
+}
