@@ -1,6 +1,6 @@
 # QA 報告（每輪附加在最上面）
 
-## 2026-12-28 14:23～（台北）｜第 14 輪：多人任務部署、任務補測、精英與 Boss 的專屬招式（單機）
+## 2026-12-28 14:23～19:25（台北）｜第 14 輪：多人任務部署、任務補測、精英與 Boss 的專屬招式（單機）
 全部是 CI（GitHub Actions 軟體繪製；Chromium 與 WebKit 的 iPhone 尺寸模擬）——**不是 iPhone 實機**。
 
 ### A. 上一輪留下的 `integration/stage9-quest7`（`41e9c86`）
@@ -36,8 +36,14 @@
   - 橫幅的時間：出現到可以點 1.56～1.74 秒（規則是 1.5 秒）；那一刻橫幅中心最上層的元件是橫幅自己（三組都是）。`&hud=classic` 三組都合格。
 - three-map playthrough 的其他工作：playthrough 31/31、31/31；三地圖多人 chromium 65/65、webkit 68/68。P3 compat 52254084368、Multiplayer 52254084185、Chunk gate 52254084158 success；Stage 7.5 52254084179 見 RESUME_STATE。
 
-### E. `integration/stage9-quest10`（`388afc1`）
-- 結果寫在 RESUME_STATE 最下面（這一節在 CI 跑完之後補）。
+### E. `integration/stage9-quest10`（`388afc1`：上面的測試修正）——五個工作流程全部通過
+- P3 compat 52264868846、Multiplayer 52264868802、Chunk gate 52264868992、Stage 7.5 52264868909、three-map playthrough 52264868867。quest9 的 Stage 7.5（52254084179）後來也是 success。
+- 裝備 E2E：chromium 61/61、webkit 56/56、webkit-male 61/61。「點完成橫幅領獎」三組都合格；等追蹤區換成 m04 花了 537／**853**／190 ms——WebKit 那一組超過原本固定的 500 ms（修正的等待實際用到並合格；和 D 的根因一致）。
+- Boss 招式 E2E：chromium 6/6、webkit 6/6（第二次；被打中 44、下一次閃開）。
+- 三地圖多人 E2E：chromium 66/66、webkit 66/66（第 6e、6f 步的任務檢查第三次全部合格）。playthrough 31/31、31/31。
+
+### E2. 部署 `388afc1`
+- 18:38 推到 `feature/render-stage9`（先建 `backup/gh-pages-stage9-pre-16`＝`9aa8b4c`）。19:15 預覽更新 gh-pages `342190b`（37 分鐘後）；和備份比對只多 1 個 commit，`preview-stage9/` 38 個檔案與 `shared-assets/` 1 個檔案不同；P2-R2、P3 預覽最後一次變更仍是 2026-12-05。部署工作（CI & Deploy 52277531517）這一輪結束時還在跑，公開網址閘門的結果還沒有（Render 沒有回應的話多人四組會不合格）。
 
 ### F. 沒有驗證的項目
 - iPhone 實機：全部（危險範圍在手機上看不看得清楚、用搖桿來不來得及走出去、任務的畫面…）。

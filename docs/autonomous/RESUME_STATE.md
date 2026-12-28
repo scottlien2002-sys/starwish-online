@@ -1,47 +1,40 @@
 # 續跑狀態（每輪結束更新；新工作階段先讀這份）
 
-更新：2026-12-28 06:55（台北，第 13 輪結束）｜上一輪的小修正 `3c66f64` **已部署到 `/preview-stage9/`**；**9.6 任務系統第 4 段（伺服器權威）＋第 5 段（多人前端）的程式做完，還沒部署**（任務自己的檢查在三組 CI 都通過；Multiplayer 工作流程每一組都有別的舊測試不合格 → 第四組 `integration/stage9-quest7` 在跑）；**線上的 Render 多人伺服器連不上（兩次檢查都沒有回應）→ 等使用者**
+更新：2026-12-28 19:25（台北，第 14 輪結束）｜**多人任務（9.6 第 4、5 段）已部署到 `/preview-stage9/`（`41e9c86`）**；之後又部署 **`388afc1`**（任務提示文字、任務補測、**精英與 Boss 的專屬招式——單機的星芽原野**）——預覽 19:15 更新、和備份比對只動 `preview-stage9/`；**部署工作（CI & Deploy 52277531517）第 14 輪結束時還在跑，結果還沒看**；**線上的 Render 多人伺服器仍然連不上（第三次確認）→ 等使用者**
 
 ## 基準
 - 實機驗收基準：`a634e5df`（`/preview-stage88-p2r2/`），不可覆蓋。
 - 多人穩定性候選：`77c008a2`（`/preview-stage88-p3/`）。
-- **Stage 9 預覽**：`/preview-stage9/`；`feature/render-stage9`＝**`3c66f64`**（9.1～9.5＋UI 小改動＋9.6 任務第 1～3 段（單機）＋坐姿＋NPC「！」調低＋互動鍵的文字沒變就不重寫）。gh-pages `567c8fd`（2026-12-28 03:13 台北）；部署前的 gh-pages 是 `25e2a15`（備份 `backup/gh-pages-stage9-pre-14`）。
-  - 前一次：`5a14a36`（gh-pages `25e2a15`，2026-12-27 18:03 台北；CI & Deploy 52087923519 success、閘門 5/5）。
-- **目前開發線**：分支 `auto/stage9`。`3c66f64` 之後**還沒部署**的修改（程式到 `41e9c86`，之後只有文件）：
-  - `614845c`：9.6 第 4 段 伺服器權威（`multiplayer/server/quest.ts`、Store／PgStore、`characters.quests`、指令 `quest`／`qtalk`／`qclaim`、功能旗標 `quest`）。
-  - `b45a8da`：9.6 第 5 段 多人前端（`src/quests/mpQuests.ts`、前端登入帶 `quest`、追蹤區排在多人連線狀態列下面、三地圖多人 E2E 第 6e 步）。
-  - `a4bd0ec`、`89cba29`、`1f32a83`、`41e9c86`：四個測試修正（2D 測試頁、多人 E2E 的合作戰鬥剛結束時有人被打倒／洛恩巡邏／重複登入、舊預覽相容測試的洛恩巡邏）。
-- 備份：`backup/auto-stage9-base-77c008a2`、`backup/gh-pages-stage9-pre-2`～`-pre-14`（`-pre-13`＝`f055144`、`-pre-14`＝`25e2a15`）。下一次部署前建 `-pre-15`。
-- Render：最後已知是 `4895f1ad`（2026-12-05）。**2026-12-28 03:14～05:01（台北）兩次檢查，`https://starwish-mp-test.onrender.com` 300 秒沒有任何回應**（不是一般的冷啟動）。這個環境連不到 Render，看不到原因 → 等使用者。
-  - 要更新或重新部署的話：`feature/render-stage9` 目前的 `3c66f64` 可以用（伺服器程式和 `cf44af8` 相比只多了測試用的掛鉤）；**要有多人任務就要等 `41e9c86` 通過 CI 並部署之後用那一版**（資料庫多一個 `characters.quests` 欄位，伺服器啟動時自動加上）。
+- **Stage 9 預覽**：`/preview-stage9/`；`feature/render-stage9`＝**`388afc1`**（9.1～9.6＋多人任務＋任務提示文字＋精英與 Boss 的專屬招式（單機原野））。gh-pages `342190b`（2026-12-28 19:15 台北）；部署前的 gh-pages 是 `9aa8b4c`（備份 `backup/gh-pages-stage9-pre-16`）。
+  - 前一次：`41e9c86`（gh-pages `9aa8b4c`，2026-12-28 15:06 台北；備份 `backup/gh-pages-stage9-pre-15`＝`567c8fd`）。
+- **目前開發線**：分支 `auto/stage9`。程式到 `388afc1`，之後只有文件——**沒有還沒部署的程式**。
+- 備份：`backup/auto-stage9-base-77c008a2`、`backup/gh-pages-stage9-pre-2`～`-pre-16`（`-pre-15`＝`567c8fd`、`-pre-16`＝`9aa8b4c`）。下一次部署前建 `-pre-17`。
+- Render：最後已知是 `4895f1ad`（2026-12-05）。**2026-12-28 03:14～05:01 兩次、15:27 起第三次（部署 `41e9c86` 的閘門），`https://starwish-mp-test.onrender.com` 300 秒都沒有任何回應**。這個環境連不到 Render，看不到原因 → 等使用者。
+  - 要更新或重新部署的話：用 `feature/render-stage9` 目前的 **`388afc1`**（伺服器程式＝`41e9c86` 的多人任務＋測試用的掛鉤 `dev_quest`；資料庫多一個 `characters.quests` 欄位，伺服器啟動時自動加上）。**精英與 Boss 的招式還沒有伺服器版**——多人模式的精英與 Boss 仍只有普通攻擊。
 
-## CI 狀態（第 13 輪；細節在 QA_REPORT 第 13 輪）
-- `integration/stage9-quest3d`（`3c66f64`，上一輪推的）：**五個全部通過** → 已部署。
-- `integration/stage9-quest4`（`614845c`，只有第 4 段）：四個通過；Multiplayer（52153895386）`server` 的 2D 測試頁 WebKit 14/16、`game` 第一組 19/20 後中斷、第三組 55/56（洛恩巡邏）→ 三個都找了原因、改了測試。第 4 段自己的測試（伺服器＋機器人、PostgreSQL）通過。
-- `integration/stage9-quest5`（`89cba29`，第 4＋5 段＋三個測試修正）：四個通過（多人任務的瀏覽器檢查兩個瀏覽器第一次就合格）；Multiplayer（52164602325）`game` 第三組 56/57（重複登入：舊分頁 0.8 秒後還顯示 online；根因沒有直接證據）。
-- `integration/stage9-quest6`（`1f32a83`）：四個通過；Multiplayer（52173567232）`server`、`game`（五組全過）通過，**`pages-c-migration` mp82 migrated chromium 36/37**（舊測試的洛恩巡邏 0.554 m）。
-- `integration/stage9-quest7`（`41e9c86`）：見最下面。
+## CI 狀態（第 14 輪；細節在 QA_REPORT 第 14 輪）
+- `integration/stage9-quest7`（`41e9c86`，上一輪推的）：**五個全部通過** → 已部署。
+- `integration/stage9-quest8`（`74b9f3e`：提示文字、`dev_quest`、三地圖多人 E2E 第 6f 步）：**五個第一次就全部通過**。
+- `integration/stage9-quest9`（`f008571`：裝備 E2E 第 9b 步＋精英與 Boss 的招式）：四個通過；three-map playthrough（52254084166）裝備 E2E webkit 55/56——追蹤區讀得太早（根因有直接證據，只改測試 `388afc1`）。Boss 招式 E2E 第一次就 6/6、6/6。
+- `integration/stage9-quest10`（`388afc1`）：**五個全部通過**（P3 compat 52264868846、Multiplayer 52264868802、Chunk gate 52264868992、Stage 7.5 52264868909、three-map playthrough 52264868867）。裝備 E2E 61/61、56/56、61/61（WebKit 那一組等追蹤區更新 853 ms——原本固定的 500 ms 確實不夠）；Boss 招式 E2E 6/6、6/6；三地圖多人 66/66、66/66。
 
 ## 本輪做了什麼
-- 確認 `quest3d` 五個通過 → 部署 `3c66f64`（預覽更新、和備份比對）；部署工作的公開網址閘門因為 Render 沒有回應不合格（單機一組合格），另外開一次公開網址檢查確認（結果相同）。
-- 9.6 第 4 段：資料層（原子＋冪等的領獎、任務狀態存檔）、`QuestService`、`GameServer` 接上、協定與功能旗標、測試（共用檢查、服務單元測試、伺服器＋機器人、PostgreSQL）。
-- 9.6 第 5 段：`MpQuests`、`WorldSession.quests` 單機／多人共用、追蹤區的位置、三地圖多人 E2E 第 6e 步、單元測試。
-- 四組 integration CI；五個第一次不合格的舊測試項目都保留結果、找原因、改測試（哪些有直接證據、哪些沒有，寫在 QA_REPORT 第 13 輪 D、F、I、K）。
-- GDD §任務系統「多人模式的任務」；`PLAN_9_6_QUESTS.md` 7.2 節。
+- 確認 `quest7` 五個通過 → 部署 `41e9c86`（多人任務；預覽更新、和備份比對）。部署工作的公開網址閘門：單機合格、多人四組因為 Render 沒有回應不合格。
+- 任務提示文字「完成」重複 → `questProgressToast`。
+- 9.6 補測：多人在原野的任務進度／完成橫幅／點追蹤區領獎（三地圖多人 E2E 第 6f 步；伺服器掛鉤 `dev_quest`）；單機在遊戲裡點完成橫幅領獎、`&hud=classic`（裝備 E2E 第 9b 步）。
+- **精英與 Boss 的專屬招式**：第 1 段規則層、第 2 段單機的星芽原野（`PLAN_FIELD_ELITE_BOSS.md`、GDD 新的一節）；新的 E2E `run-boss-skill-e2e.mjs`（playthrough 工作流程多一個步驟）。
+- 三組 integration CI（quest8、quest9、quest10）＋兩次部署。
 
 ## 下一步
-0. **先看 `integration/stage9-quest7`（`41e9c86`）的結果**（最下面有 run 的編號）：
-   - 五個都通過 → 部署 `41e9c86`（先建 `backup/gh-pages-stage9-pre-15`；`git push origin 41e9c86:refs/heads/feature/render-stage9`），部署後比對 gh-pages。**公開網址閘門在 Render 恢復之前多人四組一定不合格**（部署工作會是 failure；看單機那一組與「多人伺服器喚醒」那一行）。
-   - `pages-c-migration` 的洛恩巡邏又不合格 → 看 `results/mp85-pages-<run>` 的 `pages/e2e-preview-mp82-migrated-chromium.json`（`samples.roan` 的 `first`、`more`、`dtS`）：舊前端有沒有巡邏時間（`dtS` 是不是 null）、時間差多少。`dtS` 很小還差 0.5 m 以上才是真的不同步。**不要只靠重跑**。
-   - 修補工具套不上舊測試（「Prepare Stage 8.1 / 8.2 worktrees」那一步失敗）→ 看錯誤訊息；本機用 `git show <commit>:tests/e2e/run-mp-e2e.mjs` 可以重現（做法在「環境注意」）。
-   - 別的舊測試又有新的不合格 → 照第一次結果處理。這一輪每一組都有一個不同的時間相關項目不合格（CI 的頁面 1～3 FPS）；任務自己的檢查都通過。
+0. **先看第二次部署（`388afc1`）的部署工作結果**（CI & Deploy，2026-12-28 18:38 台北推的；run 編號在最下面）：預覽有沒有更新、和 `backup/gh-pages-stage9-pre-16` 比對只動 `preview-stage9/`。**公開網址閘門在 Render 恢復之前多人四組一定不合格**（工作會是 failure；看單機那一組、HUD 版面測試與舊版 E2E 有沒有別的不合格）。
 1. Render：使用者回覆之前不能做什麼；回報裡要再提一次。
-2. 9.6 補測（TASK_QUEUE「第 4、5 段還沒測的」）：多人模式在瀏覽器裡打怪的任務進度、多人的完成橫幅與點追蹤區領獎、領獎放不下的提示。
-3. 9.6 E2E 補（單機）：任務獎勵升級回滿、第二章、`&hud=classic` 在遊戲裡、點橫幅領獎在遊戲裡、橫向畫面。
-4. 之後：9.7 轉職（需要先有職業技能表的設計；等級解鎖技能併到這裡）；精英與 Boss 的專屬機制；經濟設定正式化。
-5. UI 研究的版面項目、強化：等使用者回覆。
-6. 追蹤：重複登入舊分頁晚離線（`samples.dupLogin`）、洛恩巡邏（`samples.roan`）、合作戰鬥剛結束時有人被打倒（`coopDowns[].when`）、2D 測試頁（`runSeen`）、WebKit 互動鍵（`questTalkClick`）、多人 E2E 血量比對、GitHub Pages 剛發佈完的 503、Multiplayer `server` 工作的時間上限。
-7. 等使用者：**Render 連不上／更新**、iPhone 實機（任務的畫面、坐姿、UI 小改動、任務、技能魔力、魔力藥水…）、任務的做法與文字、等級解鎖技能要不要做、強化的設計確認、UI 版面示意圖的回覆、GamRef 付費素材、各項數值、命中詞條、已鑑定裝備的交易、GDD「已定案」區塊的生命詞條文字。
+2. **精英與 Boss 的招式 第 3 段 伺服器（多人）**（`PLAN_FIELD_ELITE_BOSS.md` 第 3 節）：`multiplayer/server/junkyard/bossDirector.ts` 現在是 M014 專用的技能表（`BOSS_SKILLS`、`JY_BOSS_TEST.rotation`）→ 改成也吃 `MonsterSkillDef`（M014 的兩招不動；`tests/boss-sync-compat/check.mjs` 要求 D 的 `BOSS_SKILLS` 和 C 的 `BOSS_SERVER_SKILLS` 數量相同——所以原野的招式放在另外的表，前端的特效配方已經在 `FIELD_SKILL_FX`）；`FieldCombat.ts` 第 1244 行附近是 Boss 技能的命中結算（`bossContains`、`blockable`）；傷害改用 `skillDamage`；伺服器的怪物也用 `MonsterController`（`attackRateFor` 可以直接用，或照 M014 的做法由 director 管時間）；前端多人模式已經有 `MpBossSync`（`bossCastsActive()` → `CombatFx.bossCast`），技能代號用 `crown_hammer_quake`／`carrot_king_smash` 就會畫出來；功能旗標與舊前端的行為要決定。伺服器測試＋三地圖或 `run-mp-e2e` 的多人 E2E。
+3. 第 4 段 垃圾場單機（M014 兩招、M013 一招）＋藥水冷卻重新檢查；補測（胡蘿蔔大王、招式被打斷、穿裝備後走到 25% 下限）。
+4. 9.6 其他還沒測的（TASK_QUEUE）：兩人合打各算一次、領獎放不下的提示、任務獎勵升級回滿、第二章、橫向畫面。
+5. 之後：9.7 轉職（需要先有職業技能表的設計；等級解鎖技能併到這裡）；經濟設定正式化。
+6. UI 研究的版面項目、強化：等使用者回覆。
+7. 追蹤：重複登入舊分頁晚離線（`samples.dupLogin`）、洛恩巡邏（`samples.roan`）、合作戰鬥剛結束時有人被打倒（`coopDowns[].when`）、2D 測試頁（`runSeen`）、WebKit 互動鍵（`questTalkClick`）、多人 E2E 血量比對、GitHub Pages 剛發佈完的 503、Multiplayer `server` 工作的時間上限。
+8. 等使用者：**Render 連不上／更新**、**精英與 Boss 招式的方向與數值**、iPhone 實機（危險範圍與搖桿閃避、任務的畫面、坐姿、UI 小改動、技能魔力、魔力藥水…）、任務的做法與文字、等級解鎖技能要不要做、強化的設計確認、UI 版面示意圖的回覆、GamRef 付費素材、各項數值、命中詞條、已鑑定裝備的交易、GDD「已定案」區塊的生命詞條文字。
 
 ## 環境注意
 - **2026-12-24 發現：本機可以跑多人伺服器測試**。`/opt/npm-tools/node_modules/ws` 已經裝在機器上（不是新安裝）：`mkdir -p multiplayer/node_modules && ln -sfn /opt/npm-tools/node_modules/ws multiplayer/node_modules/ws`（`node_modules` 不進版控），然後 `cd multiplayer && node --test --test-concurrency=1 tests/equip.test.ts`。需要 `postgres` 套件的（`pg.test.ts`、`replaced-session.test.ts`）本機仍然不能跑。每個檔案 10～100 秒，一次跑太多會超過指令時間上限 → 分批。
@@ -124,11 +117,22 @@
 - 2026-12-28：這一輪四組 integration 各約 75～85 分鐘（沒有互相重疊；第一組和部署工作重疊）；部署工作 132 分鐘、推上去 49 分鐘後預覽更新。整輪約 4 小時 40 分（沒有等第四組）。這個環境的 `date -u` 是對的；工具訊息裡「幾分鐘前」的提示只是等待的時間。
 - 2026-12-28：等 CI 的時候把下一段的程式寫完、本機測完並 commit（不要推到 integration），等前一組跑完再推——這一輪第 5 段就是這樣做的，沒有重疊。
 
-## 部署 `3c66f64` 的結果
-- 2026-12-28 02:24（台北）推到 `feature/render-stage9`；預覽更新 gh-pages `567c8fd`（03:13，49 分鐘後）。和 `backup/gh-pages-stage9-pre-14`（`25e2a15`）比對：只多 1 個 commit，`preview-stage9/` 27 個檔案與 `shared-assets/` 1 個檔案不同；`preview-stage88-p2r2`、`preview-stage88-p3` 最後一次變更仍是 2026-12-05。
-- CI & Deploy（52152034991）**failure**（132 分鐘）：HUD 版面測試、舊版 E2E 沒有不合格；**公開網址閘門不合格**——多人伺服器喚醒 300 秒沒有回應、多人四組進不去（「無法連線多人伺服器（逾時 120 秒）」）；單機那一組合格。
-- 再確認一次（Public entry verify 52168130935，04:39～05:01 台北）：結果相同。Chromium 與 WebKit 的 iPhone 尺寸模擬，不是實機。
+- 2026-12-28（第 14 輪）：這一輪的環境**有 `Projects` 工具可以讀寫 Project 文件**；Project 的兩份文件很長（各 3～4 萬字），讀一次很花篇幅——改的時候用 `edits`（SEARCH／REPLACE 小段落），不要整份重寫。
+- 2026-12-28：`gh api …/actions/runs/<id>/jobs` 的步驟 `conclusion` 對 continue-on-error 的步驟**永遠顯示 success**——three-map playthrough 的三個 E2E 步驟要看工作的結論或結果分支的 `report.json`（`results/stage88-playthrough-<run>` 的 `playthrough/`、`equip-e2e/`、`boss-skill-e2e/`；三地圖多人在 `results/stage88-mp3-<瀏覽器>-<run>` 的 `mp-threemap/<瀏覽器>.json`）。
+- 2026-12-28：HUD 的任務追蹤、技能列這類元件是「畫下一格時才更新」——E2E 在資料變了之後要等元件自己的狀態變了再讀（`questHud().quest`），不要固定等幾百毫秒（WebKit 約 1 FPS）。
+- 2026-12-28：完成橫幅只顯示 8 秒、前 1.5 秒不能點；Playwright 的點擊在 CI 的 WebKit 要 0.8～6 秒（這一輪多人的點追蹤區量到 11 秒 1 次）→ 有時間限制的按鈕用頁面內的 MutationObserver 在「可以點的那一刻」確認 `elementFromPoint` 是它自己、再送 `pointerdown`（任務追蹤與橫幅是在 pointerdown 處理的，DOM 的 `click()` 沒有用）。
+- 2026-12-28：多人模式點追蹤區／橫幅領獎時，`QuestHud.stats.trackerClaims` **不會加**（多人的 `claim()` 先回「pending」，算在 `claimFails`）；要看 `quests().stats` 的 `claimsSent`、`claimed`。
+- 2026-12-28：伺服器 E2E 掛鉤多一個 `dev_quest { q, o, n }`（進行中任務的目標進度設成 0～需要量−1；不能直接完成）。頁面裡 `window.__mpWorld.client.request("dev_quest", {...})`。
+- 2026-12-28：單機原野的測試掛鉤 `__starwishPlay.world.skillCasts()`（`enabled`、`stats`、`active[]`：範圍、`hitInS`、`inside`；`fx`＝危險範圍特效的統計）。`api.info().monsters[].rig.ratio` 是攻擊動作的播放倍率、`.attacks.started` 是第幾次攻擊。新角色（Lv.1）對王冠重錘兔：生命 100、普通攻擊 22、震地 44。
+- 2026-12-28：`tests/boss-sync-compat/check.mjs` 要求 `BOSS_SERVER_SKILLS`（C 的特效表）和伺服器的 `BOSS_SKILLS`（D）數量相同——新的招式不要加進這兩張表其中一張而已。
+- 2026-12-28：這一輪三組 integration 各約 70～100 分鐘（quest9 的 playthrough 工作 63 分鐘——裝備 E2E 多了兩次進村莊，21 分鐘；原本 13 分鐘）；部署工作 117 分鐘、推上去 42 分鐘後預覽更新。整輪約 5 小時（沒有等第二次部署工作跑完）。
+- 2026-12-28：本機沒有 WebKit（Playwright 只有 Chromium）；DOM 測試頁只能用 Chromium 試。
 
-## `integration/stage9-quest7`（`41e9c86`）
-- 2026-12-28 06:46（台北）推上去，**第 13 輪結束時還在跑、結果還沒看**。五個 run：P3 compat 52183351451、Multiplayer 52183351429、Chunk gate 52183351501、Stage 7.5 52183351418、three-map playthrough 52183351428。下一輪照「下一步」第 0 點處理。
-- 和上一組（`1f32a83`）相比只多了 `tools/mp-old-e2e-roan-sample.mjs` 與工作流程裡呼叫它的那一行（遊戲、伺服器、其他測試都相同）。
+## 部署 `41e9c86` 的結果（這一輪第一次部署）
+- 2026-12-28 14:24（台北）推到 `feature/render-stage9`；預覽更新 gh-pages `9aa8b4c`（15:06，42 分鐘後）。和 `backup/gh-pages-stage9-pre-15`（`567c8fd`）比對：只多 1 個 commit，`preview-stage9/` 29 個檔案與 `shared-assets/` 1 個檔案不同；`preview-stage88-p2r2`、`preview-stage88-p3` 最後一次變更仍是 2026-12-05。
+- CI & Deploy（52239114247）**failure**（117 分鐘）：**公開網址閘門**——多人伺服器喚醒 300 秒沒有回應、多人四組進不去；單機那一組合格。記錄裡沒有其他不合格的測試。Chromium 與 WebKit 的 iPhone 尺寸模擬，不是實機。
+
+## 部署 `388afc1`（這一輪第二次部署）
+- 2026-12-28 18:38（台北）推到 `feature/render-stage9`（先建 `backup/gh-pages-stage9-pre-16`＝`9aa8b4c`）。
+- 預覽更新 gh-pages `342190b`（19:15，37 分鐘後）。和 `backup/gh-pages-stage9-pre-16` 比對：只多 1 個 commit，`preview-stage9/` 38 個檔案與 `shared-assets/` 1 個檔案不同；`preview-stage88-p2r2`、`preview-stage88-p3` 最後一次變更仍是 2026-12-05。
+- **CI & Deploy 52277531517（另有 Before/after screenshots 52277531492）第 14 輪結束時還在跑**——下一輪照「下一步」第 0 點看結果（預計 failure：Render 沒有回應時多人四組不合格；要確認的是單機那一組與其他測試）。
