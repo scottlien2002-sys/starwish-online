@@ -187,3 +187,38 @@ test("Stage 9.6：保留時間過後重新進線（任務狀態從資料層讀�
     await srv.stop();
   }
 });
+
+test("Stage 9.6 補測：E2E 測試掛鉤 dev_quest——正式設定回 unknown_cmd；測試設定只能改進行中任務的進度（不能直接完成），改完推送任務狀態", async () => {
+  const off = await startServer();
+  const a = new Bot(off, { name: "掛鉤關", clientFeatures: CF });
+  try {
+    await a.online();
+    await a.until(() => a.c.quests !== null, 3000, "quest state");
+    const r = await a.c.request("dev_quest", { q: "m01", o: 0, n: 0 });
+    assert.deepEqual([r.ok, r.err], [false, "unknown_cmd"], "沒有開 MP_E2E_HOOKS 的伺服器沒有 dev_quest");
+  } finally {
+    a.stop();
+    await off.stop();
+  }
+  const on = await startServer({ e2eHooks: true });
+  const b = new Bot(on, { name: "掛鉤開", clientFeatures: CF });
+  try {
+    await b.online();
+    await b.until(() => b.c.quests !== null && (b.c.inventory?.items.length ?? 0) >= 2, 5000, "quest state");
+    assert.equal((await b.c.request("dev_quest", { q: "m01", o: 0, n: 1 })).err, "bad_amount", "不能直接設成完成");
+    assert.equal((await b.c.request("dev_quest", { q: "m02", o: 0, n: 4 })).err, "not_active", "還沒接的任務不能改");
+    toGuild(on, b);
+    assert.equal((await b.c.request("qtalk", { npc: "guild" })).ok, true);
+    assert.equal((await b.c.request("qclaim", { q: "m01" })).ok, true);
+    await b.until(() => b.c.quests?.active.m02?.[0] === 0, 3000, "m02 accepted");
+    const n0 = questMsgs(b).length;
+    const r = await b.c.request("dev_quest", { q: "m02", o: 0, n: 4 });
+    assert.deepEqual([r.ok, r.data], [true, { q: "m02", o: 0, n: 4, need: 5 }]);
+    await b.until(() => questMsgs(b).length > n0, 3000, "quest message after dev_quest");
+    assert.deepEqual(questMsgs(b).at(-1), { t: "quest", q: { active: { m02: [4] }, done: ["m01"] } }, "推送新的狀態，沒有進度事件（不會跳提示）");
+    assert.equal((await b.c.request("qclaim", { q: "m02" })).err, "not_complete", "4/5 還不能領");
+  } finally {
+    b.stop();
+    await on.stop();
+  }
+});

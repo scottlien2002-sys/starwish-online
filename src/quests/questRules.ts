@@ -303,6 +303,16 @@ export function objectiveText(o: QuestObjective, progress: number, names: QuestN
   return `等級 ${n}/${need}`;
 }
 
+/**
+ * 任務進度的提示文字（單機、多人、村莊、戰鬥地圖共用）。
+ * 說話、到達地圖這一類目標的文字結尾已經有「（完成）」；整個任務完成時後面還要接「（完成！打開選單領取獎勵）」
+ * → 去掉前一個，不要出現兩次「完成」（2026-12-28 在 CI 的提示記錄看到）。
+ */
+export function questProgressToast(text: string, completed: boolean): string {
+  if (!completed) return `任務 ${text}`;
+  return `任務 ${text.replace(/（完成）$/, "")}（完成！打開選單領取獎勵）`;
+}
+
 export interface QuestTrackerLine {
   id: string;
   line: QuestLine;

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { claimQuest, findQuest, newQuestState, objectiveNeed, objectiveText, parseQuestState, questComplete, questEvent, questNpcMarks, questTracker, resolveQuests, rewardText, syncQuests, validateQuests, type QuestContext, type RawQuestConfig } from "../../src/quests/questRules.ts";
+import { claimQuest, findQuest, newQuestState, objectiveNeed, objectiveText, parseQuestState, questComplete, questEvent, questNpcMarks, questProgressToast, questTracker, resolveQuests, rewardText, syncQuests, validateQuests, type QuestContext, type RawQuestConfig } from "../../src/quests/questRules.ts";
 import { resolveEconomy, type RawEconomy } from "../../src/economy/economyConfig.ts";
 import { resolveEquipment, type RawEquipmentConfig } from "../../src/economy/equipment.ts";
 import type { AffixConfig } from "../../src/config/validate.ts";
@@ -409,4 +409,22 @@ test("單機：到達地圖（m11）——存檔的地圖是垃圾場時，一�
   // 任務裡用到的每一種怪物、NPC、地圖都有中文名稱（不會把代號顯示給玩家）
   for (const q of cfg.quests) for (const o of q.objectives) assert.doesNotMatch(objectiveText(o, 0, QUEST_NAMES), /[a-z_]{3,}/, `${q.id}：${objectiveText(o, 0, QUEST_NAMES)}`);
   assert.equal(QUEST_NAMES.npc("smith"), "鐵匠");
+});
+
+test("任務進度的提示文字：整個任務完成時只出現一次「完成」（說話、到達地圖的目標文字結尾本來就有「（完成）」）", () => {
+  const talk = cfg.quests.find((q) => q.objectives.some((o) => o.type === "talk"))!.objectives.find((o) => o.type === "talk")!;
+  const reach = cfg.quests.find((q) => q.objectives.some((o) => o.type === "reach"))!.objectives.find((o) => o.type === "reach")!;
+  const kill = cfg.quests.find((q) => q.objectives.some((o) => o.type === "kill"))!.objectives.find((o) => o.type === "kill")!;
+  assert.equal(questProgressToast(objectiveText(talk, 1, QUEST_NAMES), true), "任務 和商會掌櫃說話（完成！打開選單領取獎勵）");
+  assert.equal(questProgressToast(objectiveText(reach, 1, QUEST_NAMES), true), "任務 前往星廢垃圾場（完成！打開選單領取獎勵）");
+  // 打怪的目標：文字不變，只在後面接上完成提示
+  assert.equal(questProgressToast(objectiveText(kill, 5, QUEST_NAMES), true), "任務 星露啵啵 5/5（完成！打開選單領取獎勵）");
+  assert.equal(questProgressToast(objectiveText(kill, 2, QUEST_NAMES), false), "任務 星露啵啵 2/5");
+  // 有好幾個目標的任務：其中一個說話的目標完成、整個任務還沒完成 → 保留「（完成）」
+  assert.equal(questProgressToast(objectiveText(talk, 1, QUEST_NAMES), false), "任務 和商會掌櫃說話（完成）");
+  // 每一個任務的每一個目標：完成提示裡「完成」只出現一次
+  for (const q of cfg.quests) for (const o of q.objectives) {
+    const t = questProgressToast(objectiveText(o, objectiveNeed(o), QUEST_NAMES), true);
+    assert.equal(t.split("完成").length - 1, 1, `${q.id}：${t}`);
+  }
 });

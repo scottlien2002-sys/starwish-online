@@ -35,6 +35,7 @@ import { levelStats } from "../core/progression.ts";
 import { combatTuningFromStats } from "./fieldRules.ts";
 import { noviceVersionFor } from "./noviceVersion.ts";
 import { applyNoviceLook, tintNoviceHair } from "../net/mpAppearance.ts";
+import { questProgressToast } from "../quests/questRules.ts";
 
 /**
  * Stage 7：星芽村（完整遊戲循環的起點）。?play=world
@@ -199,7 +200,7 @@ class VillageGame {
     if (w.quests) {
       // Stage 9.6：任務提示（單機）；任務獎勵升級 → 生命回滿（村莊的生命在存檔裡，null＝滿的）
       w.quests.on((n) => {
-        if (n.kind === "progress") this.hud.toast(`任務 ${n.text}${n.completed ? "（完成！打開選單領取獎勵）" : ""}`, 2400);
+        if (n.kind === "progress") this.hud.toast(questProgressToast(n.text, n.completed), 2400);
         else if (n.kind === "accepted") window.setTimeout(() => this.hud.toast(`新任務：${n.title}（選單 → 任務）`, 2600), 2600);
         // Stage 9.6 第 5 段（多人）：領取的結果是伺服器回覆之後才知道的（單機在按下去的當下就提示了）
         else if (n.kind === "claimed" && w.mp) {

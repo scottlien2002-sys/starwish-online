@@ -194,3 +194,28 @@ test("正式設定（沒有任務內容）：服務是關閉的——不讀、�
   const p: QuestPlayer = { characterId: character.id, lockEpoch: 1, x: 0, z: 0, down: false, cs: { gold: 0, statsDirty: false } };
   assert.equal((await svc.claim(p, { q: "m01" }, () => ({ level: 1, worn: 0, map: "village" }))).err, "quest_off");
 });
+
+test("E2E 測試掛鉤 devSetProgress：只能改進行中任務的進度、不能直接設成完成；完成要靠真正的事件", async () => {
+  const { svc, ctx, cid, p } = await setup();
+  // 還沒接任何任務
+  assert.deepEqual(svc.devSetProgress(cid, { q: "m02", o: 0, n: 4 }), { ok: false, err: "not_active" });
+  svc.sync(cid, ctx);
+  // m01（說話，需要量 1）：只能設 0，設 1＝直接完成 → 拒絕
+  assert.deepEqual(svc.devSetProgress(cid, { q: "m01", o: 0, n: 1 }), { ok: false, err: "bad_amount" });
+  assert.equal(svc.talk(p, "village", { npc: "guild" }).ok, true);
+  assert.equal((await svc.claim(p, { q: "m01" }, () => ctx)).ok, true);
+  assert.deepEqual(svc.wire(cid), { active: { m02: [0] }, done: ["m01"] });
+  for (const bad of [{ q: "m02", o: 0, n: 5 }, { q: "m02", o: 0, n: -1 }, { q: "m02", o: 0, n: 1.5 }, { q: "m02", o: 0, n: "x" }, { q: "m02", o: 0 }]) assert.equal(svc.devSetProgress(cid, bad).err, "bad_amount", JSON.stringify(bad));
+  for (const bad of [{ q: "m02", o: 1, n: 1 }, { q: "m02", o: -1, n: 1 }, { q: "m02", o: 0.5, n: 1 }]) assert.equal(svc.devSetProgress(cid, bad).err, "bad_objective", JSON.stringify(bad));
+  for (const bad of [{ q: "m01", o: 0, n: 0 }, { q: "m03", o: 0, n: 0 }, { q: "nope", o: 0, n: 0 }, { o: 0, n: 0 }]) assert.equal(svc.devSetProgress(cid, bad).err, "not_active", JSON.stringify(bad));
+  assert.deepEqual(svc.wire(cid), { active: { m02: [0] }, done: ["m01"] }, "被拒絕的都沒有改到狀態");
+  await svc.flush(p);
+  assert.equal(svc.isDirty(cid), false);
+  assert.deepEqual(svc.devSetProgress(cid, { q: "m02", n: 4 }), { ok: true, data: { q: "m02", o: 0, n: 4, need: 5 } });
+  assert.equal(svc.isDirty(cid), true, "會寫回資料層");
+  assert.deepEqual(svc.wire(cid), { active: { m02: [4] }, done: ["m01"] });
+  // 還不能領（4/5）；真的打倒一隻之後才完成
+  assert.equal((await svc.claim(p, { q: "m02" }, () => ctx)).err, "not_complete");
+  assert.deepEqual(svc.kill(cid, "star_dew_bobo"), [{ k: "prog", q: "m02", o: 0, n: 5, need: 5, c: 1 }]);
+  assert.equal((await svc.claim(p, { q: "m02" }, () => ctx)).ok, true);
+});

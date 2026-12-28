@@ -547,6 +547,14 @@ export class GameServer {
             p.cs.statsDirty = true;
             return { ok: true, data: { mp: Math.floor(p.cs.mp), maxMp: p.cs.maxMp } };
           }
+          // Stage 9.6 補測：E2E 測試掛鉤（同樣只有 MP_E2E_HOOKS=1 且資料區是 test）：把自己「進行中」任務的一個目標設成 n（0～需要量−1；
+          // 不能直接設成完成——完成一定來自真正的事件）。讓瀏覽器 E2E 測得到「打倒最後一隻 → 完成 → 領獎」
+          if (m.k === "dev_quest") {
+            if (!this.opts.e2eHooks || this.store.realm !== "test") return { ok: false, err: "unknown_cmd" };
+            const r = this.quests.devSetProgress(p.characterId, (m.p && typeof m.p === "object" ? m.p : {}) as Record<string, unknown>);
+            if (r.ok) this.pushQuest(p, [], true);
+            return r;
+          }
           // Stage 9.3x：E2E 測試掛鉤（同樣只有 MP_E2E_HOOKS=1 且資料區是 test）：把自己的生命設成指定值（1～上限的整數），
           // 讓瀏覽器 E2E 測得到「生命不滿時喝治療藥水」（不用真的去挨打）。倒地中不能用（不是復活的方法）
           if (m.k === "dev_hp") {

@@ -98,6 +98,7 @@ import { rollGold } from "../economy/economyConfig.ts";
 import { USE_FAIL_TEXT, findConsumable, isManaPotion, pickQuickPotion, totalPotions, useBlocked, type UseFail } from "../economy/consumables.ts";
 import { FieldSkills, type SkillHost, type SkillTarget } from "./fieldSkills.ts";
 import type { ClipTiming } from "../combat-vfx/core/timeline.ts";
+import { questProgressToast } from "../quests/questRules.ts";
 import { FileTools, Matrix } from "@babylonjs/core";
 
 /**
@@ -571,7 +572,7 @@ class StarsproutGame {
       // Stage 9.6：任務提示（單機）。打怪的進度接在擊敗提示後面；新任務、其他進度另外提示；任務獎勵升級 → 重新套用能力、回滿生命
       ws.quests.on((n) => {
         if (n.kind === "progress") {
-          this.questNote = `任務 ${n.text}${n.completed ? "（完成！打開選單領取獎勵）" : ""}`;
+          this.questNote = questProgressToast(n.text, n.completed);
           window.setTimeout(() => {
             // 不是打怪帶來的進度（例如到達地圖、穿上裝備）→ 沒有人接走，自己提示
             if (this.questNote) this.hud.toast(this.questNote, 2200);

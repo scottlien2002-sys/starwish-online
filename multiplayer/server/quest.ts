@@ -10,7 +10,7 @@
  *   同一個角色的讀取、存檔、領獎排成一列依序執行，舊的存檔不會蓋掉新的領獎結果。
  */
 import { NPC_SPOTS } from "../../src/maps/village/layout.ts";
-import { claimQuest, findQuest, parseQuestState, questEvent, syncQuests, type QuestCfg, type QuestChange, type QuestContext, type QuestEvent, type QuestState } from "../../src/quests/questRules.ts";
+import { claimQuest, findQuest, objectiveNeed, parseQuestState, questEvent, syncQuests, type QuestCfg, type QuestChange, type QuestContext, type QuestEvent, type QuestState } from "../../src/quests/questRules.ts";
 import type { CharacterStore } from "./persistence/Store.ts";
 import type { CmdOut } from "./shop.ts";
 
@@ -128,6 +128,28 @@ export class QuestService {
   /** 在星願商會買到藥水（呼叫端：購買成功、不是重送） */
   bought(characterId: string, count: number): QuestNote[] {
     return this.event(characterId, { type: "buy", count });
+  }
+
+  /**
+   * E2E 測試掛鉤（呼叫端 GameServer 的 dev_quest：只有 MP_E2E_HOOKS=1 且資料區是 test）：把「進行中」任務某一個目標的進度設成 n。
+   * n 只能是 0～需要量−1 的整數——**不能直接設成完成**：完成一定要來自真正的事件（打倒怪物、說話、買藥水），領獎也照正常流程。
+   * 用途：瀏覽器 E2E 測「打倒最後一隻 → 完成橫幅 → 領獎」時不用在 CI 的 2 FPS 畫面真的打 5 隻。
+   */
+  devSetProgress(characterId: string, payload: Record<string, unknown>): QuestCmdOut {
+    if (!this.enabled) return this.reject("quest_off");
+    const e = this.states.get(characterId);
+    if (!e) return this.reject("not_loaded");
+    const def = typeof payload.q === "string" ? findQuest(this.cfg, payload.q) : undefined;
+    const prog = def ? e.st.active[def.id] : undefined;
+    if (!def || !prog) return this.reject("not_active");
+    const o = Number(payload.o ?? 0);
+    const obj = Number.isInteger(o) ? def.objectives[o] : undefined;
+    if (!obj) return this.reject("bad_objective");
+    const n = Number(payload.n);
+    if (!Number.isInteger(n) || n < 0 || n >= objectiveNeed(obj)) return this.reject("bad_amount");
+    prog[o] = n;
+    e.dirty = true;
+    return { ok: true, data: { q: def.id, o, n, need: objectiveNeed(obj) } };
   }
 
   /** qtalk { npc }：人要在星芽村、站在那個 NPC 附近、沒有倒地。沒有任務要找他也回 ok（n＝0） */

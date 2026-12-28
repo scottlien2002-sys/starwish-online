@@ -17,6 +17,8 @@
 //      用到伺服器 E2E 掛鉤 dev_hp、dev_mp、dev_eq（只有測試伺服器有效）。
 //  6e. Stage 9.6 第 5 段 多人模式的任務（2026-12-28；在 6d 買完藥水之後、去原野之前）：伺服器給的第一個主線 → 和商會掌櫃互動（qtalk）
 //      → 任務分頁領取獎勵（qclaim；伺服器發小治療藥水 ×3）→ 換成下一個任務。
+//  6f. Stage 9.6 補測 多人模式的任務在原野（2026-12-28；在 6d 的藥水之後）：真的打倒星露啵啵 → 伺服器記進度、提示、任務追蹤；
+//      伺服器 E2E 掛鉤 dev_quest 把進度設成 4/5（不能直接設成完成）→ 再打倒一隻 → 完成橫幅 → 真的點任務追蹤領獎（qclaim）。
 //  7. 重複登入：同一個角色在新分頁登入 → 舊分頁被伺服器中斷（WebKit 舊分頁顯示問題仍追蹤中）
 // 傳送都是「走進傳送陣」（伺服器權威移動＋伺服器判定傳送），沒有任何直接換地圖的呼叫。
 // 用法：node tests/e2e/run-mp-threemap-e2e.mjs dist chromium|webkit [往返次數]
@@ -1075,6 +1077,11 @@ try {
             target === "npc:guild" && s1?.active?.m01?.[0] === 1 && q1?.claimable === 1 && q1.active[0]?.claimable === true && q1.stats?.talksSent === 1 && q1.stats.talkFails === 0,
             results.samples.mpQuest.talk,
           );
+          // 2026-12-28（第 14 輪）：說話這一類目標完成時的提示原本是「…說話（完成）（完成！打開選單領取獎勵）」——「完成」重複；改成只出現一次
+          await A.page.waitForFunction(() => (window.__e2eToasts ?? []).some((t) => t.includes("任務 和商會掌櫃說話")), null, { timeout: 15000 }).catch(() => null);
+          const talkToasts = await E(A, () => (window.__e2eToasts ?? []).filter((t) => t.includes("任務 "))).catch(() => []);
+          results.samples.mpQuest.talkToasts = talkToasts;
+          check("多人任務：說話完成的提示是「任務 和商會掌櫃說話（完成！打開選單領取獎勵）」（「完成」只出現一次）", talkToasts.includes("任務 和商會掌櫃說話（完成！打開選單領取獎勵）") && !talkToasts.some((t) => t.includes("（完成）")), talkToasts);
           // 領獎：選單 → 任務分頁 → 領取獎勵
           const bagQ0 = await bagOf(A);
           const lv0 = await E(A, () => ({ level: window.__mpWorld.client.self?.level ?? null, gold: window.__mpWorld.client.inventory?.gold ?? null }));
@@ -1209,6 +1216,172 @@ try {
           cdDone && prep.ok === true && prep.use?.ok === true && prep.use.pending === true && f4.bag.mp_potion_s === f0.bag.mp_potion_s - 1 && f4.bag.hp_potion_s === f0.bag.hp_potion_s - 1 && f4.hp === f4.maxHp && f4.mp >= 30 && f4.cd > 0 && f4.cd <= 20 && f4.toasts.some((t) => /小魔力藥水：魔力 \+30/.test(t)),
           { cdDone, prep, after: f4 },
         );
+      }
+      // ---------- 6f. Stage 9.6 補測：多人模式在原野打怪的任務進度 → 完成橫幅 → 點左上的任務追蹤領獎（2026-12-28） ----------
+      // 6e 領完 m01 之後，A 進行中的任務是 m02「第一場戰鬥」（星露啵啵 0/5；進度只由伺服器的打倒事件增加）。
+      //   1) 真的打倒一隻星露啵啵 → 伺服器 1/5、畫面提示「任務 星露啵啵 1/5」、追蹤區的文字跟著變；
+      //   2) 伺服器 E2E 掛鉤 dev_quest 把進度設成 4/5（只有測試伺服器有效；**不能直接設成完成**）→ 追蹤區變成 4/5（沒有提示）；
+      //   3) 再真的打倒一隻 → 伺服器 5/5（完成來自真正的打倒事件）→ 完成橫幅 → 真的點左上的任務追蹤 → 前端送 qclaim →
+      //      伺服器發經驗 40、金幣 30、換成 m03。
+      // 走路與攻擊都在頁面裡每 100 ms 決定一次（測試這邊一圈可能 3 秒以上，會走過頭）。自己包一層：出錯只算這一步不合格。
+      try {
+        const sq = () => E(A, () => (window.__mpWorld.client.quests ? JSON.parse(JSON.stringify(window.__mpWorld.client.quests)) : null)).catch(() => null);
+        const fq = () => E(A, () => ({ q: window.__starwishPlay.world.quests(), hud: window.__starwishPlay.world.questHud() })).catch(() => null);
+        const sf0 = await sq();
+        if (!feat.includes("quest")) skip(`多人任務（6f）：伺服器沒有 quest 功能（${feat.join(",")}）→ 沒有驗證`);
+        else if (JSON.stringify(sf0?.active) !== JSON.stringify({ m02: [0] })) skip(`多人任務（6f）：A 進行中的任務不是「第一場戰鬥 0/5」（${JSON.stringify(sf0)}；6e 沒有走完）→ 原野的任務進度沒有驗證`);
+        else {
+          if ((await st(A))?.map !== "starsprout") {
+            await through(A, { x: 0, z: -44.5 }, "starsprout");
+            await sleep(2000);
+          }
+          await A.page.waitForFunction(() => window.__starwishPlay?.world?.questHud?.()?.shown === true, null, { timeout: 60000 }).catch(() => null);
+          // 提示文字、完成橫幅的變化記在頁面裡（CI 很慢時等測試這邊來讀，提示可能已經被「撿到…」蓋掉、橫幅可能已經收起）
+          await E(A, () => {
+            const rec = (window.__e2eQuestF = { toasts: [], bannerShown: 0, bannerClaimed: false, bannerText: null });
+            const t = document.querySelector(".hud-toast");
+            if (t) new MutationObserver((recs) => { for (const r of recs) for (const n of r.addedNodes) if (n.textContent) rec.toasts.push(n.textContent); }).observe(t, { childList: true });
+            const b = document.querySelector(".hud-quest-banner");
+            if (b) new MutationObserver(() => {
+              if (b.classList.contains("show") && !rec.bannerText) { rec.bannerShown++; rec.bannerText = b.textContent; }
+              if (b.classList.contains("claimed")) rec.bannerClaimed = true;
+            }).observe(b, { attributes: true, attributeFilter: ["class"] });
+          });
+          // 頁面內：走到最近的一隻活著的星露啵啵旁邊、連續按攻擊直到牠倒下（等於玩家按住攻擊鍵；傷害、命中由伺服器決定）
+          const killBobo = (limitMs) =>
+            E(A, async (limitMs) => {
+              const api = window.__starwishPlay;
+              const w = window.__mpWorld;
+              const c = w.client;
+              const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+              const setDrive = (x, z) => { w.driveOverride = x === 0 && z === 0 ? null : { x, z }; };
+              const alive = (m) => !!m && m.hp > 0 && m.state !== "death" && m.state !== "dead";
+              const out = { id: null, d0: null, end: null, presses: 0, detours: 0, ms: 0, hp: null, trace: [] };
+              const t0 = performance.now();
+              const i0 = api.info();
+              const cands = i0.monsters.filter((m) => m.kind === "star_dew_bobo" && alive(m)).map((m) => ({ id: m.id, d: Math.hypot(m.x - i0.pos[0], m.z - i0.pos[2]) })).sort((a, b) => a.d - b.d);
+              if (!cands.length) return { ...out, end: "no_bobo", kinds: [...new Set(i0.monsters.map((m) => m.kind))] };
+              out.id = cands[0].id;
+              out.d0 = +cands[0].d.toFixed(1);
+              let best = Infinity, bestAt = t0, side = 1, detourUntil = 0, lastPress = 0, ticks = 0;
+              try {
+                while (performance.now() - t0 < limitMs) {
+                  const now = performance.now();
+                  ticks++;
+                  if (c.self?.down) { out.end = "self_down"; break; }
+                  if (c.map?.id !== "starsprout") { out.end = "left_map"; break; }
+                  const i = api.info();
+                  const m = i.monsters.find((x) => x.id === out.id);
+                  if (!alive(m)) { out.end = m ? "dead" : "gone"; break; }
+                  const dx = m.x - i.pos[0], dz = m.z - i.pos[2], d = Math.hypot(dx, dz);
+                  if (out.trace.length < 40 && ticks % 10 === 1) out.trace.push([+((now - t0) / 1000).toFixed(1), +i.pos[0].toFixed(1), +i.pos[2].toFixed(1), +d.toFixed(1), m.hp]);
+                  if (now >= detourUntil) {
+                    if (d < best - 0.3) { best = d; bestAt = now; }
+                    if (d > 1.7 && now - bestAt > 3000) {
+                      setDrive((-dz / d) * side, (dx / d) * side);
+                      detourUntil = now + 900;
+                      side = -side;
+                      out.detours++;
+                      best = Infinity;
+                      bestAt = now + 900;
+                    } else if (d > 1.7) setDrive(dx / d, dz / d);
+                    else {
+                      setDrive(0, 0);
+                      if (now - lastPress >= 300) {
+                        lastPress = now;
+                        api.lockTarget(m.id);
+                        api.press("attack");
+                        out.presses++;
+                      }
+                    }
+                  }
+                  await sleep(100);
+                }
+              } finally {
+                setDrive(0, 0);
+              }
+              out.end ??= "timeout";
+              out.ms = Math.round(performance.now() - t0);
+              out.hp = c.self ? [c.self.hp, c.self.maxHp] : null;
+              out.trace = out.trace.filter((_, k, all) => k < 6 || k >= all.length - 6);
+              return out;
+            }, limitMs).catch((e) => ({ end: "error", error: String(e).slice(0, 300) }));
+          const f0 = await fq();
+          // --- 1) 第一隻：真的打倒 ---
+          const k1 = await killBobo(240000);
+          await A.page.waitForFunction(() => window.__mpWorld.client.quests?.active?.m02?.[0] === 1, null, { timeout: 30000 }).catch(() => null);
+          await A.page.waitForFunction(() => (window.__e2eQuestF?.toasts ?? []).some((t) => t.includes("任務 星露啵啵 1/5")) && /1\/5/.test(window.__starwishPlay.world.questHud()?.text ?? ""), null, { timeout: 20000 }).catch(() => null);
+          const s1 = await sq();
+          const f1 = await fq();
+          const rec1 = await E(A, () => JSON.parse(JSON.stringify(window.__e2eQuestF))).catch(() => null);
+          results.samples.mpQuestField = { before: { server: sf0, tracker: f0?.q?.tracker, hud: f0?.hud && { quest: f0.hud.quest, text: f0.hud.text } }, kill1: k1, after1: { server: s1, hudText: f1?.hud?.text ?? null, claimable: f1?.q?.claimable ?? null, toasts: rec1?.toasts?.slice(-8) } };
+          check(
+            "多人任務（原野）：A 打倒一隻星露啵啵 → 伺服器記進度（m02 1/5）、畫面提示「任務 星露啵啵 1/5」、左上的任務追蹤變成 1/5；還不能領",
+            (k1.end === "dead" || k1.end === "gone") && JSON.stringify(s1?.active) === JSON.stringify({ m02: [1] }) && (rec1?.toasts ?? []).some((t) => t.includes("任務 星露啵啵 1/5")) && f1?.hud?.quest === "m02" && /星露啵啵 1\/5/.test(f1.hud.text ?? "") && f1.hud.claimable === false && f1.q?.claimable === 0 && rec1?.bannerShown === 0,
+            results.samples.mpQuestField,
+          );
+          // --- 2) 掛鉤：進度設成 4/5（直接設成 5 會被伺服器拒絕）---
+          const hook = await E(A, async () => {
+            const c = window.__mpWorld.client;
+            const r = (p) => c.request("dev_quest", p).then((x) => ({ ok: x.ok, err: x.err ?? null, data: x.data ?? null })).catch((e) => ({ ok: false, err: String(e).slice(0, 120), data: null }));
+            const full = await r({ q: "m02", o: 0, n: 5 });
+            const set = await r({ q: "m02", o: 0, n: 4 });
+            return { full, set };
+          }).catch((e) => ({ error: String(e).slice(0, 200) }));
+          await A.page.waitForFunction(() => window.__mpWorld.client.quests?.active?.m02?.[0] === 4 && /4\/5/.test(window.__starwishPlay.world.questHud()?.text ?? ""), null, { timeout: 30000 }).catch(() => null);
+          const s2 = await sq();
+          const f2 = await fq();
+          const rec2 = await E(A, () => JSON.parse(JSON.stringify(window.__e2eQuestF))).catch(() => null);
+          results.samples.mpQuestField.hook = { hook, server: s2, hudText: f2?.hud?.text ?? null, claimable: f2?.q?.claimable ?? null, bannerShown: rec2?.bannerShown ?? null };
+          check(
+            "多人任務（原野）：測試掛鉤把進度設成 4/5（直接設成 5/5 被伺服器拒絕）→ 伺服器推送新狀態、任務追蹤變成 4/5；還不能領、沒有完成橫幅",
+            hook.full?.ok === false && hook.full.err === "bad_amount" && hook.set?.ok === true && JSON.stringify(s2?.active) === JSON.stringify({ m02: [4] }) && /星露啵啵 4\/5/.test(f2?.hud?.text ?? "") && f2.hud.claimable === false && f2.q?.claimable === 0 && rec2?.bannerShown === 0,
+            results.samples.mpQuestField.hook,
+          );
+          // --- 3) 再真的打倒一隻 → 5/5（完成）→ 完成橫幅 ---
+          const k2 = hook.set?.ok === true ? await killBobo(240000) : { end: "not_run" };
+          await A.page.waitForFunction(() => window.__mpWorld.client.quests?.active?.m02?.[0] === 5, null, { timeout: 30000 }).catch(() => null);
+          // 橫幅：沒有視窗開著 → 0.4 秒後出現（8 秒後自己收起；出現過就記在頁面裡）
+          await A.page.waitForFunction(() => (window.__e2eQuestF?.bannerShown ?? 0) >= 1 && window.__starwishPlay.world.questHud()?.claimable === true, null, { timeout: 30000 }).catch(() => null);
+          const s3 = await sq();
+          const f3 = await fq();
+          const rec3 = await E(A, () => JSON.parse(JSON.stringify(window.__e2eQuestF))).catch(() => null);
+          await A.page.screenshot({ path: join(outDir, `${browserName}_6f_quest_banner_A.png`) }).catch(() => {});
+          results.samples.mpQuestField.kill2 = { k2, server: s3, hud: f3?.hud && { quest: f3.hud.quest, text: f3.hud.text, claimable: f3.hud.claimable, banner: f3.hud.banner, stats: f3.hud.stats }, claimable: f3?.q?.claimable ?? null, rec: rec3 };
+          check(
+            "多人任務（原野）：再打倒一隻 → 伺服器 5/5、可以領取；提示「任務 星露啵啵 5/5（完成！打開選單領取獎勵）」；完成橫幅出現（任務完成　第一場戰鬥）；任務追蹤變成「點一下領取獎勵」",
+            (k2.end === "dead" || k2.end === "gone") && JSON.stringify(s3?.active) === JSON.stringify({ m02: [5] }) && !s3.done.includes("m02") && f3?.q?.claimable === 1 && f3.hud?.quest === "m02" && f3.hud.claimable === true && f3.hud.text === "點一下領取獎勵" && rec3?.bannerShown >= 1 && /任務完成/.test(rec3.bannerText ?? "") && /第一場戰鬥/.test(rec3.bannerText ?? "") && (rec3.toasts ?? []).some((t) => t.includes("任務 星露啵啵 5/5（完成！打開選單領取獎勵）")),
+            results.samples.mpQuestField.kill2,
+          );
+          // --- 4) 真的點左上的任務追蹤（不是呼叫測試指令）→ qclaim → 伺服器發獎勵 ---
+          // 先等地上的金幣撿完（站在掉落物旁邊會自動撿；金幣只比「至少多 30」，經驗比「剛好多 40」——這段時間沒有再打怪）
+          await sleep(3000);
+          const self = () => E(A, () => { const s = window.__mpWorld.client.self; return s ? { level: s.level, exp: s.exp, gold: s.gold, down: s.down } : null; }).catch(() => null);
+          const me0 = await self();
+          const tTap = Date.now();
+          const tapErr = await A.page.click(".hud-quest").then(() => null, (e) => String(e).slice(0, 1200));
+          const tapMs = Date.now() - tTap;
+          await A.page.waitForFunction(() => window.__mpWorld.client.quests?.done?.includes("m02") === true, null, { timeout: 30000 }).catch(() => null);
+          await A.page.waitForFunction((e0) => { const s = window.__mpWorld.client.self; return !!s && (s.exp !== e0.exp || s.level !== e0.level); }, me0, { timeout: 20000 }).catch(() => null);
+          await A.page.waitForFunction(() => (window.__e2eQuestF?.toasts ?? []).some((t) => t.includes("任務完成：第一場戰鬥")), null, { timeout: 20000 }).catch(() => null);
+          await A.page.waitForFunction(() => window.__starwishPlay.world.questHud()?.quest === "m03", null, { timeout: 20000 }).catch(() => null);
+          const s4 = await sq();
+          const f4q = await fq();
+          const me1 = await self();
+          const rec4 = await E(A, () => JSON.parse(JSON.stringify(window.__e2eQuestF))).catch(() => null);
+          const expOk = !!me0 && !!me1 && (me1.level > me0.level || (me1.level === me0.level && me1.exp === me0.exp + 40));
+          results.samples.mpQuestField.claim = { tapErr, tapMs, server: s4, me: [me0, me1], hud: f4q?.hud && { quest: f4q.hud.quest, title: f4q.hud.title, claimable: f4q.hud.claimable, stats: f4q.hud.stats }, qStats: [f3?.q?.stats ?? null, f4q?.q?.stats ?? null], toasts: rec4?.toasts?.slice(-8), bannerClaimed: rec4?.bannerClaimed ?? null };
+          check(
+            "多人任務（原野）：點左上的任務追蹤 → 先提示「正在向伺服器領取獎勵…」、前端送一次 qclaim、伺服器發獎勵（經驗 +40、金幣至少 +30）；m02 完成、接到 m03「有備無患」；提示「任務完成：第一場戰鬥」",
+            tapErr === null && s4?.done?.join() === "m01,m02" && JSON.stringify(s4.active) === JSON.stringify({ m03: [0] }) && expOk && me1.gold >= me0.gold + 30 && f4q?.hud?.quest === "m03" && f4q.hud.claimable === false && f4q.q?.stats?.claimed === (f3?.q?.stats?.claimed ?? 0) + 1 && f4q.q.stats.claimsSent === (f3?.q?.stats?.claimsSent ?? 0) + 1 && f4q.q.stats.claimFails === (f3?.q?.stats?.claimFails ?? 0) && (rec4?.toasts ?? []).some((t) => t.includes("正在向伺服器領取獎勵")) && (rec4?.toasts ?? []).some((t) => t.includes("任務完成：第一場戰鬥")),
+            results.samples.mpQuestField.claim,
+          );
+        }
+      } catch (e) {
+        results.samples.step6fError = String(e?.stack ?? e).slice(0, 800);
+        check("多人任務（6f）：流程沒有例外", false, results.samples.step6fError.slice(0, 500));
+        await A?.page.screenshot({ path: join(outDir, `${browserName}_error_6f_A.png`) }).catch(() => {});
+        await E(A, () => { if (window.__mpWorld) window.__mpWorld.driveOverride = null; }).catch(() => null);
       }
     }
   } catch (e) {
