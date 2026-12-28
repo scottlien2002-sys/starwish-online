@@ -39,11 +39,11 @@
 
 ## 3. 分段
 - [x] **第 1 段 規則層＋單元測試（2026-12-28）**：`monsterSkills.ts`（輪替、施放計畫、命中判定、傷害、設定檢查）、`tests/unit/field-monster-skills.test.ts` 7 項。**還沒有接到遊戲與伺服器。**
-- [ ] 第 2 段 單機：
-  - `MonsterInstance`／`MonsterController`：攻擊開始時查 `skillForAttack`；是招式 → 攻擊狀態的長度與命中時間用放慢後的值（先確認狀態機與 `RiggedMonsterVisual` 支不支援單次攻擊改播放倍率；`playFrom(clip, time, rate)` 多人的 Boss 技能已經在用）。
-  - `StarsproutGame.updateMonsters`：招式的命中改用 `skillHits`＋`skillDamage`（不走 `monsterImpact` 的距離判定與格擋）；倒地、坐下站起、受傷提示沿用。
-  - 危險範圍的畫面：先看 `CombatFx`／`BossCastSync` 能不能直接吃一個「本機的施放」（多人的 M014 已經有圓形預警）；`FIELD_ATTACK_FX` 的 M006／M007 加 `telegraph`。
-  - 測試掛鉤：`__starwishPlay.world.bossCast()`（目前的施放、範圍、剩餘時間）；E2E：站在圓內被打到、走出去沒被打到。
+- [x] **第 2 段 單機的星芽原野（2026-12-28；CI 與部署的狀態看 RESUME_STATE）**：
+  - `MonsterController.attackRateFor`：每發動一次新的攻擊問一次播放倍率；攻擊狀態中的動畫時間乘上倍率（狀態長度、命中時間點一起變慢），AI、冷卻不變。沒有設定的怪物（一般怪、伺服器、舊預覽頁）完全照舊。`RiggedMonsterVisual.setAttackRate` 把正在播的攻擊動作改成同一個倍率。
+  - `StarsproutGame`：`beginSkillCast`（鎖定範圍、提示「離開地上的紅色範圍」、危險範圍特效）、命中時用 `skillHits`＋`skillDamage`＋`PreviewCombat.skillImpact`（不看攻擊距離、不可格擋）、怪物被打斷或倒下時取消。只有單機世界模式的星芽原野。
+  - 危險範圍的畫面：沿用多人 M014 的 `CombatFx.bossCast`（圓形預警＋命中的地面特效）；`bossSync.ts` 多一張 `FIELD_SKILL_FX`（M006／M007 用各自的攻擊特效配方）。`BOSS_SERVER_SKILLS` 沒有動（要和伺服器的技能清單一對一）。
+  - 測試掛鉤 `__starwishPlay.world.skillCasts()`；單元測試多 3 項（放慢的攻擊、沒有設定的怪物照舊、`skillImpact`）；E2E `tests/e2e/run-boss-skill-e2e.mjs`（站在圓內被打中、移到圓外沒有受傷；用測試指令換位置，不是搖桿）。
 - [ ] 第 3 段 伺服器：把 `bossDirector.ts` 的 M014 專用表改成吃 `MonsterSkillDef`（M014 的兩招保留），原野房間也掛上；傷害改用 `skillDamage`；功能旗標（舊前端沒有預警畫面，但傷害照算——要不要對舊前端關閉，實作時決定）。伺服器測試＋多人 E2E。
 - [ ] 第 4 段 垃圾場單機：M014 的兩招（重拳震地、魔導核心噴射）目前只有多人有；單機用同一個本機流程。M013 廢鐵鐮螂（精英）加一招。同時重新檢查藥水冷卻（垃圾場 Boss 靠中瓶硬撐）。
 - [ ] 之後：命中詞條 +6／8／10 的差別（Boss「降低命中」的招式或怪物閃避值）——需要另外的設計。

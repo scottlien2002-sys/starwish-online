@@ -9,7 +9,7 @@
  * 這個檔案是純函式（沒有 Babylon），CombatFx 與單元測試、D 的事件比對測試共用。
  * ⚠️ 不含任何戰鬥數值：傷害、輪替、冷卻、正式範圍都由 A／D 決定，這裡只讀事件裡的值。
  */
-import { BOSS_SKILL_FX, JUNKYARD_ATTACK_FX, inCone, type BossConeSkillDef, type MonsterAttackFxDef } from "./monsterFx.ts";
+import { BOSS_SKILL_FX, FIELD_ATTACK_FX, JUNKYARD_ATTACK_FX, inCone, type BossConeSkillDef, type MonsterAttackFxDef } from "./monsterFx.ts";
 
 /** D 的 `boss` 事件（multiplayer/shared/protocol.ts CombatEvent k:"boss"） */
 export interface BossServerEvent {
@@ -56,6 +56,21 @@ export const BOSS_SERVER_SKILLS: Readonly<Record<string, { monster: string; clip
   M014_CoreBlast: { monster: "M014", clip: "AttackCoreBlast", shape: "cone", cone: BOSS_SKILL_FX.M014_CoreBlast! },
 };
 
+/**
+ * 星芽原野精英／Boss 的專屬招式（2026-12-28，A；規則在 src/monsters/skills/monsterSkills.ts）：沿用各自的攻擊特效配方，
+ * 危險範圍的圓心與半徑用施放資料的值（配方沒有 telegraph → 地面特效不另外縮放）。
+ * 和 BOSS_SERVER_SKILLS 分開：那一張表要和 D 的伺服器技能清單一對一（tests/boss-sync-compat）。
+ */
+export const FIELD_SKILL_FX: Readonly<Record<string, { monster: string; clip: string; shape: "circle"; slam: MonsterAttackFxDef }>> = {
+  carrot_king_smash: { monster: "M006", clip: "Attack", shape: "circle", slam: FIELD_ATTACK_FX.M006! },
+  crown_hammer_quake: { monster: "M007", clip: "Attack", shape: "circle", slam: FIELD_ATTACK_FX.M007! },
+};
+
+/** 技能代號 → 特效配方（伺服器的 Boss 技能，或原野的專屬招式）；沒有就是 undefined（只畫不出特效，不影響判定） */
+export function bossSkillFx(id: string): { monster: string; clip: string; shape: "circle" | "cone"; slam?: MonsterAttackFxDef; cone?: BossConeSkillDef } | undefined {
+  return BOSS_SERVER_SKILLS[id] ?? FIELD_SKILL_FX[id];
+}
+
 /** M014 正式模型（使用者 2026-11-29 指定採用 V1.1；V1 檔案保留不刪） */
 export const M014_OFFICIAL_MODEL = Object.freeze({
   version: "V1.1",
@@ -81,7 +96,7 @@ export interface BossPlanEvent { kind: BossPlanKind; at: number; until?: number;
  */
 export function planBossCast(c: Pick<BossCastInfo, "skill" | "shape" | "rate" | "telegraph" | "hitTimesS" | "durationS">): BossPlanEvent[] {
   const r = c.rate > 0 ? c.rate : 1;
-  const map = BOSS_SERVER_SKILLS[c.skill];
+  const map = bossSkillFx(c.skill);
   const ev: BossPlanEvent[] = [];
   if (c.shape === "circle") {
     const w = map?.slam?.windup;

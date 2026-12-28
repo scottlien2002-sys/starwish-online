@@ -109,6 +109,8 @@ export interface IMonsterVisual {
   playEffect(effect: MonsterEffect): void;
   /** 選填：目前地面速度（公尺/秒，由實際位移計算）；骨骼動畫怪物用來選 Move／Run 與播放倍率 */
   setGroundSpeed?(mps: number): void;
+  /** 精英／Boss 的專屬招式：把「正在播放的攻擊動作」改成這個播放倍率（< 1＝放慢；只影響這一次攻擊） */
+  setAttackRate?(rate: number): void;
   /** 選填：血量（顯示血條） */
   setHealth?(hp: number, maxHp: number): void;
   /** 選填：受擊反應（連續受擊抗性：後退幅度倍率、是否硬直）。在同一幀的 onStateEnter 之前呼叫 */

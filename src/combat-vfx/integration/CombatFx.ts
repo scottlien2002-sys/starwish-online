@@ -34,7 +34,7 @@ import { CameraFx } from "../fx/CameraFx.ts";
 import { CombatAudio } from "../fx/CombatAudio.ts";
 import { PALETTES } from "../fx/palette.ts";
 import { fxPaletteOf, scaledTimes, coneApex, skillTimeline, type MonsterAttackFxDef, type BossConeSkillDef, type BossSkillEvent } from "../core/monsterFx.ts";
-import { BOSS_SERVER_SKILLS, LATE_HIT_GRACE_S, MIN_REMAINING_S, planBossCast, remainingPlan, type BossCastInfo, type BossPlanEvent } from "../core/bossSync.ts";
+import { bossSkillFx, LATE_HIT_GRACE_S, MIN_REMAINING_S, planBossCast, remainingPlan, type BossCastInfo, type BossPlanEvent } from "../core/bossSync.ts";
 
 export interface CombatFxConfig {
   scene: Scene;
@@ -912,7 +912,7 @@ export class CombatFx {
 
   private runServerBossEvent(e: BossPlanEvent, r: ServerBossRun): void {
     const c = r.cast;
-    const map = BOSS_SERVER_SKILLS[c.skill];
+    const map = bossSkillFx(c.skill);
     r.onEvent?.(e);
     const left = (until: number | undefined) => Math.max(MIN_REMAINING_S, r.t0 + (until ?? e.at) - this.now);
     const self = !!r.selfInside?.();

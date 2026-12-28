@@ -99,6 +99,8 @@ import { USE_FAIL_TEXT, findConsumable, isManaPotion, pickQuickPotion, totalPoti
 import { FieldSkills, type SkillHost, type SkillTarget } from "./fieldSkills.ts";
 import type { ClipTiming } from "../combat-vfx/core/timeline.ts";
 import { questProgressToast } from "../quests/questRules.ts";
+import { FIELD_MONSTER_SKILLS, planSkillCast, skillDamage, skillForAttack, skillHits, skillSetOf, type SkillCastPlan } from "../monsters/skills/monsterSkills.ts";
+import type { BossCastInfo } from "../combat-vfx/core/bossSync.ts";
 import { FileTools, Matrix } from "@babylonjs/core";
 
 /**
@@ -208,7 +210,7 @@ export interface PlayApi {
   bench(seconds: number): Promise<BenchReport>;
   perf: { session(): ReturnType<PerfOverlay["session"]>; reset(): void };
   /** Stage 7（?play=world）才有 */
-  world?: { info(): Record<string, unknown>; toVillage(): void; setHp(hp: number): void; mana(): Record<string, unknown>; setMp(mp: number): void; skyPeek(on: boolean): void; potions(): Record<string, unknown>; usePotion(id?: string): Record<string, unknown>; givePotion(id: string, n: number): boolean; dropEquip(def: string, dx?: number, dz?: number): boolean; equipCmd(cmd: string, arg: string): { ok: boolean; fail: string | null } | null | Promise<{ ok: boolean; fail: string | null }>; mpEquip(): Record<string, unknown> | null; quests(): Record<string, unknown> | null; questHud(): Record<string, unknown> | null; rest(): Record<string, unknown>; combat(force?: "hit" | "miss" | "crit" | "block" | null): Record<string, unknown> };
+  world?: { info(): Record<string, unknown>; toVillage(): void; setHp(hp: number): void; mana(): Record<string, unknown>; setMp(mp: number): void; skyPeek(on: boolean): void; potions(): Record<string, unknown>; usePotion(id?: string): Record<string, unknown>; givePotion(id: string, n: number): boolean; dropEquip(def: string, dx?: number, dz?: number): boolean; equipCmd(cmd: string, arg: string): { ok: boolean; fail: string | null } | null | Promise<{ ok: boolean; fail: string | null }>; mpEquip(): Record<string, unknown> | null; quests(): Record<string, unknown> | null; questHud(): Record<string, unknown> | null; skillCasts(): Record<string, unknown>; rest(): Record<string, unknown>; combat(force?: "hit" | "miss" | "crit" | "block" | null): Record<string, unknown> };
 }
 
 interface BenchReport {
@@ -367,6 +369,13 @@ class StarsproutGame {
   private downT = 0;
   private curSpeed = 0;
   private kills = 0;
+  /**
+   * 精英／Boss 的專屬招式（單機世界模式的星芽原野；規則與數值在 src/monsters/skills/monsterSkills.ts，測試設定）。
+   * 進行中的施放：怪物代號 → 範圍與時間（開始施放時鎖定）。多人模式由伺服器決定（還沒做）；舊預覽頁沒有。
+   */
+  private readonly skillCasts = new Map<string, { plan: SkillCastPlan; attackId: number; startedAt: number; handle: { cancel(): void } | null }>();
+  private skillCastSeq = 0;
+  private readonly skillStats = { casts: 0, hits: 0, dodged: 0, cancelled: 0, last: null as null | { monster: string; skill: string; result: "hit" | "dodged" | "cancelled"; damage: number; at: number } };
   private hits = 0;
   private dropCount = 0;
   private picked = 0;
@@ -709,7 +718,10 @@ class StarsproutGame {
         if (id) {
           const pts = zoneSpawnPoints(zone.x, zone.z, zone.r * (zone.cap === 1 ? 0 : 0.75), zone.cap ?? 1);
           for (const p of pts) {
-            this.monsters.push(rigFactory.create(id, { x: p.x, y: this.terrain.surface(p.x, p.z), z: p.z }, { brain: { seed: Math.round(p.x * 31 + p.z * 17) }, ...(this.ws?.mp ? { ai: false } : {}) }));
+            const mc = rigFactory.create(id, { x: p.x, y: this.terrain.surface(p.x, p.z), z: p.z }, { brain: { seed: Math.round(p.x * 31 + p.z * 17) }, ...(this.ws?.mp ? { ai: false } : {}) });
+            this.monsters.push(mc);
+            // 精英／Boss 的專屬招式：只有單機世界模式（多人的怪物由伺服器控制；舊預覽頁維持原本的行為）
+            if (this.ws && !this.ws.mp && skillSetOf(FIELD_MONSTER_SKILLS, id)) mc.attackRateFor = (attackId) => this.beginSkillCast(mc, attackId);
             count++;
           }
         }
@@ -1137,6 +1149,42 @@ class StarsproutGame {
     }
   }
 
+  /**
+   * 精英／Boss 發動一次新的攻擊（MonsterController 問這一下的播放倍率）：輪到專屬招式 → 鎖定範圍、顯示危險範圍、回傳放慢的倍率；
+   * 普通攻擊回傳 1。
+   */
+  private beginSkillCast(m: MonsterController, attackId: number): number {
+    const inst = m.instance;
+    const old = this.skillCasts.get(inst.instanceId);
+    if (old) this.endSkillCast(m, "cancelled", 0);
+    const k = skillForAttack(FIELD_MONSTER_SKILLS, inst.definition.monsterId, attackId);
+    if (!k) return 1;
+    const ip = inst.currentPosition;
+    const plan = planSkillCast(k, { x: ip.x, z: ip.z }, inst.yaw);
+    const bc = ++this.skillCastSeq;
+    const info: BossCastInfo = {
+      bc, nid: bc, skill: k.id, startedAgoS: 0, origin: plan.origin, yaw: plan.yaw, rate: k.rate, shape: "circle", centre: plan.centre, radius: plan.radiusM,
+      telegraph: { fromS: plan.telegraphFromS, untilS: plan.hitAtS }, hitTimesS: [plan.hitAtS], durationS: plan.durationS,
+    };
+    const at = new Vector3();
+    const handle = this.fx?.fx.bossCast(info, { position: () => at.set(ip.x, this.terrain.surface(ip.x, ip.z), ip.z), yaw: () => plan.yaw }, { selfInside: () => skillHits(plan, { x: this.pos.x, z: this.pos.z }, PLAYER_RADIUS) }) ?? null;
+    this.skillCasts.set(inst.instanceId, { plan, attackId, startedAt: this.now, handle });
+    this.skillStats.casts++;
+    this.hud.toast(`${inst.definition.name}：${k.name}！離開地上的紅色範圍`, 1400);
+    return k.rate;
+  }
+
+  private endSkillCast(m: MonsterController, result: "hit" | "dodged" | "cancelled", damage: number): void {
+    const id = m.instance.instanceId;
+    const c = this.skillCasts.get(id);
+    if (!c) return;
+    this.skillCasts.delete(id);
+    // 命中或閃開：特效照計畫播完；中斷：危險範圍淡出
+    if (result === "cancelled") c.handle?.cancel();
+    this.skillStats[result === "hit" ? "hits" : result]++;
+    this.skillStats.last = { monster: m.instance.definition.monsterId, skill: c.plan.skill.id, result, damage, at: Math.round(this.now * 100) / 100 };
+  }
+
   private updateMonsters(dt: number): void {
     this.updateMonsterDetail();
     if (this.mpField) return this.updateMonstersMp(dt);
@@ -1168,8 +1216,21 @@ class StarsproutGame {
       const frame = m.update(dt, this.now, target);
       if (before !== "respawn" && m.instance.currentState === "respawn") this.fx?.respawn(p.x, this.terrain.surface(p.x, p.z), p.z, Math.max(0.8, (m.instance.definition.bodyRadius ?? 0.5) * 1.6), m.instance.definition.rank === "boss");
       p.y = this.terrain.surface(p.x, p.z);
+      const cast = this.skillCasts.get(m.instance.instanceId);
+      // 招式被中斷（怪物被打出硬直、倒下、重生）→ 危險範圍淡出，這一下不結算
+      if (cast && (m.instance.currentState !== "attack" || m.instance.attackId !== cast.attackId)) this.endSkillCast(m, "cancelled", 0);
       if (frame.effects.includes("attackImpact") && m.instance.claimAttackImpact() !== null) {
-        const dmg = this.combat.monsterImpact(this.now, m.instance, this.pos.x, this.pos.z);
+        let dmg: number;
+        const sc = this.skillCasts.get(m.instance.instanceId);
+        if (sc) {
+          // 專屬招式：命中時間到，身體外緣在圓內才受傷（不看攻擊距離、不可格擋）；傷害有生命上限比例的下限
+          this.combat.lastImpactBlocked = false;
+          const inside = !this.combat.isDown && skillHits(sc.plan, { x: this.pos.x, z: this.pos.z }, PLAYER_RADIUS);
+          dmg = inside ? this.combat.skillImpact(this.now, skillDamage(sc.plan.skill, m.instance.definition.attack, this.combat.tuning.maxHp, this.combat.tuning.damageTakenMul)) : 0;
+          this.endSkillCast(m, dmg > 0 ? "hit" : "dodged", dmg);
+          if (dmg > 0 && !this.combat.isDown) this.hud.toast(`被${sc.plan.skill.name}打中 -${dmg}（看到地上的紅色範圍要走出去）`, 1800);
+          else if (dmg === 0 && !this.combat.isDown) this.hud.toast(`閃開了${sc.plan.skill.name}`, 1000);
+        } else dmg = this.combat.monsterImpact(this.now, m.instance, this.pos.x, this.pos.z);
         if (dmg === 0 && this.combat.lastImpactBlocked) {
           // Stage 9.4b-2：格擋——不受傷害、不播受傷動作；仍算在戰鬥中（坐著會站起來、3 秒內不能坐下）
           this.rest.combat(this.now);
@@ -2979,6 +3040,17 @@ class StarsproutGame {
               self.spawnEquipDrop(def, self.pos.x + dx, self.pos.z + dz, "test");
               return true;
             },
+            // 精英／Boss 的專屬招式（單機）：累計、進行中的施放（範圍、還有幾秒命中、自己現在在不在圓內）
+            skillCasts: () => ({
+              enabled: !!self.ws && !self.ws.mp && !self.jy,
+              stats: { ...self.skillStats },
+              active: [...self.skillCasts.entries()].map(([id, c]) => ({
+                monster: id, skill: c.plan.skill.id, name: c.plan.skill.name, attackId: c.attackId, centre: [c.plan.centre.x, c.plan.centre.z], radius: c.plan.radiusM, rate: c.plan.skill.rate,
+                elapsed: Math.round((self.now - c.startedAt) * 1000) / 1000, hitInS: Math.round((c.plan.hitAtS - (self.now - c.startedAt)) * 1000) / 1000,
+                inside: skillHits(c.plan, { x: self.pos.x, z: self.pos.z }, PLAYER_RADIUS),
+              })),
+              fx: self.fx ? { ...self.fx.fx.bossSyncStats } : null,
+            }),
             rest: () => ({ sitting: self.ws?.mp ? self.ws.mp.resting : self.rest.sitting, mpButton: self.hudRoot.querySelector(".skill-rest")?.textContent ?? null, healed: self.rest.healed, weight: self.avatar.sitWeight, lower: self.avatar.sitProbe(), gameTime: self.now, headY: self.avatar.headAnchor().y - self.pos.y, hp: self.combat.hp, maxHp: self.combat.tuning.maxHp, state: self.avatar.state, button: self.hudRoot.querySelector(".skill-3")?.textContent ?? null }),
             // Stage 9.4b-2（自動測試）：命中／暴擊／格擋的機率與累計次數；force＝固定下一次起的判定結果（null＝照機率）
             combat: (force?: "hit" | "miss" | "crit" | "block" | null) => {

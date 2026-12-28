@@ -31,6 +31,15 @@ export class MonsterController {
   private visAccum = 0;
   /** 測試用：實際呼叫視覺 update 的次數 */
   visualUpdates = 0;
+  /**
+   * 精英／Boss 的專屬招式（src/monsters/skills/monsterSkills.ts）：每發動一次新的攻擊問一次「這一下的播放倍率」。
+   * 回傳 1＝普通攻擊；< 1＝放慢（攻擊狀態的長度、命中時間點、攻擊動作一起變慢，前搖變長）。null＝沒有招式（原本的行為）。
+   * AI、冷卻、移動不受影響；只有攻擊狀態中的動畫時間乘上倍率。
+   */
+  attackRateFor: ((attackId: number) => number) | null = null;
+  /** 目前這一次攻擊的播放倍率（1＝正常） */
+  attackRate = 1;
+  private rateAttackId = 0;
 
   constructor(instance: MonsterInstance, profile: MonsterAnimationProfile, visual: IMonsterVisual | null, brain: MonsterBrain | null) {
     this.instance = instance;
@@ -54,7 +63,13 @@ export class MonsterController {
     const p0x = this.instance.currentPosition.x;
     const p0z = this.instance.currentPosition.z;
     this.brain?.update(dt, now, target);
-    const frame = this.animator.update(dt);
+    if (this.instance.attackId !== this.rateAttackId) {
+      this.rateAttackId = this.instance.attackId;
+      const r = this.attackRateFor && this.instance.attackId > 0 ? this.attackRateFor(this.instance.attackId) : 1;
+      this.attackRate = r > 0 && r <= 1 ? r : 1;
+    }
+    const slowed = this.attackRate !== 1 && this.instance.sm.state === "attack";
+    const frame = this.animator.update(slowed ? dt * this.attackRate : dt);
     // 實際地面速度（AI 每幀最多走 min(dt, 0.1) 秒的距離，所以用同樣的時間換算）
     const step = Math.min(dt, 0.1);
     this.groundSpeed = this.speedOverride ?? (step > 0 ? Math.hypot(this.instance.currentPosition.x - p0x, this.instance.currentPosition.z - p0z) / step : 0);
@@ -72,6 +87,7 @@ export class MonsterController {
       v.setGroundSpeed?.(this.groundSpeed);
       v.setHealth?.(this.instance.currentHp, this.instance.maxHp);
       for (const s of frame.entered) v.onStateEnter(s);
+      if (this.attackRate !== 1 && frame.entered.includes("attack")) v.setAttackRate?.(this.attackRate);
       for (const e of frame.effects) v.playEffect(e);
       this.visAccum += dt;
       const stride = this.visualStride;

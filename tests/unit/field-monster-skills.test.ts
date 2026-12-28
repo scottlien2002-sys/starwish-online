@@ -132,3 +132,72 @@ test("平衡目標（Lv.10 單挑王冠重錘兔，只算普通攻擊、每 20 �
   assert.ok(lossPct(2 / 3) < 100, `閃掉三分之二：${lossPct(2 / 3).toFixed(0)}%（打得贏）`);
   assert.ok(lossPct(1) < 60, `全部閃掉：${lossPct(1).toFixed(0)}%（很從容）`);
 });
+
+// ---------- 第 2 段：怪物框架的「這一次攻擊放慢」＋單機的招式命中 ----------
+import { MonsterFactory, createMonsterRegistry, type MonsterTarget } from "../../src/monsters/framework/index.ts";
+import { PreviewCombat } from "../../src/game/previewCombat.ts";
+
+/** 王冠重錘兔（沒有畫面）對著站在面前的玩家打 n 次：回傳每一次攻擊「開始 → 命中」花了多久、整個攻擊狀態多長、每一次的開始時間 */
+function bossAttacks(n: number, arm: boolean): { windups: number[]; lengths: number[]; starts: number[]; rates: number[] } {
+  const c = new MonsterFactory(createMonsterRegistry()).create("crown_hammer_rabbit", { x: 0, y: 0, z: 0 }, { visual: false, brain: { seed: 3 } });
+  if (arm) c.attackRateFor = (id) => skillForAttack(FIELD_MONSTER_SKILLS, "crown_hammer_rabbit", id)?.rate ?? 1;
+  const target: MonsterTarget = { id: "player", x: 0, z: 2.0, alive: true };
+  const out = { windups: [] as number[], lengths: [] as number[], starts: [] as number[], rates: [] as number[] };
+  const dt = 1 / 60;
+  let t = 0;
+  let startedAt = -1;
+  let seen = 0;
+  while (out.lengths.length < n && t < 120) {
+    t += dt;
+    const frame = c.update(dt, t, target);
+    if (c.instance.attackId !== seen) {
+      seen = c.instance.attackId;
+      startedAt = t;
+      out.starts.push(+t.toFixed(2));
+      out.rates.push(c.attackRate);
+    }
+    if (frame.effects.includes("attackImpact") && c.instance.claimAttackImpact() !== null) out.windups.push(+(t - startedAt).toFixed(2));
+    if (startedAt >= 0 && c.instance.currentState !== "attack" && out.lengths.length < out.windups.length) out.lengths.push(+(t - startedAt).toFixed(2));
+  }
+  return out;
+}
+
+test("怪物框架：沒有設定招式的怪物完全照舊（攻擊 2.0 秒、1.05 秒命中、每 3.2 秒一次）", () => {
+  const r = bossAttacks(4, false);
+  assert.deepEqual(r.rates, [1, 1, 1, 1]);
+  for (const w of r.windups) assert.ok(Math.abs(w - 1.05) <= 0.04, `命中時間 ${w}`);
+  for (const l of r.lengths) assert.ok(Math.abs(l - 2.0) <= 0.05, `攻擊長度 ${l}`);
+  for (let i = 1; i < r.starts.length; i++) assert.ok(Math.abs(r.starts[i]! - r.starts[i - 1]! - 3.2) <= 0.05, `攻擊間隔 ${r.starts[i]! - r.starts[i - 1]!}`);
+});
+
+test("怪物框架：輪到招式的那一次攻擊放慢（重錘震地 ×0.7：1.5 秒命中、動作 2.86 秒），其他次照舊；每一次只結算一次；冷卻不變", () => {
+  const r = bossAttacks(6, true);
+  assert.deepEqual(r.rates, [1, 1, 0.7, 1, 1, 0.7]);
+  r.windups.forEach((w, i) => assert.ok(Math.abs(w - (i % 3 === 2 ? 1.5 : 1.05)) <= 0.04, `第 ${i + 1} 次命中時間 ${w}`));
+  r.lengths.forEach((l, i) => assert.ok(Math.abs(l - (i % 3 === 2 ? 2.0 / 0.7 : 2.0)) <= 0.06, `第 ${i + 1} 次攻擊長度 ${l}`));
+  assert.equal(r.windups.length, 6);
+  // 攻擊冷卻 3.2 秒從開始算；放慢的那一次 2.86 秒還在冷卻內 → 節奏不變
+  for (let i = 1; i < r.starts.length; i++) assert.ok(Math.abs(r.starts[i]! - r.starts[i - 1]! - 3.2) <= 0.05, `攻擊間隔 ${r.starts[i]! - r.starts[i - 1]!}`);
+  // 不合理的倍率當成 1
+  const c = new MonsterFactory(createMonsterRegistry()).create("crown_hammer_rabbit", { x: 0, y: 0, z: 0 }, { visual: false, brain: { seed: 3 } });
+  c.attackRateFor = () => 3;
+  let t = 0;
+  while (c.instance.attackId === 0 && t < 30) c.update(1 / 60, (t += 1 / 60), { id: "player", x: 0, z: 2, alive: true });
+  assert.equal(c.attackRate, 1);
+});
+
+test("單機的招式命中（PreviewCombat.skillImpact）：不看攻擊距離、不可格擋；生命歸零就倒地；倒地後不再扣", () => {
+  const pc = new PreviewCombat();
+  pc.rolls = { hit: () => true, crit: () => false, block: () => true } as never;
+  const hp0 = pc.hp;
+  assert.equal(pc.skillImpact(1, 70.9), 70, "無條件捨去");
+  assert.equal(pc.hp, hp0 - 70);
+  assert.equal(pc.lastImpactBlocked, false, "格擋詞條擋不掉招式");
+  assert.equal(pc.blocks, 0);
+  assert.equal(pc.skillImpact(2, 0.2), 1, "至少 1");
+  const left = pc.hp;
+  assert.equal(pc.skillImpact(3, left + 500), left + 500);
+  assert.equal(pc.hp, 0);
+  assert.equal(pc.isDown, true);
+  assert.equal(pc.skillImpact(4, 50), 0, "已經倒地");
+});

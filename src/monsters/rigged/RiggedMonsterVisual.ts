@@ -353,6 +353,14 @@ export class RiggedMonsterVisual implements IMonsterVisual {
     if (fade <= 0) for (const [kk, gg] of this.groups) if (kk !== k) gg.stop();
   }
 
+  /** 精英／Boss 的專屬招式：正在播放的攻擊動作改成這個播放倍率（下一次攻擊由 play() 重新設回 1） */
+  setAttackRate(rate: number): void {
+    const g = this.groups.get("attack");
+    if (!g || this.clip !== "attack" || !(rate > 0)) return;
+    g.speedRatio = rate;
+    this.ratio = rate;
+  }
+
   setTransform(x: number, y: number, z: number, yaw: number): void {
     this.root.position.set(x, y, z);
     this.root.rotation.y = yaw;

@@ -201,6 +201,23 @@ export class PreviewCombat {
     return dmg;
   }
 
+  /**
+   * 精英／Boss 的專屬招式命中（範圍判定由呼叫端用 monsterSkills.skillHits 做完；不可格擋、不看攻擊距離）。
+   * 回傳實際扣的 HP（0＝玩家已倒地），HP 歸零時讓玩家倒地。
+   */
+  skillImpact(now: number, damage: number): number {
+    this.lastImpactBlocked = false;
+    if (this.isDown) return 0;
+    const dmg = Math.max(1, Math.floor(damage));
+    this.hp = Math.max(0, this.hp - dmg);
+    this.hitsTaken++;
+    if (this.hp === 0) {
+      this.downUntil = now + PREVIEW_COMBAT.downSeconds;
+      this.pending = null;
+    }
+    return dmg;
+  }
+
   /** 測試用（?debug=1 的「重設測試」）：玩家 HP 全滿、解除倒地、清除冷卻、未揮中的攻擊與鎖定。數值不變 */
   resetForTest(): void {
     this.hp = this.tuning.maxHp;
