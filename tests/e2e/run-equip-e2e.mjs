@@ -767,6 +767,88 @@ for (const spec of browsers) {
       const openTab = await V(() => ({ open: !!document.querySelector(".wp.open"), m03: !!document.querySelector('.wp.open [data-quest="m03"]'), done: window.__starwishPlay.world.quests().doneIds.length }));
       check("9.6 任務還沒完成時點追蹤區 → 打開選單的「任務」分頁（沒有重複領獎）", tapErr2 === null && openTab.open && openTab.m03 && openTab.done === 2, { tapErr2, tapMs2, openTab });
       await page.click(".wp.open .wp-x").catch(() => {});
+      // ---------- 9b. Stage 9.6 E2E 補（2026-12-28 第 14 輪）：在遊戲裡點完成橫幅領獎、&hud=classic 在遊戲裡 ----------
+      // 現在在原野、進行中的是 m03「有備無患」（在星願商會買 1 瓶藥水）。回星芽村 → 商會買 1 瓶小治療藥水（和按「購買」鍵同一條路）→
+      // 關掉商會視窗 → 完成橫幅出現 → 1.5 秒後可以點 → 點橫幅 → 領到小魔力藥水 ×2、經驗 20，接到 m04。
+      // 橫幅只顯示 8 秒、其中前 1.5 秒不能點；CI 的 WebKit 約 1～2 FPS，Playwright 的點擊要 0.8～6 秒（上面追蹤區的實測），從測試這邊點會趕不上。
+      // → 在頁面裡等橫幅變成可以點的那一刻：先確認橫幅中心點最上層的元件就是橫幅（沒有被別的東西蓋住），再送出和手指按下相同的 pointerdown 事件
+      //   （橫幅是在按下時處理的）。這驗證的是「可以點的時間、處理函式、領獎」；真正的觸控要等 iPhone 實機。
+      {
+        await page.click(".wp.open .wp-x").catch(() => {});
+        const navB = page.waitForNavigation({ timeout: 120000 }).catch(() => null);
+        await V(() => window.__starwishPlay.world.toVillage());
+        await navB;
+        await waitVillage();
+        await page.waitForFunction(() => !!window.__starwishWorld.questHud?.(), null, { timeout: 60000 }).catch(() => {});
+        const svB0 = await saveNow();
+        const mpPot0 = await V((k) => JSON.parse(localStorage.getItem(k) ?? "null")?.consumables?.mp_potion_s ?? 0, "starwish.stage7.save.v1");
+        await V(() => {
+          const rec = (window.__e2eBannerTap = { toasts: [], shownAt: null, armedAt: null, fired: false, top: null, rect: null, claimedSeen: false, text: null, err: null, t0: performance.now() });
+          const t = document.querySelector(".hud-toast");
+          if (t) new MutationObserver((recs) => { for (const r of recs) for (const n of r.addedNodes) if (n.textContent) rec.toasts.push(n.textContent); }).observe(t, { childList: true });
+          const b = document.querySelector(".hud-quest-banner");
+          if (!b) return void (rec.err = "no banner element");
+          new MutationObserver(() => {
+            try {
+              const now = Math.round(performance.now() - rec.t0);
+              if (b.classList.contains("claimed")) rec.claimedSeen = true;
+              if (b.classList.contains("show") && rec.shownAt === null && !b.classList.contains("claimed")) { rec.shownAt = now; rec.text = b.textContent; }
+              if (b.classList.contains("armed") && !rec.fired && b.dataset.quest === "m03") {
+                rec.fired = true;
+                rec.armedAt = now;
+                const r = b.getBoundingClientRect();
+                rec.rect = [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)];
+                const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                rec.top = top === b || b.contains(top) ? "banner" : `${top?.nodeName ?? "?"}.${top?.className ?? ""}`;
+                if (rec.top === "banner") (top ?? b).dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerType: "touch", clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }));
+              }
+            } catch (e) {
+              rec.err = String(e).slice(0, 200);
+            }
+          }).observe(b, { attributes: true, attributeFilter: ["class"] });
+        });
+        await V(([x, z, yaw]) => window.__starwishWorld.teleport(x + Math.sin(yaw) * 2, z + Math.cos(yaw) * 2, yaw + Math.PI), [guildSpot.x, guildSpot.z, guildSpot.yaw]);
+        await page.waitForFunction(() => window.__starwishWorld.info().interact?.target === "npc:guild", null, { timeout: 30000 }).catch(() => {});
+        await V(() => window.__starwishWorld.guild("open"));
+        await V(() => window.__starwishWorld.guild("go:shop"));
+        const buyB = await V(() => window.__starwishWorld.guild("shopBuy:shop:hp_potion_s"));
+        const qB1 = await V(() => window.__starwishWorld.quests());
+        let gOpenB = true;
+        for (let k = 0; k < 10 && gOpenB; k++) {
+          gOpenB = (await V(() => window.__starwishWorld.guild("close")))?.open !== false;
+          if (gOpenB) await wait(300);
+        }
+        await page.waitForFunction(() => window.__starwishWorld.quests().doneIds.includes("m03"), null, { timeout: 60000 }).catch(() => {});
+        await wait(500);
+        const tapB = await V(() => JSON.parse(JSON.stringify(window.__e2eBannerTap)));
+        const hB = await V(() => window.__starwishWorld.questHud());
+        const qB2 = await V(() => window.__starwishWorld.quests());
+        const svB1 = await saveNow();
+        const mpPot1 = await V((k) => JSON.parse(localStorage.getItem(k) ?? "null")?.consumables?.mp_potion_s ?? 0, "starwish.stage7.save.v1");
+        await shot("09d_quest_banner_claim");
+        run.results.questBannerTap = { buy: buyB?.last ?? null, afterBuy: qB1?.active?.map((x) => [x.id, x.claimable]), tapB, hud: hB && { quest: hB.quest, title: hB.title, stats: hB.stats }, done: qB2?.doneIds, active: qB2?.active?.map((x) => x.id), sv: [svB0, svB1], mpPot: [mpPot0, mpPot1] };
+        check(
+          "9.6 補：星芽村買 1 瓶藥水 → m03 完成；商會視窗關掉後完成橫幅出現（任務完成　有備無患），至少 1.5 秒後才可以點、那時沒有被別的東西蓋住",
+          buyB?.last?.action === "buyShop" && buyB.last.ok === true && qB1?.active?.[0]?.id === "m03" && qB1.active[0].claimable === true && tapB?.err === null && tapB.shownAt !== null && /任務完成/.test(tapB.text ?? "") && /有備無患/.test(tapB.text ?? "") && tapB.fired === true && tapB.armedAt - tapB.shownAt >= 1400 && tapB.top === "banner",
+          run.results.questBannerTap,
+        );
+        check(
+          "9.6 補：點完成橫幅領獎（星芽村）：小魔力藥水 +2、經驗 +20、只領一次（橫幅 1 次、追蹤區 0 次）；m03 完成、接到 m04；橫幅變成「已領取」；提示「任務完成：有備無患」；存檔已更新",
+          hB?.stats?.bannerClaims === 1 && hB.stats.trackerClaims === 0 && hB.stats.claimFails === 0 && qB2?.doneIds?.join() === "m01,m02,m03" && qB2.active.length === 1 && qB2.active[0].id === "m04" && hB.quest === "m04" && tapB?.claimedSeen === true && mpPot1 === mpPot0 + 2 && !!svB0 && !!svB1 && totalExp(svB1) === totalExp(svB0) + 20 && JSON.stringify(svB1.quests?.done) === JSON.stringify(["m01", "m02", "m03"]) && (tapB.toasts ?? []).some((t) => t.includes("任務完成：有備無患")),
+          run.results.questBannerTap,
+        );
+        // &hud=classic：HUD 和原本相同（沒有任務追蹤、沒有完成橫幅、沒有 NPC 記號），任務本身照常（選單的任務分頁還在、進度還在）
+        await page.goto(`${server.url}/?play=world&seed=21&hud=classic`, { waitUntil: "load" });
+        await waitVillage();
+        await wait(1500);
+        const cl = await V(() => ({ tracker: !!document.querySelector(".hud-quest"), banner: !!document.querySelector(".hud-quest-banner"), marks: document.querySelectorAll(".hud-quest-mark").length, hud: window.__starwishWorld.questHud?.() ?? null, q: window.__starwishWorld.quests(), tab: !!document.querySelector('.wp [data-tab="quest"]') }));
+        await shot("09e_hud_classic_village");
+        check(
+          "9.6 補：網址加 &hud=classic（遊戲裡，星芽村）→ 沒有任務追蹤、完成橫幅、NPC 記號；任務照常（進行中 m04、已完成 3 個、選單有任務分頁）",
+          cl.tracker === false && cl.banner === false && cl.marks === 0 && cl.hud === null && cl.q?.enabled === true && cl.q.active?.[0]?.id === "m04" && cl.q.doneIds?.join() === "m01,m02,m03" && cl.tab === true,
+          { ...cl, q: cl.q && { active: cl.q.active?.map((x) => x.id), doneIds: cl.q.doneIds } },
+        );
+      }
     }
     check("過程中沒有頁面錯誤", run.errors.length === 0, run.errors.slice(0, 5));
   } catch (err) {
