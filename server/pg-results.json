@@ -1,0 +1,185 @@
+{
+  "restart": {
+    "characterId": "4f66bddd-28d2-400d-a202-25e3094249a7",
+    "before": {
+      "x": 12.15,
+      "z": 10.8
+    },
+    "after": {
+      "x": 12.15,
+      "z": 10.8
+    },
+    "appearance": {
+      "hair": "hair01",
+      "hairColor": "#c0408a",
+      "weapon": "staff"
+    },
+    "gender": "female",
+    "version": 4,
+    "welcomeAp": {
+      "hair": "hair01",
+      "hairColor": "#c0408a",
+      "weapon": "staff"
+    },
+    "welcomeGender": "female"
+  },
+  "realm": {
+    "testCharacters": 2,
+    "prodCharacters": 0,
+    "prodSeesTestToken": false,
+    "prodGetTestCharacter": false
+  },
+  "inventory": {
+    "uid": "10f62a86-c372-4343-80ea-6a34c672ab63",
+    "g1": {
+      "ok": true,
+      "item": {
+        "uid": "10f62a86-c372-4343-80ea-6a34c672ab63",
+        "defId": "seed",
+        "qty": 1,
+        "state": "owned",
+        "location": "bag",
+        "version": 1
+      }
+    },
+    "g2dup": true,
+    "wrongVersion": {
+      "ok": false,
+      "err": "version_conflict"
+    },
+    "consume": {
+      "ok": true
+    },
+    "consumeAgain": {
+      "ok": false,
+      "err": "not_owner"
+    },
+    "after": []
+  },
+  "shop": {
+    "a": {
+      "ok": true,
+      "balance": 70,
+      "have": 3
+    },
+    "b": {
+      "ok": true,
+      "balance": 50,
+      "have": 5
+    },
+    "dup": {
+      "ok": true,
+      "have": 5,
+      "balance": 50,
+      "dup": true
+    },
+    "poor": {
+      "ok": false,
+      "err": "insufficient_gold"
+    },
+    "fullStack": {
+      "ok": false,
+      "err": "stack_full"
+    },
+    "race": [
+      {
+        "ok": true,
+        "balance": 10,
+        "have": 9
+      },
+      {
+        "ok": false,
+        "err": "insufficient_gold"
+      }
+    ],
+    "sameOk": 1,
+    "u1": {
+      "ok": true,
+      "left": 9
+    },
+    "last": [
+      {
+        "ok": false,
+        "err": "none_left"
+      },
+      {
+        "ok": true,
+        "left": 0
+      }
+    ]
+  },
+  "equipStore": {
+    "gold": 225,
+    "equips": 3,
+    "drops": 2,
+    "appraisals": 1,
+    "unknownCharacter": {
+      "ok": false,
+      "err": "threw:insert or update on table \"request_ledge"
+    }
+  },
+  "questStore": {
+    "gold": 0,
+    "hp": 5,
+    "mp": 2,
+    "equips": 2,
+    "drops": 2,
+    "quests": {
+      "done": [
+        "m01",
+        "m02",
+        "m03",
+        "m04"
+      ],
+      "active": {
+        "m05": [
+          0
+        ]
+      }
+    }
+  },
+  "questRestart": {
+    "saved": {
+      "done": [
+        "m01"
+      ],
+      "active": {
+        "m02": [
+          0
+        ]
+      }
+    },
+    "exp": 20,
+    "potions": 3,
+    "afterRestart": {
+      "active": {
+        "m02": [
+          0
+        ]
+      },
+      "done": [
+        "m01"
+      ]
+    },
+    "again": {
+      "ok": false,
+      "err": "not_active"
+    }
+  },
+  "lock": {
+    "w1": {
+      "ok": true,
+      "version": 2
+    },
+    "stale": {
+      "ok": false,
+      "reason": "stale_lock",
+      "current": 2
+    },
+    "conflict": {
+      "ok": false,
+      "reason": "conflict",
+      "current": 2
+    }
+  }
+}
