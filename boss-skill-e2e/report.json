@@ -1,0 +1,1373 @@
+{
+  "startedAt": "2026-12-28T10:21:57.096Z",
+  "note": "CI 軟體繪製（不是 iPhone 實機）；數值是製作端的測試設定",
+  "runs": [
+    {
+      "browser": "chromium",
+      "checks": {
+        "原野有王冠重錘兔 1 隻；單機世界模式的專屬招式是開著的、還沒有施放": {
+          "ok": true,
+          "detail": {
+            "casts": {
+              "enabled": true,
+              "stats": {
+                "casts": 0,
+                "hits": 0,
+                "dodged": 0,
+                "cancelled": 0,
+                "last": null
+              },
+              "active": [],
+              "fx": {
+                "casts": 0,
+                "lateJoins": 0,
+                "skipped": 0,
+                "cancels": 0
+              }
+            },
+            "boss": [
+              {
+                "id": "crown_hammer_rabbit#21",
+                "x": 0,
+                "z": 66,
+                "hp": 6500,
+                "state": "idle"
+              }
+            ],
+            "maxHp": 100,
+            "level": 1
+          }
+        },
+        "重錘震地：第 3 次攻擊開始時出現（危險範圍在 Boss 前方 1.27 m、半徑 3 m，開始時鎖定）；玩家站在圓內；畫面提示要離開紅色範圍": {
+          "ok": true,
+          "detail": {
+            "seen": {
+              "monster": "crown_hammer_rabbit#21",
+              "skill": "crown_hammer_quake",
+              "name": "重錘震地",
+              "attackId": 3,
+              "centre": [
+                0,
+                67.27
+              ],
+              "radius": 3,
+              "rate": 0.7,
+              "elapsed": 0,
+              "hitInS": 1.5,
+              "inside": true,
+              "bossAt": [
+                0,
+                66
+              ],
+              "playerAt": [
+                0,
+                68
+              ],
+              "bossState": "attack",
+              "attacks": {
+                "started": 3,
+                "resolved": 2,
+                "cancelled": 0,
+                "duplicatesBlocked": 0,
+                "lastResolvedId": 2,
+                "lastCancelledId": null
+              },
+              "rig": {
+                "clip": "attack",
+                "ratio": 0.7
+              },
+              "fx": {
+                "casts": 1,
+                "lateJoins": 0,
+                "skipped": 0,
+                "cancels": 0
+              }
+            },
+            "end": "resolved",
+            "gameSec": 8.2,
+            "wallSec": 27,
+            "toasts": [
+              "王冠重錘兔：重錘震地！離開地上的紅色範圍",
+              "被重錘震地打中 -44（看到地上的紅色範圍要走出去）"
+            ]
+          }
+        },
+        "重錘震地：站在圓內不動 → 被打中，傷害＝規則算出來的值（生命上限 25% 與 攻擊 ×2 取大的；比普通攻擊痛、至少是生命上限的 25%）；提示被打中；危險範圍的特效有播": {
+          "ok": true,
+          "detail": {
+            "last": {
+              "monster": "crown_hammer_rabbit",
+              "skill": "crown_hammer_quake",
+              "result": "hit",
+              "damage": 44,
+              "at": 9
+            },
+            "hp": [
+              100,
+              56,
+              100
+            ],
+            "expected": 44,
+            "pctFloor": 25,
+            "normal": 22,
+            "level": 1,
+            "stats": {
+              "casts": 1,
+              "hits": 1,
+              "dodged": 0,
+              "cancelled": 0,
+              "last": {
+                "monster": "crown_hammer_rabbit",
+                "skill": "crown_hammer_quake",
+                "result": "hit",
+                "damage": 44,
+                "at": 9
+              }
+            },
+            "fx": {
+              "casts": 1,
+              "lateJoins": 0,
+              "skipped": 0,
+              "cancels": 0
+            },
+            "during": [
+              {
+                "elapsed": 0.2,
+                "hitInS": 1.3,
+                "inside": true,
+                "hp": 100,
+                "bossState": "attack",
+                "ratio": 0.7
+              },
+              {
+                "elapsed": 0.4,
+                "hitInS": 1.1,
+                "inside": true,
+                "hp": 100,
+                "bossState": "attack",
+                "ratio": 0.7
+              },
+              {
+                "elapsed": 0.6,
+                "hitInS": 0.9,
+                "inside": true,
+                "hp": 100,
+                "bossState": "attack",
+                "ratio": 0.7
+              },
+              {
+                "elapsed": 0.8,
+                "hitInS": 0.7,
+                "inside": true,
+                "hp": 100,
+                "bossState": "attack",
+                "ratio": 0.7
+              }
+            ],
+            "normalHits": 2
+          }
+        },
+        "重錘震地：施放中 Boss 的攻擊動作放慢（播放倍率 0.7）": {
+          "ok": true,
+          "detail": [
+            0.7,
+            0.7,
+            0.7,
+            0.7,
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "重錘震地：下一次（第 6 次攻擊）開始後移到圓外 → 沒有受傷、記為閃開；提示「閃開了重錘震地」": {
+          "ok": true,
+          "detail": {
+            "seen": {
+              "monster": "crown_hammer_rabbit#21",
+              "skill": "crown_hammer_quake",
+              "name": "重錘震地",
+              "attackId": 6,
+              "centre": [
+                0,
+                67.27
+              ],
+              "radius": 3,
+              "rate": 0.7,
+              "elapsed": 0.1,
+              "hitInS": 1.4,
+              "inside": true,
+              "bossAt": [
+                0,
+                66
+              ],
+              "playerAt": [
+                0,
+                68
+              ],
+              "bossState": "attack",
+              "attacks": {
+                "started": 6,
+                "resolved": 5,
+                "cancelled": 0,
+                "duplicatesBlocked": 0,
+                "lastResolvedId": 5,
+                "lastCancelledId": null
+              },
+              "rig": {
+                "clip": "attack",
+                "ratio": 0.7
+              },
+              "fx": {
+                "casts": 2,
+                "lateJoins": 0,
+                "skipped": 0,
+                "cancels": 0
+              }
+            },
+            "moved": {
+              "to": [
+                0,
+                72.27
+              ],
+              "distFromCentre": 5
+            },
+            "last": {
+              "monster": "crown_hammer_rabbit",
+              "skill": "crown_hammer_quake",
+              "result": "dodged",
+              "damage": 0,
+              "at": 18.8
+            },
+            "hp": [
+              100,
+              100
+            ],
+            "stats": {
+              "casts": 2,
+              "hits": 1,
+              "dodged": 1,
+              "cancelled": 0,
+              "last": {
+                "monster": "crown_hammer_rabbit",
+                "skill": "crown_hammer_quake",
+                "result": "dodged",
+                "damage": 0,
+                "at": 18.8
+              }
+            },
+            "during": [
+              {
+                "elapsed": 0.3,
+                "hitInS": 1.2,
+                "inside": false,
+                "hp": 100,
+                "bossState": "attack",
+                "ratio": 0.7
+              },
+              {
+                "elapsed": 0.5,
+                "hitInS": 1,
+                "inside": false,
+                "hp": 100,
+                "bossState": "attack",
+                "ratio": 0.7
+              },
+              {
+                "elapsed": 0.7,
+                "hitInS": 0.8,
+                "inside": false,
+                "hp": 100,
+                "bossState": "attack",
+                "ratio": 0.7
+              },
+              {
+                "elapsed": 0.9,
+                "hitInS": 0.6,
+                "inside": false,
+                "hp": 100,
+                "bossState": "attack",
+                "ratio": 0.7
+              }
+            ],
+            "end": "resolved",
+            "gameSec": 8.6,
+            "wallSec": 26
+          }
+        },
+        "過程中沒有頁面錯誤": {
+          "ok": true,
+          "detail": []
+        }
+      },
+      "errors": [],
+      "screenshots": [
+        "chromium_01_quake_hit.png",
+        "chromium_02_quake_dodged.png"
+      ],
+      "results": {
+        "start": {
+          "casts": {
+            "enabled": true,
+            "stats": {
+              "casts": 0,
+              "hits": 0,
+              "dodged": 0,
+              "cancelled": 0,
+              "last": null
+            },
+            "active": [],
+            "fx": {
+              "casts": 0,
+              "lateJoins": 0,
+              "skipped": 0,
+              "cancels": 0
+            }
+          },
+          "boss": [
+            {
+              "id": "crown_hammer_rabbit#21",
+              "x": 0,
+              "z": 66,
+              "hp": 6500,
+              "state": "idle"
+            }
+          ],
+          "maxHp": 100,
+          "level": 1
+        },
+        "stay": {
+          "mode": "stay",
+          "seen": {
+            "monster": "crown_hammer_rabbit#21",
+            "skill": "crown_hammer_quake",
+            "name": "重錘震地",
+            "attackId": 3,
+            "centre": [
+              0,
+              67.27
+            ],
+            "radius": 3,
+            "rate": 0.7,
+            "elapsed": 0,
+            "hitInS": 1.5,
+            "inside": true,
+            "bossAt": [
+              0,
+              66
+            ],
+            "playerAt": [
+              0,
+              68
+            ],
+            "bossState": "attack",
+            "attacks": {
+              "started": 3,
+              "resolved": 2,
+              "cancelled": 0,
+              "duplicatesBlocked": 0,
+              "lastResolvedId": 2,
+              "lastCancelledId": null
+            },
+            "rig": {
+              "clip": "attack",
+              "ratio": 0.7
+            },
+            "fx": {
+              "casts": 1,
+              "lateJoins": 0,
+              "skipped": 0,
+              "cancels": 0
+            }
+          },
+          "during": [
+            {
+              "elapsed": 0.2,
+              "hitInS": 1.3,
+              "inside": true,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 0.4,
+              "hitInS": 1.1,
+              "inside": true,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 0.6,
+              "hitInS": 0.9,
+              "inside": true,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 0.8,
+              "hitInS": 0.7,
+              "inside": true,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 1,
+              "hitInS": 0.5,
+              "inside": true,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 1.2,
+              "hitInS": 0.3,
+              "inside": true,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 1.4,
+              "hitInS": 0.1,
+              "inside": true,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            }
+          ],
+          "moved": null,
+          "hpAtCast": 100,
+          "hpAfter": 56,
+          "maxHp": 100,
+          "attacksBefore": 3,
+          "bossAttacks": {
+            "started": 3,
+            "resolved": 3,
+            "cancelled": 0,
+            "duplicatesBlocked": 0,
+            "lastResolvedId": 3,
+            "lastCancelledId": null
+          },
+          "end": "resolved",
+          "gameSec": 8.2,
+          "wallSec": 27,
+          "fx": {
+            "casts": 1,
+            "lateJoins": 0,
+            "skipped": 0,
+            "cancels": 0
+          },
+          "last": {
+            "monster": "crown_hammer_rabbit",
+            "skill": "crown_hammer_quake",
+            "result": "hit",
+            "damage": 44,
+            "at": 9
+          },
+          "stats": {
+            "casts": 1,
+            "hits": 1,
+            "dodged": 0,
+            "cancelled": 0,
+            "last": {
+              "monster": "crown_hammer_rabbit",
+              "skill": "crown_hammer_quake",
+              "result": "hit",
+              "damage": 44,
+              "at": 9
+            }
+          },
+          "normalHits": 2,
+          "toasts": [
+            "王冠重錘兔：重錘震地！離開地上的紅色範圍",
+            "被重錘震地打中 -44（看到地上的紅色範圍要走出去）"
+          ]
+        },
+        "leave": {
+          "mode": "leave",
+          "seen": {
+            "monster": "crown_hammer_rabbit#21",
+            "skill": "crown_hammer_quake",
+            "name": "重錘震地",
+            "attackId": 6,
+            "centre": [
+              0,
+              67.27
+            ],
+            "radius": 3,
+            "rate": 0.7,
+            "elapsed": 0.1,
+            "hitInS": 1.4,
+            "inside": true,
+            "bossAt": [
+              0,
+              66
+            ],
+            "playerAt": [
+              0,
+              68
+            ],
+            "bossState": "attack",
+            "attacks": {
+              "started": 6,
+              "resolved": 5,
+              "cancelled": 0,
+              "duplicatesBlocked": 0,
+              "lastResolvedId": 5,
+              "lastCancelledId": null
+            },
+            "rig": {
+              "clip": "attack",
+              "ratio": 0.7
+            },
+            "fx": {
+              "casts": 2,
+              "lateJoins": 0,
+              "skipped": 0,
+              "cancels": 0
+            }
+          },
+          "during": [
+            {
+              "elapsed": 0.3,
+              "hitInS": 1.2,
+              "inside": false,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 0.5,
+              "hitInS": 1,
+              "inside": false,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 0.7,
+              "hitInS": 0.8,
+              "inside": false,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 0.9,
+              "hitInS": 0.6,
+              "inside": false,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 1.1,
+              "hitInS": 0.4,
+              "inside": false,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 1.3,
+              "hitInS": 0.2,
+              "inside": false,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            }
+          ],
+          "moved": {
+            "to": [
+              0,
+              72.27
+            ],
+            "distFromCentre": 5
+          },
+          "hpAtCast": 100,
+          "hpAfter": 100,
+          "maxHp": 100,
+          "attacksBefore": 6,
+          "bossAttacks": {
+            "started": 6,
+            "resolved": 6,
+            "cancelled": 0,
+            "duplicatesBlocked": 0,
+            "lastResolvedId": 6,
+            "lastCancelledId": null
+          },
+          "end": "resolved",
+          "gameSec": 8.6,
+          "wallSec": 26,
+          "fx": {
+            "casts": 2,
+            "lateJoins": 0,
+            "skipped": 0,
+            "cancels": 0
+          },
+          "last": {
+            "monster": "crown_hammer_rabbit",
+            "skill": "crown_hammer_quake",
+            "result": "dodged",
+            "damage": 0,
+            "at": 18.8
+          },
+          "stats": {
+            "casts": 2,
+            "hits": 1,
+            "dodged": 1,
+            "cancelled": 0,
+            "last": {
+              "monster": "crown_hammer_rabbit",
+              "skill": "crown_hammer_quake",
+              "result": "dodged",
+              "damage": 0,
+              "at": 18.8
+            }
+          },
+          "normalHits": 2,
+          "toasts": [
+            "王冠重錘兔：重錘震地！離開地上的紅色範圍",
+            "被重錘震地打中 -44（看到地上的紅色範圍要走出去）",
+            "王冠重錘兔：重錘震地！離開地上的紅色範圍",
+            "閃開了重錘震地"
+          ]
+        }
+      },
+      "ok": true
+    },
+    {
+      "browser": "webkit",
+      "checks": {
+        "原野有王冠重錘兔 1 隻；單機世界模式的專屬招式是開著的、還沒有施放": {
+          "ok": true,
+          "detail": {
+            "casts": {
+              "enabled": true,
+              "stats": {
+                "casts": 0,
+                "hits": 0,
+                "dodged": 0,
+                "cancelled": 0,
+                "last": null
+              },
+              "active": [],
+              "fx": {
+                "casts": 0,
+                "lateJoins": 0,
+                "skipped": 0,
+                "cancels": 0
+              }
+            },
+            "boss": [
+              {
+                "id": "crown_hammer_rabbit#21",
+                "x": 0,
+                "z": 66,
+                "hp": 6500,
+                "state": "idle"
+              }
+            ],
+            "maxHp": 100,
+            "level": 1
+          }
+        },
+        "重錘震地：第 3 次攻擊開始時出現（危險範圍在 Boss 前方 1.27 m、半徑 3 m，開始時鎖定）；玩家站在圓內；畫面提示要離開紅色範圍": {
+          "ok": true,
+          "detail": {
+            "seen": {
+              "monster": "crown_hammer_rabbit#21",
+              "skill": "crown_hammer_quake",
+              "name": "重錘震地",
+              "attackId": 3,
+              "centre": [
+                0,
+                67.27
+              ],
+              "radius": 3,
+              "rate": 0.7,
+              "elapsed": 0,
+              "hitInS": 1.5,
+              "inside": true,
+              "bossAt": [
+                0,
+                66
+              ],
+              "playerAt": [
+                0,
+                68
+              ],
+              "bossState": "attack",
+              "attacks": {
+                "started": 3,
+                "resolved": 2,
+                "cancelled": 0,
+                "duplicatesBlocked": 0,
+                "lastResolvedId": 2,
+                "lastCancelledId": null
+              },
+              "rig": {
+                "clip": "attack",
+                "ratio": 0.7
+              },
+              "fx": {
+                "casts": 1,
+                "lateJoins": 0,
+                "skipped": 0,
+                "cancels": 0
+              }
+            },
+            "end": "resolved",
+            "gameSec": 8.1,
+            "wallSec": 16,
+            "toasts": [
+              "王冠重錘兔：重錘震地！離開地上的紅色範圍",
+              "被重錘震地打中 -44（看到地上的紅色範圍要走出去）"
+            ]
+          }
+        },
+        "重錘震地：站在圓內不動 → 被打中，傷害＝規則算出來的值（生命上限 25% 與 攻擊 ×2 取大的；比普通攻擊痛、至少是生命上限的 25%）；提示被打中；危險範圍的特效有播": {
+          "ok": true,
+          "detail": {
+            "last": {
+              "monster": "crown_hammer_rabbit",
+              "skill": "crown_hammer_quake",
+              "result": "hit",
+              "damage": 44,
+              "at": 8.8
+            },
+            "hp": [
+              100,
+              56,
+              100
+            ],
+            "expected": 44,
+            "pctFloor": 25,
+            "normal": 22,
+            "level": 1,
+            "stats": {
+              "casts": 1,
+              "hits": 1,
+              "dodged": 0,
+              "cancelled": 0,
+              "last": {
+                "monster": "crown_hammer_rabbit",
+                "skill": "crown_hammer_quake",
+                "result": "hit",
+                "damage": 44,
+                "at": 8.8
+              }
+            },
+            "fx": {
+              "casts": 1,
+              "lateJoins": 0,
+              "skipped": 0,
+              "cancels": 0
+            },
+            "during": [
+              {
+                "elapsed": 0.1,
+                "hitInS": 1.4,
+                "inside": true,
+                "hp": 100,
+                "bossState": "attack",
+                "ratio": 0.7
+              },
+              {
+                "elapsed": 0.2,
+                "hitInS": 1.3,
+                "inside": true,
+                "hp": 100,
+                "bossState": "attack",
+                "ratio": 0.7
+              },
+              {
+                "elapsed": 0.3,
+                "hitInS": 1.2,
+                "inside": true,
+                "hp": 100,
+                "bossState": "attack",
+                "ratio": 0.7
+              },
+              {
+                "elapsed": 0.4,
+                "hitInS": 1.1,
+                "inside": true,
+                "hp": 100,
+                "bossState": "attack",
+                "ratio": 0.7
+              }
+            ],
+            "normalHits": 2
+          }
+        },
+        "重錘震地：施放中 Boss 的攻擊動作放慢（播放倍率 0.7）": {
+          "ok": true,
+          "detail": [
+            0.7,
+            0.7,
+            0.7,
+            0.7,
+            0.7,
+            0.7,
+            0.7,
+            0.7,
+            0.7,
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "重錘震地：下一次（第 6 次攻擊）開始後移到圓外 → 沒有受傷、記為閃開；提示「閃開了重錘震地」": {
+          "ok": true,
+          "detail": {
+            "seen": {
+              "monster": "crown_hammer_rabbit#21",
+              "skill": "crown_hammer_quake",
+              "name": "重錘震地",
+              "attackId": 6,
+              "centre": [
+                0,
+                67.27
+              ],
+              "radius": 3,
+              "rate": 0.7,
+              "elapsed": 0,
+              "hitInS": 1.5,
+              "inside": true,
+              "bossAt": [
+                0,
+                66
+              ],
+              "playerAt": [
+                0,
+                68
+              ],
+              "bossState": "attack",
+              "attacks": {
+                "started": 6,
+                "resolved": 5,
+                "cancelled": 0,
+                "duplicatesBlocked": 0,
+                "lastResolvedId": 5,
+                "lastCancelledId": null
+              },
+              "rig": {
+                "clip": "attack",
+                "ratio": 0.7
+              },
+              "fx": {
+                "casts": 2,
+                "lateJoins": 0,
+                "skipped": 0,
+                "cancels": 0
+              }
+            },
+            "moved": {
+              "to": [
+                0,
+                72.27
+              ],
+              "distFromCentre": 5
+            },
+            "last": {
+              "monster": "crown_hammer_rabbit",
+              "skill": "crown_hammer_quake",
+              "result": "dodged",
+              "damage": 0,
+              "at": 18.6
+            },
+            "hp": [
+              100,
+              100
+            ],
+            "stats": {
+              "casts": 2,
+              "hits": 1,
+              "dodged": 1,
+              "cancelled": 0,
+              "last": {
+                "monster": "crown_hammer_rabbit",
+                "skill": "crown_hammer_quake",
+                "result": "dodged",
+                "damage": 0,
+                "at": 18.6
+              }
+            },
+            "during": [
+              {
+                "elapsed": 0.1,
+                "hitInS": 1.4,
+                "inside": false,
+                "hp": 100,
+                "bossState": "attack",
+                "ratio": 0.7
+              },
+              {
+                "elapsed": 0.2,
+                "hitInS": 1.3,
+                "inside": false,
+                "hp": 100,
+                "bossState": "attack",
+                "ratio": 0.7
+              },
+              {
+                "elapsed": 0.3,
+                "hitInS": 1.2,
+                "inside": false,
+                "hp": 100,
+                "bossState": "attack",
+                "ratio": 0.7
+              },
+              {
+                "elapsed": 0.4,
+                "hitInS": 1.1,
+                "inside": false,
+                "hp": 100,
+                "bossState": "attack",
+                "ratio": 0.7
+              }
+            ],
+            "end": "resolved",
+            "gameSec": 9.7,
+            "wallSec": 17
+          }
+        },
+        "過程中沒有頁面錯誤": {
+          "ok": true,
+          "detail": []
+        }
+      },
+      "errors": [],
+      "screenshots": [
+        "webkit_01_quake_hit.png",
+        "webkit_02_quake_dodged.png"
+      ],
+      "results": {
+        "start": {
+          "casts": {
+            "enabled": true,
+            "stats": {
+              "casts": 0,
+              "hits": 0,
+              "dodged": 0,
+              "cancelled": 0,
+              "last": null
+            },
+            "active": [],
+            "fx": {
+              "casts": 0,
+              "lateJoins": 0,
+              "skipped": 0,
+              "cancels": 0
+            }
+          },
+          "boss": [
+            {
+              "id": "crown_hammer_rabbit#21",
+              "x": 0,
+              "z": 66,
+              "hp": 6500,
+              "state": "idle"
+            }
+          ],
+          "maxHp": 100,
+          "level": 1
+        },
+        "stay": {
+          "mode": "stay",
+          "seen": {
+            "monster": "crown_hammer_rabbit#21",
+            "skill": "crown_hammer_quake",
+            "name": "重錘震地",
+            "attackId": 3,
+            "centre": [
+              0,
+              67.27
+            ],
+            "radius": 3,
+            "rate": 0.7,
+            "elapsed": 0,
+            "hitInS": 1.5,
+            "inside": true,
+            "bossAt": [
+              0,
+              66
+            ],
+            "playerAt": [
+              0,
+              68
+            ],
+            "bossState": "attack",
+            "attacks": {
+              "started": 3,
+              "resolved": 2,
+              "cancelled": 0,
+              "duplicatesBlocked": 0,
+              "lastResolvedId": 2,
+              "lastCancelledId": null
+            },
+            "rig": {
+              "clip": "attack",
+              "ratio": 0.7
+            },
+            "fx": {
+              "casts": 1,
+              "lateJoins": 0,
+              "skipped": 0,
+              "cancels": 0
+            }
+          },
+          "during": [
+            {
+              "elapsed": 0.1,
+              "hitInS": 1.4,
+              "inside": true,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 0.2,
+              "hitInS": 1.3,
+              "inside": true,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 0.3,
+              "hitInS": 1.2,
+              "inside": true,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 0.4,
+              "hitInS": 1.1,
+              "inside": true,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 0.5,
+              "hitInS": 1,
+              "inside": true,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 0.6,
+              "hitInS": 0.9,
+              "inside": true,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 0.7,
+              "hitInS": 0.8,
+              "inside": true,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 0.8,
+              "hitInS": 0.7,
+              "inside": true,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 0.9,
+              "hitInS": 0.6,
+              "inside": true,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 1,
+              "hitInS": 0.5,
+              "inside": true,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 1.2,
+              "hitInS": 0.3,
+              "inside": true,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 1.3,
+              "hitInS": 0.2,
+              "inside": true,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            }
+          ],
+          "moved": null,
+          "hpAtCast": 100,
+          "hpAfter": 56,
+          "maxHp": 100,
+          "attacksBefore": 3,
+          "bossAttacks": {
+            "started": 3,
+            "resolved": 3,
+            "cancelled": 0,
+            "duplicatesBlocked": 0,
+            "lastResolvedId": 3,
+            "lastCancelledId": null
+          },
+          "end": "resolved",
+          "gameSec": 8.1,
+          "wallSec": 16,
+          "fx": {
+            "casts": 1,
+            "lateJoins": 0,
+            "skipped": 0,
+            "cancels": 0
+          },
+          "last": {
+            "monster": "crown_hammer_rabbit",
+            "skill": "crown_hammer_quake",
+            "result": "hit",
+            "damage": 44,
+            "at": 8.8
+          },
+          "stats": {
+            "casts": 1,
+            "hits": 1,
+            "dodged": 0,
+            "cancelled": 0,
+            "last": {
+              "monster": "crown_hammer_rabbit",
+              "skill": "crown_hammer_quake",
+              "result": "hit",
+              "damage": 44,
+              "at": 8.8
+            }
+          },
+          "normalHits": 2,
+          "toasts": [
+            "王冠重錘兔：重錘震地！離開地上的紅色範圍",
+            "被重錘震地打中 -44（看到地上的紅色範圍要走出去）"
+          ]
+        },
+        "leave": {
+          "mode": "leave",
+          "seen": {
+            "monster": "crown_hammer_rabbit#21",
+            "skill": "crown_hammer_quake",
+            "name": "重錘震地",
+            "attackId": 6,
+            "centre": [
+              0,
+              67.27
+            ],
+            "radius": 3,
+            "rate": 0.7,
+            "elapsed": 0,
+            "hitInS": 1.5,
+            "inside": true,
+            "bossAt": [
+              0,
+              66
+            ],
+            "playerAt": [
+              0,
+              68
+            ],
+            "bossState": "attack",
+            "attacks": {
+              "started": 6,
+              "resolved": 5,
+              "cancelled": 0,
+              "duplicatesBlocked": 0,
+              "lastResolvedId": 5,
+              "lastCancelledId": null
+            },
+            "rig": {
+              "clip": "attack",
+              "ratio": 0.7
+            },
+            "fx": {
+              "casts": 2,
+              "lateJoins": 0,
+              "skipped": 0,
+              "cancels": 0
+            }
+          },
+          "during": [
+            {
+              "elapsed": 0.1,
+              "hitInS": 1.4,
+              "inside": false,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 0.2,
+              "hitInS": 1.3,
+              "inside": false,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 0.3,
+              "hitInS": 1.2,
+              "inside": false,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 0.4,
+              "hitInS": 1.1,
+              "inside": false,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 0.5,
+              "hitInS": 1,
+              "inside": false,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 0.6,
+              "hitInS": 0.9,
+              "inside": false,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 0.7,
+              "hitInS": 0.8,
+              "inside": false,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 0.8,
+              "hitInS": 0.7,
+              "inside": false,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 0.9,
+              "hitInS": 0.6,
+              "inside": false,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 1,
+              "hitInS": 0.5,
+              "inside": false,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 1.1,
+              "hitInS": 0.4,
+              "inside": false,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            },
+            {
+              "elapsed": 1.2,
+              "hitInS": 0.3,
+              "inside": false,
+              "hp": 100,
+              "bossState": "attack",
+              "ratio": 0.7
+            }
+          ],
+          "moved": {
+            "to": [
+              0,
+              72.27
+            ],
+            "distFromCentre": 5
+          },
+          "hpAtCast": 100,
+          "hpAfter": 100,
+          "maxHp": 100,
+          "attacksBefore": 6,
+          "bossAttacks": {
+            "started": 6,
+            "resolved": 6,
+            "cancelled": 0,
+            "duplicatesBlocked": 0,
+            "lastResolvedId": 6,
+            "lastCancelledId": null
+          },
+          "end": "resolved",
+          "gameSec": 9.7,
+          "wallSec": 17,
+          "fx": {
+            "casts": 2,
+            "lateJoins": 0,
+            "skipped": 0,
+            "cancels": 0
+          },
+          "last": {
+            "monster": "crown_hammer_rabbit",
+            "skill": "crown_hammer_quake",
+            "result": "dodged",
+            "damage": 0,
+            "at": 18.6
+          },
+          "stats": {
+            "casts": 2,
+            "hits": 1,
+            "dodged": 1,
+            "cancelled": 0,
+            "last": {
+              "monster": "crown_hammer_rabbit",
+              "skill": "crown_hammer_quake",
+              "result": "dodged",
+              "damage": 0,
+              "at": 18.6
+            }
+          },
+          "normalHits": 2,
+          "toasts": [
+            "王冠重錘兔：重錘震地！離開地上的紅色範圍",
+            "被重錘震地打中 -44（看到地上的紅色範圍要走出去）",
+            "王冠重錘兔：重錘震地！離開地上的紅色範圍",
+            "閃開了重錘震地"
+          ]
+        }
+      },
+      "ok": true
+    }
+  ],
+  "finishedAt": "2026-12-28T10:25:08.415Z",
+  "ok": true
+}
