@@ -819,14 +819,20 @@ for (const spec of browsers) {
           if (gOpenB) await wait(300);
         }
         await page.waitForFunction(() => window.__starwishWorld.quests().doneIds.includes("m03"), null, { timeout: 60000 }).catch(() => {});
-        await wait(500);
+        // 2026-12-28（run 52254084166 webkit 55/56，第一次結果保留在 QA_REPORT 第 14 輪）：領獎都對了（橫幅 1 次、存檔、提示），
+        // 只有「追蹤區換成 m04」讀到的還是 m03——追蹤區是畫下一格時才更新的，原本固定等 0.5 秒，WebKit 那一組約 1 FPS 還沒畫到。
+        // 改成等追蹤區換成下一個任務（最多 30 秒；等不到＝不合格，判定沒有改），並記下等了多久。
+        const tHud = Date.now();
+        await page.waitForFunction(() => window.__starwishWorld.questHud()?.quest === "m04", null, { timeout: 30000 }).catch(() => {});
+        const hudWaitMs = Date.now() - tHud;
+        await wait(300);
         const tapB = await V(() => JSON.parse(JSON.stringify(window.__e2eBannerTap)));
         const hB = await V(() => window.__starwishWorld.questHud());
         const qB2 = await V(() => window.__starwishWorld.quests());
         const svB1 = await saveNow();
         const mpPot1 = await V((k) => JSON.parse(localStorage.getItem(k) ?? "null")?.consumables?.mp_potion_s ?? 0, "starwish.stage7.save.v1");
         await shot("09d_quest_banner_claim");
-        run.results.questBannerTap = { buy: buyB?.last ?? null, afterBuy: qB1?.active?.map((x) => [x.id, x.claimable]), tapB, hud: hB && { quest: hB.quest, title: hB.title, stats: hB.stats }, done: qB2?.doneIds, active: qB2?.active?.map((x) => x.id), sv: [svB0, svB1], mpPot: [mpPot0, mpPot1] };
+        run.results.questBannerTap = { hudWaitMs, buy: buyB?.last ?? null, afterBuy: qB1?.active?.map((x) => [x.id, x.claimable]), tapB, hud: hB && { quest: hB.quest, title: hB.title, stats: hB.stats }, done: qB2?.doneIds, active: qB2?.active?.map((x) => x.id), sv: [svB0, svB1], mpPot: [mpPot0, mpPot1] };
         check(
           "9.6 補：星芽村買 1 瓶藥水 → m03 完成；商會視窗關掉後完成橫幅出現（任務完成　有備無患），至少 1.5 秒後才可以點、那時沒有被別的東西蓋住",
           buyB?.last?.action === "buyShop" && buyB.last.ok === true && qB1?.active?.[0]?.id === "m03" && qB1.active[0].claimable === true && tapB?.err === null && tapB.shownAt !== null && /任務完成/.test(tapB.text ?? "") && /有備無患/.test(tapB.text ?? "") && tapB.fired === true && tapB.armedAt - tapB.shownAt >= 1400 && tapB.top === "banner",
